@@ -2140,3 +2140,521 @@ The annotation-blind screen tied relevance and uniform history at 3/7 robust pai
 **Open hypotheses and blockers [HYPOTHESIS]** — AutoDL package installation, full video member transfers, and GPU parity remain unverified in the new container. The release audit used range metadata and synthetic extraction without running GPU inference.
 
 **Next gate/action** — Pull the pushed revision, install the archived environment, hash-check the six clips, and run Gate 0 from tmux. Gate 1 remains on hold.
+
+## 51. AutoDL installer path recovery
+
+**Date** — 28 November 2026.
+
+**Trigger/objective** — Recover the AutoDL installer after the terminal reported that the relative runbook path was missing.
+
+**Files and scripts** — Updated this log and project status. The recovery uses the existing committed installer block.
+
+**Verified commands and results [VERIFIED]** — `git ls-tree` confirmed the runbook exists in commit `0caa1c14c3e49ab74989ee3adbcd67980d5c1953`, and `git ls-remote` matched remote main. Extracting the committed Markdown block through `git -C <repo> show <commit>:<path>` from an unrelated directory produced 53 shell lines and passed `bash -n`.
+
+**Open hypotheses and blockers [HYPOTHESIS]** — The reported relative-file error is consistent with the terminal being outside the checkout or using a different checkout. The AutoDL installation itself remains unverified.
+
+**Next gate/action** — Recover the installer from the pinned checkout, run it, and continue model and media staging after it passes. Gate 1 remains on hold.
+
+## 52. AutoDL GPU preflight permission recovery
+
+**Date** — 28 November 2026.
+
+**Trigger/objective** — Recover the Gate 0 dependency installer after the container reported permission denied for /usr/bin/nvidia-smi.
+
+**Files and scripts** — Updated project status and this log. The recovery uses a separate local copy of the generated AutoDL installer.
+
+**Verified commands and results [VERIFIED]** — The reported installer output reached the disk check and stopped at nvidia-smi. A locally generated copy omitting exactly that advisory line passed bash -n and retained the required torch.cuda.is_available() check, device-name print, and CPU tests.
+
+**Open hypotheses and blockers [HYPOTHESIS]** — The cause of the nvidia-smi execution denial and actual PyTorch CUDA availability in the container are unverified.
+
+**Next gate/action** — Run the recovery installer. Continue Gate 0 staging after its PyTorch CUDA probe and CPU tests pass. Gate 1 remains on hold.
+
+## 53. AutoDL model download and media command recovery
+
+**Date** — 28 November 2026.
+
+**Trigger/objective** — Resume Gate 0 media staging after the model download completed and AutoDL could not find the media scripts.
+
+**Files and scripts** — Updated project status and this log. The recovery invokes the existing committed Python scripts by absolute path.
+
+**Verified commands and results [VERIFIED]** — The supplied terminal output shows all 14 model snapshot files downloaded and the pinned revision path. The subsequent file errors resolve under /root/autodl-tmp/scripts. Locally, git ls-tree confirmed both scripts exist at the pinned commit, and the manifest and media CLI help executed successfully.
+
+**Open hypotheses and blockers [HYPOTHESIS]** — Completion of the six media downloads, CUDA probe, and GPU parity is not established by this output.
+
+**Next gate/action** — Run the manifest and media SHA-256 checks using absolute checkout paths. Launch Gate 0 only after those checks and the CUDA preflight pass. Gate 1 remains on hold.
+
+## 54. AutoDL background launcher recovery
+
+**Date** — 30 November 2026.
+
+**Trigger/objective** — Diagnose the failed Gate 0 background launch in the AutoDL terminal screenshot and provide a launcher for the existing image.
+
+**Files and scripts** — Updated project status and this master log. The recovery calls the existing Gate 0 runner via nohup and preserves existing logs and results.
+
+**Verified commands and results [VERIFIED]** — The screenshot shows tmux command not found and a tail attempt at /gate0_run.log, consistent with empty WORK in the outer shell. git ls-tree confirmed both runner scripts in the pinned commit. The nohup command passed bash -n locally and includes all six media hash checks and a CUDA allocation probe before launch.
+
+**Open hypotheses and blockers [HYPOTHESIS]** — Media and CUDA readiness and successful Gate 0 launch are unverified in the supplied terminal output.
+
+**Next gate/action** — Run the nohup preflight and inspect /root/autodl-tmp/gate0_run.log. Use the final Gate 0 status and per-arm artifacts to decide next steps. Gate 1 remains on hold.
+
+## 55. Gate 0 preflight and RTX 4080 SUPER launch
+
+**Date** — 30 November 2026.
+
+**Trigger/objective** — Interpret the AutoDL launch screenshot and record the actual hardware and run status.
+
+**Files and scripts** — Updated project status and this master log.
+
+**Verified commands and results [VERIFIED]** — The supplied terminal screenshot shows six SHA-256 OK lines from the media check, successful PyTorch CUDA allocation with device name NVIDIA GeForce RTX 4080 SUPER, and Gate 0 PID 1513 from the nohup launcher. The archived interleaved measurements used an RTX 4090.
+
+**Open hypotheses and blockers [HYPOTHESIS]** — PID output records dispatch. The process state, full-run completion, accuracy parity, and profiling results require the run log and artifacts.
+
+**Next gate/action** — Inspect /root/autodl-tmp/gate0_run.log for successful completion of all 24 clip-arm runs. Use within-session timings and identify the GPU as RTX 4080 SUPER. Gate 1 remains on hold.
+
+## 56. Gate 0 wall-time estimate
+
+**Date** — 30 November 2026.
+
+**Trigger/objective** — Estimate the duration of the full Gate 0 run after launch.
+
+**Files and scripts** — Updated project status and this master log.
+
+**Verified commands and results [VERIFIED]** — Source inspection confirmed six clip stages, four isolated workers per clip, one model load per worker, and a warm-up before each of the two replay passes. Each clip's staging.json is written after all four workers finish successfully.
+
+**Open hypotheses and blockers [HYPOTHESIS]** — The archived workload projection was about 22.6 minutes before worker startup and warm-up. Allowing for these and for a different GPU and storage yields a planning estimate of 25–35 minutes on the current run. No live elapsed-time measurement was supplied.
+
+**Next gate/action** — Read the run log for the final status and use the validated artifacts to establish actual timing. Gate 1 remains on hold.
+
+## 57. Gate 0 stopped on archived-answer parity
+
+**Date** — 30 November 2026.
+
+**Trigger/objective** — Interpret the AutoDL traceback and identify the earliest reported Gate 0 parity failure.
+
+**Files and scripts** — Updated project status, appended this log entry, and added a dated incident report. [Gate 0 parity failure](<reports/2026-11-30 gate0 archive parity failure.md>)
+
+**Verified commands and results [VERIFIED]** — The screenshot shows HERMES 4K failed on video 132 at zero-based question 2. Reading the canonical CSV confirmed archived HERMES choice C is correct for the tomatoes question at 490 s. Source inspection confirmed profile and latency choices are compared before output writes, and archive parity is checked after the writes.
+
+**Open hypotheses and blockers [HYPOTHESIS]** — The new HERMES choice and full runtime metadata require the AutoDL artifacts. The cause of divergence is undetermined.
+
+**Next gate/action** — Preserve the output and read sample 449 HERMES 4K parity.csv and run.json. Gate 1 remains on hold.
+
+## 58. Gate 0 parity artifact and isolated control
+
+**Date** — 30 November 2026.
+
+**Trigger/objective** — Interpret the supplied parity CSV and run metadata and identify a targeted control for the sample 449 discrepancy.
+
+**Files and scripts** — Updated project status and appended this master log entry. The control uses the exact runner and annotation already in the canonical archive.
+
+**Verified commands and results [VERIFIED]** — The AutoDL artifact shows Gate 0 HERMES choices B, B, A, C, B versus archived B, B, C, C, B, so accuracy changed from 5/5 to 4/5. Runtime metadata reports RTX 4080 SUPER, PyTorch 2.10.0+cu128, CUDA 12.8, and FP16. The model snapshot identifier and five source fingerprints match the archived configuration. The reported model configuration hash matches the local config. A CPU ZIP check verified that scripts/experiment_runner.py.before_validation_fix matches the original shard runner SHA from its config and that archived video 132 has five questions with unique gold options.
+
+**Open hypotheses and blockers [HYPOTHESIS]** — A difference in the archived versus current environment, or between the Gate 0 and archived replay paths, remains possible. The artifact alone cannot establish hardware causation. The failing arm's full validation stopped before its later checks.
+
+**Next gate/action** — Preserve the Gate 0 outputs and run only sample 449 HERMES 4K with the exact archived runner in a fresh directory on the same container. Compare the third answer against both A and C. Gate 0 has not passed and Gate 1 remains on hold.
+
+## 59. Archived-runner recheck completed
+
+**Date** — 30 November 2026.
+
+**Trigger/objective** — Interpret the supplied terminal screenshot for the single-clip archived-runner control.
+
+**Files and scripts** — Updated project status and appended this master log entry.
+
+**Verified commands and results [VERIFIED]** — The screenshot shows a successful RUN_COMPLETE record for one HERMES 4K video (132), five answers, four correct, 80% accuracy, and 240.879 seconds of video wall time. It shows the saved prediction CSV path. The original archive scored 5/5 and the Gate 0 runner on the current container scored 4/5.
+
+**Open hypotheses and blockers [HYPOTHESIS]** — The matching totals do not establish matching answer choices. The control's question index 2 and complete choice sequence still need the saved CSV. Hardware causation remains unproven.
+
+**Next gate/action** — Read the five saved control CSV rows without rerunning. Compare them against Gate 0's B, B, A, C, B and the original archive's B, B, C, C, B. Gate 1 remains on hold.
+
+## 60. Archived-runner recheck reproduces the exact mismatch
+
+**Date** — 30 November 2026.
+
+**Trigger/objective** — Compare the user-supplied recheck predictions against both Gate 0 and the original archived answers.
+
+**Files and scripts** — Updated project status, appended this log entry, and added a dated parity control report. [Parity control findings](<reports/2026-11-30 gate0 archived runner parity control.md>)
+
+**Verified commands and results [VERIFIED]** — The recheck CSV output is B, B, A, C, B, exactly matching Gate 0 on the current RTX 4080 SUPER container. The original archive is B, B, C, C, B. The mismatch on question 2 therefore reproduces with the unmodified archived runner, independently of Gate 0 instrumentation.
+
+**Open hypotheses and blockers [HYPOTHESIS]** — The specific hardware or environment cause remains unresolved. No archived-environment RTX 4090 recheck was supplied.
+
+**Next gate/action** — Preserve both current outputs. Run only sample 449 using the exact archived runner on a matched RTX 4090 environment before another full Gate 0 run. Gate 1 remains on hold.
+
+## 61. Gate 0 restart decision criteria
+
+**Date** — 30 November 2026.
+
+**Trigger/objective** — Define the smallest useful next action after the 4080 SUPER reproduced the archived-runner mismatch.
+
+**Files and scripts** — Updated project status and appended this master log entry. No runner changes.
+
+**Verified commands and results [VERIFIED]** — Checked results/five_stage/research_provenance.json. The archive records an RTX 4090, driver 580.105.08, Python 3.12.3, the pinned Transformers revision, and the pinned model snapshot.
+
+**Open hypotheses and blockers [HYPOTHESIS]** — Availability of a 4090 with a matched environment is unverified. A successful control would support an environment-dependent discrepancy without isolating hardware causation.
+
+**Next gate/action** — Preserve the 4080 SUPER artifacts and run the existing single-clip archived-runner control on a matched 4090. Only a full five-choice match permits a fresh Gate 0 attempt. Keep Gate 1 on hold.
+
+## 62. Uploaded RTX 4080 SUPER Gate 0 bundle audit
+
+**Date** — 30 November 2026.
+
+**Trigger/objective** — Audit the uploaded Gate 0 and archived-runner outputs and summarize the matched profiles.
+
+**Files and scripts** — Updated project status, appended this log entry, and added a dated evidence bundle report. [Bundle audit](<reports/2026-11-30 gate0 4080 evidence bundle audit.md>)
+
+**Verified commands and results [VERIFIED]** — Computed the bundle SHA-256 and revalidated expected tar members with the existing Gate 0 validator. Of 24 expected clip–arm runs, 21 passed, one failed archive parity, and two were absent. The exact archived runner repeated the failed arm's five choices. The five matched clips place the allocated peak in chunk prefill for all 20 paired runs.
+
+**Open hypotheses and blockers [HYPOTHESIS]** — The matched measurements are partial RTX 4080 SUPER evidence. The cause of the archive-parity divergence and an RTX 4090 recheck remain unresolved. Five clips do not establish a population accuracy result.
+
+**Next gate/action** — Preserve the uploaded bundle and complete the frozen sample 449 RTX 4090 control before reconsidering a full Gate 0 run. Gate 1 remains on hold.
+
+## 63. Authorized RTX 4090 control awaiting a live instance
+
+**Date** — 30 November 2026.
+
+**Trigger/objective** — Execute the next authorized check, a one-clip archived-runner replay of sample 449 on an RTX 4090.
+
+**Files and scripts** — Updated project status and appended this log entry. The launch uses the existing media helper and canonical archived runner.
+
+**Verified commands and results [VERIFIED]** — Both configured AutoDL SSH endpoints closed their connections during read-only hardware preflight. The available remote-device list had no online device. A guarded single-clip launch command passed bash -n. It requires an RTX 4090 and the pinned snapshot, verifies the media and archived runner SHA, and prints the five-choice parity result.
+
+**Open hypotheses and blockers [HYPOTHESIS]** — No reachable RTX 4090 container was confirmed, so the control has not started. Archive parity on the 4090 remains unverified.
+
+**Next gate/action** — Obtain the SSH endpoint for a running 4090 container or run the guarded command there. Only the five-choice match authorizes reconsidering Gate 0. Gate 1 remains on hold.
+
+## 64. RTX 4090 preflight stopped on the 4080 SUPER
+
+**Date** — 30 November 2026.
+
+**Trigger/objective** — Interpret the assertion from the guarded sample 449 control command.
+
+**Files and scripts** — Updated project status and appended this master log entry. No runner changes.
+
+**Verified commands and results [VERIFIED]** — The supplied terminal output shows that PyTorch reported NVIDIA GeForce RTX 4080 SUPER and the required RTX 4090 assertion failed. The guard precedes media staging, output-directory creation, and GPU inference in the supplied command.
+
+**Open hypotheses and blockers [HYPOTHESIS]** — A reachable RTX 4090 instance and archive parity on that hardware are still unverified.
+
+**Next gate/action** — Use the same command on an actual RTX 4090 instance. Preserve the existing 4080 SUPER evidence and keep Gate 1 on hold.
+
+## 65. RTX 4080 SUPER continuation and supplemental profiling
+
+**Date** — 30 November 2026.
+
+**Trigger/objective** — Adapt the next profiling step to the user's choice to continue on the RTX 4080 SUPER.
+
+**Files and scripts** — Updated project status and appended this master log entry. The existing runner and uploaded evidence were preserved.
+
+**Verified commands and results [VERIFIED]** — The unchanged validator still fails archive parity on sample 449 HERMES 4K question index 2. In a separate temporary view, the artifact passed the same validator against the independently generated 4080 SUPER archived-runner choices, including stage timing, latency, physical cache, and RoPE checks. This was a diagnostic validation with a different answer reference. The supplemental command for only sample 449 FIFO 784 and HERMES 784 passed bash -n.
+
+**Open hypotheses and blockers [HYPOTHESIS]** — The two supplemental GPU profiles are pending. Cross-environment answer drift remains unexplained. A formal same-device Gate 0 protocol would require approval and independently generated reference outputs for the full scored set.
+
+**Next gate/action** — On the same 4080 SUPER instance, collect the two missing profiles in a separate directory and retain the original Gate 0 failure. Gate 1 remains on hold.
+
+## 66. Supplemental 4080 SUPER profiles reported complete
+
+**Date** — 30 November 2026.
+
+**Trigger/objective** — Determine the next step after the user reported running the two sample 449 supplemental profiles.
+
+**Files and scripts** — Updated project status and appended this master log entry. No runner changes.
+
+**Verified commands and results [VERIFIED]** — The workspace and local Downloads check did not find a sample 449 supplemental bundle. The user's report of completion is recorded separately from offline artifact validation.
+
+**Open hypotheses and blockers [HYPOTHESIS]** — The two runs' schemas, outputs, and measurement comparability require the AutoDL artifact bundle.
+
+**Next gate/action** — Receive the supplemental bundle, validate both Small arms, and recompute the six-clip descriptive analysis. The historical archive parity failure remains in force and Gate 1 stays on hold.
+
+## 67. Uploaded sample 449 supplement contains FIFO 784 only
+
+**Date** — 30 November 2026.
+
+**Trigger/objective** — Audit the uploaded supplemental profiles and update matched results where the required files exist.
+
+**Files and scripts** — Updated project status, appended this master log entry, and added a dated supplement audit. [Supplement audit](<reports/2026-11-30 gate0 sample 449 supplement audit.md>)
+
+**Verified commands and results [VERIFIED]** — Tar inventory and SHA-256 confirmed only the FIFO 784 arm was supplied. The original Gate 0 validator accepted that arm and all 12 FIFO clip–arm records across both bundles. Matching recorded metadata and within-clip media hashes were verified. Six-clip median paired FIFO changes were −75.96 MiB allocated, −184 MiB reserved, and −76.52 ms TTFT.
+
+**Open hypotheses and blockers [HYPOTHESIS]** — The status of remote HERMES 784 remains unknown. A complete six-clip, four-arm profile cannot be calculated from the uploaded bundles.
+
+**Next gate/action** — Retrieve the sample 449 HERMES 784 artifact if it exists, or inspect the terminal traceback explaining its absence. Do not rerun FIFO 784. Archive parity remains failed and Gate 1 stays on hold.
+
+## 68. Recover the missing HERMES 784 supplement
+
+**Date** — 30 November 2026.
+
+**Trigger/objective** — Recover the sample 449 HERMES 784 profile after the user's AutoDL directory listing showed only FIFO 784.
+
+**Files and scripts** — Updated project status and appended this master log entry. The recovery invokes the unchanged Gate 0 runner for one clip and arm, with a dedicated nohup log.
+
+**Verified commands and results [VERIFIED]** — The supplied listing contains only fifo784 in the expected sample 449 directory. The one-arm recovery passed bash -n and uses the existing stage_clip entry point and hermes784 CLI arm.
+
+**Open hypotheses and blockers [HYPOTHESIS]** — The supplied listing does not establish why the prior HERMES output is absent. The one-arm GPU run and its artifact validation remain pending.
+
+**Next gate/action** — Collect HERMES 784 only and upload its artifacts or share the dedicated log on failure. Preserve FIFO 784. The original archive parity failure stands and Gate 1 stays on hold.
+
+## 69. HERMES 784 profile and latency replay disagreement
+
+**Date** — 30 November 2026.
+
+**Trigger/objective** — Diagnose the missing HERMES 784 artifact from the dedicated sample 449 launch screenshot.
+
+**Files and scripts** — Updated project status and appended this master log entry. The runner and existing artifacts were preserved.
+
+**Verified commands and results [VERIFIED]** — The traceback identifies the Gate 0 profile-versus-latency comparison at zero-based question 2. Source inspection shows that this check precedes all arm artifact writes. The previous answer text is echoed through the next question's local pseudo-query log. A read-only parser for the two pass intervals passed Python syntax validation.
+
+**Open hypotheses and blockers [HYPOTHESIS]** — The screenshot does not show either pass's answer or explain why the passes diverged. The replay order, instrumentation and runtime state have not been isolated.
+
+**Next gate/action** — Read the two echoed answers from the existing dedicated log without rerunning. Keep sample 449 HERMES 784 out of the paired systems comparison until verified, preserve the six-clip FIFO comparison, and keep Gate 1 on hold.
+
+## 70. HERMES 784 replay choices confirmed
+
+**Date** — 5 December 2026.
+
+**Trigger/objective** — Interpret the two answer texts recovered from the dedicated sample 449 HERMES 784 log.
+
+**Files and scripts** — Updated project status and appended this master log entry. The runner, saved outputs, and prior reports were preserved.
+
+**Verified commands and results [VERIFIED]** — The supplied log excerpt reports “Puts them back in the shelf.” for profiling and “Throws them away.” for warmed latency. Reading video 132 question index 2 from the benchmark annotations mapped these to C (gold) and D at 490 s. Source inspection confirmed the replay check happens before artifact writes. The six matched FIFO clips and five matched HERMES clips remain the available descriptive comparisons.
+
+**Open hypotheses and blockers [HYPOTHESIS]** — The difference could involve replay order, retained runtime state, or instrumentation. The existing evidence does not isolate any of them. This is distinct from the HERMES 4K archive mismatch.
+
+**Next gate/action** — Preserve the dedicated log and exclude the unvalidated arm. An unchanged rerun is not recommended. If attribution becomes necessary, use an approved, isolated single-clip diagnostic that preserves both answer traces. Gate 1 remains on hold.
+
+## 71. Next systems check after the HERMES replay failure
+
+**Date** — 5 December 2026.
+
+**Trigger/objective** — Identify the smallest useful engineering check using the validated 4080 SUPER measurements.
+
+**Files and scripts** — Updated project status and appended this master log entry. No runner changes or GPU runs.
+
+**Verified commands and results [VERIFIED]** — Reviewed the six-clip FIFO audit and current encoder and compression loop. A CPU calculation from the canonical annotations verified identical sampled frame order and 152 original compression boundaries for a proposed prefill-only 16-to-8 split over the six clips (2,177 frames). LLM forwards would increase from 152 to 287. The raw tarballs were not available at their prior download paths, so the comparison uses the documented validations rather than a new artifact analysis.
+
+**Open hypotheses and blockers [HYPOTHESIS]** — Smaller LLM prefill groups may reduce peak VRAM, with extra forwards potentially increasing latency or changing answer choices. The proposal is unimplemented and no new measurements exist.
+
+**Next gate/action** — Stop unchanged HERMES reruns. If approved, implement a prefill-only split and compare it against FIFO 784 on one known clip as a systems smoke test with identical frame inputs, positions, and compression boundaries. Stop if parity fails or the memory saving does not justify the latency. Gate 1 remains on hold.
+
+## 72. FIFO 784 split-prefill AutoDL notebook
+
+**Date** — 5 December 2026.
+
+**Trigger/objective** — Implement the approved 16-versus-8-frame LLM prefill test as a single notebook the user can upload and run on AutoDL.
+
+**Files and scripts** — Added the AutoDL notebook, updated project status, and appended this master log entry. The notebook materializes its isolated worker on AutoDL. [Notebook](../notebooks/autodl/hermes-fifo784-split-prefill.ipynb)
+
+**Verified commands and results [VERIFIED]** — nbformat validation, Python compilation of every cell, and the embedded CPU test passed. Mocked forwards verified ordered embedding and per-layer position slices, intermediate cache chaining, and state restoration on failure. The canonical sample 480 schedule has 338 frames and 24 original outer chunks, with 45 split forwards versus 24 full forwards per measured replay. Synthetic PASS, NO_GO and INVALID comparison paths and ZIP creation passed. The four existing Gate 0 CPU tests passed. Git verified that the original Gate 0 runner, inference source, and video QA code remain unchanged.
+
+**Open hypotheses and blockers [HYPOTHESIS]** — GPU answer parity, peak reduction, and TTFT on the RTX 4080 SUPER are unmeasured. Two subprocesses use separate warm-ups and the same staged media, fixed FIFO budget, and original outer pruning boundaries. A one-clip result can support an engineering check only.
+
+**Next gate/action** — Upload and run the notebook on AutoDL. Return the generated evidence ZIP. The smoke test passes only with matched cache and RoPE schedules, identical five answer choices, lower allocated peak, and no median paired TTFT regression. The original Gate 0 remains failed and Gate 1 stays on hold.
+
+## 73. FIFO 784 split-prefill GPU smoke passed
+
+**Date** — 5 December 2026.
+
+**Trigger/objective** — Audit the executed notebook and result bundle supplied in the repository.
+
+**Files and scripts** — Updated project status, appended this master log entry, and added a dated smoke audit. Preserved the supplied notebook and ZIP in their existing locations. [Smoke audit](<reports/2026-12-05 fifo784 split-prefill smoke audit.md>)
+
+**Verified commands and results [VERIFIED]** — Checked ZIP CRC and SHA-256, compared executed and maintained notebook sources, and verified the extracted worker SHA. Revalidated both arms with the existing artifact validator using temporary copies. Independently recomputed the frozen smoke criteria. Both arms scored 4/5 with exact choice parity and byte-identical cache and RoPE traces. Split prefill lowered allocated peak by 1,338.72 MiB (28.35%), with median paired TTFT −5.38 ms. SMOKE_PASS reproduced.
+
+**Open hypotheses and blockers [HYPOTHESIS]** — Fixed order, one clip, and five questions limit latency and generalization conclusions. The difference between arm TTFT medians was +75.23 ms. The experiment has not established a reliable speedup.
+
+**Next gate/action** — Preserve the run artifacts and consider a separately approved bounded replication with balanced arm order. The original Gate 0 remains failed and Gate 1 stays on hold.
+
+## 74. FIFO 784 split-prefill replication prepared
+
+**Date** — 5 December 2026.
+
+**Trigger/objective** — Prepare the approved five-clip replication on the RTX 4080 SUPER after the sample 480 smoke audit.
+
+**Files and scripts** — Added the self-contained AutoDL replication notebook and updated project status and this log. [Replication notebook](../notebooks/autodl/hermes-fifo784-split-prefill-replication.ipynb)
+
+**Verified commands and results [VERIFIED]** — Notebook schema and Python compilation passed. The embedded CPU test and the four existing Gate 0 tests passed. From the canonical annotations, the five selected clips have 25 questions, 1,839 ingested frames, 128 original outer chunks, and 242 split LLM forwards per measured replay. Mocked orchestration verified one staging pass per clip, cleanup between clips, alternating arm order, ten arm invocations, summary acceptance/failure paths, and evidence ZIP integrity. The frozen Gate 0 runner, inference, and video QA source matched HEAD. Both configured AutoDL SSH probes timed out before login.
+
+**Open hypotheses and blockers [HYPOTHESIS]** — GPU replication is pending user upload. Choice parity, lower peak allocation on all five clips, and the direction of latency changes remain unmeasured. Five clips support a bounded engineering replication.
+
+**Next gate/action** — Run the notebook once on the prepared RTX 4080 SUPER and audit the evidence ZIP. Require five valid pairs, exact choice agreement, and lower allocated VRAM on every clip. Review latency separately. Gate 1 remains on hold.
+
+## 75. Five-clip FIFO 784 split-prefill replication audited
+
+**Date** — 5 December 2026.
+
+**Trigger/objective** — Validate the RTX 4080 SUPER replication evidence uploaded to the repository and assess the frozen memory, parity and latency criteria.
+
+**Files and scripts** — Added a dated replication audit and updated project status and this log. Preserved the uploaded ZIP and executed notebook. [Replication audit](<reports/2026-12-05 fifo784 split-prefill replication audit.md>)
+
+**Verified commands and results [VERIFIED]** — Checked the ZIP CRC and SHA-256, compared executed notebook sources and embedded worker bytes, and ran `validate_outputs` on temporary copies of all ten arms. Recomputed and reconciled the uploaded summary. Five pairs passed with byte-identical cache and RoPE traces and all 25 answer choices identical (16/25 correct per arm). Whole-stream allocated peak fell by 1,338.72 MiB on every clip, with a median reserved reduction of 1,354 MiB. Median paired TTFT and answer-latency changes across clip medians were +63.07 ms and +26.35 ms. The run took 21 min 37 s, including 14 min 24 s of staging.
+
+**Open hypotheses and blockers [HYPOTHESIS]** — The result establishes a memory saving on the selected clips and measured configuration. Generalization, latency trade-offs, and the effect of run order remain open.
+
+**Next gate/action** — Preserve the result as a bounded systems replication. The original Gate 0 archive-parity failure stands. Keep Gate 1 on hold pending a separate decision.
+
+## 76. Proposed control for unused visual-prefill logits
+
+**Date** — 5 December 2026.
+
+**Trigger/objective** — Identify the highest-value next step after the FIFO 784 memory replication.
+
+**Files and scripts** — Updated project status and this log. The runner and experiment artifacts were read for this CPU audit.
+
+**Verified commands and results [VERIFIED]** — Read `encode_video_chunk` in `inference/llavaov_hermes.py` and the exact archived Transformers Qwen2 implementation. HERMES reads only `past_key_values` from the visual prefill output, while the pinned causal LM defaults to projecting all tokens and casting logits to FP32. The pinned model configuration was retrieved read-only. Its SHA-256 (`839a4fba0bd6949f0db22d4f840935cb0318f6ac28b29c9ce1a5b15735a4a740`) matches the run metadata and its vocabulary has 152,000 entries. CPU arithmetic gives 1,363.77 MiB as the reduction in combined FP16 input and FP32 output tensor sizes at the cast for a 3,136-to-1,568-token forward. [Pinned Qwen2 implementation](https://raw.githubusercontent.com/huggingface/transformers/66bc4def9505fa7c7fe4aa7a248c34a026bb552b/src/transformers/models/qwen2/modeling_qwen2.py#L941-L1032) · [Pinned model config](https://huggingface.co/llava-hf/llava-onevision-qwen2-0.5b-ov-hf/resolve/74dd0bf867a4cda7950c17663794267c60cf4b40/config.json)
+
+**Open hypotheses and blockers [HYPOTHESIS]** — The arithmetic is close to the 1,338.72 MiB observed reduction and makes unused logits a leading attribution hypothesis. The GPU stage traces have no operator-level breakdown. Fixed chunked prefills already exist in prior work. Any research contribution needs to show a remaining advantage over a strong logits-limited baseline. [Sarathi-Serve](https://arxiv.org/abs/2403.02310)
+
+**Next gate/action** — Pending approval, compare full 16-frame, split8, and full 16-frame with visual-only `num_logits_to_keep=1` on the existing five clips. Require matching choices and cache and RoPE schedules. Compare synchronized latency and measured allocated and reserved peaks. If the 16-frame control matches or improves split8's memory and latency, promote it as the engineering baseline and close fixed split8 as a paper claim. If split8 retains a measured memory advantage, determine its source before scaling. Gate 1 remains on hold.
+
+## 77. AutoDL visual-prefill logits control prepared
+
+**Date** — 5 December 2026.
+
+**Trigger/objective** — Implement the approved same-session comparison of baseline16, split8, and logits16 on the five FIFO 784 replication clips.
+
+**Files and scripts** — Added the self-contained AutoDL notebook and updated project status and this log. The existing Gate 0 runner, inference source, and video QA source match HEAD. [Notebook](../notebooks/autodl/hermes-fifo784-logits-control.ipynb)
+
+**Verified commands and results [VERIFIED]** — Validated the notebook and compiled its code. The embedded worker CPU test verified that the logits limit applies only inside visual ingestion and that split order, cache chaining, and state restoration still work. The mocked notebook used prior artifacts as fixtures to verify five staging jobs, 15 arm invocations, scratch cleanup, balanced arm positions, artifact validation, bad logits trace rejection, choice mismatch reporting, and ZIP integrity. All four Gate 0 CPU tests passed. Both configured AutoDL SSH endpoints timed out before login.
+
+**Open hypotheses and blockers [HYPOTHESIS]** — The logits-limited result is unmeasured. The CPU fixtures verify the harness and cannot establish real GPU parity, VRAM, or latency.
+
+**Next gate/action** — Run the notebook on the prepared RTX 4080 SUPER and audit its evidence ZIP. Compare allocated and reserved peaks and synchronized TTFT and answer latency only after resolving any validation or parity failures. Gate 1 remains on hold.
+
+## 78. Visual-prefill logits control audited
+
+**Date** — 5 December 2026.
+
+**Trigger/objective** — Validate the uploaded three-arm control and test whether limiting unused visual logits improves on fixed split prefill.
+
+**Files and scripts** — Added a dated audit and updated project status and this log. Preserved the executed notebook and ZIP. [Control audit](<reports/2026-12-05 fifo784 visual-prefill logits control audit.md>)
+
+**Verified commands and results [VERIFIED]** — Verified ZIP CRC and SHA-256, notebook and worker source equality, and archive, model, source, and media provenance. Applied `validate_outputs` to temporary copies of all 15 runs and recomputed the summary. All 25 choices matched and each arm scored 16/25. Physical KV and RoPE traces were byte-identical across arms within clips. Logits16 reduced whole-stream peak allocated VRAM by 1,875.84 MiB versus baseline16 and 537.12 MiB versus split8 on all five clips. The peak moved from chunk prefill to the vision tower. Median paired TTFT and answer-latency changes versus split8 were −0.80 ms and +3.77 ms.
+
+**Open hypotheses and blockers [HYPOTHESIS]** — The measured memory result is specific to this configuration and cohort. The clip-level latency variation does not establish a speedup or equivalence. Whether the vision bottleneck can be reduced while preserving QA accuracy remains open.
+
+**Next gate/action** — Use logits16 as the memory reference, retain fixed split8 as an ablation, and close fixed split8 as a standalone claim. The original Gate 0 parity failure stands. Gate 1 remains on hold.
+
+## 79. Gate 1 CPU preflight and parity prerequisite
+
+**Date** — 5 December 2026.
+
+**Trigger/objective** — Proceed toward Gate 1 after the verified logits-control result.
+
+**Files and scripts** — Added an outcome-blind candidate cohort JSON and updated project status and this log. [Candidate cohort](../results/gate1_preflight/candidate_cohort.json)
+
+**Verified commands and results [VERIFIED]** — Loaded the 2,495 paired predictions using the existing CPU audit. Selected 60 distinct clips with one focal question past 40 s per clip, ten per combination of ability and timestamp band (40–150 s, 150–322 s, or above 322 s, with exclusive lower bounds). Excluded the Gate 0 clips and focal questions with duplicate gold choices. Verified archived FIFO 4K focal predictions and media metadata by matching each clip's full question history to the canonical annotations. The cohort contains 302 questions to replay, with 60 scored focal questions. The selected media span ten shards and total 13,746,420,073 bytes. Candidate JSON SHA-256 is `51514d3e7d20ed4c062c05dea5f4e3d65e30908fc7028f6f3968e93b09cbbe7e`. The original Gate 0 exact archive-parity failure remains recorded. No GPU run started.
+
+**Open hypotheses and blockers [HYPOTHESIS]** — Episodic accuracy retention at 784 slots is unmeasured. The 4080 SUPER results establish a prefill memory reference but leave the frozen Gate 0 archive-parity prerequisite unresolved. A revised gate with a same-session FIFO 4K reference would remove the archive/environment confound in the capacity comparison and add a GPU arm.
+
+**Next gate/action** — Resolve the baseline choice before a 60-clip GPU run. The frozen route first requires the sample 449 archived-runner control on a matched RTX 4090 and a passing Gate 0. A revised route would compare the two 784-slot policies with a same-session FIFO 4K reference on the RTX 4080 SUPER.
+
+## 80. Revised three-arm Gate 1 prepared for AutoDL
+
+**Date** — 5 December 2026.
+
+**Trigger/objective** — Implement the approved same-session FIFO 4K, FIFO 784 and HERMES 784 comparison on the RTX 4080 SUPER.
+
+**Files and scripts** — Added a standalone runner and a self-contained AutoDL notebook. Updated project status and this log. The runner embeds neither the model nor media. The notebook embeds the frozen cohort and runner so it can use the existing pinned checkout. [Notebook](../notebooks/autodl/hermes-streamingbench-gate1-4080.ipynb) · [Runner](../scripts/run_streaming_gate1.py)
+
+**Verified commands and results [VERIFIED]** — CPU preflight checked 60 clips and 302 questions to replay per arm. Notebook, embedded worker, and nested bootstrap code compiled. Mock artifacts verified 180 arm invocations, one staged array per clip, 20 occurrences of each arm per execution position, one-arm checkpoint recovery, rejection of invalid physical KV lengths, exact McNemar and paired summary output, and archive ZIP integrity. The visual-only one-row logits control passed a mock forward check. All four Gate 0 CPU tests passed. The original Gate 0 runner and source matched HEAD. Both AutoDL SSH endpoints timed out before login.
+
+**Open hypotheses and blockers [HYPOTHESIS]** — GPU execution, ten-shard range downloads, true accuracy, peak VRAM and latency are unmeasured for this cohort. With 30 focal questions per ability, use paired directional differences and uncertainty descriptively. A non-significant result alone provides no basis for equivalence. Archived FIFO 4K answers are a drift check. Whole-stream memory peaks cover the warmed lean GPU replay from prompt through final answer, with CPU staging outside that interval.
+
+**Next gate/action** — Run the uploaded notebook on the prepared AutoDL container and audit the ZIP. Interpret capacity via FIFO 784 minus FIFO 4K, matched-budget policy via HERMES 784 minus FIFO 784, and reference drift via live versus archived FIFO 4K. Evaluate any Episodic-specific loss against Working Memory before choosing the next experiment. Preserve the original Gate 0 archive-parity record.
+
+## 81. Gate 1 portable benchmark checksum
+
+**Date** — 5 December 2026.
+
+**Trigger/objective** — Diagnose and correct the AutoDL CPU preflight failure shown in the uploaded screenshot.
+
+**Files and scripts** — Updated the Gate 1 runner, its embedded AutoDL notebook worker, project status, and this log. [Notebook](../notebooks/autodl/hermes-streamingbench-gate1-4080.ipynb) · [Runner](../scripts/run_streaming_gate1.py)
+
+**Verified commands and results [VERIFIED]** — The screenshot shows CPU preflight exiting at the benchmark checksum guard. `git show` from the pinned runner commit produced the LF annotation SHA-256 `6a2969953e11db44f5f8584d0d9fd3ec47c41dacf63807ef0003ccf446869f73`. The local CRLF annotation SHA-256 matched the original cohort manifest, and converting CRLF to LF gave exactly the pinned bytes. The binary ZIP matched the manifest checksum. The fix normalizes only the annotation newlines and still checks the pinned annotation digest, exact ZIP digest, exact archived prediction digest, and unchanged manifest digest. Tests loaded identical 60 clips and 302 replay questions from exact LF and CRLF copies, rejected altered annotation and ZIP content, verified the embedded payload, and passed all four existing Gate 0 unit tests.
+
+**Open hypotheses and blockers [HYPOTHESIS]** — The corrected notebook has yet to be rerun on AutoDL. No Gate 1 GPU measurements were produced by the failed attempt.
+
+**Next gate/action** — Upload the corrected notebook and run all cells on the same container. The checksum preflight precedes the media downloads and the GPU arm loop.
+
+## 82. Gate 1 AutoDL media network recovery
+
+**Date** — 5 December 2026.
+
+**Trigger/objective** — Recover Gate 1 after the submitted screenshot showed a media-stage HTTPS connection failure.
+
+**Files and scripts** — Updated the AutoDL Gate 1 notebook, project status, and this log. The embedded runner and cohort bytes remain identical. [Notebook](../notebooks/autodl/hermes-streamingbench-gate1-4080.ipynb)
+
+**Verified commands and results [VERIFIED]** — The screenshot shows `fetch_media` reached after the CPU validation, with the official Hugging Face fallback returning `[Errno 101] Network is unreachable`. The mirror's initial error is outside the visible output. From the local workspace, one-byte range requests to both endpoints for the first shard returned HTTP 206 and the same 17,902,292,310-byte Content-Range total. AutoDL documents sourcing `/etc/network_turbo` and passing the proxy variables to notebook subprocesses. The updated run cell scopes those variables to its subprocess and surfaces the first mirror failure alongside the traceback. CPU notebook compilation and mock proxy propagation, fallback, and unchanged-payload checks passed. [AutoDL academic network documentation](https://www.autodl.com/docs/network_turbo/)
+
+**Open hypotheses and blockers [HYPOTHESIS]** — Network acceleration may restore HTTPS access inside the container. AutoDL-side reachability and media download completion remain unverified. The supplied failure happened before the GPU arm loop.
+
+**Next gate/action** — Rerun with the updated notebook on the same AutoDL container. Preserve media and checkpoints. If it still fails, inspect the displayed mirror retry error and official endpoint failure to distinguish connection from range support.
+
+## 83. Gate 1 terminal media staging
+
+**Date** — 6 December 2026.
+
+**Trigger/objective** — Give the user a terminal command to stage Gate 1 media separately from the notebook.
+
+**Files and scripts** — Updated this log and the status timestamp. Used the existing Gate 1 worker and frozen cohort.
+
+**Verified commands and results [VERIFIED]** — Loaded the existing cohort and confirmed 60 media files totaling 13,746,420,073 bytes. The downloader checks size and SHA-256 of present files, fetches missing or invalid members via ranged requests, and writes to the notebook's `gate1_media` directory. The terminal command calls only the cohort loader and media downloader and rechecks all files before reporting completion.
+
+**Open hypotheses and blockers [HYPOTHESIS]** — AutoDL terminal reachability and completed media staging are still unverified.
+
+**Next gate/action** — Stage and verify media from the AutoDL terminal, then resume the Gate 1 notebook on the same container.
+
+## 84. Gate 1 media verified on AutoDL
+
+**Date** — 6 December 2026.
+
+**Trigger/objective** — Confirm media staging completion from the AutoDL terminal screenshot.
+
+**Files and scripts** — Updated project status and this log.
+
+**Verified commands and results [VERIFIED]** — The supplied terminal screenshot of `/root/autodl-tmp/gate1_media_download.log` shows `PASS: 60/60 clips verified in /root/autodl-tmp/gate1_media`. The terminal staging command emits that marker after all cohort files pass byte-size and SHA-256 checks.
+
+**Open hypotheses and blockers [HYPOTHESIS]** — GPU execution and benchmark outcomes remain pending.
+
+**Next gate/action** — Run the revised Gate 1 notebook on the same RTX 4080 SUPER container and audit the resulting evidence ZIP.
+
+## 85. Gate 1 empty-run provenance recovery
+
+**Date** — 6 December 2026.
+
+**Trigger/objective** — Recover the AutoDL Gate 1 run after the submitted screenshot showed a resume provenance mismatch.
+
+**Files and scripts** — Updated the AutoDL notebook, project status, and this log. The embedded runner and frozen cohort bytes remain unchanged. [Notebook](../notebooks/autodl/hermes-streamingbench-gate1-4080.ipynb)
+
+**Verified commands and results [VERIFIED]** — The screenshot shows the runner rejected the existing protocol before entering the clip loop. The notebook now archives the rejected protocol and failure log and retries once only when there are no clip files or summary artifacts. Local notebook validation and mocked tests passed for an empty stale run, a preserved checkpoint, a preserved summary, a compatible run, and an unrelated download error. The verified media directory is reused.
+
+**Open hypotheses and blockers [HYPOTHESIS]** — The screenshot does not identify the differing provenance field. The new recovery has not yet run on AutoDL.
+
+**Next gate/action** — Upload and run the updated notebook on the same AutoDL instance. If existing clip evidence prevents an automatic retry, keep that evidence and start in a separate output directory.
+
+## 86. Revised Gate 1 capacity results audited
+
+**Date** — 6 December 2026.
+
+**Trigger/objective** — Verify the user-supplied Gate 1 zip and recompute the same-session capacity, policy, and systems comparisons.
+
+**Files and scripts** — Added a dated audit, updated project status, and appended this log entry. Preserved the supplied ZIP and executed notebook. [Gate 1 audit](<reports/2026-12-06 streamingbench gate1 capacity audit.md>)
+
+**Verified commands and results [VERIFIED]** — Checked ZIP CRC and SHA-256, notebook source, embedded worker and cohort, and protocol. Ran the existing validator on temporary copies of all 180 artifacts and reproduced the focal CSV and summary. FIFO 4K matched all 60 archived focal choices and 300 of 302 full replay choices. FIFO 4K / FIFO 784 / HERMES 784 scored 21 / 17 / 18 of 30 Episodic and 19 / 21 / 21 of 30 Working Memory. FIFO 784 reduced median peak allocation by 38.27 MiB and had four Episodic losses with zero wins (exact p = .125). HERMES 784 recovered one Episodic answer versus FIFO 784 and was slower to first token on 55/60 focal questions.
+
+**Open hypotheses and blockers [HYPOTHESIS]** — The Episodic loss is a directional diagnostic signal. Its mechanism and population effect are unverified. The Working Memory and matched-budget policy results do not provide an equivalence result. The memory savings are small versus the logits-limited baseline.
+
+**Next gate/action** — Treat the four Episodic regressions as cases for evidence inspection. Any wider evaluation or new GPU work requires a separate decision.
+
+## 87. Gate 1 and Direction B repository organization
+
+**Date** — 6 December 2026.
+
+**Trigger/objective** — Organize the Direction B work and prepare the authorized commit and push.
+
+**Files and scripts** — Retained the runnable notebooks in `notebooks/autodl/`, moved four executed copies into `notebooks/executed/` and four evidence ZIPs into `evidence/archives/`, and linked the artifacts in their audit reports. Included the Gate 1 runner, frozen cohort, and applicable Gate 0 and Gate 1 reports. Updated project status to show the completed revised gate.
+
+**Verified commands and results [VERIFIED]** — The four uploaded ZIP SHA-256 values and ZIP CRCs passed. The executed notebook cell sources matched the runnable versions. Archive members contained only lightweight code, tables, and logs. Local credential-pattern checks on the ZIP member contents and notebooks found no matches. The Gate 1 CPU preflight and all four Gate 0 tests passed. Unrelated economy notes were excluded from staging.
+
+**Open hypotheses and blockers [HYPOTHESIS]** — The four Episodic regressions remain unattributed. Organization adds no new benchmark evidence.
+
+**Next gate/action** — Use the Gate 1 audit and archived predictions for evidence inspection of the four Episodic regressions.
