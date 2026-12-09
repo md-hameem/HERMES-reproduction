@@ -19,9 +19,13 @@ from inference.reindex_1d import (
 
 
 class LlavaOneVision_Hermes(LlavaOnevisionForConditionalGeneration, Abstract_Hermes):
-    def __init__(self, config, processor, init_prompt_ids, kv_size, streaming=True):
+    def __init__(self, config, processor, init_prompt_ids, kv_size, streaming=True,
+                 vision_capture_pre_norm=False, share_rope_tables=False):
         super().__init__(processor, init_prompt_ids, kv_size)
         self.streaming = streaming
+        self.vision_capture_pre_norm = vision_capture_pre_norm
+        self.share_rope_tables = share_rope_tables
+        self._vision_capture_pre_norm_validated = False
         
         num_layers = config.num_hidden_layers if hasattr(config, 'num_hidden_layers') else 32
         self.num_layers = num_layers
@@ -44,7 +48,14 @@ class LlavaOneVision_Hermes(LlavaOnevisionForConditionalGeneration, Abstract_Her
 
     def _patch_rotary_embeddings(self):
         """Patch rotary embedding to support dynamic resizing based on logical position IDs"""
+        sharing = getattr(self, "share_rope_tables", False)
+        if sharing:
+            self._share_qwen2_rope_tables()
+
         def patched_forward(rotary_self, x, seq_len=None):
+            if sharing and (x.device != rotary_self.cos_cached.device
+                            or x.dtype != rotary_self.cos_cached.dtype):
+                raise ValueError("Shared RoPE requires a common attention dtype and device")
             required_len = getattr(rotary_self, '_required_seq_len', 0)
             if seq_len is not None and required_len > seq_len:
                 seq_len = required_len
@@ -58,6 +69,40 @@ class LlavaOneVision_Hermes(LlavaOnevisionForConditionalGeneration, Abstract_Her
                         rotary_emb._original_forward = rotary_emb.forward
                         rotary_emb.forward = types.MethodType(patched_forward, rotary_emb)
                         rotary_emb._required_seq_len = 0
+
+    def _share_qwen2_rope_tables(self):
+        from transformers.models.qwen2.modeling_qwen2 import Qwen2RotaryEmbedding
+
+        layers = getattr(self.language_model.model, "layers", ())
+        attentions = [layer.self_attn for layer in layers]
+        rotaries = [getattr(attn, "rotary_emb", None) for attn in attentions]
+        if not rotaries or any(type(rotary) is not Qwen2RotaryEmbedding for rotary in rotaries):
+            raise ValueError("Shared RoPE requires the pinned Qwen2 rotary implementation")
+
+        shared = rotaries[0]
+        buffer_names = ("inv_freq", "cos_cached", "sin_cached")
+        geometry = (shared.dim, shared.base, shared.max_position_embeddings, shared.max_seq_len_cached)
+        for attention, rotary in zip(attentions, rotaries):
+            weight = attention.q_proj.weight
+            if (weight.is_meta or weight.device != shared.cos_cached.device
+                    or weight.dtype != shared.cos_cached.dtype
+                    or (rotary.dim, rotary.base, rotary.max_position_embeddings,
+                        rotary.max_seq_len_cached) != geometry):
+                raise ValueError("Shared RoPE requires identical geometry, dtype and device across layers")
+            for name in buffer_names:
+                reference = getattr(shared, name)
+                buffer = getattr(rotary, name)
+                if (buffer.device != weight.device or buffer.dtype != reference.dtype
+                        or buffer.shape != reference.shape
+                        or (buffer is not reference and not torch.equal(
+                            buffer.contiguous().view(torch.uint8),
+                            reference.contiguous().view(torch.uint8)))):
+                    raise ValueError(f"Shared RoPE requires identical {name} buffers across layers")
+
+        # Share the module rather than aliasing separately registered buffers.
+        # Growth and whole-model .to() replace buffers on this one object.
+        for attention in attentions:
+            attention.rotary_emb = shared
 
     def _set_rotary_required_len(self, required_len):
         """Set required sequence length for rotary embeddings"""
@@ -333,21 +378,81 @@ class LlavaOneVision_Hermes(LlavaOnevisionForConditionalGeneration, Abstract_Her
                 curr_lens[layer_idx], device=self.device, dtype=torch.long
             )
     
+    def _require_vision_capture_config(self):
+        vision_config = self.vision_tower.config
+        if (getattr(vision_config, "model_type", None) != "siglip_vision_model"
+                or self.config.vision_feature_layer != -1
+                or self.config.vision_feature_select_strategy != "full"
+                or getattr(vision_config, "_attn_implementation", None) not in ("sdpa", "eager")
+                or not hasattr(getattr(self.vision_tower, "vision_model", None), "encoder")):
+            raise ValueError("vision_capture_pre_norm requires full patches from the final SigLIP encoder layer")
+
+    def _capture_vision_pre_norm(self, pixels):
+        captured = []
+
+        def record_encoder_output(module, inputs, output):
+            captured.append(output.last_hidden_state)
+
+        handle = self.vision_tower.vision_model.encoder.register_forward_hook(record_encoder_output)
+        try:
+            output = self.vision_tower(pixels, output_hidden_states=False, return_dict=True)
+        finally:
+            handle.remove()
+        if len(captured) != 1 or output.hidden_states is not None:
+            raise RuntimeError("Expected exactly one encoder output and no retained vision-state tuple")
+        return captured[0]
+
+    @torch.inference_mode()
+    def validate_vision_capture_pre_norm(self, pixel_values_videos):
+        """Compare both paths on one preprocessed full chunk, outside measured replay."""
+        self._vision_capture_pre_norm_validated = False
+        self._require_vision_capture_config()
+        batch, frames, channels, height, width = pixel_values_videos.shape
+        if self.training or batch != 1 or frames != 16:
+            raise ValueError("Vision capture validation requires one full 16-frame chunk in eval mode")
+        pixels = pixel_values_videos.view(frames, channels, height, width)
+        reference = self.vision_tower(pixels, output_hidden_states=True).hidden_states[-1]
+        captured = self._capture_vision_pre_norm(pixels)
+
+        def check_exact(expected, actual, stage):
+            if (expected.shape != actual.shape or expected.dtype != actual.dtype
+                    or not torch.equal(expected.contiguous().view(torch.uint8),
+                                       actual.contiguous().view(torch.uint8))):
+                raise RuntimeError(f"Vision capture bit-exact parity check failed at {stage}")
+
+        check_exact(reference, captured, "pre-norm")
+        reference_projected = self.multi_modal_projector(reference)
+        captured_projected = self.multi_modal_projector(captured)
+        check_exact(reference_projected, captured_projected, "projector")
+        reference_pooled = self.apply_pooling(reference_projected)
+        captured_pooled = self.apply_pooling(captured_projected)
+        check_exact(reference_pooled, captured_pooled, "pooling")
+        self._vision_capture_pre_norm_validated = True
+        return captured_pooled.reshape(1, frames * captured_pooled.shape[1], -1)
+
     def get_video_features(self, pixel_values_videos):
-            batch_size, frames, channels, height, width = pixel_values_videos.shape
-            pixel_values_videos = pixel_values_videos.view(batch_size * frames, channels, height, width)
-            video_features = self.vision_tower(pixel_values_videos, output_hidden_states=True)
+        batch_size, frames, channels, height, width = pixel_values_videos.shape
+        capture_enabled = getattr(self, "vision_capture_pre_norm", False)
+        if capture_enabled:
+            self._require_vision_capture_config()
+            if self.training or batch_size != 1 or frames > 16:
+                raise ValueError("Vision capture requires single-stream eval batches of up to 16 frames")
+            if not self._vision_capture_pre_norm_validated and frames == 16:
+                return self.validate_vision_capture_pre_norm(pixel_values_videos)
+
+        pixels = pixel_values_videos.view(batch_size * frames, channels, height, width)
+        if capture_enabled and self._vision_capture_pre_norm_validated:
+            selected_video_feature = self._capture_vision_pre_norm(pixels)
+        else:
+            video_features = self.vision_tower(pixels, output_hidden_states=True)
             selected_video_feature = video_features.hidden_states[self.config.vision_feature_layer]
             if self.config.vision_feature_select_strategy == "default":
                 selected_video_feature = selected_video_feature[:, 1:]
-            elif self.config.vision_feature_select_strategy == "full":
-                selected_video_feature = selected_video_feature
-            video_features = self.multi_modal_projector(selected_video_feature)
-            video_features = self.apply_pooling(video_features)
-            frames_after_merge = video_features.shape[0]
-            video_features = video_features.reshape(batch_size, frames_after_merge * video_features.shape[1], -1)  # (B, Nv*196, D)
-            return video_features
-    
+        video_features = self.multi_modal_projector(selected_video_feature)
+        video_features = self.apply_pooling(video_features)
+        frames_after_merge = video_features.shape[0]
+        return video_features.reshape(batch_size, frames_after_merge * video_features.shape[1], -1)
+
     @torch.inference_mode()
     def encode_video_chunk(self, video_chunk):
         if video_chunk is None or (hasattr(video_chunk, "shape") and video_chunk.shape[0] == 0):
@@ -885,7 +990,8 @@ class LlavaOneVision_Hermes(LlavaOnevisionForConditionalGeneration, Abstract_Her
 
 
 def load_model(model_path='llava-onevision-qwen2-7b-ov-hf',
-               n_init=None, kv_size=None, streaming=True, device="cuda", sample_fps=0.5):
+               n_init=None, kv_size=None, streaming=True, device="cuda", sample_fps=0.5,
+               vision_capture_pre_norm=False, share_rope_tables=False):
     processor = AutoProcessor.from_pretrained(model_path, trust_remote_code=True)
     processor.tokenizer.padding_side = 'left'
     
@@ -909,6 +1015,11 @@ def load_model(model_path='llava-onevision-qwen2-7b-ov-hf',
         kv_size,
     )
     model.streaming = streaming
+    model.vision_capture_pre_norm = vision_capture_pre_norm
+    model.share_rope_tables = share_rope_tables
+    model._vision_capture_pre_norm_validated = False
+    if vision_capture_pre_norm:
+        model._require_vision_capture_config()
     
     num_layers = base_model.language_model.config.num_hidden_layers
     model.num_layers = num_layers

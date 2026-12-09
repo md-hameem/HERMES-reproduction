@@ -2658,3 +2658,297 @@ The annotation-blind screen tied relevance and uniform history at 3/7 robust pai
 **Open hypotheses and blockers [HYPOTHESIS]** — The four Episodic regressions remain unattributed. Organization adds no new benchmark evidence.
 
 **Next gate/action** — Use the Gate 1 audit and archived predictions for evidence inspection of the four Episodic regressions.
+
+## 88. Gate 1 Episodic forensics and Rule B
+
+**Date** — 8 December 2026.
+
+**Trigger/objective** — Check the four FIFO 4K-right / FIFO 784-wrong Episodic cases against sampled video evidence and apply the agreed retention branch rule.
+
+**Files and scripts** — Added a dated forensic and vision audit, synchronized project status, and appended this entry. Media, decoded frames, and the Decord wheel were used from local temporary storage. [CPU forensic and vision audit](<reports/2026-12-08 gate1 episodic regression forensics.md>)
+
+**Verified commands and results [VERIFIED]** — Retrieved four selected media files by ranged read and matched the cohort byte counts and SHA-256 values. Decord 0.6.0 replayed the archived source index schedule and returned all 624 pre-cutoff sampled frames across the four cases. Revalidated focal choices and physical FIFO 784 windows from the Gate 1 ZIP. No case met the complete-eviction criterion. The two prospective items raised annotation questions on visual inspection. HERMES traces store slot lengths but lack retained token source identities. Re-read the five logits16 profiles and pinned configuration and source. The tower contained peak allocated VRAM on every clip, with +909.11 MiB at each peak call. No model inference, training, or GPU work ran for this audit.
+
+**Open hypotheses and blockers [HYPOTHESIS]** — The code requests 27 FP16 hidden states with estimated aggregate storage of 691.98 MiB at 16 frames. The measured high-water mark lacks per-operator attribution. Actual HERMES cue retention and causes of its three misses are unresolved.
+
+**Next gate/action** — Apply Rule B and close the proposed KV-retention branch. Use the verified logits16 reference and the tower audit for the next decision. The audit does not support a population claim about eviction failure rates.
+
+## 89. SigLIP call-path audit and proposed parity control
+
+**Date** — 8 December 2026.
+
+**Trigger/objective** — Continue Rule B after closing the proposed KV-retention branch. Locate why SigLIP holds intermediate states, distinguish measured peaks from tensor estimates, and specify a falsifiable next control.
+
+**Files and scripts** — Updated project status and this log. Read the existing runner, vision call, pinned Transformers sources, model and video processor configurations, and the logits-control ZIP. Inference code and weights were untouched.
+
+**Verified commands and results [VERIFIED]** — Inspected `encode_video_chunk` and `get_video_features`, upstream processor, projector and SigLIP encoder/forward, and the saved stage rows. HERMES explicitly sets `output_hidden_states=True`; the generic config default is false, and the profiler forwards the keyword. Twenty-six encoder blocks plus the input yield 27 states. The consumer selects only `hidden_states[-1]` before the tower's post-layernorm; the public last hidden state has that normalization applied. Resize and cast give FP16 `[1,F,3,384,384]`, flattened to `[F,3,384,384]`. The 729 patches per frame pass through a 1152-to-896 linear, GELU, and a second 896-to-896 linear, then 27×27-to-14×14 bilinear pooling. The LLM receives `[1,F*196,896]`. For each of five logits16 profiles, peak allocation was in a 16-frame tower call with +909.1143 MiB above entry. The tower, `other`, and chunk prefill peaks were 2,837.91–2,846.98, 2,691.97–2,701.04, and 2,107.77–2,116.84 MiB, respectively. The projector and pooling execute outside the timed tower wrapper. [Pinned SigLIP source](https://raw.githubusercontent.com/huggingface/transformers/66bc4def9505fa7c7fe4aa7a248c34a026bb552b/src/transformers/models/siglip/modeling_siglip.py) · [Pinned OneVision source](https://raw.githubusercontent.com/huggingface/transformers/66bc4def9505fa7c7fe4aa7a248c34a026bb552b/src/transformers/models/llava_onevision/modeling_llava_onevision.py) · [Profile ZIP](../evidence/archives/fifo784-logits-control-5c50piec.zip)
+
+**Open hypotheses and blockers [HYPOTHESIS]** — At 16 frames the returned FP16 stack has 691.98 MiB of tensor storage, and one expanded MLP activation has 95.75 MiB. The frame batch has 11,664 patch positions, with attention operating per frame. The saved profiles contain neither operator peaks nor an attested attention kernel. Returned tensors may remain live during projection, so the `other` stage can shift with the intervention. Tensor-size estimates do not partition the measured peak.
+
+**Next gate/action** — Proposed only. On a tiny untrained CPU SigLIP with the pinned implementation, require exact equality between the current selected state and a temporary capture at the encoder output with hidden-state collection off. Also check projected and pooled equality, absence of the tuple, and hook cleanup. If that passes and GPU work is approved, run both arms once in isolated processes on staged Gate 0 sample 453. Hold the FIFO 784 budget, frames, 16-frame boundaries, one-logit setting, and answer path fixed. Require exact tensor equality in an untimed check, identical five choices and cache/RoPE traces, and at least 128 MiB less allocated peak inside the vision stage and 64 MiB less whole-stream allocated peak. Report reserved peaks and synchronized timing descriptively. A failed threshold or parity check stops the diagnostic. No CPU model test, method implementation, or GPU run was performed in this audit.
+
+## 90. SigLIP CPU parity passed and GPU control specified
+
+**Date** — 8 December 2026.
+
+**Trigger/objective** — Execute only the approved tiny random SigLIP CPU check, then record the stronger real-input parity and memory instrumentation requirements for the proposed GPU control.
+
+**Files and scripts** — Updated project status and this log. Created a temporary CPU parity harness outside the repository. The test loaded the pinned Transformers source `66bc4def9505fa7c7fe4aa7a248c34a026bb552b` and randomly initialized a tiny SigLIP and the upstream OneVision projector. No pretrained weights or inference source files were modified.
+
+**Verified commands and results [VERIFIED]** — Ran the temporary harness with CPython 3.12.16, PyTorch 2.10.0+cpu, and Transformers 4.45.0.dev0. All eight combinations of eager/SDPA attention, FP32/FP16, and 1/16 frames passed. The model had 20×20 pixels, 4×4 patches, two blocks, hidden width 32, and projector width 24. The hook captured the encoder's output before the tower post-layernorm. Its bytes exactly matched `hidden_states[-1]`; the upstream projector, bilinear pooled tensor, and flattened sequence were also bit-identical. With collection disabled the output had no `hidden_states` entry. The hook was removed on success and on a deliberate exception. The pinned source module hashes matched the audited copies. The archived sample 453 logits16 peak used chunk 24, sampled indices 335–350 inclusive. [Profile evidence ZIP](../evidence/archives/fifo784-logits-control-5c50piec.zip)
+
+**Open hypotheses and blockers [HYPOTHESIS]** — The tiny CPU result establishes parity for the tested code path. Real pretrained FP16 parity, measured GPU savings, and allocator attribution remain untested. The 691.98 MiB figure estimates the returned stack's storage at 16 frames. The final state remains in use, other operations may overlap, and the peak can move to another stage.
+
+**Next gate/action** — Pending separate GPU approval, compare both isolated FIFO 784 logits16 arms on sample 453 with all streaming and generation settings fixed. Before timing, capture and compare the complete real FP16 pre-norm tensor `[16,729,1152]` bit-for-bit for archived chunk 24 using the exact verified staged frames and preprocessing. Also require bit-exact projected and pooled outputs, identical five answer choices, and identical cache and RoPE traces. Log the loaded vision tower's `_attn_implementation` and instantiated attention class for each arm, requiring the same backend. Record in-tower and full-replay peak allocated and reserved MiB for each arm and exact candidate-minus-baseline deltas. Report observed allocated savings and their differences from 691.98 MiB for both scopes. Keep the acceptance thresholds of at least 128 MiB in-tower and 64 MiB whole-replay allocated savings. Report synchronized timings descriptively and keep the untimed tensor checks outside the measured intervals. No GPU run was launched.
+
+## 91. Approved sample 453 SigLIP diagnostic prepared
+
+**Date** — 8 December 2026.
+
+**Trigger/objective** — Run the approved one-clip diagnostic with a mandatory real FP16 tensor gate before profiling.
+
+**Files and scripts** — Added an isolated SigLIP worker and self-contained AutoDL notebook. Updated project status and this log. [Worker](../scripts/run_siglip_vision_diagnostic.py) · [AutoDL notebook](../notebooks/autodl/hermes-siglip-vision-diagnostic-453.ipynb)
+
+**Verified commands and results [VERIFIED]** — Validated the notebook and compiled the worker. Ran the actual capture wrapper against the pinned tiny CPU model in FP16, with eager and SDPA and no leftover hook. Mocked orchestration using saved sample 453 artifacts checked one shared staging pass, subprocess ordering, exact FP16 byte comparison at the frozen shape, prevention of both profiling subprocesses after a one-bit mismatch, paired latency/peak calculations, and the 128/64 MiB criteria. The simulated result is not a GPU result. The four existing Gate 0 CPU tests passed. Both configured AutoDL SSH endpoints timed out during banner exchange, and the available browser inventory had no AutoDL tab.
+
+**Open hypotheses and blockers [HYPOTHESIS]** — The actual sample 453 tensor, loaded GPU backend, choice and trace parity, allocated/reserved deltas, and threshold outcomes remain unmeasured. AutoDL access blocks a direct launch.
+
+**Next gate/action** — Run this notebook once against staged sample 453 on the prepared RTX 4080 SUPER and audit its evidence ZIP. Preserve only this approved scope. Do not extend to other clips or launch a broader run.
+
+## 92. Sample 453 SigLIP GPU diagnostic audited
+
+**Date** — 8 December 2026.
+
+**Trigger/objective** — Verify the uploaded one-clip SigLIP GPU result against the frozen tensor, parity and memory criteria.
+
+**Files and scripts** — Added a dated report, updated project status, and appended this log. Preserved the user-supplied ZIP and executed notebook. [GPU diagnostic audit](<reports/2026-12-08 siglip sample 453 gpu diagnostic.md>)
+
+**Verified commands and results [VERIFIED]** — Checked ZIP CRC and SHA-256, exact notebook/worker source, protocol, saved tensor gate hashes, and both loaded vision backends. Revalidated both profile artifacts and recomputed the summary. The real FP16 pre-norm byte comparison passed in the notebook; the upload retains hashes and status. Both arms used SDPA, agreed on all five choices, and had byte-identical cache and RoPE traces. Allocated and reserved peaks fell by 615.09375 MiB and 620 MiB in both scopes. The allocated saving was 76.88625 MiB below the estimate and passed the 128/64 MiB thresholds. Paired median TTFT and answer latency changed by +183.01 and +182.84 ms.
+
+**Open hypotheses and blockers [HYPOTHESIS]** — The memory result is from one clip on one configuration. Latency generalization remains unresolved. Offline artifacts do not contain the raw pre-norm tensors or a separate unpooled projector hash.
+
+**Next gate/action** — Stop after this approved one-clip audit. Any wider GPU run requires a separate decision.
+
+## 93. Sample 453 latency audit and corrected SigLIP storage estimate
+
+**Date** — 8 December 2026.
+
+**Trigger/objective** — Correct the releasable hidden-state storage estimate, quantify baseline TTFT variation, and audit the capture path before considering one sample 453 diagnostic.
+
+**Files and scripts** — Updated project status and this log. Read the two saved logits16 artifacts, diagnostic worker, timing harness, pinned configuration and SigLIP source. Preserved the original evidence and dated report. No inference code changed.
+
+**Verified commands and results [VERIFIED]** — The final encoder tensor is still retained. One FP16 state is 25.62890625 MiB. The corrected release estimate is 26 states or 666.3515625 MiB. The measured saving is 615.09375 MiB, leaving 51.2578125 MiB of unexplained allocator or peak-timing slack. The 691.98 MiB figure used by the old comparison was the entire 27-state stack. Both memory thresholds passed. Baseline median TTFT was 3,947.35 ms on December 5 (125.48–4,394.38 ms min/max) and 3,808.45 ms on December 8 (114.71–4,210.92 ms min/max). The two baseline medians differ by 138.90 ms. Same-question baseline rerun differences ranged from −584.63 to +401.95 ms, which contains +183.01 ms. There are only two compatible baseline replays, each with five timed questions. [December 5 baseline](../evidence/archives/fifo784-logits-control-5c50piec.zip) · [December 8 diagnostic](../evidence/archives/siglip-vision-diagnostic-453-zrxtll27.zip)
+
+**Verified code findings [VERIFIED]** — The timed capture installs and removes a Python hook per tower call and retains a tensor reference. The hook adds no clone, device-to-host copy or CUDA synchronization. CPU copies and hashing are confined to the untimed tensor worker. Both arms execute post-layernorm. The pinned SigLIP head is disabled in both arms, and the separate OneVision projector and bilinear pooling run in both. The hidden-state flag changes tuple construction and retention without a code-level switch in the encoder block path or SDPA backend. Synchronization remains in the shared timing harness. [Capture worker](../scripts/run_siglip_vision_diagnostic.py#L52) · [Pinned SigLIP](https://raw.githubusercontent.com/huggingface/transformers/66bc4def9505fa7c7fe4aa7a248c34a026bb552b/src/transformers/models/siglip/modeling_siglip.py)
+
+**Open hypotheses and blockers [HYPOTHESIS]** — The +183.01 ms TTFT and +182.84 ms answer changes remain unexplained. The baseline rerun spread is descriptive and uses two runs. Hook overhead, allocation or scheduling changes, and run-order variation are possible.
+
+**Next gate/action** — Proposed only. Use six matched pairs on sample 453, with identical staged frames, isolated warmed processes and alternating AB/BA order. Preserve the bit-exact tensor, answer, cache and RoPE checks. Measure synchronized TTFT and answer latency in the lean replay. Separately profile tower, projector, pooling and LLM prefill with synchronized boundaries, keeping preprocessing and QA distinct. Report each pair's median of five matched deltas and variability by order. Attribute a reproducible slowdown only if its direction persists in both orders and the stage data support the attribution. Await approval before any GPU run. No new clips.
+
+## 94. Sample 453 CUDA-event latency preregistration
+
+**Date** — 8 December 2026. Recorded before launch.
+
+**Trigger/objective** — Run the approved six-pair SigLIP latency diagnostic on sample 453, with CUDA-event vision tower time primary and wall-clock TTFT secondary.
+
+**Files and scripts** — Preregistered the analysis and updated project status. Read the existing sample 453 logits16 latency and stage CSVs.
+
+**Verified commands and results [VERIFIED]** — Both saved baselines show two workload regimes. q0 ingested two frames in one vision call and took 114.71–125.48 ms TTFT. q1, q2, q3 and q4 ingested 98, 101, 102 and 99 frames across seven vision calls each, and ranged from 3,678.93 to 4,394.38 ms TTFT. All five questions include visual ingestion. This is an observed split by work, not a claim about a population distribution.
+
+**Open hypotheses and blockers [HYPOTHESIS]** — Capture may change tower GPU time or other stages despite exact answers. The existing wall-clock difference does not isolate either. Three pairs per order only support a small diagnostic.
+
+**Next gate/action** — Stage sample 453 once and rerun its real bit-exact tensor gate before measurement. Run exactly six isolated warmed pairs in AB/BA/AB/BA/AB/BA order, with logits16 as A. In the profiling pass, use CUDA events around the tower, projector plus pooling, and LLM prefill. Sum each stage over chunks within each question and calculate capture minus baseline on matched questions. Report q0 separately and q1–q4 individually plus a high-ingestion summary. For the high-ingestion summary, use the median of four matched question deltas within each pair. In each order, report the median across the three independent pair values and a two-sided 95% percentile bootstrap CI by resampling pairs within order. Enumerate the 27 resamples with replacement per order. Apply the same pairing to secondary synchronized wall-clock TTFT and answer latency. Count a primary slowdown as real only if the order-specific intervals both exclude zero on the positive side. If they do not, record “not detectable at this noise level.” Confirm answer and KV/RoPE parity and repeat peak allocated/reserved measurements inside the tower and across the full replay. Report paired savings against 615.09 MiB and the existing 128/64 MiB allocated thresholds. No other clips.
+
+## 95. Sample 453 CUDA-event latency notebook prepared
+
+**Date** — 8 December 2026.
+
+**Trigger/objective** — Prepare the approved, preregistered sample 453 CUDA-event experiment and attempt to reach the prepared AutoDL environment.
+
+**Files and scripts** — Added the latency worker and AutoDL notebook. Updated project status and this log. The previous GPU control, pinned inference source, and Gate 0 harness were preserved. [Latency notebook](../notebooks/autodl/hermes-siglip-latency-453.ipynb) · [Latency worker](../scripts/run_siglip_latency_453.py)
+
+**Verified commands and results [VERIFIED]** — Notebook schema and code compiled, and the two embedded worker sources match the repository files. A mocked event recorder verified that tower, projector plus pooling, and prefill events are emitted only in the profiling pass. A twelve-worker dry-run using archived sample 453 artifacts checked the alternating order, same-question and workload-group calculations, separate order bootstrap intervals, detection rule, missing event rejection, and peak deltas. All four existing Gate 0 tests passed. Both configured AutoDL SSH endpoints timed out during banner exchange. No GPU work started.
+
+**Open hypotheses and blockers [HYPOTHESIS]** — Real event timing, latency-detection status and reproduction of the measured memory saving remain pending. The local fixture results test the harness only.
+
+**Next gate/action** — Run the notebook on the prepared RTX 4080 SUPER and audit the ZIP against the preregistration. Stop after six pairs on sample 453.
+
+## 96. Sample 453 notebook worker import recovery
+
+**Date** — 8 December 2026.
+
+**Trigger/objective** — Fix the reported `ModuleNotFoundError` importing the just-written latency worker on AutoDL.
+
+**Files and scripts** — Updated the notebook bootstrap, project status, and this log. Preserved both embedded worker payloads and the preregistered analysis. [Latency notebook](../notebooks/autodl/hermes-siglip-latency-453.ipynb)
+
+**Verified commands and results [VERIFIED]** — The traceback places the failure in notebook setup before the tensor and profiling workers. The former cell wrote the second worker after importing the first from the same directory. A local import-cache test reproduced a missing just-created module when the directory timestamp was unchanged. The corrected cell writes both files up front and loads each from its exact path. Notebook compilation and two consecutive bootstrap runs with stale modules passed. Exact embedded worker bytes matched the repository scripts.
+
+**Open hypotheses and blockers [HYPOTHESIS]** — The supplied traceback is consistent with a stale import directory cache. The fixed notebook has yet to complete an AutoDL run.
+
+**Next gate/action** — Replace the AutoDL notebook and run the corrected copy. The failed attempt stopped before the diagnostic workers. Keep the scope at sample 453.
+
+## 97. Sample 453 six-pair CUDA-event latency results
+
+**Date** — 8 December 2026.
+
+**Trigger/objective** — Verify the submitted six-pair evidence and apply the preregistered latency and memory decision rules.
+
+**Files and scripts** — Added a dated latency report and synchronized project status and this log. Preserved the submitted notebook and ZIP. [Six-pair GPU audit](<reports/2026-12-08 siglip sample 453 latency replication.md>)
+
+**Verified commands and results [VERIFIED]** — Checked notebook and worker source equality, ZIP CRC and hash, alternating order, tensor-gate hashes, exact answer/cache/RoPE parity, and all 12 arm artifacts. Verified 1,044 CUDA-event rows and independently recomputed the order-specific bootstrap limits. Primary tower slowdown was not detectable at this noise level for any question or the high-ingestion group. For q1–q4 the tower medians were +0.470 ms [−0.239, +2.928] baseline-first and +0.073 ms [−0.384, +0.099] capture-first. Secondary TTFT was +97.86 ms [−114.86, +117.87] and +105.13 ms [+37.13, +113.51]. Exact memory savings of 615.09375 MiB allocated and 620 MiB reserved reproduced in all six pairs in both scopes. All thresholds passed.
+
+**Open hypotheses and blockers [HYPOTHESIS]** — The observed TTFT differences are unexplained. The timing results do not establish equivalence. Memory generalization beyond this clip and GPU configuration is untested.
+
+**Next gate/action** — Stop after the approved sample 453 diagnostic. No additional clips or GPU work are part of this run.
+
+## 98. Sample 453 host-path audit and proposed checks
+
+**Date** — 8 December 2026.
+
+**Trigger/objective** — Record the accepted latency wording and absolute CUDA-event medians, identify host work outside the measured regions, and propose one host diagnostic plus a separate six-clip memory/parity check.
+
+**Files and scripts** — Updated project status and this log. Read the archived CUDA event CSVs and the capture, timing, and cache paths. No inference code changed.
+
+**Verified commands and results [VERIFIED]** — No detectable GPU tower slowdown; wall-clock TTFT effect (+98/+105 ms for q1–q4, same sign in both orders) unresolved. Absolute tower medians (logits16 / capture) were 876.75 / 876.35 ms baseline-first and 877.01 / 876.92 ms capture-first for q1–q4. For q0 they were 21.66 / 21.73 ms baseline-first and 21.51 / 21.54 ms capture-first. Within each arm and pair, the high-ingestion value is the median of four question totals, each summed over its chunks. The table values are medians across the three runs per order. Paired effects are calculated from matched measurements and need not equal differences of these absolute medians. [Evidence ZIP](../evidence/archives/siglip-latency-453-ahz5re_0.zip)
+
+**Verified code findings [VERIFIED]** — There is no new capture-specific per-question operation. Per tower call, capture allocates a Python list and callback, registers and removes the hook, copies keyword arguments, validates the returned object and assigns a one-element compatibility tuple. These operations fall between the tower event record calls, but the CUDA events do not separately account for elapsed host time. The hook retains a tensor reference, with no added tensor copy, clone, explicit synchronization or GPU tensor allocation in the wrapper. The old output object remains live until the surrounding projector call returns, so reference release may affect a later host interval. No explicit Python GC is invoked on this path. Both arms call empty_cache and ipc_collect through clear_cache before warm-up and replay, outside per-question TTFT. The diagnostic hashes and copies tensors only in the separate untimed phase. Shared work outside the three event intervals includes staged frame copy, preprocessing and H2D, position and cache maintenance, FIFO pruning or RoPE compaction, and question setup and first-token handling. Some diagnostic host reads of cache positions are specific to the profiling replay. [Capture worker](../scripts/run_siglip_vision_diagnostic.py#L52) · [CUDA event worker](../scripts/run_siglip_latency_453.py#L45) · [Cache reset](../inference/abstract_hermes.py#L14)
+
+**Open hypotheses and blockers [HYPOTHESIS]** — Implicit destruction and allocator activity, CPU preprocessing or scheduling, and hook overhead remain unmeasured contributors. The event result does not identify a host-side cause or establish wall-clock latency neutrality.
+
+**Next gate/action** — Proposed only. For the host diagnostic, stage only sample 453 and use 12 isolated warmed pairs alternating baseline-first and capture-first. Preserve the tensor and streaming parity gates. Keep the full causal QA history, analyse matched q1–q4 deltas, and measure an uninstrumented wall-clock replay in addition to an attributed replay. For attribution use synchronized perf_counter with disjoint intervals for preprocessing and H2D, hook setup/teardown, tower core, projector, pooling, cache and position updates and pruning, and visual LLM prefill. Keep QA/first-token work and residual as explicit buckets so the intervals reconcile to the attributed TTFT. Measure hook setup/teardown before tower entry and after tower completion to avoid double-counting. Use the same boundaries in both arms. Bootstrap repeat pairs separately by order and call a positive effect detectable only if both order-specific 95% intervals exclude zero on the positive side. For a separately approved memory/parity check, use the six Gate 0 clips (290, 278, 480, 200, 453, 449) with FIFO 784 logits16 and encoder capture. Run a real FP16 pre-norm and pooled bit-exact gate on the first full 16-frame chunk of each clip before measurement. Require exact answer choices and physical cache/RoPE traces within each staged pair, report vision and full-replay allocated/reserved peaks, and apply the existing 128/64 MiB allocated savings thresholds per clip. Treat latency as secondary. Await approval before either run.
+
+## 99. Ordered SigLIP memory and host checks approved
+
+**Date** — 8 December 2026. Recorded before execution.
+
+**Trigger/objective** — Run the six Gate 0 vision-memory pairs first, then the sample 453-only host-latency diagnostic.
+
+**Files and scripts** — Recorded the approved execution order and acceptance rules in this log.
+
+**Verified commands and results [VERIFIED]** — The prior sample 453 diagnostic left lean TTFT unresolved despite a repeatable 615.09 MiB allocated saving. Neither newly approved run had started at preregistration.
+
+**Open hypotheses and blockers [HYPOTHESIS]** — Broader clip memory and tensor parity remain unmeasured. The host stages may fail to account for the attributed TTFT or may not explain any lean effect.
+
+**Next gate/action** — Compare logits16 and encoder capture on only the six frozen Gate 0 clips. Gate each clip on the first real full 16-frame pre-norm tensor and pooled parity before profiling it. Stop on any failed bit-exact gate or invalid answer/cache/RoPE pair. Report all six clip statuses, including unrun clips after a stop. A valid clip below a memory threshold is retained and explicitly flagged. Report per-clip savings relative to the 128 MiB tower / 64 MiB replay thresholds and the 26-state estimate, 666.3515625 MiB at 16 frames. Report the exact gap for each clip and flag savings below 90% of that estimate as a descriptive flag, independent of the pass threshold. If tensor and answer/cache/RoPE checks complete, proceed to exactly 12 sample 453 alternating pairs. The headline is warmed lean wall-clock TTFT. Match questions and summarize q1–q4 within pair, with a separate six-pair bootstrap interval per order. Call a positive slowdown detectable only if both order-specific 95% intervals exclude zero on the positive side. Otherwise record “not detectable at this noise level” and stop after 12 pairs. Independently split attributed wall-clock TTFT into synchronized preprocessing, hook setup/teardown, tower, projector, pooling, visual prefill, cache maintenance and QA/first token. Report the signed residual versus measured attributed TTFT. Require an absolute residual below 2% for every q1–q4 replay before making any stage attribution, and require attribution evidence to agree with the lean effect. No extra repeats or other clips.
+
+## 100. Ordered SigLIP notebooks prepared and CPU-verified
+
+**Date** — 8 December 2026.
+
+**Trigger/objective** — Implement both approved checks in order, verify their stop rules, and attempt to reach the existing AutoDL instance.
+
+**Files and scripts** — Added the six-clip adapter, host-attribution worker, and two self-contained AutoDL notebooks. Updated project status and this log. [Six-clip notebook](../notebooks/autodl/hermes-siglip-gate0-memory.ipynb) · [Host notebook](../notebooks/autodl/hermes-siglip-host-453.ipynb)
+
+**Verified commands and results [VERIFIED]** — Notebook schema and payload checks passed. CPU mocks verified first-full-chunk selection for six clips, continuation on a memory-threshold miss, stopping before profiling a tensor-mismatch clip, and explicit unrun rows. Recomputed sample 453's known memory difference against the corrected estimate using the actual baseline peak frame count. Tested the host notebook's completion prerequisite, exactly 12 alternating pairs with separate lean and attributed workers, exclusion of nested hook duration from tower core, per-order bootstrap rules, and attribution rejection when a q1–q4 residual exceeded 2%. All four original Gate 0 CPU checks passed. Both saved AutoDL SSH endpoints timed out before login. No GPU measurements were started or produced by this work.
+
+**Open hypotheses and blockers [HYPOTHESIS]** — The six-clip parity and memory results, wall-clock latency effect, and whether the synchronized replay accounts for at least 98% of attributed TTFT are unmeasured. Local CPU mocks do not establish GPU behavior.
+
+**Next gate/action** — Run the six-clip notebook first and audit its evidence. After the six-clip tensor and answer/cache/RoPE checks complete, run the host notebook on sample 453 only. Update this log and project status after each run. Stop after 12 host pairs.
+
+## 101. Six Gate 0 SigLIP memory and parity pairs audited
+
+**Date** — 9 December 2026. Run completed 8 December China time.
+
+**Trigger/objective** — Audit the first of the ordered GPU runs and verify memory results clip by clip.
+
+**Files and scripts** — Added the ordered-runs audit and updated project status and this log. Preserved the uploaded bundle and executed notebook. [Ordered GPU audit](<reports/2026-12-09 siglip six-clip and host-latency audit.md>)
+
+**Verified commands and results [VERIFIED]** — ZIP CRC and SHA-256, notebook/worker equality, protocol and first-full-chunk tensor gates checked. Revalidated 12 profile artifacts and reproduced the summary. Six bit-exact gates passed. All 30 choices and all cache/RoPE traces matched within pairs. Every clip reproduced 615.09375 MiB allocated and 620 MiB reserved savings in both scopes, clearing both thresholds. Every baseline tower peak was at 16 frames. The gap from the 26-state estimate was 51.2578125 MiB and no clip met the below-90% flag.
+
+**Open hypotheses and blockers [HYPOTHESIS]** — The corrected estimate leaves unexplained allocator or peak-timing slack. Generalization beyond the tested clips and hardware is unmeasured.
+
+**Next gate/action** — Verify the subsequent sample 453 host diagnostic against this exact bundle and the frozen stop and residual rules.
+
+## 102. Sample 453 host latency diagnostic audited
+
+**Date** — 9 December 2026.
+
+**Trigger/objective** — Verify the second ordered GPU run and apply the 12-pair latency and residual rules.
+
+**Files and scripts** — Added the host findings to the ordered-runs audit and updated project status and this log. Preserved the uploaded bundle and executed notebook. [Ordered GPU audit](<reports/2026-12-09 siglip six-clip and host-latency audit.md>)
+
+**Verified commands and results [VERIFIED]** — ZIP CRC, hashes, notebook and worker source, Gate 0 dependency and chronological order, tensor gate and both-arm parity checked. All 48 worker exits were zero and recomputation matched the saved summary. Lean q1–q4 TTFT deltas were +44.97 ms [−425.48, +229.29] baseline-first and +52.29 ms [−154.26, +120.78] capture-first. The effect is not detectable at this noise level. All 96 attributed records met the residual target, with maximum 1.108% (44.03 ms). No stage attribution was allowed by the preregistered rule.
+
+**Open hypotheses and blockers [HYPOTHESIS]** — Wall-clock latency equivalence and the reason for the positive point estimates remain unresolved. No additional repeats are part of this diagnostic.
+
+**Next gate/action** — Stop after the approved 12 pairs. Preserve both verified GPU bundles.
+
+## 103. SigLIP capture investigation closed
+
+**Date** — 9 December 2026.
+
+**Trigger/objective** — Record the accepted final wording, propose default-off integration and identify the next memory candidate without further GPU work.
+
+**Files and scripts** — Updated project status and research log. Read the audited six-clip stage CSVs, SigLIP encoder and projector implementation, and model-load and cache code. No model or runner code changed.
+
+**Verified commands and results [VERIFIED]** — Encoder capture saved 615.09 MiB allocated and 620 MiB reserved in both scopes, identically across six clips on RTX 4080 SUPER at FIFO 784, F=16 at peak, SDPA and FP16. The common hidden-state tensor geometry explains the same storage difference across the tested clips. All six real pre-norm tensor gates passed bit-exact, all 30 answer choices matched, and KV/RoPE traces were byte-identical within pairs. No detectable latency effect at this noise level. Lean TTFT CIs include zero in both orders; equivalence is unestablished. No further latency repeats. [Ordered GPU audit](<reports/2026-12-09 siglip six-clip and host-latency audit.md>)
+
+**Remaining memory [VERIFIED]** — With capture, vision entry allocation was 1,928.80–1,937.87 MiB, rising by 294.0205 MiB to 2,222.82–2,231.89 MiB. The model is already GPU-resident in FP16 at entry. The code also keeps stream KV and position state and a full-chunk FP16 input of 13.50 MiB. A saturated 797-slot KV payload is about 9.34 MiB from the model geometry, excluding metadata, temporaries, and allocator overhead. One pre-norm state is 25.63 MiB and the tower still computes post-layernorm. A full FP16 MLP expanded tensor is about 95.75 MiB from shape. These tensor amounts are storage calculations and cannot be summed as a measured allocator breakdown. Projector and pooling execute after the tower, in the broader other interval. Its peak is 2,025.62–2,034.69 MiB. LLM visual prefill peaks at 2,107.77–2,116.84 MiB, about 115.05 MiB below the tower peak on every clip.
+
+**Open hypotheses and blockers [HYPOTHESIS]** — SDPA scratch, MLP temporaries, and tensor overlap can contribute to the 294.02 MiB transient. The event and allocator logs do not identify the SDPA kernel workspace or partition the 294.02 MiB by operator. The next candidate is to isolate the vision block scratch and its scaling with concurrent frames at fixed patches and fixed projected tokens. Token reduction after the tower would target LLM prefill, which is the next-largest measured stage. A change before or inside the tower that removes patches would alter visual evidence and require a separate accuracy question.
+
+**Next gate/action** — Proposed integration only. Add a model-instance option such as `vision_capture_pre_norm=False` at the OneVision loader and use it at the shared vision feature-selection point. When enabled, guard the supported SigLIP final-layer full-patch path, capture the encoder output before post-layernorm with collection disabled, and remove the hook in finally. Leave visual-only one-row logits and downstream projection, pooling, and answer behavior unchanged. Retain an untimed real full-chunk bit-exact pre-norm and pooled parity check before enabling the measured path. Fail the optimized validation on mismatched bytes or an unsupported model path. Log the flag, backend and parity result. No implementation or GPU runs are authorized by this closeout.
+
+## 104. Default-off SigLIP capture integration and tower-entry accounting
+
+**Date** — 9 December 2026.
+
+**Trigger/objective** — Implement the approved default-off flag and CPU parity guard, then itemize the archived tower-entry allocation before choosing another lever.
+
+**Files and scripts** — Updated the normal OneVision loader and video feature path, added CPU-only tests, and updated project status and this log. Historical notebooks, workers, and measured evidence were preserved. [OneVision implementation](../inference/llavaov_hermes.py) · [CPU tests](../scripts/test_vision_capture_pre_norm.py)
+
+**Verified commands and results [VERIFIED]** — The loader option `vision_capture_pre_norm=False` preserves the legacy path. When enabled, unsupported SigLIP feature selection or attention configuration fails validation. The untimed preflight method checks bit-exact pre-norm, projector and pooled tensors on a complete 16-frame batch. If the caller does not invoke it explicitly, smaller batches use the legacy path until the first full batch triggers the check. The hook is removed in finally. The local PyTorch 2.10.0+cpu / pinned Transformers run passed all four tests, including eager and SDPA FP16 parity, unchanged flag-off forwarding, mismatch/unsupported rejection, and cleanup on failure. The four original Gate 0 CPU tests and Git whitespace check also passed. No GPU execution or checkpoint payload download took place.
+
+**Tower-entry accounting [VERIFIED]** — Read the pinned Safetensors header via ranged requests and instantiated the pinned FP16 model structure on the meta device. All unique named parameter shapes, dtypes and byte counts matched the checkpoint inventory. LLM parameters account for 988,180,224 bytes (942.40 MiB), vision parameters 795,495,488 bytes (758.64 MiB), projector parameters 3,673,600 bytes (3.50 MiB), and the newline parameter 1,792 bytes (0.0017 MiB). Total is 1,787,351,104 bytes (1,704.55 MiB). The initial buffer inventory is 201,335,496 bytes (192.0085 MiB) including 24 sets of FP16 32,768 × 64 RoPE cosine/sine tables, FP32 inverse frequencies, and SigLIP position IDs. The verified preceding cache traces show 797 slots in all 24 layers at each measured peak call. At two KV heads of width 64, physical FP16 KV payload is 9.3398 MiB, logical int64 per-layer positions are 0.1459 MiB, and full-chunk FP16 pixels are 13.50 MiB. The calculated subtotal is 1,919.55 MiB versus 1,928.80–1,937.87 MiB measured at tower entry. The resulting gap relative to the initial buffer snapshot is 9.26–18.33 MiB. The archived profiler did not enumerate live allocations at entry. [Six-clip evidence](../evidence/archives/siglip-gate0-memory-r05m6y_v.zip) · [Pinned model](https://huggingface.co/llava-hf/llava-onevision-qwen2-0.5b-ov-hf/tree/74dd0bf867a4cda7950c17663794267c60cf4b40)
+
+**Open hypotheses and blockers [HYPOTHESIS]** — Runtime RoPE buffer growth, additional live tensors, and allocator rounding are possible contributors to the unassigned gap. Exact live buffer bytes at the peak were not recorded. Holding other stage peaks fixed, eliminating the tower transient is bounded by the verified 2,107.77–2,116.84 MiB LLM prefill peaks, a further 115.046875 MiB reduction per clip. Weights represent about 88% of entry allocation and about 81% of the prefill floor, so the remaining footprint is weight-dominated.
+
+**Next gate/action** — Stop after the approved CPU integration and accounting. Future measurement use should call the parity guard outside timed replay and preserve the existing visual-only logits16 settings. No further GPU runs.
+
+## 105. FIFO 784 rotary buffer inventory and position limits
+
+**Date** — 9 December 2026.
+
+**Trigger/objective** — Audit the approximately 192 MiB of runtime buffers and the maximum position required by FIFO 784. Define one CPU parity gate for a possible memory change.
+
+**Files and scripts** — Updated the master research log and project status. The CPU trace reconstruction ran inline using the pinned tokenizer. No model code changed or GPU work ran.
+
+**Verified commands and results [VERIFIED]** — Checked the pinned Transformers source against the entry 104 FP16 meta-model inventory. Each of the 24 `language_model.model.layers.*.self_attn.rotary_emb` modules owns `cos_cached` and `sin_cached` ([32768, 64], FP16, 4,194,304 bytes each per layer) and `inv_freq` ([32], FP32, 128 bytes per layer). `vision_tower.vision_model.embeddings.position_ids` is [1, 729] int64 (5,832 bytes). These are nonpersistent buffers. Total initial storage is 201,335,496 bytes (192.0085 MiB), including exactly 192 MiB for the tables. Pinned Qwen2 eagerly constructs one pair per attention layer for JIT tracing at the configured model context and grows each pair to the required sequence length when needed. HERMES raises that request to cover logical positions. Compaction remaps positions and does not shrink these buffers. [Pinned Qwen2 source](https://github.com/huggingface/transformers/blob/66bc4def9505fa7c7fe4aa7a248c34a026bb552b/src/transformers/models/qwen2/modeling_qwen2.py#L139-L171) · [Position handling](../inference/llavaov_hermes.py) · [Key re-rotation](../inference/reindex_1d.py)
+
+**Position audit [VERIFIED]** — Replayed archived FIFO 784 chunk boundaries and tokenized the actual closed-choice prompts for 6 Gate 0 clips (30 QA calls) and 60 Gate 1 clips (302 QA calls) on CPU. The reconstructed position and compaction flag matched every logged Gate 0 chunk. FIFO retains 13 prompt and up to 784 visual slots. End-of-chunk positions advance in multiples of 196 tokens per frame from a value congruent to 12 modulo 196, including after a reset to 0–796. Compaction happens after the chunk if its highest position exceeds 31,744. The highest surviving visual position before another chunk is 31,568. A full 16-frame chunk can reach 34,704, requiring 34,705 table rows. Gate 1 chunks reach it, including sample 423. Gate 0 reached 34,312. The latest evaluated QA cutoff across the two cohorts is 958 s (sample 449, video 132), with compactions at sampled-frame stops 170 and 341 and highest pre-compaction position 34,312. The longest Gate 1 evaluated prefix is 920 s (sample 137, video 58). These are evaluated prefix lengths. The closed-choice question-stage upper bounds from the actual prompts and the 16-token decode cap are 29,688 for Gate 0 and 31,647 for Gate 1. QA rolls back transient text positions. The 34,705-row bound is for the audited stream and closed-choice inputs. Arbitrary open-ended prompts require the existing growth path. [Gate 0 traces](../evidence/archives/siglip-gate0-memory-r05m6y_v.zip) · [Gate 1 traces](../evidence/archives/streamingbench-gate1-4080-20261206T131226569754Z.zip)
+
+**Open hypotheses and blockers [HYPOTHESIS]** — Sharing the read-only cosine/sine pair across compatible layers should remove 184 MiB of initial table storage, or 194.88 MiB when every independent table would have 34,705 rows. The profiler did not record live per-buffer capacities or the resulting allocator peak. CPU exactness and GPU behavior of a shared pair remain untested.
+
+**Next gate/action** — Await approval for one model-local shared cosine/sine pair for the audited single-device FIFO SDPA/FP16 path. Keep the pinned generation formula, initial size, dtype, growth schedule, per-layer logical positions, and access via the first layer for re-rotation. Require matching inverse frequencies, rotary geometry, device, dtype and growth requests. On CPU compare a tiny pinned multi-layer Qwen2 under independent and shared storage. Replay the archived request schedule and compare every used cosine/sine row bit-for-bit through initialization, growth above 32,768, compaction and reuse, including rows affected by growth. Require exact logits, K/V tensors and greedy token IDs across prefill, compaction and decode. No implementation approved yet.
+
+## 106. Shared Qwen2 rotary tables and sample 453 pre-registration
+
+**Date** — 9 December 2026.
+
+**Trigger/objective** — Implement and CPU-test default-off sharing of Qwen2 RoPE tables. Pre-register the prediction for a possible four-arm sample 453 check.
+
+**Files and scripts** — Updated the OneVision loader, added CPU parity and storage checks, and updated the research log and project status. [OneVision loader](../inference/llavaov_hermes.py) · [CPU checks](../scripts/test_shared_rope_tables.py)
+
+**Pre-registered prediction [HYPOTHESIS]** — On sample 453 with FIFO 784, the visual-only logits16 baseline, a 16-frame peak chunk, SDPA and FP16, sharing alone is expected to reduce both tower and full-replay peak allocated VRAM by about 184 MiB. Capture plus sharing is expected to reduce both by about 799 MiB (615.09 + 184 MiB) versus logits16 with both flags off. The sharing estimate counts 23 initial FP16 pairs removed. Check the live table capacity at each peak because preceding growth can change the storage delta. Record allocated and reserved peaks in each arm. The reserved-memory delta has no pre-registered numerical target. These predictions precede any GPU run.
+
+**Verified commands and results [VERIFIED]** — Ran `python -B scripts/test_shared_rope_tables.py -v` in PyTorch 2.10.0+cpu and pinned Transformers `66bc4def9505fa7c7fe4aa7a248c34a026bb552b`. The default-off, incompatibility and archived-replay tests passed. Reran the real-load test with `HERMES_ROPE_TEST_MODEL` pointing to checkpoint `74dd0bf867a4cda7950c17663794267c60cf4b40` after installing the archived Accelerate 0.34.2 dependency locally. The actual OneVision loader produced one cosine storage and one sine storage for all 24 layers. Both stayed single through CPU FP16 → FP32 → FP16 conversion and a CPU → meta device move. The loader rejects mismatched dimensions, bases, dtype, device and inverse frequencies. No CUDA device was used.
+
+The CPU test replayed all 25 sample 423 FIFO 784 chunks with the archived frame boundaries, five pinned-tokenizer prompt lengths and up to 16 greedy token forwards per question on a tiny three-layer Qwen2 SDPA FP16 model. On that model, equality was bit-exact for all returned cosine/sine rows, logits and KV tensors. Greedy token IDs matched at every step, including compaction and reuse. Independent layers each grew at 32,941 and 34,705 rows. The shared arm grew once per crossing and every layer immediately saw the updated storage and capacity. The existing four SigLIP CPU tests and four Gate 0 CPU tests also passed. [Gate 1 trace](../evidence/archives/streamingbench-gate1-4080-20261206T131226569754Z.zip)
+
+**Open hypotheses and blockers [HYPOTHESIS]** — The pre-registered memory deltas remain estimates. GPU device movement, allocator peaks and sample 453 output parity for the integrated four-arm configuration are unmeasured.
+
+**Next gate/action** — Await explicit approval for the single-clip four-arm check (logits16 baseline, capture, sharing, both) on sample 453. Use the same staged frames and separate isolated runs. Require a bit-exact tensor gate and matching answers, cache and RoPE traces. Report allocated and reserved peaks for the tower and full replay. No GPU work was started.
+
+## 107. Repository release of the Direction B memory optimizations
+
+**Date** — 9 December 2026.
+
+**Trigger/objective** — Prepare and publish the verified SigLIP capture and RoPE sharing work on the active branch.
+
+**Files and scripts** — Collected the opt-in inference changes, CPU tests, four research reports, and four maintained AutoDL workers and notebooks. Filed the four original evidence bundles in `evidence/archives/` and the four executed notebooks in `notebooks/executed/`. Updated the report links, master research log and project status. Unrelated local reports and research notes were outside the release.
+
+**Verified commands and results [VERIFIED]** — The four ZIP hashes match the reported SHA-256 values and each archive passed CRC verification. All eight notebooks parse and their code cells compile. Staged-file review found no weights, raw videos, or files larger than 50 MB. Git whitespace validation passed. The pinned CPU suite revalidated the real-checkpoint shared storage and exact archived RoPE replay. The existing CPU checks for capture and Gate 0 remain passing.
+
+**Open hypotheses and blockers [HYPOTHESIS]** — The estimated 184 MiB and 799 MiB allocated-peak reductions remain pending measurement under the pre-registered four-arm protocol.
+
+**Next gate/action** — Publish the repository changes. Keep the single-clip sample 453 GPU check on hold pending approval.
