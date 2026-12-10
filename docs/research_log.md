@@ -2952,3 +2952,77 @@ The CPU test replayed all 25 sample 423 FIFO 784 chunks with the archived frame 
 **Open hypotheses and blockers [HYPOTHESIS]** — The estimated 184 MiB and 799 MiB allocated-peak reductions remain pending measurement under the pre-registered four-arm protocol.
 
 **Next gate/action** — Publish the repository changes. Keep the single-clip sample 453 GPU check on hold pending approval.
+
+## 108. Publication reset, claims ledger and 7B memory registration
+
+**Date** — 9 December 2026.
+
+**Trigger/objective** — Triage publication claims from existing repository evidence. Run only the pre-registered sample 453 four-arm check if the approved AutoDL environment is reachable. Register 7B memory predictions without a run.
+
+**Files and scripts** — Added the claims ledger and 7B prediction report. Updated project status and this log. [Claims ledger L7](reports/claims_ledger.md#L7) · [7B memory registration L9](reports/7b_memory_predictions.md#L9)
+
+**Verified commands and results [VERIFIED]** — Reviewed the saved comparisons, audits and local paper ledger/gap map. The ledger contains 68 rows. Eight have qualifying replication and 27 are outcome-selected under the documented definitions. The archived native allocated peak is 4,713.76–4,722.83 MiB, and the later logits16-plus-capture peak is 2,222.82–2,231.89 MiB. These comparisons are single-backbone (0.5B) and single-GPU (RTX 4080 SUPER). The archived 7B FP16 run reached 16.53 GiB allocated and the later smoke reached 17.24 GiB. The four pinned checkpoint shards total 16,061,717,016 bytes on disk. [Ledger L7](reports/claims_ledger.md#L7) · [Native L9](<reports/2026-12-05 fifo784 visual-prefill logits control audit.md#L9>) · [Capture L11](<reports/2026-12-09 siglip six-clip and host-latency audit.md#L11>) · [7B sources L5](reports/7b_memory_predictions.md#L5)
+
+**Task A execution status [VERIFIED]** — Both configured AutoDL endpoints timed out before SSH authentication on read-only probes (`BatchMode=yes`, five-second connect timeout). The local device inventory reported AMD Radeon integrated graphics. No four-arm worker was launched, no GPU evidence was produced, and no post-run tag was created. Inference source remains at the pre-run revision `57e2344816e4bb4f443dec7306a860aba17504d3`. The sample-453 predictions remain 184–195 MiB sharing alone and about 799–810 MiB combined versus logits16, with live row counts to be logged. [Existing pre-registration L2932](#106-shared-qwen2-rotary-tables-and-sample-453-pre-registration)
+
+**Open hypotheses and blockers [HYPOTHESIS]** — The native FP16 7B full-row path needs more than 16 GiB. The fully optimized tower projection is about 15.33 GiB, and whole-replay fit on the 16 GiB card remains unresolved. The 7B geometry and allocator transfer assumptions are listed in the report. The engineering findings and negative accuracy controls can support bounded publication claims. The standalone Q1 case remains unclear. [7B feasibility L20](reports/7b_memory_predictions.md#L20) · [Ledger assessment L9](reports/claims_ledger.md#L9)
+
+**Next gate/action** — Preserve the existing inference flags. The previously authorized four-arm check is blocked pending a reachable AutoDL instance. There is no additional diagnostic or 7B run in scope.
+
+## 109. Neurocomputing streaming memory novelty and paper plan
+
+**Date** — 11 December 2026.
+
+**Trigger/objective** — Assess the supervisor-approved Neurocomputing direction with a primary-source search, the saved guide, pinned checkpoint arithmetic and a bounded paper plan. The supervisor permits combining techniques.
+
+**Files and scripts** — Added the dated assessment with its one-page plan and updated project status and this log. [Assessment](<reports/2026-12-11 streaming memory paper assessment.md>)
+
+**Verified commands and results [VERIFIED]** — Inspected the saved guide and primary literature plus implementation sources. PagedAttention already decomposes inference memory and upstream implementations already limit logits and reuse compatible RoPE tables. StreamingTOM also avoids materializing final-layer SigLIP attention maps. Read SHA-256-checked pinned configs and the 7B weight index. Dense FP16 KV payload is 12,288 B/token at 0.5B and 57,344 B/token at 7B. The 7B vocabulary is 152,128 and the checkpoint index reports 16,061,615,168 tensor bytes. The metadata-only filter found 155 eligible clips under the specified exclusions, with 50 questions across the ten deterministically selected clips. No GPU or inference changes. [Search evidence](<reports/2026-12-11 streaming memory paper assessment.md#1-novelty-search>) · [Config arithmetic](<reports/2026-12-11 streaming memory paper assessment.md#3-verified-kv-arithmetic>)
+
+**Open hypotheses and blockers [HYPOTHESIS]** — The broad decomposition fails novelty. The narrower prospective peak-and-stage prediction with exact output parity remains a candidate. Three isolated plan reviews found the Type 1 argument conditional on clearly differentiated and successful held-out results. The older 7B vocabulary and weight figures were estimates and the verified values above supersede them. [Plan and review](<reports/2026-12-11 streaming memory paper assessment.md#4-one-page-paper-plan>)
+
+**Next gate/action** — Preserve the single-session, four-hour plan as a proposal. Stop on direct novelty duplication, any held-out allocated error above 300 MiB or 5%, or a contribution verdict below Neurocomputing Type 1. Current authorization is for review and planning only.
+
+## 110. CPU closure of the streaming memory GPU gates
+
+**Date** — 11 December 2026.
+
+**Trigger/objective** — Hold the 4090 session. Verify narrow novelty, reconcile the historical HERMES 50K peak, freeze equations and update the four-hour runbook.
+
+**Files and scripts** — Added the CPU gate report, fixed the claims ledger table, linked the superseding 7B predictions and synchronized the project status and log. [CPU gate](<reports/2026-12-11 streaming memory CPU gate.md>) · [Claims ledger row 68](reports/claims_ledger.md#L80)
+
+**Verified commands and results [VERIFIED]** — Checked primary peak-estimation literature and implementations. Reconstructed the first archived 50K watermark at log line 5397 and verified scoring/print order against HERMES revision `8d699b16a6bedb9086c1b39ec4253c6a1d1ce789`. Pinned-tokenizer prompt lengths are 65/63/128 at 50K. The 7,317.95 MiB whole-peak difference less 539.06 MiB of saturated K/V leaves 6,778.89 MiB. The manual scorer's reconstructed 50K list payload is 8,574.73 MiB. Row 68 now sits inside the table and identifies the 4.60–4.61 to 2.17–2.18 GiB range as a two-study composite. [Archived log L5392](../evidence/autodl_2026-10-25/logs/streamingbench_50_kv50000.log#L5392)
+
+**Open hypotheses and blockers [HYPOTHESIS]** — No checked source makes the exact scoped Video-LLM predictor claim. General prediction and stage attribution have direct precedents. HERMES scoring is the leading historical explanation, and the cumulative counter leaves the winning allocation unresolved. The corrected 7B native visual-prefill 50K estimate is 23.89 GiB on the fused branch before anchor offsets, so usable 24 GiB capacity is unresolved. [Equations and stop rules](<reports/2026-12-11 streaming memory CPU gate.md#3-frozen-equations>)
+
+**Next gate/action** — Session held. The visible request ended at the opening bullet of the runbook item. The reviewable draft incorporates the two-minute preflight check and the prior locked matrix and deadline. No GPU work or executable inference changes. The six stage residuals and one naive residual are to be fit on the 0.5B sample 453 anchor only.
+
+## 111. Bounded RTX 4090 runner and CPU verification
+
+**Date** — 11 December 2026.
+
+**Trigger/objective** — Restore the complete four-hour runbook, register native 7B/50K as a capacity-boundary cell, and implement and CPU-test a resumable runner before approving GPU rental.
+
+**Files and scripts** — Added the coordinator, frozen model, isolated worker and CPU dry run. Added the superseding runbook and synchronized this log and project status. [Coordinator](../scripts/run_streaming_memory_study.py) · [Equations and matrix](../scripts/streaming_memory_model.py) · [Worker](../scripts/streaming_memory_worker.py) · [Test](../scripts/test_streaming_memory_study.py) · [Runbook](<reports/2026-12-11 streaming memory 4090 runbook.md>)
+
+**Verified commands and results [VERIFIED]** — With CUDA hidden, `python -B scripts/test_streaming_memory_study.py -v` passed three tests. The dry run verified the 11 media manifest entries and 50 parity questions, seven immutable offsets, forecast-before-execution records, all 15 predicted-fit cells, an isolated final simulated CUDA OOM, parity after that OOM, a blocked parity resume after an error-gate failure, and resumable archival. The unit test verified exact causal-mask values after stride padding. Existing Gate 0, capture and shared RoPE suites passed 11 tests with one skip. Inference sources are unchanged. No GPU run or Git push occurred.
+
+**Open hypotheses and blockers [HYPOTHESIS]** — CUDA dispatch, allocation liveness, parity and duration need the authorized session. Native 7B/50K is the sole allowed OOM boundary. Full-stack 7B/50K remains predicted fit with a 23.72 GiB pre-calibration end-to-end forecast versus 21.60 GiB visual prefill. The real reserved peak and the 16 GiB comparison remain open.
+
+**Next gate/action** — Wait for final go-ahead. Stage assets before billing, then run preflight by 00:15, anchor by 00:45, sweep by 02:30, parity by 03:45, and archive and shut down by 04:00. The new runbook supersedes the provisional runbook in entry 110.
+
+## 112. Both 7B/50K arms registered as capacity boundaries
+
+**Date** — 11 December 2026.
+
+**Trigger/objective** — Make full-stack 7B/50K OOM-safe, verify sample 245 ingestion, explain the 50K model's QA liveness, and check whether model fetch duplicates weights before publishing the runner to main.
+
+**Files and scripts** — Updated the matrix and sweep scorer, CPU tests, 4090 runbook, project status and this log. [Matrix](../scripts/streaming_memory_model.py) · [Scoring](../scripts/run_streaming_memory_study.py) · [Tests](../scripts/test_streaming_memory_study.py) · [Runbook](<reports/2026-12-11 streaming memory 4090 runbook.md>)
+
+**Verified commands and results [VERIFIED]** — With CUDA hidden, `python -B scripts/test_streaming_memory_study.py -v` passed all four tests. Two isolated synthetic CUDA OOMs leave 14 cells in the error gate and permit parity when those cells pass. A successful full-stack 50K replay enters the numeric gate. The test also checks that exceeding tolerance fails the gate and that a missing stage from a separate attribution OOM is reported as unavailable. CPU replay of the archived tokenizer schedule gives sample 245 a final timestamp of 556.0 s, 278 frames and 54,488 ingested visual tokens. The retained-cache forecast reaches the 50K cap. The predicted decode excess above naive is 1,402.30 MiB for 0.5B and 6,233.60 MiB for 7B. The pinned code retains stream KV, constructs QA output KV while its input KV is live, and expands K/V heads for attention. Hub 0.34.4 writes fresh downloads directly to the specified local model directory and copies from the Hub cache when an identical shard is already present there. [QA decode](../inference/llavaov_hermes.py#L924) · [Pinned Hub implementation](https://github.com/huggingface/huggingface_hub/blob/v0.34.4/src/huggingface_hub/file_download.py#L1180-L1211)
+
+**Additional CPU verification [VERIFIED]** — The Gate 0, vision capture and shared RoPE regression suites passed all 12 tests with CUDA hidden, including the available real-model CPU RoPE check. The staged diff passed `git diff --cached --check`.
+
+**Open hypotheses and blockers [HYPOTHESIS]** — Both boundary outcomes, measured allocation overlap and actual sweep duration remain open. Full-stack 7B/16K stays in the sweep at a zero-offset 18,242.38 MiB forecast with QA decode winning. The 32K cell stays out because no measured sweep time establishes slack before 02:30.
+
+**Next gate/action** — Publish the CPU-tested runner to main and prepare the pinned assets in AutoDL No-GPU mode. GPU rental and execution still await approval.
