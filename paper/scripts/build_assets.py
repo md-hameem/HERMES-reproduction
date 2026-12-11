@@ -1,0 +1,378 @@
+"""Build the manuscript figures, tables and abstract from the verified numbers lock."""
+
+import argparse
+import json
+from pathlib import Path
+from statistics import median
+from tempfile import TemporaryDirectory
+
+import matplotlib
+
+matplotlib.use("Agg")
+from matplotlib import pyplot as plt
+from matplotlib.lines import Line2D
+from matplotlib.patches import Patch
+from matplotlib.ticker import FuncFormatter
+
+PAPER = Path(__file__).resolve().parents[1]
+FIGURES = ("fig1_pipeline", "fig2_preflight_probe", "fig3_anchor_ablation", "fig4_validation")
+TABLES = ("tab1_streamingbench", "tab2_calibration", "tab3_sweep", "tab4_capacity_parity",
+          "tab5_capture_latency")
+BLUE, ORANGE, GREEN, GRAY, BLACK = "#0072B2", "#E69F00", "#009E73", "#E5E5E5", "#232323"
+STAGES = {
+    "vision_tower": "Vision tower", "projector_pool": "Projector / pool",
+    "chunk_prefill": "Chunk prefill", "compression": "Compression",
+    "qa_prefill": "QA prefill", "qa_decode": "QA decode", "naive": "Naive baseline",
+}
+STAGE_COLORS = {"chunk_prefill": BLUE, "vision_tower": GREEN, "qa_decode": ORANGE}
+ARMS = {"native": "Native", "logits16": "Logits", "capture": "Logits + capture",
+        "share_rope": "Logits + shared RoPE", "all": "Full stack"}
+DPI = 400
+
+
+def budget_label(budget):
+    return f"{budget // 1000}K" if budget % 1000 == 0 else str(budget)
+
+
+def scale(model):
+    return model.upper()
+
+
+def configuration(row):
+    return f"{scale(row['model'])} / {row['frames']} / {budget_label(row['kv_budget'])}"
+
+
+def short_mib(value, _position):
+    return f"{value:,.0f}"
+
+
+def panel(ax, label, title):
+    ax.set_title(f"{label}  {title}", loc="left", fontweight="bold")
+
+
+def pipeline(merged):
+    stages = tuple(key for key in STAGES if key != "naive")
+    assert set(stages) == set(merged["sweep"][0]["observed_stages_mib"])
+    fig, ax = plt.subplots(figsize=(7.1, 2.55), layout="constrained")
+    ax.set_axis_off()
+    ax.set_xlim(-0.15, len(stages))
+    ax.set_ylim(0, 4.5)
+    for index, key in enumerate(stages):
+        name = STAGES[key].replace(" / ", " /\n").replace(" ", "\n", 1) if key != "projector_pool" else "Projector /\npool"
+        ax.text(index + 0.37, 3.89, name, ha="center", va="center", fontweight="bold",
+                bbox={"boxstyle": "round,pad=.32", "fc": "#F4F4F4", "ec": "#AAAAAA"})
+        if index < len(stages) - 1:
+            ax.annotate("", (index + 0.92, 3.89), (index + 0.79, 3.89),
+                        arrowprops={"arrowstyle": "->", "color": BLACK, "lw": 0.75})
+    ax.text(0.03, 3.15, "Illustrative tensor lifetimes", ha="left", fontweight="bold")
+    bands = [
+        (2.66, 0, len(stages) - 0.20, "#D4EAF3", "Model weights, KV state and RoPE tables"),
+        (1.87, 0, 1.66, "#C9E9E1", "Vision hidden states\nand projected features"),
+        (1.87, 2, .84, "#F8E5B4", "Visual logits"),
+    ]
+    for y, x, length, color, label in bands:
+        ax.barh(y, length, left=x, height=.56, color=color, edgecolor="none")
+        ax.text(x + .06, y, label, va="center", fontsize=8)
+    edits = [
+        (.34, 1.48, .20, "Capture the final pre-norm state\nRelease the hidden-state stack", GREEN),
+        (2.44, 1.48, 2.28, "Keep the last\nvisual logit row", BLUE),
+        (4.75, 2.29, 4.11, "Share RoPE tables\nacross layers", BLACK),
+    ]
+    for x, y, tx, label, color in edits:
+        ax.annotate("", (x, y + .08), (x, .98), arrowprops={"arrowstyle": "->", "color": color})
+        ax.text(tx, .84, label, color=color, va="top", fontweight="bold", fontsize=8)
+    return fig
+
+
+def preflight(merged):
+    probe = merged["probe"]["stages"]
+    slots = sorted({r["slots"] for r in probe})
+    stages = ("visual_prefill", "hermes_scoring", "hermes_pruning")
+    fig, ax = plt.subplots(figsize=(3.55, 2.75), layout="constrained")
+    for delta, count, color in zip((-.19, .19), slots, (BLUE, ORANGE), strict=True):
+        rows = [next(r for r in probe if r["slots"] == count and r["stage"] == stage)
+                for stage in stages]
+        bars = ax.bar([i + delta for i in range(len(rows))],
+                      [r["peak_allocated_MiB"] for r in rows], .34, color=color,
+                      label=f"{budget_label(round(count, -3))} budget")
+        scorer = rows[stages.index("hermes_scoring")]
+        bar = bars[stages.index("hermes_scoring")]
+        ax.annotate(short_mib_value(bar.get_height()),
+                    (bar.get_x() + bar.get_width() / 2, bar.get_height()),
+                    xytext=(7 if delta < 0 else 0, 3), textcoords="offset points",
+                    ha="right" if delta < 0 else "center", va="bottom", fontsize=8)
+        payload = scorer["retained_score_tensor_payload_mib"]
+        ax.bar(stages.index("hermes_scoring") + delta, payload, .34, facecolor="none",
+               edgecolor=BLACK, linewidth=.4, hatch="///")
+    ax.set_xticks(range(len(stages)), ["Visual\nprefill", "HERMES\nscoring", "HERMES\npruning"])
+    ax.set_ylabel("Peak allocated (MiB)")
+    ax.set_ylim(0, ax.get_ylim()[1]*1.15)
+    handles, labels = ax.get_legend_handles_labels()
+    ax.legend(handles + [Patch(facecolor="white", edgecolor=BLACK, hatch="///")],
+              labels + ["Retained scorer payload"], loc="lower center", bbox_to_anchor=(.5, 1.03),
+              ncols=2, fontsize=7.5, columnspacing=1.0)
+    return fig
+
+
+def anchor(merged):
+    rows = merged["anchors"]
+    fig, ax = plt.subplots(figsize=(7.1, 3.10), layout="constrained")
+    x = range(len(rows))
+    for delta, field, color, label in ((-.18, "allocated_mib", BLUE, "Allocated"),
+                                        (.18, "reserved_mib", GRAY, "Reserved")):
+        bars = ax.bar([i + delta for i in x], [r[field] for r in rows], .33, color=color,
+                      edgecolor=BLUE if field == "allocated_mib" else "#707070", linewidth=.55, label=label)
+        ax.bar_label(bars, fmt=short_mib_value, padding=2, fontsize=7.6)
+    labels = [
+        f"{ARMS[r['arm']]}\n{STAGES[r['stage']]}\n"
+        f"{len(r['rope_rows'])} table {'pair' if len(r['rope_rows']) == 1 else 'pairs'}"
+        for r in rows
+    ]
+    ax.set_xticks(list(x), labels)
+    ax.set_ylabel("Peak GPU memory (MiB)")
+    ax.set_ylim(0, ax.get_ylim()[1]*1.14)
+    ax.legend(loc="upper right", ncols=2)
+    return fig
+
+
+def short_mib_value(value):
+    return f"{value:,.2f}"
+
+
+def validation(merged):
+    rows = merged["sweep"]
+    fig, (ax, errors) = plt.subplots(1, 2, figsize=(7.1, 4.2), layout="constrained")
+    peak_max = max(max(r["allocated_mib"], r["predicted_peak_MiB"]) for r in rows)
+    ax.plot([0, peak_max*1.08], [0, peak_max*1.08], "--", color="#777777", lw=.8, zorder=0)
+    for i, r in enumerate(rows):
+        color = STAGE_COLORS[r["observed_stage"]]
+        marker = "o" if r["model"] == min(row["model"] for row in rows) else "^"
+        control = not r["scored"]
+        ax.scatter(r["allocated_mib"], r["predicted_peak_MiB"], marker=marker,
+                   facecolors="none" if control else color, edgecolors=color, s=30, linewidth=.85)
+        errors.hlines(i, r["error_mib"], r["naive_error_mib"], color="#909090", lw=.75)
+        errors.scatter(r["error_mib"], i, marker=marker, s=20, edgecolors=color,
+                       facecolors="none" if control else color, linewidth=.85)
+        errors.scatter(r["naive_error_mib"], i, marker="x", color="#707070", s=19, linewidth=.85)
+    panel(ax, "a", "Predicted vs. measured")
+    ax.set(xlabel="Measured allocated peak (MiB)", ylabel="Predicted allocated peak (MiB)",
+           xlim=(0, peak_max*1.08), ylim=(0, peak_max*1.08), aspect="equal")
+    stages = [Line2D([0], [0], marker="s", color=c, linestyle="none", markersize=5, label=STAGES[k])
+              for k, c in STAGE_COLORS.items()]
+    ax.legend(handles=stages, loc="upper left", fontsize=7.4)
+    panel(errors, "b", "Error vs. naive baseline")
+    errors.set_xscale("log")
+    errors.set_xlabel("Absolute allocated-peak error (MiB)")
+    errors.set_yticks(range(len(rows)), [
+        f"{configuration(r)} / {'N' if r['arm'] == 'native' else 'S'}{'*' if not r['scored'] else ''}"
+        for r in rows], fontsize=7.4)
+    errors.invert_yaxis()
+    return fig
+
+
+def tex(text):
+    return (str(text).replace("&", r"\&").replace("%", r"\%").replace("_", r"\_")
+            .replace("#", r"\#"))
+
+
+def fmt(value):
+    return f"{value:.2f}"
+
+
+def interval(values):
+    return f"[{fmt(values[0])}, {fmt(values[1])}]"
+
+
+def ratio(numerator, denominator):
+    return f"{numerator}/{denominator}"
+
+
+def row(values):
+    return " & ".join(map(str, values)) + r" \\"
+
+
+def grid(columns, headers, rows, groups=""):
+    return "\n".join([r"\fitpapergrid{%", rf"\begin{{tabular}}{{{columns}}}", r"\toprule",
+                      *([groups] if groups else []),
+                      row([r"\multicolumn{1}{c}{" + h + "}" for h in headers]),
+                      r"\midrule", *rows, r"\bottomrule", r"\end{tabular}}"])
+
+
+def table(folder, name, caption, *grids, notes=""):
+    body = "\n\\par\\medskip\n".join(grids)
+    content = ("%% Generated from paper/numbers_lock.json.\n"
+               "\\begin{table}[tbp]\n\\centering\\small\\setlength{\\tabcolsep}{4pt}\n"
+               f"\\caption{{{caption}}}\n\\label{{{name.split('_')[0]}}}\n"
+               f"{body}\n"
+               + (f"\\par\\smallskip\\raggedright\\footnotesize {notes}\n" if notes else "")
+               + "\\end{table}\n")
+    (folder / f"{name}.tex").write_text(content, encoding="utf-8", newline="\n")
+
+
+def streamingbench(folder, lock):
+    bench = lock["streamingbench"]
+    rows = []
+    for name, b in bench.items():
+        rows.append(row([name.replace("_", " ").capitalize(), b["questions"], fmt(b["hermes_pct"]),
+                         fmt(b["fifo_pct"]), fmt(b["delta_pp"]), interval(b["video_cluster_ci95_pp"])
+                         if "video_cluster_ci95_pp" in b else "--", f"{b['mcnemar_p']:.3f}"]))
+    gate = lock["gate1"]
+    gate_rows = [row([label.capitalize(), b["questions"], b["correct"]["fifo4k"],
+                      b["correct"]["fifo784"], b["correct"]["hermes784"],
+                      fmt(b["comparisons"]["fifo784_minus_fifo4k"]["median_paired_peak_allocated_mib"])])
+                 for label, b in gate.items()]
+    budgets = sorted({r["kv_budget"] for r in lock["merged"]["sweep"]})
+    baseline = budget_label(budgets[1])
+    small = budget_label(budgets[0])
+    table(folder, TABLES[0], "Paired StreamingBench results and the separate small-cache diagnostic.",
+          grid("l r S S S c S", ["Subset", "Questions", r"HERMES (\%)", r"FIFO (\%)", r"$\Delta$ pp",
+               r"95\% CI (pp)", "$p$"], rows),
+          grid("l r r r r S", ["Diagnostic", "Questions", f"FIFO {baseline}", f"FIFO {small}",
+               f"HERMES {small}", r"$\Delta$ alloc. (MiB)"], gate_rows),
+          notes=rf"The benchmark interval is video-clustered. The diagnostic reports correct counts and median paired FIFO {small} minus FIFO {baseline} allocated peaks.")
+
+
+def calibration(folder, lock):
+    m = lock["merged"]
+    hardware = m["runtime"]
+    runtime = row([tex(hardware["gpu"]), fmt(hardware["total_MiB"]), tex(hardware["torch"]),
+                   tex(hardware["cuda"]), tex(hardware["transformers"])])
+    offsets = [row([STAGES[k], fmt(v)]) for k, v in m["calibration_offsets_mib"].items()]
+    anchor_rows = [row([ARMS[r["arm"]], fmt(r["allocated_mib"]), fmt(r["reserved_mib"]),
+                        STAGES[r["stage"]], len(r["rope_rows"]), max(r["rope_rows"])]) for r in m["anchors"]]
+    table(folder, TABLES[1],
+          f"Runtime, frozen offsets and sample {m['calibration_sample']} anchor ablation.",
+          grid("l S l l l", ["GPU", "Visible MiB", "PyTorch", "CUDA", "Transformers"], [runtime]),
+          grid("l S", ["Offset", "MiB"], offsets),
+          grid("l S S l r r", ["Arm", "Alloc.", "Reserved", "Peak stage", "Table pairs", "RoPE rows"], anchor_rows),
+          notes=f"Anchor frames per chunk: {m['calibration_frames']}. KV budget: {m['calibration_budget']}.")
+
+
+def sweep(folder, lock):
+    m = lock["merged"]
+    rows = []
+    for r in m["sweep"]:
+        flag = r"\textsuperscript{*}" if not r["scored"] else ""
+        if flag:
+            rows.append(r"\midrule")
+        rows.append(row([scale(r["model"]), r["frames"], budget_label(r["kv_budget"]),
+                         ("N" if r["arm"] == "native" else "S")+flag,
+                         fmt(r["predicted_peak_MiB"]), fmt(r["allocated_mib"]), fmt(r["reserved_mib"]),
+                         fmt(r["error_mib"]), fmt(r["error_pct"]), fmt(r["naive_error_mib"]),
+                         STAGES[r["predicted_winning_stage"]], STAGES[r["observed_stage"]]]))
+    s = m["all_summary"]
+    table(folder, TABLES[2], "Held-out peak forecasts and measured bottleneck stages.",
+          grid("l r r l S S S S S S l l", ["Model", "$F$", "KV", "Arm", "Pred.", "Alloc.", "Res.",
+               "Error", r"Error \%", "Naive err.", "Pred. stage", "Obs. stage"], rows),
+          notes=(f"N = native. S = full stack. Memory is in MiB. The numeric gate covers {m['scored_summary']['cells']} "
+                 f"of the {s['cells']} cells. "
+                 r"\textsuperscript{*}Capacity control outside the numeric gate. "
+                 f"Stage agreement {s['stages_correct']}/{s['cells']}. Median absolute errors "
+                 f"{fmt(s['median_error_mib'])} MiB (frozen) and {fmt(s['naive_median_error_mib'])} MiB (naive)."))
+
+
+def capacity(folder, lock):
+    m = lock["merged"]
+    rows = []
+    checks = m["capacity_boundaries"][0]["thresholds"]
+    limits = [f"{b['mib']//1024} GiB" for b in checks]
+    for r in m["capacity_boundaries"]:
+        _, model, _, kv, arm = r["cell"].split("-")
+        flags = ["Yes" if b[field] else "No" for b in r["thresholds"]
+                 for field in ("allocated_below", "reserved_below")]
+        rows.append(row([f"{scale(model)} / {budget_label(int(kv[2:]))} / {ARMS[arm]}",
+                         fmt(r["allocated_mib"]), fmt(r["reserved_mib"]), *flags]))
+    p = m["parity"]
+    scores = [row([scale(k) if k != "Total" else k, ratio(r["greedy"], r["pairs"]), ratio(r["choices"], r["pairs"])])
+              for k, r in [*p["per_backbone"].items(), ("Total", p["total"])]]
+    groups = row(["", "", "", *(rf"\multicolumn{{2}}{{c}}{{Below {limit}}}" for limit in limits)])
+    groups += "\n" + r"\cmidrule(lr){4-5}\cmidrule(lr){6-7}"
+    table(folder, TABLES[3], "Capacity reference checks and exact held-out parity.",
+          grid("l S S c c c c", ["Cell", "Alloc. MiB", "Res. MiB", "Alloc.", "Res.", "Alloc.", "Res."],
+               rows, groups=groups),
+          grid("l c c", ["Backbone", "Greedy tokens", "Answer choices"], scores),
+          notes=f"Capacity comparisons use measured peaks on the study GPU. Parity covers {len(p['clips'])} clips and {p['distinct_questions']} distinct questions.")
+
+
+def latency(folder, lock):
+    g = lock["gate0_logits"]
+    capture = lock["gate0_capture"]["clips"]
+    comparison = g["comparisons"]["logits16_minus_baseline16"]["median_across_clips"]
+    mem = [row(["Logits vs. baseline", g["valid_clips"], fmt(comparison["peak_allocated_change_mib"]),
+                fmt(comparison["peak_reserved_change_mib"]), g["exact_parity_clips"]])]
+    captured = [median(r["candidate_minus_baseline_mib"][field] for r in capture)
+                for field in ("replay_peak_allocated_mib", "replay_peak_reserved_mib")]
+    mem.append(row(["Capture vs. logits", len(capture), *map(fmt, captured),
+                    sum(r["exact_answer_and_cache_trace_parity"] for r in capture)]))
+    timing_rows = []
+    tower = lock["latency_tower"]["timing_candidate_minus_baseline_ms"]["vision_tower"]["high_ingestion_q1_q4"]
+    lean = lock["latency_host"]["headline_lean_ttft"]
+    for order, h in lean.items():
+        t = tower[order]
+        order_name = order.replace("_", " ").capitalize()
+        timing_rows.extend([row(["CUDA tower", order_name, len(t["pairs"]), fmt(t["median"]),
+                                  interval(t["bootstrap_95"])]),
+                            row(["Lean TTFT", order_name, len(h["pairs_ms"]), fmt(h["median_ms"]),
+                                 interval(h["ci95_ms"])])])
+    table(folder, TABLES[4], "Supporting capture controls and order-specific latency results.",
+          grid("l r S S r", ["Comparison", "Clips", r"$\Delta$ alloc. MiB", r"$\Delta$ res. MiB",
+               "Parity clips"], mem),
+          grid("l l r S c", ["Metric", "Run order", "Pairs", "Median (ms)", r"95\% CI (ms)"], timing_rows),
+          notes="Deltas are candidate minus baseline. The CUDA tower summary pools high-ingestion questions within a repeat. Lean TTFT is the headline latency metric.")
+
+
+def abstract_tex(text):
+    return "% Generated from paper/numbers_lock.json.\n" + tex(text) + "\n"
+
+
+def build(root, lock):
+    figures = root / "figures"
+    tables = root / "tables"
+    for folder in (figures, tables):
+        folder.mkdir(parents=True, exist_ok=True)
+    plt.rcParams.update({
+        "font.family": "DejaVu Sans", "font.size": 8.4, "axes.spines.top": False,
+        "axes.spines.right": False, "axes.axisbelow": True, "axes.linewidth": .65, "pdf.fonttype": 42,
+        "xtick.major.width": .6, "ytick.major.width": .6, "legend.frameon": False,
+        "savefig.facecolor": "white",
+    })
+    paths = []
+    for stem, chart in zip(FIGURES, (pipeline, preflight, anchor, validation), strict=True):
+        fig = chart(lock["merged"])
+        if chart in (preflight, anchor):
+            fig.axes[0].yaxis.set_major_formatter(FuncFormatter(short_mib))
+        if chart == validation:
+            fig.axes[0].xaxis.set_major_formatter(FuncFormatter(short_mib))
+            fig.axes[0].yaxis.set_major_formatter(FuncFormatter(short_mib))
+        for extension in ("pdf", "png"):
+            path = figures / f"{stem}.{extension}"
+            info = {"CreationDate": None, "ModDate": None} if extension == "pdf" else {}
+            fig.savefig(path, dpi=DPI, metadata=info)
+            paths.append(path.relative_to(root))
+        plt.close(fig)
+    for name, render in zip(TABLES, (streamingbench, calibration, sweep, capacity, latency), strict=True):
+        render(tables, lock)
+        paths.append(Path("tables") / f"{name}.tex")
+    (root / "abstract.tex").write_text(abstract_tex(lock["abstract"]), encoding="utf-8", newline="\n")
+    return [*paths, Path("abstract.tex")]
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--check", action="store_true", help="Rebuild in a temporary directory and compare")
+    args = parser.parse_args()
+    lock = json.loads((PAPER / "numbers_lock.json").read_bytes())
+    if args.check:
+        with TemporaryDirectory() as temp:
+            root = Path(temp)
+            for path in build(root, lock):
+                read = (lambda file: file.read_text(encoding="utf-8")) if path.suffix == ".tex" else Path.read_bytes
+                if read(root / path) != read(PAPER / path):
+                    raise SystemExit(f"Stale generated asset: {path}")
+            print("Verified four PDF/PNG pairs, five tables and abstract against numbers_lock.json")
+    else:
+        build(PAPER, lock)
+
+
+if __name__ == "__main__":
+    main()

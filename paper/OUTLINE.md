@@ -1,15 +1,13 @@
 # Neurocomputing manuscript blueprint
 
-## Title options
+## Locked title
 
-1. Predicting Peak GPU Memory and Its Bottleneck Stage in Exact-Parity Streaming Video-LLM Inference
-2. Prospective Peak-and-Stage Memory Prediction for Streaming Video-LLMs with Exact Output Parity
-3. From Tensor Lifetimes to Peak GPU Memory: Prospective Stage Prediction and Exact-Parity Streaming Video-LLM Inference
+Predicting Peak GPU Memory and Its Bottleneck Stage in Exact-Parity Streaming Video-LLM Inference
 
 ## Abstract
 
 <!-- numbers-lock:abstract:start -->
-Streaming video-language models must retain context while processing new visual input and answering questions. Which stage sets peak GPU memory can change at the same cache budget. We present a prospective model that uses tensor lifetimes and the replay schedule to predict both peak allocated memory and the stage that produces it. A paired StreamingBench reproduction on 2,495 questions motivates the study: HERMES and FIFO achieve 62.32% and 61.96% accuracy, respectively, at the same cache budget. We combine one-row visual-prefill logits, capture of the final pre-normalization vision state, and sharing of byte-identical rotary tables. On one GPU, we calibrate on one clip and evaluate 16 held-out configurations of the same model family on a second clip. The predictor identifies the peak stage in 16/16 configurations and reduces median absolute prediction error from 959.11 to 26.56 MiB against a weights-plus-cache baseline with fixed overhead. The full stack reduces anchor peak allocation from 4,750.68 to 2,067.30 MiB. Separate held-out replays yield exact greedy-token and answer-choice parity for all 100 model-question pairs across both checkpoints and 10 clips. These results establish predictive accuracy and output parity within the measured configuration scope.
+We predict peak allocated GPU memory and its bottleneck stage before streaming video-language model replay. Across 2,495 StreamingBench questions, HERMES and FIFO scored 62.32% and 61.96%, respectively, and tied at 58.07% on episodic memory. At the 50K budget, the isolated preflight attributed the spike to retained dense scorer tensors. Scoring peaked at 12,158.57 MiB, including 8,574.73 MiB of scorer tensor payload. The corresponding KV budget increase accounts for 539.06 MiB. Calibration on a single 0.5B clip transferred to 16 held-out configurations across 0.5B and 7B checkpoints, 8- and 16-frame chunks, and KV budgets from 784 to 50K. The predictor identified 16/16 winning stages. Median and maximum allocated-peak errors were 26.56 and 63.88 MiB (maximum relative error 1.16%), compared with 959.11 and 6,031.02 MiB for weights plus KV and fixed overhead. Last-row visual-prefill logits, pre-normalization vision capture, and shared rotary tables reduced anchor peak allocation from 4,750.68 to 2,067.30 MiB. Held-out replays preserved exact greedy tokens and answer choices for 100/100 model-question pairs. Evidence covers one model family and one GPU. Allocated and reserved peaks fell on opposite sides of the 16 and 24 GiB capacity reference lines in separate configurations.
 <!-- numbers-lock:abstract:end -->
 
 **Keywords** — Streaming video understanding, vision-language models, GPU memory, memory prediction, KV cache, inference optimization.
@@ -33,7 +31,9 @@ Streaming video-language models must retain context while processing new visual 
 
 ## Figure and table plan
 
-The paths below resolve in [the generated numbers lock](numbers_lock.json). The abstract renders from the same source. Rebuild with `python -B scripts/lock_paper_numbers.py` and verify with `python -B scripts/lock_paper_numbers.py --check`.
+The paths below resolve in [the generated numbers lock](numbers_lock.json). The abstract in [the LaTeX scaffold](main.tex) and every figure and table build from that lock.
+
+From the repository root, run `python -B scripts/lock_paper_numbers.py --check` to verify the source metrics and the abstract above. Run `python -B paper/scripts/build_assets.py` to rebuild the typesetting assets, then add `--check` to verify them by regeneration. The recorded figure environment uses Matplotlib 3.10.9. Use the vector PDFs in the submission and the PNGs for preview.
 
 | ID | Figure | Locked data |
 | --- | --- | --- |
@@ -49,6 +49,8 @@ The paths below resolve in [the generated numbers lock](numbers_lock.json). The 
 | T3 | Complete held-out sweep with allocated and reserved peaks, error, stage labels and gate eligibility | `merged.sweep`, `merged.all_summary`, `merged.scored_summary` |
 | T4 | Allocated and reserved capacity comparisons, plus exact 4K parity by checkpoint | `merged.capacity_boundaries`, `merged.parity` |
 | T5 | Supporting capture controls and order-specific latency intervals | `gate0_logits`, `gate0_capture`, `latency_tower`, `latency_host` |
+
+The [bibliography](references.bib) cites Qwen2 Technical Report and StreamKV by their official arXiv records and cites SDPA as versioned PyTorch documentation. A proceedings or journal link identifies each published work whose publication DOI could not be verified.
 
 ## Reviewer-facing scope text
 

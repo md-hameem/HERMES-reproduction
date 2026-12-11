@@ -1,5 +1,8 @@
-% Metadata verified on 2026-12-11. Publication DOI fields are distinct from
-% arXiv eprints. Notes flag unresolved publication DOI or venue information.
+% Metadata audit, 2026-12-11. Linked publisher or proceedings records take
+% precedence. DOI fields are omitted where no publication DOI was verified.
+% Official arXiv-only works: Qwen2 Technical Report and StreamKV.
+% The PyTorch entry cites versioned SDPA documentation.
+% VLMOpt's artifact DOI is distinct from the MLSys paper.
 
 @inproceedings{zhang2026hermes,
   author = {Haowei Zhang and Shudong Yang and Jinlan Fu and See-Kiong Ng and Xipeng Qiu},
@@ -21,7 +24,7 @@
   eprint = {2408.03326},
   archivePrefix = {arXiv},
   url = {https://openreview.net/forum?id=zKv8qULV6n},
-  note = {[NEEDS VERIFICATION] Publication DOI}
+  note = {Publication DOI unlisted in the linked citation record}
 }
 
 @misc{yang2024qwen2,
@@ -32,7 +35,7 @@
   archivePrefix = {arXiv},
   doi = {10.48550/arXiv.2407.10671},
   url = {https://arxiv.org/abs/2407.10671},
-  note = {arXiv technical report. [NEEDS VERIFICATION] Peer-reviewed venue}
+  note = {Technical report, arXiv}
 }
 
 @inproceedings{zhai2023siglip,
@@ -41,6 +44,7 @@
   booktitle = {IEEE/CVF International Conference on Computer Vision},
   year = {2023},
   doi = {10.1109/ICCV51070.2023.01100},
+  pages = {11941--11952},
   eprint = {2303.15343},
   archivePrefix = {arXiv},
   url = {https://ieeexplore.ieee.org/document/10377550/}
@@ -63,6 +67,7 @@
   booktitle = {ACM Symposium on Operating Systems Principles},
   year = {2023},
   doi = {10.1145/3600006.3613165},
+  pages = {611--626},
   eprint = {2309.06180},
   archivePrefix = {arXiv},
   url = {https://dl.acm.org/doi/10.1145/3600006.3613165}
@@ -74,6 +79,7 @@
   booktitle = {IEEE/CVF International Conference on Computer Vision},
   year = {2025},
   doi = {10.1109/ICCV51701.2025.01957},
+  pages = {21059--21069},
   eprint = {2406.08085},
   archivePrefix = {arXiv},
   url = {https://doi.org/10.1109/ICCV51701.2025.01957}
@@ -87,7 +93,7 @@
   eprint = {2510.18269},
   archivePrefix = {arXiv},
   url = {https://openaccess.thecvf.com/content/CVPR2026/supplemental/Chen_StreamingTOM_Streaming_Token_CVPR_2026_supplemental.pdf},
-  note = {[NEEDS VERIFICATION] Publication DOI}
+  note = {Publication DOI unlisted in the linked citation record}
 }
 
 @inproceedings{gao2020dnnmem,
@@ -105,6 +111,7 @@
   booktitle = {International Joint Conference on Artificial Intelligence},
   year = {2024},
   doi = {10.24963/ijcai.2024/699},
+  pages = {6324--6332},
   url = {https://www.ijcai.org/proceedings/2024/699}
 }
 
@@ -112,9 +119,12 @@
   author = {Aditya Ukarande and Deep Shekhar and Marc Blackstein and Ram Rangan},
   title = {Efficient, {VRAM}-Constrained {xLM} Inference on Clients},
   booktitle = {Proceedings of Machine Learning and Systems},
+  volume = {8},
   year = {2026},
+  eprint = {2604.26334},
+  archivePrefix = {arXiv},
   url = {https://proceedings.mlsys.org/paper_files/paper/2026/hash/7cd265ae802235b8d5778a4a96ff22dd-Abstract-Conference.html},
-  note = {Industry track. [NEEDS VERIFICATION] Publication DOI}
+  note = {Industry track}
 }
 
 @inproceedings{dao2022flashattention,
@@ -122,19 +132,20 @@
   title = {{FlashAttention}: Fast and Memory-Efficient Exact Attention with {IO}-Awareness},
   booktitle = {Advances in Neural Information Processing Systems},
   year = {2022},
+  doi = {10.52202/068431-1189},
+  pages = {16344--16359},
   eprint = {2205.14135},
   archivePrefix = {arXiv},
-  url = {https://proceedings.neurips.cc/paper_files/paper/2022/hash/67d57c32e20fd0a7a302cb81d36e40d5-Abstract-Conference.html},
-  note = {[NEEDS VERIFICATION] Publication DOI}
+  url = {https://proceedings.neurips.cc/paper_files/paper/2022/hash/67d57c32e20fd0a7a302cb81d36e40d5-Abstract-Conference.html}
 }
 
 @misc{pytorch2026sdpa,
   author = {{PyTorch Contributors}},
-  title = {Scaled Dot Product Attention},
+  title = {Scaled Dot Product Attention ({SDPA})},
   year = {2026},
   howpublished = {PyTorch 2.10 software documentation},
   url = {https://docs.pytorch.org/docs/2.10/generated/torch.nn.functional.scaled_dot_product_attention.html},
-  note = {Documentation accessed 11 December 2026. [NEEDS VERIFICATION] Standalone publication DOI and venue}
+  note = {Software documentation accessed 11 December 2026}
 }
 
 @article{su2024roformer,
@@ -157,8 +168,8 @@
   year = {2025},
   eprint = {2503.00540},
   archivePrefix = {arXiv},
-  url = {https://openreview.net/pdf/e491e49e823ff5b84c75cc8daad0e1b80ebfd206.pdf},
-  note = {[NEEDS VERIFICATION] Publication DOI}
+  url = {https://proceedings.iclr.cc/paper_files/paper/2025/hash/67a9b444cbcd647572c88194619f72d5-Abstract-Conference.html},
+  note = {Publication DOI unlisted in the linked citation record}
 }
 
 @inproceedings{kim2025infinipotv,
@@ -167,6 +178,7 @@
   booktitle = {Advances in Neural Information Processing Systems},
   year = {2025},
   doi = {10.52202/085713-4639},
+  pages = {154137--154167},
   eprint = {2506.15745},
   archivePrefix = {arXiv},
   url = {https://proceedings.neurips.cc/paper_files/paper/2025/hash/caef5f5e658aa1f7565f063a2cd99726-Abstract-Conference.html}
@@ -180,7 +192,7 @@
   archivePrefix = {arXiv},
   doi = {10.48550/arXiv.2511.07278},
   url = {https://arxiv.org/abs/2511.07278},
-  note = {arXiv preprint. [NEEDS VERIFICATION] Peer-reviewed venue}
+  note = {Preprint, arXiv}
 }
 
 @inproceedings{xiao2026mukv,
@@ -188,8 +200,10 @@
   title = {{MuKV}: Multi-Grained {KV} Cache Compression for Long Streaming Video Question-Answering},
   booktitle = {IEEE/CVF Conference on Computer Vision and Pattern Recognition},
   year = {2026},
+  eprint = {2605.22269},
+  archivePrefix = {arXiv},
   url = {https://openaccess.thecvf.com/content/CVPR2026/html/Xiao_MuKV_Multi-Grained_KV_Cache_Compression_for_Long_Streaming_Video_Question-Answering_CVPR_2026_paper.html},
-  note = {[NEEDS VERIFICATION] Publication DOI}
+  note = {Publication DOI unlisted in the linked citation record}
 }
 
 @inproceedings{wang2026stc,
@@ -197,6 +211,177 @@
   title = {Accelerating Streaming Video Large Language Models via Hierarchical Token Compression},
   booktitle = {IEEE/CVF Conference on Computer Vision and Pattern Recognition},
   year = {2026},
+  eprint = {2512.00891},
+  archivePrefix = {arXiv},
   url = {https://openaccess.thecvf.com/content/CVPR2026/html/Wang_Accelerating_Streaming_Video_Large_Language_Models_via_Hierarchical_Token_Compression_CVPR_2026_paper.html},
-  note = {[NEEDS VERIFICATION] Publication DOI}
+  note = {Publication DOI unlisted in the linked citation record}
+}
+
+
+@inproceedings{zhang-etal-2026-efficient,
+    title = "Efficient Inference for Large Vision-Language Models: Bottlenecks, Techniques, and Prospects",
+    author = "Zhang, Jun  and
+      Ji, Yicheng  and
+      Ren, Feiyang  and
+      Li, Yihang  and
+      Zeng, Bowen  and
+      Chen, Zonghao  and
+      Chen, Ke  and
+      Shou, Lidan  and
+      Chen, Gang  and
+      Li, Huan",
+    editor = "Liakata, Maria  and
+      Moreira, Viviane P.  and
+      Zhang, Jiajun  and
+      Jurgens, David",
+    booktitle = "Findings of the {A}ssociation for {C}omputational {L}inguistics: {ACL} 2026",
+    month = jul,
+    year = "2026",
+    address = "San Diego, California, United States",
+    publisher = "Association for Computational Linguistics",
+    url = "https://aclanthology.org/2026.findings-acl.1057/",
+    doi = "10.18653/v1/2026.findings-acl.1057",
+    pages = "21036--21066",
+    ISBN = "979-8-89176-395-1"
+}
+
+@inproceedings{kim-etal-2024-infinipot,
+    title = "{I}nfini{P}ot: Infinite Context Processing on Memory-Constrained {LLM}s",
+    author = "Kim, Minsoo  and
+      Shim, Kyuhong  and
+      Choi, Jungwook  and
+      Chang, Simyung",
+    editor = "Al-Onaizan, Yaser  and
+      Bansal, Mohit  and
+      Chen, Yun-Nung",
+    booktitle = "Proceedings of the 2024 Conference on Empirical Methods in Natural Language Processing",
+    month = nov,
+    year = "2024",
+    address = "Miami, Florida, USA",
+    publisher = "Association for Computational Linguistics",
+    url = "https://aclanthology.org/2024.emnlp-main.897/",
+    doi = "10.18653/v1/2024.emnlp-main.897",
+    pages = "16046--16060"
+}
+
+@inproceedings{wang-etal-2026-viscache,
+    title = "{V}is{C}ache: Visual {KV} Cache Pruning for Efficient Vision Large Language Model Inference",
+    author = "Wang, Lyuke  and
+      Li, Zhuo  and
+      Zhu, Guangxu",
+    editor = "Lee, Hung-Yi  and
+      Dev, Sunipa  and
+      Li, Junyi Jessy  and
+      Elliott, Desmond",
+    booktitle = "Proceedings of the 2026 Conference on Empirical Methods in Natural Language Processing",
+    month = oct,
+    year = "2026",
+    address = "Budapest, Hungary",
+    publisher = "Association for Computational Linguistics",
+    url = "https://aclanthology.org/2026.emnlp-main.1196/",
+    doi = "10.18653/2026.emnlp-main.1196",
+    pages = "27385--27406",
+    ISBN = "979-8-89176-459-0"
+}
+
+@inproceedings{wang-etal-2025-inference,
+    title = "Inference Compute-Optimal Video Vision Language Models",
+    author = "Wang, Peiqi  and
+      Peng, ShengYun  and
+      Zhang, Xuewen  and
+      Yu, Hanchao  and
+      Yang, Yibo  and
+      Huang, Lifu  and
+      Liu, Fujun  and
+      Wang, Qifan",
+    editor = "Che, Wanxiang  and
+      Nabende, Joyce  and
+      Shutova, Ekaterina  and
+      Pilehvar, Mohammad Taher",
+    booktitle = "Proceedings of the 63rd Annual Meeting of the {A}ssociation for {C}omputational {L}inguistics (Volume 1: Long Papers)",
+    month = jul,
+    year = "2025",
+    address = "Vienna, Austria",
+    publisher = "Association for Computational Linguistics",
+    url = "https://aclanthology.org/2025.acl-long.117/",
+    doi = "10.18653/v1/2025.acl-long.117",
+    pages = "2345--2374",
+    ISBN = "979-8-89176-251-0"
+}
+
+@inproceedings{sheng2023flexgen,
+  author = {Ying Sheng and Lianmin Zheng and Binhang Yuan and Zhuohan Li and Max Ryabinin and Beidi Chen and Percy Liang and Christopher R{\'e} and Ion Stoica and Ce Zhang},
+  title = {{FlexGen}: High-Throughput Generative Inference of Large Language Models with a Single {GPU}},
+  booktitle = {International Conference on Machine Learning},
+  year = {2023},
+  pages = {31094--31116},
+  url = {https://proceedings.mlr.press/v202/sheng23a.html}
+}
+
+@inproceedings{liu2024kivi,
+  author = {Zirui Liu and Jiayi Yuan and Hongye Jin and Shaochen Zhong and Zhaozhuo Xu and Vladimir Braverman and Beidi Chen and Xia Hu},
+  title = {{KIVI}: A Tuning-Free Asymmetric 2bit Quantization for {KV} Cache},
+  booktitle = {International Conference on Machine Learning},
+  year = {2024},
+  pages = {32332--32344},
+  url = {https://proceedings.mlr.press/v235/liu24bz.html}
+}
+
+@inproceedings{zhao2023rockmate,
+  author = {Xunyi Zhao and Th{\'e}otime Le Hellard and Lionel Eyraud-Dubois and Julia Gusak and Olivier Beaumont},
+  title = {{Rockmate}: an Efficient, Fast, Automatic and Generic Tool for Re-materialization in {PyTorch}},
+  booktitle = {International Conference on Machine Learning},
+  year = {2023},
+  pages = {42018--42045},
+  url = {https://proceedings.mlr.press/v202/zhao23b.html}
+}
+
+@inproceedings{chen2024videollmonline,
+  author = {Chen, Joya and Lv, Zhaoyang and Wu, Shiwei and Lin, Kevin Qinghong and Song, Chenan and Gao, Difei and Liu, Jia-Wei and Gao, Ziteng and Mao, Dongxing and Shou, Mike Zheng},
+  title = {{VideoLLM-online}: Online Video Large Language Model for Streaming Video},
+  booktitle = {Proceedings of the IEEE/CVF Conference on Computer Vision and Pattern Recognition},
+  year = {2024},
+  pages = {18407--18418},
+  url = {https://openaccess.thecvf.com/content/CVPR2024/html/Chen_VideoLLM-online_Online_Video_Large_Language_Model_for_Streaming_Video_CVPR_2024.html},
+  doi = {10.1109/CVPR52733.2024.01742}
+}
+
+@inproceedings{qian2025dispider,
+  author = {Qian, Rui and Ding, Shuangrui and Dong, Xiaoyi and Zhang, Pan and Zang, Yuhang and Cao, Yuhang and Lin, Dahua and Wang, Jiaqi},
+  title = {{Dispider}: Enabling Video {LLMs} with Active Real-Time Interaction via Disentangled Perception, Decision, and Reaction},
+  booktitle = {Proceedings of the IEEE/CVF Conference on Computer Vision and Pattern Recognition},
+  year = {2025},
+  pages = {24045--24055},
+  url = {https://openaccess.thecvf.com/content/CVPR2025/html/Qian_Dispider_Enabling_Video_LLMs_with_Active_Real-Time_Interaction_via_Disentangled_CVPR_2025.html},
+  doi = {10.1109/CVPR52734.2025.02239}
+}
+
+@inproceedings{jain2020checkmate,
+  author = {Paras Jain and Ajay Jain and Aniruddha Nrusimha and Amir Gholami and Pieter Abbeel and Joseph Gonzalez and Kurt Keutzer and Ion Stoica},
+  title = {{Checkmate}: Breaking the Memory Wall with Optimal Tensor Rematerialization},
+  booktitle = {Proceedings of Machine Learning and Systems},
+  year = {2020},
+  url = {https://proceedings.mlsys.org/paper_files/paper/2020/hash/0b816ae8f06f8dd3543dc3d9ef196cab-Abstract.html},
+  eprint = {1910.02653},
+  archivePrefix = {arXiv}
+}
+
+@inproceedings{xiao2024streamingllm,
+  author = {Guangxuan Xiao and Yuandong Tian and Beidi Chen and Song Han and Mike Lewis},
+  title = {Efficient Streaming Language Models with Attention Sinks},
+  booktitle = {International Conference on Learning Representations},
+  year = {2024},
+  url = {https://proceedings.iclr.cc/paper_files/paper/2024/hash/5e5fd18f863cbe6d8ae392a93fd271c9-Abstract-Conference.html},
+  eprint = {2309.17453},
+  archivePrefix = {arXiv}
+}
+
+@inproceedings{dao2024flashattention2,
+  author = {Tri Dao},
+  title = {{FlashAttention-2}: Faster Attention with Better Parallelism and Work Partitioning},
+  booktitle = {International Conference on Learning Representations},
+  year = {2024},
+  url = {https://proceedings.iclr.cc/paper_files/paper/2024/hash/98ed250b203d1ac6b24bbcf263e3d4a7-Abstract-Conference.html},
+  eprint = {2307.08691},
+  archivePrefix = {arXiv}
 }

@@ -1,0 +1,99 @@
+\documentclass[preprint,12pt]{elsarticle}
+\usepackage[T1]{fontenc}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{siunitx}
+\usepackage[hidelinks]{hyperref}
+\sisetup{group-digits=false}
+\journal{Neurocomputing}
+\newsavebox{\papergrid}
+\newcommand{\fitpapergrid}[1]{%
+  \sbox{\papergrid}{#1}%
+  \ifdim\wd\papergrid>\linewidth
+    \resizebox{\linewidth}{!}{\usebox{\papergrid}}%
+  \else
+    \usebox{\papergrid}%
+  \fi
+}
+
+\begin{document}
+\begin{frontmatter}
+\title{Predicting Peak GPU Memory and Its Bottleneck Stage in Exact-Parity Streaming Video-LLM Inference}
+\author[affiliation]{Author Name}
+\affiliation[affiliation]{organization={Institution}, city={City}, country={Country}}
+
+\begin{abstract}
+\input{abstract}
+\end{abstract}
+\begin{keyword}
+Streaming video understanding \sep Vision-language models \sep GPU memory
+\sep Memory prediction \sep KV cache \sep Inference optimization
+\end{keyword}
+\end{frontmatter}
+
+\section{Introduction}
+% Introduce the prospective prediction target and contribution scope.
+\begin{figure}[tbp]
+\centering
+\includegraphics[width=\linewidth]{figures/fig1_pipeline.pdf}
+\caption{Streaming stages and illustrative tensor lifetimes. The arrows identify where the exact-parity stack changes allocation lifetimes or storage.}
+\label{fig:pipeline}
+\end{figure}
+
+\section{Related Work}
+% Organize work on streaming video, KV eviction, memory prediction and exact inference.
+
+\section{Empirical Motivation from StreamingBench and the Preflight Probe}
+\input{tables/tab1_streamingbench}
+\begin{figure}[tbp]
+\centering
+\includegraphics{figures/fig2_preflight_probe.pdf}
+\caption{Stage-isolated preflight peaks at short and long KV budgets. Hatching marks the retained scorer tensor payload within the scoring peak.}
+\label{fig:preflight}
+\end{figure}
+
+\section{Prospective Peak-and-Stage Memory Model}
+% Derive the stage equations and describe the frozen calibration.
+
+\section{Exact-Parity Activation-Aware Stack}
+% Describe last-row visual logits, pre-normalization capture and shared rotary tables.
+
+\section{Experimental Validation}
+\input{tables/tab2_calibration}
+\begin{figure}[tbp]
+\centering
+\includegraphics[width=\linewidth]{figures/fig3_anchor_ablation.pdf}
+\caption{Anchor allocated and reserved peaks, winning stages and counts of unique RoPE table pairs.}
+\label{fig:anchor}
+\end{figure}
+\input{tables/tab3_sweep}
+\begin{figure}[tbp]
+\centering
+\includegraphics[width=\linewidth]{figures/fig4_validation.pdf}
+\caption{Held-out allocated-peak predictions and errors. Colors encode the observed winning stage. Circles indicate the smaller backbone and triangles the larger one. Gray crosses mark naive-baseline errors. N denotes native, S denotes full stack, and the open marker and asterisk identify the capacity control outside the numeric gate.}
+\label{fig:validation}
+\end{figure}
+\input{tables/tab4_capacity_parity}
+\input{tables/tab5_capture_latency}
+
+\section{Limitations and Scope}
+% Cover capacity, family and hardware scope, continuation provenance and latency wording.
+
+\section{Conclusion}
+
+\section*{Data availability}
+% Add the versioned evidence location and licensed benchmark access instructions.
+\section*{CRediT authorship contribution statement}
+\section*{Funding}
+\section*{Declaration of competing interest}
+\section*{Declaration of generative AI and AI-assisted technologies in the writing process}
+% Finalize before submission.
+
+% Scaffold only. Remove nocite once body citations are in place.
+\nocite{*}
+\bibliographystyle{elsarticle-num}
+\clearpage
+\begingroup\raggedright
+\bibliography{references}
+\endgroup
+\end{document}

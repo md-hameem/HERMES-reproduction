@@ -1,5 +1,5 @@
 {
-  "abstract": "Streaming video-language models must retain context while processing new visual input and answering questions. Which stage sets peak GPU memory can change at the same cache budget. We present a prospective model that uses tensor lifetimes and the replay schedule to predict both peak allocated memory and the stage that produces it. A paired StreamingBench reproduction on 2,495 questions motivates the study: HERMES and FIFO achieve 62.32% and 61.96% accuracy, respectively, at the same cache budget. We combine one-row visual-prefill logits, capture of the final pre-normalization vision state, and sharing of byte-identical rotary tables. On one GPU, we calibrate on one clip and evaluate 16 held-out configurations of the same model family on a second clip. The predictor identifies the peak stage in 16/16 configurations and reduces median absolute prediction error from 959.11 to 26.56 MiB against a weights-plus-cache baseline with fixed overhead. The full stack reduces anchor peak allocation from 4,750.68 to 2,067.30 MiB. Separate held-out replays yield exact greedy-token and answer-choice parity for all 100 model-question pairs across both checkpoints and 10 clips. These results establish predictive accuracy and output parity within the measured configuration scope.",
+  "abstract": "We predict peak allocated GPU memory and its bottleneck stage before streaming video-language model replay. Across 2,495 StreamingBench questions, HERMES and FIFO scored 62.32% and 61.96%, respectively, and tied at 58.07% on episodic memory. At the 50K budget, the isolated preflight attributed the spike to retained dense scorer tensors. Scoring peaked at 12,158.57 MiB, including 8,574.73 MiB of scorer tensor payload. The corresponding KV budget increase accounts for 539.06 MiB. Calibration on a single 0.5B clip transferred to 16 held-out configurations across 0.5B and 7B checkpoints, 8- and 16-frame chunks, and KV budgets from 784 to 50K. The predictor identified 16/16 winning stages. Median and maximum allocated-peak errors were 26.56 and 63.88 MiB (maximum relative error 1.16%), compared with 959.11 and 6,031.02 MiB for weights plus KV and fixed overhead. Last-row visual-prefill logits, pre-normalization vision capture, and shared rotary tables reduced anchor peak allocation from 4,750.68 to 2,067.30 MiB. Held-out replays preserved exact greedy tokens and answer choices for 100/100 model-question pairs. Evidence covers one model family and one GPU. Allocated and reserved peaks fell on opposite sides of the 16 and 24 GiB capacity reference lines in separate configurations.",
   "gate0_capture": {
     "clips": [
       {
@@ -6926,6 +6926,8 @@
         "stage": "vision_tower"
       }
     ],
+    "calibration_budget": 784,
+    "calibration_frames": 16,
     "calibration_offsets_mib": {
       "chunk_prefill": 43.09502410888672,
       "compression": 35.24217987060547,

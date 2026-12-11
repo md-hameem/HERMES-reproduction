@@ -1,8 +1,10 @@
 # HERMES project status
 
-Updated 11 December 2026 after the manuscript evidence lock.
+Updated 12 December 2026 after the manuscript asset build.
 
-**Manuscript Phase 1 [VERIFIED].** The annotated `v1.0-experiments-frozen` tag identifies audit commit `9ddee8be4bb62327be79731d4977203f4d9dd68c`. The CPU-only numbers lock regenerates from 14 tracked inputs and verifies the blueprint abstract. The blueprint scopes the claims to the merged study and includes four figures and five tables. The bibliography contains 19 source-linked entries with 10 explicitly marked metadata checks. The next gate is author review of the blueprint before figure generation and LaTeX drafting. [Blueprint](../paper/OUTLINE.md) · [Numbers lock](../paper/numbers_lock.json) · [Verifier](../scripts/lock_paper_numbers.py) · [Bibliography](../paper/references.bib)
+**Manuscript Phase 2 [VERIFIED].** Title 1 is locked. The 190-word abstract, four figures and five tables are linked to the CPU-generated evidence lock. The bibliography has 31 unique records, including two official arXiv records and the versioned PyTorch SDPA documentation. The `elsarticle` scaffold compiles locally with MiKTeX. The next gate is author review of the generated assets and scaffold before drafting the body. [Blueprint](../paper/OUTLINE.md) · [Numbers lock](../paper/numbers_lock.json) · [Manuscript scaffold](../paper/main.tex) · [Bibliography](../paper/references.bib)
+
+**Experiment release [VERIFIED].** The annotated `v1.0-experiments-frozen` tag identifies audit commit `9ddee8be4bb62327be79731d4977203f4d9dd68c`. The CPU-only numbers lock regenerates from 14 tracked inputs. [Verifier](../scripts/lock_paper_numbers.py)
 
 **Merged 32 GiB study verdict — PASS [VERIFIED].** All 15/15 scored cells met both allocated-peak tolerances. The merged sweep matched 16/16 winning stages. Median absolute error was 26.56 MiB versus 959.11 MiB for naive across all 16 cells. Held-out 4K parity was 100/100 for both greedy tokens and choices across both backbones. Experiments are frozen. The next work is Neurocomputing manuscript drafting and figure generation. [Final merged audit](<reports/2026-12-11 streaming memory final merged audit.md>)
 

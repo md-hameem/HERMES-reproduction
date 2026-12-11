@@ -3334,3 +3334,17 @@ The CPU test replayed all 25 sample 423 FIFO 784 chunks with the archived frame 
 **Open hypotheses and blockers [HYPOTHESIS]** — The narrow prospective prediction contribution remains a manuscript framing decision. The bibliography flags missing publication metadata where the sources did not establish it. The measured scope remains one model family and one GPU for the merged study.
 
 **Next gate/action** — Author review of the title, abstract, figures, tables and reference audit before figure generation and LaTeX drafting.
+
+## 135. Verified manuscript figures, tables and LaTeX scaffold
+
+**Date** — 12 December 2026.
+
+**Trigger/objective** — Lock Title 1 and produce the Phase 2 manuscript assets from the frozen evidence in CPU-only mode.
+
+**Files and scripts** — Updated `paper/OUTLINE.md`, `paper/references.bib`, `paper/numbers_lock.json` and its verifier. Added the asset generator, four vector PDFs with PNG previews, five booktabs tables, a generated abstract, and the `elsarticle` scaffold. Synchronized project status. [Manuscript scaffold](../paper/main.tex) · [Asset generator](../paper/scripts/build_assets.py)
+
+**Verified commands and results [VERIFIED]** — `python -B scripts/lock_paper_numbers.py --check` verifies the archived inputs and the 190-word abstract. `python -B paper/scripts/build_assets.py --check` regenerates and compares all figures, tables and the LaTeX abstract. The bibliography has 31 unique entries, 18 distinct DOI fields, two verified arXiv-only works, one software-documentation entry and zero remaining `[NEEDS VERIFICATION]` tags. MiKTeX 25.12 with pdflatex and BibTeX compiled a 13-page scaffold with all 31 entries. The final LaTeX log has no overfull boxes or unresolved LaTeX references. BibTeX reports ten missing proceedings page ranges. No GPU work was run. The Git comparison against the freeze tag confirms identical inference, model and archived evidence paths.
+
+**Open hypotheses and blockers [HYPOTHESIS]** — Publication scope remains the tested model family and device. Publication DOI fields remain blank where no DOI could be verified, and some proceedings records omit page ranges. Body prose and final author declarations await the drafting phase.
+
+**Next gate/action** — Review the figures, tables, references and LaTeX scaffold before drafting the manuscript body.

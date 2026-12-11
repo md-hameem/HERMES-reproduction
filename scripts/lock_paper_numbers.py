@@ -217,6 +217,7 @@ def merged_numbers(sources):
                          reserved_below=cell["reserved_mib"] < limit) for limit in (16384, 24576)]))
         return dict(
             runtime=parent.hardware, calibration_sample=design.ANCHOR[0].sample,
+            calibration_frames=design.ANCHOR[0].frames, calibration_budget=design.ANCHOR[0].budget,
             calibration_offsets_mib=offsets,
             anchors=[dict(arm=cell.arm, allocated_mib=row["peak_allocated_MiB"],
                           reserved_mib=row["peak_reserved_MiB"], stage=row["observed_stage"],
@@ -245,26 +246,42 @@ def sweep_metrics(rows):
 def abstract(numbers):
     m = numbers["merged"]
     b = numbers["streamingbench"]["all"]
+    episodic = numbers["streamingbench"]["episodic_memory"]
     s = m["all_summary"]
-    p = m["parity"]
+    p = m["parity"]["total"]
     a = m["anchors"]
+    rows = m["sweep"]
+    scales = sorted({float(row["model"].removesuffix("b")) for row in rows})
+    chunks = sorted({row["frames"] for row in rows})
+    budgets = sorted({row["kv_budget"] for row in rows})
+    scorer = sorted((row for row in m["probe"]["stages"] if row["stage"] == "hermes_scoring"),
+                    key=lambda row: row["slots"])
+    full_stack = [row for row in m["capacity_boundaries"] if row["cell"].endswith("-all")]
+    boundaries = sorted({bound["mib"] // 1024 for row in full_stack for bound in row["thresholds"]
+                         if bound["allocated_below"] and not bound["reserved_below"]})
+    checked(episodic["hermes_pct"] == episodic["fifo_pct"], "Episodic scores are no longer tied")
+    checked(p["greedy"] == p["choices"], "Greedy and answer parity totals differ")
     return (
-        "Streaming video-language models must retain context while processing new visual input and answering "
-        "questions. Which stage sets peak GPU memory can change at the same cache budget. We present a prospective "
-        "model that uses tensor lifetimes and the replay schedule to predict both peak allocated memory and the stage "
-        "that produces it. A paired StreamingBench reproduction on "
-        f"{b['questions']:,} questions motivates the study: HERMES and FIFO achieve "
-        f"{b['hermes_pct']:.2f}% and {b['fifo_pct']:.2f}% accuracy, respectively, at the same cache budget. "
-        "We combine one-row visual-prefill logits, capture of the final pre-normalization vision state, and "
-        "sharing of byte-identical rotary tables. On one GPU, we calibrate on one clip and evaluate "
-        f"{s['cells']} held-out configurations of the same model family on a second clip. "
-        f"The predictor identifies the peak stage in {s['stages_correct']}/{s['cells']} configurations and reduces "
-        f"median absolute prediction error from {s['naive_median_error_mib']:.2f} to {s['median_error_mib']:.2f} MiB "
-        "against a weights-plus-cache baseline with fixed overhead. The full stack reduces anchor peak allocation "
-        f"from {a[0]['allocated_mib']:,.2f} to {a[-1]['allocated_mib']:,.2f} MiB. Separate held-out replays yield "
-        f"exact greedy-token and answer-choice parity for all {p['total']['pairs']} model-question pairs across "
-        f"both checkpoints and {len(p['clips'])} clips. These results establish predictive accuracy and output "
-        "parity within the measured configuration scope."
+        "We predict peak allocated GPU memory and its bottleneck stage before streaming video-language model replay. "
+        f"Across {b['questions']:,} StreamingBench questions, HERMES and FIFO scored {b['hermes_pct']:.2f}% "
+        f"and {b['fifo_pct']:.2f}%, respectively, and tied at {episodic['fifo_pct']:.2f}% on episodic memory. "
+        f"At the {budgets[-1] // 1000}K budget, the isolated preflight attributed the spike to retained dense scorer "
+        f"tensors. Scoring peaked at {scorer[-1]['peak_allocated_MiB']:,.2f} MiB, including "
+        f"{scorer[-1]['retained_score_tensor_payload_mib']:,.2f} MiB of scorer tensor payload. "
+        f"The corresponding KV budget increase accounts for {m['probe']['historical_saturated_kv_delta_mib']:.2f} MiB. "
+        f"Calibration on a single {scales[0]:g}B clip transferred to {s['cells']} held-out configurations across "
+        f"{scales[0]:g}B and {scales[-1]:g}B checkpoints, {chunks[0]}- and {chunks[-1]}-frame chunks, "
+        f"and KV budgets from {budgets[0]:,} to {budgets[-1] // 1000}K. "
+        f"The predictor identified {s['stages_correct']}/{s['cells']} winning stages. "
+        f"Median and maximum allocated-peak errors were {s['median_error_mib']:.2f} and "
+        f"{s['max_error_mib']:.2f} MiB (maximum relative error {s['max_error_pct']:.2f}%), "
+        f"compared with {s['naive_median_error_mib']:,.2f} and {s['naive_max_error_mib']:,.2f} MiB "
+        "for weights plus KV and fixed overhead. Last-row visual-prefill logits, pre-normalization vision capture, "
+        f"and shared rotary tables reduced anchor peak allocation from {a[0]['allocated_mib']:,.2f} to "
+        f"{a[-1]['allocated_mib']:,.2f} MiB. Held-out replays preserved exact greedy tokens and answer choices "
+        f"for {p['greedy']}/{p['pairs']} model-question pairs. Evidence covers one model family and one GPU. "
+        f"Allocated and reserved peaks fell on opposite sides of the {boundaries[0]} and {boundaries[-1]} GiB "
+        "capacity reference lines in separate configurations."
     )
 
 
