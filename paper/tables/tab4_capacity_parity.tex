@@ -3,17 +3,18 @@
 \centering\small\setlength{\tabcolsep}{4pt}
 \caption{Capacity reference checks and exact held-out parity.}
 \label{tab4}
+\par\smallskip
 \fitpapergrid{%
-\begin{tabular}{l S S c c c c}
+\begin{tabular}{l S r c c c c}
 \toprule
  &  &  & \multicolumn{2}{c}{Below 16 GiB} & \multicolumn{2}{c}{Below 24 GiB} \\
 \cmidrule(lr){4-5}\cmidrule(lr){6-7}
 \multicolumn{1}{c}{Cell} & \multicolumn{1}{c}{Alloc. MiB} & \multicolumn{1}{c}{Res. MiB} & \multicolumn{1}{c}{Alloc.} & \multicolumn{1}{c}{Res.} & \multicolumn{1}{c}{Alloc.} & \multicolumn{1}{c}{Res.} \\
 \midrule
-7B / 784 / Native & 18906.53 & 20976.00 & No & No & Yes & Yes \\
-7B / 784 / Full stack & 16125.74 & 16744.00 & Yes & No & Yes & Yes \\
-7B / 50K / Full stack & 24353.28 & 27272.00 & No & No & Yes & No \\
-7B / 50K / Native & 25052.53 & 26292.00 & No & No & No & No \\
+7B / 784 / Native & 18906.53 & 20976 & No & No & Yes & Yes \\
+7B / 784 / Full stack & 16125.74 & 16744 & Yes & No & Yes & Yes \\
+7B / 50K / Full stack & 24353.28 & 27272 & No & No & Yes & No \\
+7B / 50K / Native & 25052.53 & 26292 & No & No & No & No \\
 \bottomrule
 \end{tabular}}
 \par\medskip

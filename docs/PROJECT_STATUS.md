@@ -1,6 +1,8 @@
 # HERMES project status
 
-Updated 12 December 2026 after the pre-draft technical and compliance audit.
+Updated 12 December 2026 after the Stage 1 hotfix and the Sections 1–2 draft.
+
+**Manuscript Stage 2A [VERIFIED].** The Introduction and four Related Work subsections are drafted. Sections 3–8 remain scaffolded for the next approved batch. The Stage 1 proof fixes were checked in a fresh MiKTeX compile, including the page-one corresponding-author footnote, all five caption positions and the revised Figure 3 annotation. The proof has zero LaTeX errors, BibTeX warnings or undefined citations. [Manuscript](../paper/main.tex) · [Blueprint](../paper/OUTLINE.md)
 
 **Pre-draft Stage 1 [VERIFIED].** Locked the revised title, American English and single-anonymized format. The audited math specification matches the frozen stage equations and documents the predictor's scope. All five tables and four figure pairs regenerate from the numbers lock, with matching submission PDFs. MiKTeX compiled the citation-free 186-word abstract and scaffold with 33 references and zero BibTeX warnings. The next gate is author review before body drafting. [Blueprint](../paper/OUTLINE.md) · [Math specification](../paper/MATH_SPEC.md) · [Scaffold](../paper/main.tex)
 

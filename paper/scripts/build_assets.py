@@ -129,12 +129,14 @@ def anchor(merged):
     rows = merged["anchors"]
     fig, ax = plt.subplots(figsize=(7.1, 3.10), layout="constrained")
     x = range(len(rows))
+    peak_labels = []
     for delta, field, color, label in ((-.18, "allocated_mib", BLUE, "Allocated"),
                                         (.18, "reserved_mib", GRAY, "Reserved")):
         bars = ax.bar([i + delta for i in x], [r[field] for r in rows], .33, color=color,
                       edgecolor=BLUE if field == "allocated_mib" else "#707070", linewidth=.55, label=label)
-        ax.bar_label(bars, fmt=short_mib_value if field == "allocated_mib" else "{:,.0f}",
-                     padding=2, fontsize=7.6)
+        peak_labels.extend(ax.bar_label(
+            bars, fmt=short_mib_value if field == "allocated_mib" else "{:,.0f}",
+            padding=2, fontsize=7.6))
     labels = [
         f"{ARMS[r['arm']]}\n{STAGES[r['stage']]}\n"
         f"{len(r['rope_rows'])} table {'pair' if len(r['rope_rows']) == 1 else 'pairs'}"
@@ -147,10 +149,16 @@ def anchor(merged):
     native = next(r for r in rows if r["arm"] == "native")
     alloc = 100 * (1 - full["allocated_mib"] / native["allocated_mib"])
     reserve = 100 * (1 - full["reserved_mib"] / native["reserved_mib"])
-    ax.annotate(f"−{alloc:.1f}% alloc / −{reserve:.1f}% res",
-                (rows.index(full), full["reserved_mib"]), xytext=(0, 30),
-                textcoords="offset points", ha="center", fontsize=7.8, fontweight="bold")
+    savings = ax.annotate(f"−{alloc:.1f}% allocated\n−{reserve:.1f}% reserved",
+                          (rows.index(full), full["reserved_mib"]), xytext=(0, 43),
+                          textcoords="offset points", ha="center", va="bottom",
+                          fontsize=7.8, fontweight="bold")
     ax.legend(loc="upper right", ncols=2)
+    fig.canvas.draw()
+    renderer = fig.canvas.get_renderer()
+    if any(savings.get_window_extent(renderer).overlaps(label.get_window_extent(renderer))
+           for label in peak_labels):
+        raise ValueError("Anchor savings label overlaps a peak label")
     return fig
 
 
@@ -223,6 +231,12 @@ def fmt(value):
     return f"{value:.2f}"
 
 
+def whole_mib(value):
+    if int(value) != value:
+        raise ValueError(f"Expected exact integer reserved memory in MiB, got {value}")
+    return str(int(value))
+
+
 def interval(values):
     return f"[{fmt(values[0])}, {fmt(values[1])}]"
 
@@ -246,7 +260,7 @@ def table(folder, name, caption, *grids, notes=""):
     body = "\n\\par\\medskip\n".join(grids)
     content = ("%% Generated from paper/numbers_lock.json.\n"
                "\\begin{table}[tbp]\n\\centering\\small\\setlength{\\tabcolsep}{4pt}\n"
-               f"\\caption{{{caption}}}\n\\label{{{name.split('_')[0]}}}\n"
+               f"\\caption{{{caption}}}\n\\label{{{name.split('_')[0]}}}\n\\par\\smallskip\n"
                f"{body}\n"
                + (f"\\par\\smallskip\\raggedright\\footnotesize {notes}\n" if notes else "")
                + "\\end{table}\n")
@@ -283,13 +297,13 @@ def calibration(folder, lock):
     runtime = row([tex(hardware["gpu"]), fmt(hardware["total_MiB"]), tex(hardware["torch"]),
                    tex(hardware["cuda"]), tex(hardware["transformers"])])
     offsets = [row([STAGES[k], fmt(v)]) for k, v in m["calibration_offsets_mib"].items()]
-    anchor_rows = [row([ARMS[r["arm"]], fmt(r["allocated_mib"]), fmt(r["reserved_mib"]),
+    anchor_rows = [row([ARMS[r["arm"]], fmt(r["allocated_mib"]), whole_mib(r["reserved_mib"]),
                         STAGES[r["stage"]], len(r["rope_rows"]), max(r["rope_rows"])]) for r in m["anchors"]]
     table(folder, TABLES[1],
           f"Runtime, frozen offsets and sample {m['calibration_sample']} anchor ablation.",
           grid("l S l l l", ["GPU", "Visible MiB", "PyTorch", "CUDA", "Transformers"], [runtime]),
           grid("l S", ["Offset", "MiB"], offsets),
-          grid("l S S l r r", ["Arm", "Alloc.", "Reserved", "Peak stage", "Table pairs", "RoPE rows"], anchor_rows),
+          grid("l S r l r r", ["Arm", "Alloc.", "Reserved", "Peak stage", "Table pairs", "RoPE rows"], anchor_rows),
           notes=f"Anchor frames per chunk: {m['calibration_frames']}. KV budget: {m['calibration_budget']}.")
 
 
@@ -302,12 +316,12 @@ def sweep(folder, lock):
             rows.append(r"\midrule")
         rows.append(row([scale(r["model"]), r["frames"], budget_label(r["kv_budget"]),
                          ("N" if r["arm"] == "native" else "S")+flag,
-                         fmt(r["predicted_peak_MiB"]), fmt(r["allocated_mib"]), fmt(r["reserved_mib"]),
+                         fmt(r["predicted_peak_MiB"]), fmt(r["allocated_mib"]), whole_mib(r["reserved_mib"]),
                          fmt(r["error_mib"]), fmt(r["error_pct"]), fmt(r["naive_error_mib"]),
                          STAGES[r["predicted_winning_stage"]], STAGES[r["observed_stage"]]]))
     s = m["all_summary"]
     table(folder, TABLES[2], "Held-out peak forecasts and measured bottleneck stages.",
-          grid("l r r l S S S S S S l l", ["Model", "$F$", "KV", "Arm", "Pred.", "Alloc.", "Res.",
+          grid("l r r l S S r S S S l l", ["Model", "$F$", "KV", "Arm", "Pred.", "Alloc.", "Res.",
                "Error", r"Error \%", "Naive err.", "Pred. stage", "Obs. stage"], rows),
           notes=(f"N = native. S = full stack. Memory is in MiB. The numeric gate covers {m['scored_summary']['cells']} "
                  f"of the {s['cells']} cells. "
@@ -326,14 +340,14 @@ def capacity(folder, lock):
         flags = ["Yes" if b[field] else "No" for b in r["thresholds"]
                  for field in ("allocated_below", "reserved_below")]
         rows.append(row([f"{scale(model)} / {budget_label(int(kv[2:]))} / {ARMS[arm]}",
-                         fmt(r["allocated_mib"]), fmt(r["reserved_mib"]), *flags]))
+                         fmt(r["allocated_mib"]), whole_mib(r["reserved_mib"]), *flags]))
     p = m["parity"]
     scores = [row([scale(k) if k != "Total" else k, ratio(r["greedy"], r["pairs"]), ratio(r["choices"], r["pairs"])])
               for k, r in [*p["per_backbone"].items(), ("Total", p["total"])]]
     groups = row(["", "", "", *(rf"\multicolumn{{2}}{{c}}{{Below {limit}}}" for limit in limits)])
     groups += "\n" + r"\cmidrule(lr){4-5}\cmidrule(lr){6-7}"
     table(folder, TABLES[3], "Capacity reference checks and exact held-out parity.",
-          grid("l S S c c c c", ["Cell", "Alloc. MiB", "Res. MiB", "Alloc.", "Res.", "Alloc.", "Res."],
+          grid("l S r c c c c", ["Cell", "Alloc. MiB", "Res. MiB", "Alloc.", "Res.", "Alloc.", "Res."],
                rows, groups=groups),
           grid("l c c", ["Backbone", "Greedy tokens", "Answer choices"], scores),
           notes=f"Capacity comparisons use measured peaks on the study GPU. Parity covers {len(p['clips'])} clips and {p['distinct_questions']} distinct questions.")
@@ -344,10 +358,10 @@ def latency(folder, lock):
     capture = lock["gate0_capture"]["clips"]
     comparison = g["comparisons"]["logits16_minus_baseline16"]["median_across_clips"]
     mem = [row(["Logits vs. baseline", g["valid_clips"], fmt(comparison["peak_allocated_change_mib"]),
-                fmt(comparison["peak_reserved_change_mib"]), g["exact_parity_clips"]])]
-    captured = [median(r["candidate_minus_baseline_mib"][field] for r in capture)
-                for field in ("replay_peak_allocated_mib", "replay_peak_reserved_mib")]
-    mem.append(row(["Capture vs. logits", len(capture), *map(fmt, captured),
+                whole_mib(comparison["peak_reserved_change_mib"]), g["exact_parity_clips"]])]
+    allocated = median(r["candidate_minus_baseline_mib"]["replay_peak_allocated_mib"] for r in capture)
+    reserved = median(r["candidate_minus_baseline_mib"]["replay_peak_reserved_mib"] for r in capture)
+    mem.append(row(["Capture vs. logits", len(capture), fmt(allocated), whole_mib(reserved),
                     sum(r["exact_answer_and_cache_trace_parity"] for r in capture)]))
     timing_rows = []
     tower = lock["latency_tower"]["timing_candidate_minus_baseline_ms"]["vision_tower"]["high_ingestion_q1_q4"]
@@ -360,7 +374,7 @@ def latency(folder, lock):
                             row(["Lean TTFT", order_name, len(h["pairs_ms"]), fmt(h["median_ms"]),
                                  interval(h["ci95_ms"])])])
     table(folder, TABLES[4], "Supporting capture controls and order-specific latency results.",
-          grid("l r S S r", ["Comparison", "Clips", r"$\Delta$ alloc. MiB", r"$\Delta$ res. MiB",
+          grid("l r S r r", ["Comparison", "Clips", r"$\Delta$ alloc. MiB", r"$\Delta$ res. MiB",
                "Parity clips"], mem),
           grid("l l r S c", ["Metric", "Run order", "Pairs", "Median (ms)", r"95\% CI (ms)"], timing_rows),
           notes="Deltas are candidate minus baseline. The CUDA tower summary pools high-ingestion questions within a repeat. Lean TTFT is the headline latency metric.")

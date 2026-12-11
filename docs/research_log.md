@@ -3362,3 +3362,17 @@ The CPU test replayed all 25 sample 423 FIFO 784 chunks with the archived frame 
 **Open hypotheses and blockers [HYPOTHESIS]** — Stage overlap remains a calibrated lifetime approximation scoped to the tested family, GPU and backend. The frozen software citation carries a Zenodo DOI placeholder pending deposit. The visible author details and declarations remain placeholders.
 
 **Next gate/action** — Author review of the compliance lock, math audit and submission figures before body drafting.
+
+## 137. Stage 1 proof hotfix and Sections 1–2 draft
+
+**Date** — 12 December 2026.
+
+**Trigger/objective** — Correct the Stage 1 proof defects and draft only the Introduction and Related Work in CPU-only mode.
+
+**Files and scripts** — Updated the LaTeX frontmatter, Sections 1–2 and backmatter stubs. Cleaned bibliography metadata, regenerated Figure 3 and its submission PDF, and regenerated Tables 1–5 with caption spacing and whole-MiB reserved columns where applicable. Updated the project status. [Manuscript](../paper/main.tex) · [Asset generator](../paper/scripts/build_assets.py)
+
+**Verified commands and results [VERIFIED]** — Both numbers-lock and asset `--check` commands passed. The MLSys title uses `xLM`. The ACL Anthology VisCache DOI is `10.18653/2026.emnlp-main.1196`, and the Flash-VStream DOI ends in `01957`. The 15-page MiKTeX proof has zero LaTeX errors, BibTeX warnings and undefined citations and contains 34 bibliography entries. PDF geometry places the corresponding-author note and email on page one and all five captions above their table headers. The revised Figure 3 annotation clears every bar label. Sections 3–8 were checked against the prior source with only cross-reference labels added. [MLSys record](https://proceedings.mlsys.org/paper_files/paper/2026/hash/7cd265ae802235b8d5778a4a96ff22dd-Abstract-Conference.html) · [ACL Anthology record](https://aclanthology.org/2026.emnlp-main.1196/)
+
+**Open hypotheses and blockers [HYPOTHESIS]** — The manuscript's generalization claims remain scoped to the evaluated family and hardware. The bibliography wildcard is temporary and will be removed in Batch 2C. The software DOI placeholder and final author declarations remain open.
+
+**Next gate/action** — Review Sections 1 and 2 and their claim-evidence map before drafting any later section.

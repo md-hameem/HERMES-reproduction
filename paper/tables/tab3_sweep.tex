@@ -3,28 +3,29 @@
 \centering\small\setlength{\tabcolsep}{4pt}
 \caption{Held-out peak forecasts and measured bottleneck stages.}
 \label{tab3}
+\par\smallskip
 \fitpapergrid{%
-\begin{tabular}{l r r l S S S S S S l l}
+\begin{tabular}{l r r l S S r S S S l l}
 \toprule
 \multicolumn{1}{c}{Model} & \multicolumn{1}{c}{$F$} & \multicolumn{1}{c}{KV} & \multicolumn{1}{c}{Arm} & \multicolumn{1}{c}{Pred.} & \multicolumn{1}{c}{Alloc.} & \multicolumn{1}{c}{Res.} & \multicolumn{1}{c}{Error} & \multicolumn{1}{c}{Error \%} & \multicolumn{1}{c}{Naive err.} & \multicolumn{1}{c}{Pred. stage} & \multicolumn{1}{c}{Obs. stage} \\
 \midrule
-0.5B & 8 & 784 & N & 3351.07 & 3348.09 & 3952.00 & 2.98 & 0.09 & 665.33 & Chunk prefill & Chunk prefill \\
-0.5B & 8 & 784 & S & 1914.50 & 1911.45 & 2076.00 & 3.05 & 0.16 & 771.31 & Vision tower & Vision tower \\
-0.5B & 16 & 784 & N & 4751.83 & 4752.68 & 6528.00 & 0.85 & 0.02 & 2069.92 & Chunk prefill & Chunk prefill \\
-0.5B & 16 & 784 & S & 2043.02 & 2066.98 & 2392.00 & 23.97 & 1.16 & 615.78 & Vision tower & Vision tower \\
-0.5B & 16 & 4K & N & 4827.79 & 4836.55 & 6608.00 & 8.76 & 0.18 & 2116.10 & Chunk prefill & Chunk prefill \\
-0.5B & 16 & 4K & S & 2081.29 & 2105.27 & 2472.00 & 23.98 & 1.14 & 615.18 & Vision tower & Vision tower \\
-0.5B & 8 & 16K & S & 2420.06 & 2423.41 & 2700.00 & 3.34 & 0.14 & 437.67 & QA decode & QA decode \\
-0.5B & 16 & 50K & S & 3729.40 & 3729.39 & 7794.00 & 0.00 & 0.00 & 469.88 & QA decode & QA decode \\
-7B & 16 & 784 & N & 18856.08 & 18906.53 & 20976.00 & 50.45 & 0.27 & 2576.52 & Chunk prefill & Chunk prefill \\
-7B & 16 & 784 & S & 16077.64 & 16125.74 & 16744.00 & 48.09 & 0.30 & 204.27 & Chunk prefill & Chunk prefill \\
-7B & 16 & 4K & N & 19208.51 & 19272.40 & 20816.00 & 63.88 & 0.33 & 2766.52 & Chunk prefill & Chunk prefill \\
-7B & 16 & 4K & S & 16449.32 & 16501.96 & 16812.00 & 52.65 & 0.32 & 3.92 & Chunk prefill & Chunk prefill \\
-7B & 16 & 16K & N & 20523.58 & 20569.48 & 22636.00 & 45.90 & 0.22 & 3407.34 & Chunk prefill & Chunk prefill \\
-7B & 16 & 16K & S & 18278.83 & 18309.04 & 19190.00 & 30.21 & 0.17 & 1146.91 & QA decode & QA decode \\
-7B & 16 & 50K & S & 24322.69 & 24353.28 & 27272.00 & 30.60 & 0.13 & 5331.78 & QA decode & QA decode \\
+0.5B & 8 & 784 & N & 3351.07 & 3348.09 & 3952 & 2.98 & 0.09 & 665.33 & Chunk prefill & Chunk prefill \\
+0.5B & 8 & 784 & S & 1914.50 & 1911.45 & 2076 & 3.05 & 0.16 & 771.31 & Vision tower & Vision tower \\
+0.5B & 16 & 784 & N & 4751.83 & 4752.68 & 6528 & 0.85 & 0.02 & 2069.92 & Chunk prefill & Chunk prefill \\
+0.5B & 16 & 784 & S & 2043.02 & 2066.98 & 2392 & 23.97 & 1.16 & 615.78 & Vision tower & Vision tower \\
+0.5B & 16 & 4K & N & 4827.79 & 4836.55 & 6608 & 8.76 & 0.18 & 2116.10 & Chunk prefill & Chunk prefill \\
+0.5B & 16 & 4K & S & 2081.29 & 2105.27 & 2472 & 23.98 & 1.14 & 615.18 & Vision tower & Vision tower \\
+0.5B & 8 & 16K & S & 2420.06 & 2423.41 & 2700 & 3.34 & 0.14 & 437.67 & QA decode & QA decode \\
+0.5B & 16 & 50K & S & 3729.40 & 3729.39 & 7794 & 0.00 & 0.00 & 469.88 & QA decode & QA decode \\
+7B & 16 & 784 & N & 18856.08 & 18906.53 & 20976 & 50.45 & 0.27 & 2576.52 & Chunk prefill & Chunk prefill \\
+7B & 16 & 784 & S & 16077.64 & 16125.74 & 16744 & 48.09 & 0.30 & 204.27 & Chunk prefill & Chunk prefill \\
+7B & 16 & 4K & N & 19208.51 & 19272.40 & 20816 & 63.88 & 0.33 & 2766.52 & Chunk prefill & Chunk prefill \\
+7B & 16 & 4K & S & 16449.32 & 16501.96 & 16812 & 52.65 & 0.32 & 3.92 & Chunk prefill & Chunk prefill \\
+7B & 16 & 16K & N & 20523.58 & 20569.48 & 22636 & 45.90 & 0.22 & 3407.34 & Chunk prefill & Chunk prefill \\
+7B & 16 & 16K & S & 18278.83 & 18309.04 & 19190 & 30.21 & 0.17 & 1146.91 & QA decode & QA decode \\
+7B & 16 & 50K & S & 24322.69 & 24353.28 & 27272 & 30.60 & 0.13 & 5331.78 & QA decode & QA decode \\
 \midrule
-7B & 16 & 50K & N\textsuperscript{*} & 25023.38 & 25052.53 & 26292.00 & 29.15 & 0.12 & 6031.02 & QA decode & QA decode \\
+7B & 16 & 50K & N\textsuperscript{*} & 25023.38 & 25052.53 & 26292 & 29.15 & 0.12 & 6031.02 & QA decode & QA decode \\
 \bottomrule
 \end{tabular}}
 \par\smallskip\raggedright\footnotesize N = native. S = full stack. Memory is in MiB. The numeric gate covers 15 of the 16 cells. \textsuperscript{*}Capacity control outside the numeric gate. Stage agreement 16/16. Median absolute errors 26.56 MiB (frozen) and 959.11 MiB (naive).

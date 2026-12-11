@@ -3,6 +3,7 @@
 \centering\small\setlength{\tabcolsep}{4pt}
 \caption{Runtime, frozen offsets and sample 453 anchor ablation.}
 \label{tab2}
+\par\smallskip
 \fitpapergrid{%
 \begin{tabular}{l S l l l}
 \toprule
@@ -28,15 +29,15 @@ Vision tower & 64.28 \\
 \end{tabular}}
 \par\medskip
 \fitpapergrid{%
-\begin{tabular}{l S S l r r}
+\begin{tabular}{l S r l r r}
 \toprule
 \multicolumn{1}{c}{Arm} & \multicolumn{1}{c}{Alloc.} & \multicolumn{1}{c}{Reserved} & \multicolumn{1}{c}{Peak stage} & \multicolumn{1}{c}{Table pairs} & \multicolumn{1}{c}{RoPE rows} \\
 \midrule
-Native & 4750.68 & 6016.00 & Chunk prefill & 24 & 34313 \\
-Logits & 2876.37 & 3326.00 & Vision tower & 24 & 34313 \\
-Logits + capture & 2262.83 & 2558.00 & Vision tower & 24 & 34313 \\
-Logits + shared RoPE & 2682.76 & 3148.00 & Vision tower & 1 & 34313 \\
-Full stack & 2067.30 & 2284.00 & Vision tower & 1 & 34313 \\
+Native & 4750.68 & 6016 & Chunk prefill & 24 & 34313 \\
+Logits & 2876.37 & 3326 & Vision tower & 24 & 34313 \\
+Logits + capture & 2262.83 & 2558 & Vision tower & 24 & 34313 \\
+Logits + shared RoPE & 2682.76 & 3148 & Vision tower & 1 & 34313 \\
+Full stack & 2067.30 & 2284 & Vision tower & 1 & 34313 \\
 \bottomrule
 \end{tabular}}
 \par\smallskip\raggedright\footnotesize Anchor frames per chunk: 16. KV budget: 784.

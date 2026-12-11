@@ -5,6 +5,7 @@
 \usepackage{booktabs}
 \usepackage{siunitx}
 \usepackage[hidelinks]{hyperref}
+\hypersetup{pdfauthor={Author Name}}
 \sisetup{group-digits=false}
 \journal{Neurocomputing}
 \newsavebox{\papergrid}
@@ -20,9 +21,9 @@
 \begin{document}
 \begin{frontmatter}
 \title{Predicting Peak GPU Memory and Bottleneck Stages in Exact-Parity Streaming Video-Language Model Inference}
-\author[affiliation]{Author Name}
+\author[affiliation]{Author Name\corref{cor1}}
+\cortext[cor1]{Corresponding author.}
 \ead{corresponding.author@example.org}
-% Corresponding-author placeholder for single-anonymized review.
 \affiliation[affiliation]{organization={Institution}, city={City}, country={Country}}
 
 \begin{abstract}
@@ -35,7 +36,14 @@ Streaming video understanding \sep Vision-language models \sep GPU memory
 \end{frontmatter}
 
 \section{Introduction}
-% Introduce the prospective prediction target and contribution scope.
+Streaming video-language models ingest successive frames and answer questions while the stream continues. A key-value (KV) cache budget limits how much visual history the decoder retains. The same replay must also encode frames, project visual features, prefill the decoder, prune the cache, and generate answers. Each stage has a different set of live tensors. Peak allocated GPU memory is the largest of these stage peaks, so choosing a cache budget leaves open both how much memory the replay needs and where it needs it.
+
+StreamingBench poses questions at successive points in a stream~\cite{lin2026streamingbench}. HERMES organizes the KV cache as hierarchical memory, and recent approaches compress, evict, or retrieve cached video context~\cite{zhang2026hermes,kim2025infinipotv,xiao2026mukv}. Cache occupancy describes the retained history, but a stage peak also includes transient tensors and persistent buffers. At moderate budgets, our anchor replay peaks in visual prefill with full logits. Limiting that projection shifts the peak to the vision tower, where collected hidden states remain live. Duplicated rotary position embedding (RoPE) tables add a separate persistent cost. At the long budget, the isolated HERMES probe places its largest allocation in dense scoring, while the long-budget first-in, first-out (FIFO) sweep can peak during answer decoding as the query cache expands. The scoring probe motivates the analysis, and the predictor targets the FIFO replay.
+
+Figure~\ref{fig:pipeline} shows why tensor lifetimes matter for streaming neural-network inference. Given a replay schedule, model dimensions, and a retention policy, our analytical model estimates each candidate stage peak before replay. It returns the maximum and identifies the stage that attains it. An execution stack restricted to the last visual logit row, the required pre-normalization vision state, and shared rotary tables changes which tensors coexist. We use those interventions to test predicted stage handoffs and check that the replay preserves greedy output tokens and parsed answer choices.
+
+The study makes three testable contributions. First, it specifies a tensor-lifetime predictor with frozen calibration and checks both peak error and stage agreement on held-out configurations across checkpoint scales, chunk sizes, and budgets. Second, it uses controlled ablations to test whether changing allocation lifetimes moves the measured bottleneck as predicted. Third, it audits exact greedy-token and answer-choice parity on held-out replays and reports allocated and reserved peaks separately at capacity reference lines. Section~\ref{sec:related} reviews related mechanisms. Section~\ref{sec:motivation} presents the benchmark and probe evidence. Section~\ref{sec:model} specifies the predictor, and Section~\ref{sec:stack} describes the interventions. Section~\ref{sec:validation} validates the forecasts and output parity. Section~\ref{sec:limitations} defines the scope, and Section~\ref{sec:conclusion} concludes.
+
 \begin{figure}[tbp]
 \centering
 \includegraphics[width=\linewidth]{figures/fig1.pdf}
@@ -44,9 +52,22 @@ Streaming video understanding \sep Vision-language models \sep GPU memory
 \end{figure}
 
 \section{Related Work}
-% Organize work on streaming video, KV eviction, memory prediction and exact inference.
+\label{sec:related}
+
+\subsection{Streaming and Long-Video Language Models}
+LLaVA-OneVision transfers visual task capabilities across images and video, and work on compute-optimal video vision-language models studies how inference compute is allocated to video inputs~\cite{li2025onevision,wang-etal-2025-inference}. VideoLLM-online addresses online generation, Flash-VStream uses memory to process long streams, and Dispider separates perception, decision, and response~\cite{chen2024videollmonline,zhang2025flashvstream,qian2025dispider}. StreamingBench supplies time-indexed questions for measuring streaming understanding~\cite{lin2026streamingbench}. These works develop and evaluate streaming capabilities. We use StreamingBench replays to ask when peak allocation occurs within a fixed video-language model family.
+
+\subsection{Key-Value Cache Eviction and Token Compression}
+StreamingLLM preserves attention sinks and recent tokens, while HERMES assigns different retention roles across layers~\cite{xiao2024streamingllm,zhang2026hermes}. InfiniPot and InfiniPot-V compress context under a fixed budget~\cite{kim-etal-2024-infinipot,kim2025infinipotv}. StreamKV and MuKV pair compression with retrieval~\cite{chen2025streamkv,xiao2026mukv}. StreamingTOM compresses streaming visual tokens, VisCache prunes visual KV entries, and KIVI reduces storage per entry through quantization~\cite{chen2026streamingtom,wang-etal-2026-viscache,liu2024kivi}. These mechanisms change the amount, precision, or content of retained state. Our predictor takes retention as a replay input and tracks the temporary allocations that coexist with it.
+
+\subsection{Analytical GPU Memory Modeling and Bottleneck Profiling}
+DNNMem estimates GPU memory from computation graphs and framework behavior, and LLMem estimates memory for fine-tuning pretrained language models~\cite{gao2020dnnmem,kim2024llmem}. Checkmate and Rockmate plan tensor rematerialization under memory constraints~\cite{jain2020checkmate,zhao2023rockmate}. FlexGen schedules inference across memory tiers, and VLMOpt profiles client inference and manages vision and language residency~\cite{sheng2023flexgen,ukarande2026vlmopt}. The broader vision-language inference literature identifies bottlenecks across the visual and language paths~\cite{zhang-etal-2026-efficient}. Our forecast follows a streaming schedule with eviction and dynamic RoPE growth, then predicts which stage reaches the largest allocation before the measured replay.
+
+\subsection{Exact-Parity Multimodal and LLM Inference Systems}
+PagedAttention allocates serving caches in blocks~\cite{kwon2023pagedattention}. FlashAttention reduces memory traffic for exact attention, and FlashAttention-2 improves parallelism~\cite{dao2022flashattention,dao2024flashattention2}. PyTorch dispatches scaled dot-product attention among available implementations~\cite{pytorch2026sdpa}. RoFormer introduces rotary position embeddings, SigLIP supplies the vision encoder used in our stack, and streaming token compression can reduce work by changing visual tokens~\cite{su2024roformer,zhai2023siglip,wang2026stc}. The pinned Qwen2 implementation already exposes a last-row logits control~\cite{transformers2024qwen2implementation}. We hold the visual inputs and retention policy fixed. The last-row logits control, guarded pre-normalization capture, and sharing of byte-identical rotary tables change the allocation lifetimes or storage. Exact greedy-token and answer-choice comparisons establish the scope of parity for this execution stack.
 
 \section{Empirical Motivation from StreamingBench and the Preflight Probe}
+\label{sec:motivation}
 \input{tables/tab1_streamingbench}
 \begin{figure}[tbp]
 \centering
@@ -56,15 +77,18 @@ Streaming video understanding \sep Vision-language models \sep GPU memory
 \end{figure}
 
 \section{Prospective Peak-and-Stage Memory Model}
+\label{sec:model}
 % Derive the stage equations and describe the frozen calibration.
 % Units for Section 4: bytes internally; 1 MiB = 2^20 bytes (about 1.049 MB),
 % and 1 GiB = 2^30 bytes (about 1.074 GB). Use MB and GB for decimal SI quantities.
 % See MATH_SPEC.md for the audited equations and notation.
 
 \section{Exact-Parity Activation-Aware Stack}
+\label{sec:stack}
 % Describe last-row visual logits, pre-normalization capture and shared rotary tables.
 
 \section{Experimental Validation}
+\label{sec:validation}
 \input{tables/tab2_calibration}
 \begin{figure}[tbp]
 \centering
@@ -83,9 +107,11 @@ Streaming video understanding \sep Vision-language models \sep GPU memory
 \input{tables/tab5_capture_latency}
 
 \section{Limitations and Scope}
+\label{sec:limitations}
 % Cover capacity, family and hardware scope, continuation provenance and latency wording.
 
 \section{Conclusion}
+\label{sec:conclusion}
 
 \section*{Data availability}
 \href{https://github.com/md-hameem/HERMES-reproduction/tree/v1.0-experiments-frozen}{HERMES Reproduction GitHub repository, frozen release}
@@ -94,10 +120,14 @@ Streaming video understanding \sep Vision-language models \sep GPU memory
 \section*{CRediT authorship contribution statement}
 \section*{Funding}
 \section*{Declaration of competing interest}
-\section*{Declaration of generative AI and AI-assisted technologies in the writing process}
+\section*{Declaration of generative AI and AI-assisted technologies in the manuscript preparation process}
 % Finalize before submission.
 
-% Scaffold only. Remove nocite once body citations are in place.
+\section*{Acknowledgements}
+% Complete before submission.
+
+% Temporary bibliography inventory. Remove the wildcard in Batch 2C so only
+% cited works remain in order of first appearance.
 \nocite{*}
 \bibliographystyle{elsarticle-num}
 \clearpage
