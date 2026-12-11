@@ -3208,3 +3208,17 @@ The CPU test replayed all 25 sample 423 FIFO 784 chunks with the archived frame 
 **Open hypotheses and blockers [HYPOTHESIS]** — The reported VRAM is sufficient for the zero-offset forecasts, subject to actual runtime allocation, reserved overhead and calibration. The 7B/50K outcomes and all scientific gates remain unmeasured. A 32 GiB success would measure the peak, while 16 and 24 GiB comparisons are comparisons to capacity thresholds.
 
 **Next gate/action** — Upload the updated notebook, run cells 1, 3 and 4, then monitor both final capacity cells and retain the full audit bundle.
+
+## 126. Cell 3 preparation import fix
+
+**Date** — 11 December 2026.
+
+**Trigger/objective** — Fix the operator-reported `NameError: VALIDATE_ONLY` during the CPU preparation manifest refresh.
+
+**Files and scripts** — Made the TwinPast notebook helper import-safe and added its source to the preparation fingerprint. Added CPU regression coverage and repinned the operator notebook to `8cf54ff3cfd58f7166e1e4a5db3bdd74803d117c`. Inference, formulas, matrix and error gates were untouched.
+
+**Verified commands and results [VERIFIED]** — The supplied traceback fails while importing checkpoint metadata, before hashing the assets or reaching notebook GPU validation. All six runner CPU tests passed. The new regression runs the preparation function with fixture hashes and media, verifies both model inventories and 11 registered clips, and checks the dependency fingerprint. The notebook cells compile.
+
+**Open hypotheses and blockers [HYPOTHESIS]** — The already downloaded model and media files still need to pass the refreshed AutoDL manifest check. No launch was attempted from this workspace.
+
+**Next gate/action** — Replace the notebook and run cells 1 and 3. Use the existing preparation backup and downloaded assets. Run cell 4 after the refreshed checks pass.
