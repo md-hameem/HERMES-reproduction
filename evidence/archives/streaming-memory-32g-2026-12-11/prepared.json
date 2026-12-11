@@ -1,0 +1,1096 @@
+{
+  "asset_identity": {
+    "media/sample_111_real.mp4": [
+      121369281,
+      1796989277100234526,
+      11837812627
+    ],
+    "media/sample_127_real.mp4": [
+      95116624,
+      1796989239696257887,
+      11837812639
+    ],
+    "media/sample_16_real.mp4": [
+      41053470,
+      1796989142556401474,
+      11837812657
+    ],
+    "media/sample_193_real.mp4": [
+      750110485,
+      1796989768193050751,
+      11837812658
+    ],
+    "media/sample_227_real.mp4": [
+      30544283,
+      1796989125688439868,
+      11837812663
+    ],
+    "media/sample_228_real.mp4": [
+      48602867,
+      1796989162796360925,
+      11837812664
+    ],
+    "media/sample_245_real.mp4": [
+      156132912,
+      1796982342939373424,
+      11837850502
+    ],
+    "media/sample_255_real.mp4": [
+      686210255,
+      1796990121441749913,
+      11837754669
+    ],
+    "media/sample_408_real.mp4": [
+      460468437,
+      1796989649500707784,
+      11837850513
+    ],
+    "media/sample_415_real.mp4": [
+      435136638,
+      1796989629888658079,
+      11837812638
+    ],
+    "media/sample_453_real.mp4": [
+      537831391,
+      1795817784599448638,
+      11837850514
+    ],
+    "models/0.5b/config.json": [
+      2591,
+      1796969154888217810,
+      15062786015
+    ],
+    "models/0.5b/model.safetensors": [
+      1787445680,
+      1796969168596458498,
+      15062786020
+    ],
+    "models/0.5b/preprocessor_config.json": [
+      1732,
+      1796969153584194743,
+      15062786036
+    ],
+    "models/0.5b/tokenizer.json": [
+      7028579,
+      1796969154212205857,
+      15062947904
+    ],
+    "models/0.5b/tokenizer_config.json": [
+      1800,
+      1796969154272206917,
+      15062947905
+    ],
+    "models/7b/added_tokens.json": [
+      122,
+      1796969170896498568,
+      16124788693
+    ],
+    "models/7b/chat_template.json": [
+      826,
+      1796969171208503996,
+      16124788694
+    ],
+    "models/7b/config.json": [
+      2528,
+      1796969171296505528,
+      16124788695
+    ],
+    "models/7b/generation_config.json": [
+      126,
+      1796969171216504136,
+      16124788696
+    ],
+    "models/7b/merges.txt": [
+      1671853,
+      1796969173144537647,
+      16124788697
+    ],
+    "models/7b/model-00001-of-00004.safetensors": [
+      4911200360,
+      1796979565919652684,
+      16124788704
+    ],
+    "models/7b/model-00002-of-00004.safetensors": [
+      4991497664,
+      1796981002165005084,
+      16124788674
+    ],
+    "models/7b/model-00003-of-00004.safetensors": [
+      4932752752,
+      1796971274201376450,
+      16124788675
+    ],
+    "models/7b/model-00004-of-00004.safetensors": [
+      1226266240,
+      1796981332290355201,
+      16124788686
+    ],
+    "models/7b/model.safetensors.index.json": [
+      77952,
+      1796969172108519648,
+      16124788689
+    ],
+    "models/7b/preprocessor_config.json": [
+      1732,
+      1796969172036518397,
+      16124788690
+    ],
+    "models/7b/processor_config.json": [
+      178,
+      1796969172308523122,
+      16124788691
+    ],
+    "models/7b/special_tokens_map.json": [
+      367,
+      1796969173060536189,
+      16124788692
+    ],
+    "models/7b/tokenizer.json": [
+      7028579,
+      1796969174144555003,
+      16124788705
+    ],
+    "models/7b/tokenizer_config.json": [
+      1801,
+      1796969173272539868,
+      16124788706
+    ],
+    "models/7b/video_preprocessor_config.json": [
+      621,
+      1796969174036553129,
+      16125341425
+    ],
+    "models/7b/video_processor/preprocessor_config.json": [
+      428,
+      1796969174228556459,
+      23649608021
+    ],
+    "models/7b/vocab.json": [
+      2776833,
+      1796969175296574975,
+      16125341426
+    ]
+  },
+  "model_sha256": {
+    "0.5b": {
+      "config.json": "839a4fba0bd6949f0db22d4f840935cb0318f6ac28b29c9ce1a5b15735a4a740",
+      "model.safetensors": "07b3362c3412de79baf2379e44e5b0b2a8f4b965ebebd11d7b5b3eb4450fe96e",
+      "preprocessor_config.json": "3644c108b9f0fa53e62ff422a9be6639642f0e64dab4a71f961c7911d4386384",
+      "tokenizer.json": "3c0ce3213b50ff38d8aa1e91136a2d2cb142a3f569246170872e439cb2a29d15",
+      "tokenizer_config.json": "494a5592a446535be00acc531ccf7a53fd6c6c392c122d444c389160261572e0"
+    },
+    "7b": {
+      "added_tokens.json": "33e0fb93dadacb864bd2f2e8441e147daa2baceb67f94d3ef5283b495572cea0",
+      "chat_template.json": "2466d1704df30f0067f28d8e30e0190a1bf74e5b430942697af974d162a056bd",
+      "config.json": "69277c2c9ba8a4f61d2e72f79fbe02e043b8c3af670858a606818527f971a0c2",
+      "generation_config.json": "89dc53229f50b59570b6852056dafeac8116c458f1a748bff491b6d4d24d3b51",
+      "merges.txt": "8831e4f1a044471340f7c0a83d7bd71306a5b867e95fd870f74d0c5308a904d5",
+      "model-00001-of-00004.safetensors": "ad4cb27d2a3f6e987147619cf2508a5bbb1b6b4c2d5533501fcc4a287a90e5af",
+      "model-00002-of-00004.safetensors": "cfaed9e4ba187283a936fd6df5d55148a6de5a8416f1279778b364232c05f39a",
+      "model-00003-of-00004.safetensors": "86cb0bb7f7d57873b27f16fd66b54be71055e582a48ce26e30884bfb209dffd4",
+      "model-00004-of-00004.safetensors": "a2d1e40e47e9b524efcbbcab68e97fe4e7aadfe9a51bc14b54cc2331c48ebff6",
+      "model.safetensors.index.json": "e389b969d3b9b7120f136fbf6592cbbc1c07326157cae6f863fb64559261dae9",
+      "preprocessor_config.json": "3644c108b9f0fa53e62ff422a9be6639642f0e64dab4a71f961c7911d4386384",
+      "processor_config.json": "04e9899e93f2a412c94e153cab4081457c9a44defb3b2c0b9df673d42c42cdd0",
+      "special_tokens_map.json": "f4f79e08d97f4d1c87f8d89264f525c8789da3b73b3bb55d1e12f692f41a7b1b",
+      "tokenizer.json": "3c0ce3213b50ff38d8aa1e91136a2d2cb142a3f569246170872e439cb2a29d15",
+      "tokenizer_config.json": "b3151cdc153a44fa4e28abc8fc83567fc663aef7cd9dc041f5d66e617fe10b8e",
+      "video_preprocessor_config.json": "0ea9b672282b78353960b6069a521ed496a9f07c033e1e3362bff669234caa8d",
+      "video_processor/preprocessor_config.json": "1e71b2e75b90ddf696692529485b4a75fd54ecd4bbc03e2cc7be4af032875765",
+      "vocab.json": "ca10d7e9fb3ed18575dd1e277a2579c16d108e32f27439684afa0e10b1440910"
+    }
+  },
+  "models": {
+    "0.5b": {
+      "111": {
+        "prefix": 13,
+        "prompts": [
+          "\nQuestion: What is the main subject of the comparison shown right now?\nOptions:\n(A) The gadgets on the shelves.\n(B) The MediaTek \u5929\u7391 9000 chip and another chip labeled Snapdragon 8 Gen 1.\n(C) The person's hand gestures and facial expressions.\n(D) The blue wall with shelves in the background.\nOnly give the best option.<|im_end|><|im_start|>assistant\nBest option: (",
+          "\nQuestion: What is the label of the highlighted central block in the GPU section right now?\nOptions:\n(A) A510 1.8GHz.\n(B) G710MC10.\n(C) X2 3.05GHz.\n(D) A710 2.85GHz.\nOnly give the best option.<|im_end|><|im_start|>assistant\nBest option: (",
+          "\nQuestion: What are the performance values shown for the device labeled \u5929\u73919000 right now?\nOptions:\n(A) 42 and 115.\n(B) 43 and 100.\n(C) 100 and 42.\n(D) 42 and 100.\nOnly give the best option.<|im_end|><|im_start|>assistant\nBest option: (",
+          "\nQuestion: What is the average frame rate and power consumption for the \u9a81\u9f998 Gen1 device right now?\nOptions:\n(A) 59 fps/3.9W.\n(B) 59 fps/4.8W.\n(C) 58 fps/6.3W.\n(D) 48 fps/5.1W.\nOnly give the best option.<|im_end|><|im_start|>assistant\nBest option: (",
+          "\nQuestion: Which symbol is NOT displayed across the screen right now?\nOptions:\n(A) Thumbs-up icon.\n(B) forward icon.\n(C) Star.\n(D) Heart.\nOnly give the best option.<|im_end|><|im_start|>assistant\nBest option: ("
+        ],
+        "questions": [
+          "What is the main subject of the comparison shown right now?",
+          "What is the label of the highlighted central block in the GPU section right now?",
+          "What are the performance values shown for the device labeled \u5929\u73919000 right now?",
+          "What is the average frame rate and power consumption for the \u9a81\u9f998 Gen1 device right now?",
+          "Which symbol is NOT displayed across the screen right now?"
+        ],
+        "schedule": [
+          [
+            10.0,
+            85
+          ],
+          [
+            240.0,
+            81
+          ],
+          [
+            450.0,
+            83
+          ],
+          [
+            680.0,
+            89
+          ],
+          [
+            842.0,
+            50
+          ]
+        ]
+      },
+      "127": {
+        "prefix": 13,
+        "prompts": [
+          "\nQuestion: What colo was added to the eyes of the sketched portrait?\nOptions:\n(A) Green.\n(B) Brown.\n(C) Blue.\n(D) Hazel.\nOnly give the best option.<|im_end|><|im_start|>assistant\nBest option: (",
+          "\nQuestion: What action is the paintbrush performing right now?\nOptions:\n(A) Adding details to the hair.\n(B) Coloring the lips.\n(C) Adding details to the nose.\n(D) Shading the background.\nOnly give the best option.<|im_end|><|im_start|>assistant\nBest option: (",
+          "\nQuestion: Which parts of the face remain unpainted right now?\nOptions:\n(A) Eyes and lips.\n(B) Hair and surrounding skin areas.\n(C) Nose and lips.\n(D) Eyes and nose.\nOnly give the best option.<|im_end|><|im_start|>assistant\nBest option: (",
+          "\nQuestion: What is the primary focus of the video?\nOptions:\n(A) The artist mixing paints.\n(B) The artist adjusting the background.\n(C) The detailed painting of a woman's face.\n(D) The artist framing the artwork.\nOnly give the best option.<|im_end|><|im_start|>assistant\nBest option: (",
+          "\nQuestion: What does the painter focus on during the last strokes?\nOptions:\n(A) The eyes and hair.\n(B) The lower face.\n(C) The background and plant.\n(D) The canvas texture.\nOnly give the best option.<|im_end|><|im_start|>assistant\nBest option: ("
+        ],
+        "questions": [
+          "What colo was added to the eyes of the sketched portrait?",
+          "What action is the paintbrush performing right now?",
+          "Which parts of the face remain unpainted right now?",
+          "What is the primary focus of the video?",
+          "What does the painter focus on during the last strokes?"
+        ],
+        "schedule": [
+          [
+            20.0,
+            49
+          ],
+          [
+            229.0,
+            58
+          ],
+          [
+            240.0,
+            56
+          ],
+          [
+            460.0,
+            62
+          ],
+          [
+            680.0,
+            56
+          ]
+        ]
+      },
+      "16": {
+        "prefix": 13,
+        "prompts": [
+          "\nQuestion: What is the man from the introduction holding in his hand right now?\nOptions:\n(A) A cookbook.\n(B) A knife.\n(C) A towel.\n(D) A spatula.\nOnly give the best option.<|im_end|><|im_start|>assistant\nBest option: (",
+          "\nQuestion: What is placed on the ridged grill pan right now?\nOptions:\n(A) A large piece of raw ground meat.\n(B) A piece of chicken.\n(C) A slice of bread.\n(D) A fish fillet.\nOnly give the best option.<|im_end|><|im_start|>assistant\nBest option: (",
+          "\nQuestion: What items are present on the grill pan right now?\nOptions:\n(A) Chicken breast, tomato slices, and mushrooms.\n(B) Grilled onions, beef patty, and bacon strips.\n(C) Fish fillets, asparagus, and lemon slices.\n(D) Sausage links, green peppers, and onions.\nOnly give the best option.<|im_end|><|im_start|>assistant\nBest option: (",
+          "\nQuestion: What item is displayed on the phone screen right now?\nOptions:\n(A) A recipe.\n(B) A cooking video.\n(C) The time.\n(D) A shopping list.\nOnly give the best option.<|im_end|><|im_start|>assistant\nBest option: (",
+          "\nQuestion: What does the person with long blonde hair do in the video?\nOptions:\n(A) Cooks a meal.\n(B) Washes dishes.\n(C) Record a video about this food.\n(D) Sets the table.\nOnly give the best option.<|im_end|><|im_start|>assistant\nBest option: ("
+        ],
+        "questions": [
+          "What is the man from the introduction holding in his hand right now?",
+          "What is placed on the ridged grill pan right now?",
+          "What items are present on the grill pan right now?",
+          "What item is displayed on the phone screen right now?",
+          "What does the person with long blonde hair do in the video?"
+        ],
+        "schedule": [
+          [
+            9.0,
+            54
+          ],
+          [
+            327.0,
+            62
+          ],
+          [
+            481.0,
+            81
+          ],
+          [
+            642.0,
+            52
+          ],
+          [
+            659.0,
+            60
+          ]
+        ]
+      },
+      "193": {
+        "prefix": 13,
+        "prompts": [
+          "\nQuestion: What does the character mention he need?\nOptions:\n(A) Health potions.\n(B) Tools.\n(C) Enderpearls.\n(D) Weapons.\nOnly give the best option.<|im_end|><|im_start|>assistant\nBest option: (",
+          "\nQuestion: What color armor is the character wearing on the wooden platform?\nOptions:\n(A) Red.\n(B) Green.\n(C) Blue.\n(D) Yellow.\nOnly give the best option.<|im_end|><|im_start|>assistant\nBest option: (",
+          "\nQuestion: What is the player holding in the right hand right now?\nOptions:\n(A) A purple sword.\n(B) A diamond pickaxe.\n(C) A golden apple.\n(D) A shield.\nOnly give the best option.<|im_end|><|im_start|>assistant\nBest option: (",
+          "\nQuestion: What happens when the player shoots the arrow at the pillar?\nOptions:\n(A) It causes an explosion.\n(B) It regenerates the Ender Dragon.\n(C) It spawns more Endermen.\n(D) It creates a new portal.\nOnly give the best option.<|im_end|><|im_start|>assistant\nBest option: (",
+          "\nQuestion: What is the player holding in the right hand right now?\nOptions:\n(A) A firework rocket.\n(B) A stone block.\n(C) A wooden plank.\n(D) A shovel.\nOnly give the best option.<|im_end|><|im_start|>assistant\nBest option: ("
+        ],
+        "questions": [
+          "What does the character mention he need?",
+          "What color armor is the character wearing on the wooden platform?",
+          "What is the player holding in the right hand right now?",
+          "What happens when the player shoots the arrow at the pillar?",
+          "What is the player holding in the right hand right now?"
+        ],
+        "schedule": [
+          [
+            19.0,
+            47
+          ],
+          [
+            29.0,
+            47
+          ],
+          [
+            721.0,
+            55
+          ],
+          [
+            740.0,
+            66
+          ],
+          [
+            1087.0,
+            55
+          ]
+        ]
+      },
+      "227": {
+        "prefix": 13,
+        "prompts": [
+          "\nQuestion: What might the speaker discuss next?\nOptions:\n(A) The addition of decimals.\n(B) Converting fractions to decimals.\n(C) The subtraction of decimals.\n(D) The rules for multiplying decimals.\nOnly give the best option.<|im_end|><|im_start|>assistant\nBest option: (",
+          "\nQuestion: What is the teacher likely to explain next?\nOptions:\n(A) How to correctly align the decimal points when adding.\n(B) How to subtract decimal numbers.\n(C) How to multiply decimal numbers.\n(D) How to divide decimal numbers.\nOnly give the best option.<|im_end|><|im_start|>assistant\nBest option: (",
+          "\nQuestion: What might the speaker explain next?\nOptions:\n(A) How to multiply whole numbers.\n(B) The importance of carrying over digits.\n(C) The process of correctly placing the decimal in the product.\n(D) How to add the products from multiplication.\nOnly give the best option.<|im_end|><|im_start|>assistant\nBest option: (",
+          "\nQuestion: What topic might the speaker explain next?\nOptions:\n(A) The steps for decimal addition.\n(B) The steps for decimal subtraction.\n(C) The principles of decimal division.\n(D) The basics of whole number multiplication.\nOnly give the best option.<|im_end|><|im_start|>assistant\nBest option: (",
+          "\nQuestion: What might the speaker discuss next?\nOptions:\n(A) Simplifying square roots.\n(B) Finding least common multiples.\n(C) Shifting the decimal point in both numbers.\n(D) Converting decimals to fractions.\nOnly give the best option.<|im_end|><|im_start|>assistant\nBest option: ("
+        ],
+        "questions": [
+          "What might the speaker discuss next?",
+          "What is the teacher likely to explain next?",
+          "What might the speaker explain next?",
+          "What topic might the speaker explain next?",
+          "What might the speaker discuss next?"
+        ],
+        "schedule": [
+          [
+            66.0,
+            56
+          ],
+          [
+            180.0,
+            64
+          ],
+          [
+            328.0,
+            66
+          ],
+          [
+            482.0,
+            60
+          ],
+          [
+            633.0,
+            59
+          ]
+        ]
+      },
+      "228": {
+        "prefix": 13,
+        "prompts": [
+          "\nQuestion: What is the speaker likely to explain next?\nOptions:\n(A) How to solve the division problem using a different method.\n(B) How to add partial quotients.\n(C) The concept of division with partial quotients.\n(D) The importance of understanding division.\nOnly give the best option.<|im_end|><|im_start|>assistant\nBest option: (",
+          "\nQuestion: What might the speaker discuss next?\nOptions:\n(A) Multiplying 6 by the divisor.\n(B) Subtracting 6 from the dividend.\n(C) 2 is too small.\n(D) Adding 6 to the quotient.\nOnly give the best option.<|im_end|><|im_start|>assistant\nBest option: (",
+          "\nQuestion: What might the speaker explain next?\nOptions:\n(A) How to subtract the next two numbers.\n(B) How to add the remainder to the divisor.\n(C) How to multiply 100 by 35 again.\n(D) How to choose a number to subtract from 2928.\nOnly give the best option.<|im_end|><|im_start|>assistant\nBest option: (",
+          "\nQuestion: What might the speaker explain next?\nOptions:\n(A) How to simplify the calculation further.\n(B) The application of division in real-life problems.\n(C) Another example using a more complex number.\n(D) The advantage of using small steps in division.\nOnly give the best option.<|im_end|><|im_start|>assistant\nBest option: (",
+          "\nQuestion: What might the teacher explain next?\nOptions:\n(A) How to perform long division.\n(B) A different multiplication method for large numbers.\n(C) Why use samll steps in division is easier.\n(D) Explaining the significance of the answer 49r2.\nOnly give the best option.<|im_end|><|im_start|>assistant\nBest option: ("
+        ],
+        "questions": [
+          "What is the speaker likely to explain next?",
+          "What might the speaker discuss next?",
+          "What might the speaker explain next?",
+          "What might the speaker explain next?",
+          "What might the teacher explain next?"
+        ],
+        "schedule": [
+          [
+            11.0,
+            69
+          ],
+          [
+            204.0,
+            63
+          ],
+          [
+            380.0,
+            78
+          ],
+          [
+            544.0,
+            67
+          ],
+          [
+            642.0,
+            71
+          ]
+        ]
+      },
+      "245": {
+        "prefix": 13,
+        "prompts": [
+          "\nQuestion: Why did the elderly woman step off the bus with a tray of tea?\nOptions:\n(A) To serve tea to the bus driver during his break.\n(B) To offer refreshments to passengers waiting at the bus stop.\n(C) To deliver food to the elderly lady in a pink dress who has a foot injury.\n(D) To serve tea to passengers waiting at the bus stop.\nOnly give the best option.<|im_end|><|im_start|>assistant\nBest option: (",
+          "\nQuestion: Why is Mr. Bean in the hospital ward?\nOptions:\n(A) Because he is visiting a friend who is a patient.\n(B) Because this is his fantasy.\n(C) Because he mistakenly walked into the wrong building.\n(D) Because he is participating in a medical study.\nOnly give the best option.<|im_end|><|im_start|>assistant\nBest option: (",
+          "\nQuestion: Why does the character try to manipulate the thermometer reading?\nOptions:\n(A) To pretend to be sick.\n(B) To make the nurse angry.\n(C) To make the nurse laugh.\n(D) To test the accuracy of the thermometer.\nOnly give the best option.<|im_end|><|im_start|>assistant\nBest option: (",
+          "\nQuestion: Why is the patient prepped for surgery?\nOptions:\n(A) Because Mr. Bean tampered with the check, making himself appear very unhealthy.\n(B) Because the patient requested the surgery as a precaution.\n(C) Because the doctor misread the patient's medical chart.\n(D) Because the patient was mistakenly identified as someone else.\nOnly give the best option.<|im_end|><|im_start|>assistant\nBest option: (",
+          "\nQuestion: Why do the babies start crying?\nOptions:\n(A) Because they are hungry.\n(B) Because they need a diaper change.\n(C) Because the person in the wheelchair enters the room.\n(D) Because they are tired.\nOnly give the best option.<|im_end|><|im_start|>assistant\nBest option: ("
+        ],
+        "questions": [
+          "Why did the elderly woman step off the bus with a tray of tea?",
+          "Why is Mr. Bean in the hospital ward?",
+          "Why does the character try to manipulate the thermometer reading?",
+          "Why is the patient prepped for surgery?",
+          "Why do the babies start crying?"
+        ],
+        "schedule": [
+          [
+            21.0,
+            93
+          ],
+          [
+            149.0,
+            72
+          ],
+          [
+            287.0,
+            64
+          ],
+          [
+            423.0,
+            83
+          ],
+          [
+            556.0,
+            61
+          ]
+        ]
+      },
+      "255": {
+        "prefix": 13,
+        "prompts": [
+          "\nQuestion: What is visible near the goal post just now?\nOptions:\n(A) A coach in a fluorescent vest.\n(B) A player with a blue and yellow jersey.\n(C) A spectator with a hat.\n(D) A referee with a flag.\nOnly give the best option.<|im_end|><|im_start|>assistant\nBest option: (",
+          "\nQuestion: What indicates that the players are taking a break?\nOptions:\n(A) The players are lying down.\n(B) The players are leaving the field.\n(C) The game is stopped by the referee.\n(D) The subtitle mentions it is time for a water break.\nOnly give the best option.<|im_end|><|im_start|>assistant\nBest option: (",
+          "\nQuestion: What event are the players celebrating right now?\nOptions:\n(A) Scoring the first goal.\n(B) Winning the game.\n(C) A penalty kick.\n(D) Equalizing the score.\nOnly give the best option.<|im_end|><|im_start|>assistant\nBest option: (",
+          "\nQuestion: What was the player recording this video prepared to do just now?\nOptions:\n(A) Pass the ball.\n(B) Tackle the defender.\n(C) Block the ball.\n(D) Take a shot.\nOnly give the best option.<|im_end|><|im_start|>assistant\nBest option: (",
+          "\nQuestion: What is the label on the box on the left?\nOptions:\n(A) Recently upload video.\n(B) Click!.\n(C) Thanks for watching!.\n(D) Recommended Video.\nOnly give the best option.<|im_end|><|im_start|>assistant\nBest option: ("
+        ],
+        "questions": [
+          "What is visible near the goal post just now?",
+          "What indicates that the players are taking a break?",
+          "What event are the players celebrating right now?",
+          "What was the player recording this video prepared to do just now?",
+          "What is the label on the box on the left?"
+        ],
+        "schedule": [
+          [
+            6.0,
+            65
+          ],
+          [
+            284.0,
+            69
+          ],
+          [
+            580.0,
+            55
+          ],
+          [
+            848.0,
+            57
+          ],
+          [
+            1063.0,
+            53
+          ]
+        ]
+      },
+      "408": {
+        "prefix": 13,
+        "prompts": [
+          "\nQuestion: Which of the following best summarizes the actions taken by the individual just now?\nOptions:\n(A) The individual prepared a cocktail, straining it into a glass and adding a garnish.\n(B) The individual prepared a cold brew coffee, pouring it into a glass and adding ice cubes.\n(C) The individual set the table with cutlery and plates, then folded napkins.\n(D) The individual poured a hot coffee, added milk and sugar, and stirred it before serving.\nOnly give the best option.<|im_end|><|im_start|>assistant\nBest option: (",
+          "\nQuestion: Which of the following best summarizes the actions taken by the individual just now?\nOptions:\n(A) The individual cleaned the glasses, added garnishes, and served them to the customers.\n(B) The individual scooped ice into glasses.\n(C) The individual wiped down the counter, refilled condiment containers, and organized the bar area.\n(D) The individual prepared different cocktails, added straws and stirrers, and placed them on the counter.\nOnly give the best option.<|im_end|><|im_start|>assistant\nBest option: (",
+          "\nQuestion: Which of the following best summarizes the actions taken by the individual just now?\nOptions:\n(A) The individual mixed and served a drink, cleaned up the glasses, and rearranged the bottles.\n(B) The individual poured champagne for customers.\n(C) The individual prepared multiple cocktails, added garnishes, and served them to customers.\n(D) The individual restocked the bar, washed and dried glasses, and set the table.\nOnly give the best option.<|im_end|><|im_start|>assistant\nBest option: (",
+          "\nQuestion: Which of the following best summarizes the actions taken by the individuals just now?\nOptions:\n(A) The individuals prepared and cleaned glasses, arranged spirits, and set up the bar for service.\n(B) The individuals served drinks to customers, rearranged the menu items, and cleaned the bar.\n(C) The individuals stocked the refrigerator with new items, prepared snacks, and wiped down shelves.\n(D) The individuals mixed drinks while managing the bar area.\nOnly give the best option.<|im_end|><|im_start|>assistant\nBest option: (",
+          "\nQuestion: Which of the following best summarizes the actions taken by the individual just now?\nOptions:\n(A) The individual prepared different cocktails, added ice and garnishes, and served them to customers at the bar.\n(B) The individual cooked food, plated the dishes, and served them to customers at the bar.\n(C) The individual prepared different desserts, added toppings, and served them to customers at the bar.\n(D) The individual set up bar decorations, cleaned the glasses, and served water to customers at the bar.\nOnly give the best option.<|im_end|><|im_start|>assistant\nBest option: ("
+        ],
+        "questions": [
+          "Which of the following best summarizes the actions taken by the individual just now?",
+          "Which of the following best summarizes the actions taken by the individual just now?",
+          "Which of the following best summarizes the actions taken by the individual just now?",
+          "Which of the following best summarizes the actions taken by the individuals just now?",
+          "Which of the following best summarizes the actions taken by the individual just now?"
+        ],
+        "schedule": [
+          [
+            13.0,
+            113
+          ],
+          [
+            183.0,
+            107
+          ],
+          [
+            347.0,
+            101
+          ],
+          [
+            529.0,
+            105
+          ],
+          [
+            702.0,
+            119
+          ]
+        ]
+      },
+      "415": {
+        "prefix": 13,
+        "prompts": [
+          "\nQuestion: Which of the following options best summarizes the actions just taken?\nOptions:\n(A) The individual prepared a sandwich, applied condiments, and wrapped it for serving.\n(B) The individual selected toppings, spread sauce, and baked a pizza.\n(C) The individual prepared a pizza peel, dusted it with flour, and placed a dough bag on the counter.\n(D) The individual sliced vegetables, assembled a salad, and served it in a bowl.\nOnly give the best option.<|im_end|><|im_start|>assistant\nBest option: (",
+          "\nQuestion: Which of the following options best summarizes the actions taken by the individual just now?\nOptions:\n(A) The individual crafted a sandwich, adding lettuce and tomatoes, then cutting it in half before serving.\n(B) The individual prepared a salad by mixing several ingredients and garnishing it with dressing.\n(C) The individual baked a pizza, adding cheese and pepperoni, before placing it into the oven.\n(D) The individual composed a pizza, topping it with spinach, mushrooms, and some type of reddish ingredient.\nOnly give the best option.<|im_end|><|im_start|>assistant\nBest option: (",
+          "\nQuestion: Which of the following options best summarizes the individual's actions just now?\nOptions:\n(A) The individual prepares a pizza dough by rolling it out and forming a circular shape.\n(B) The individual decorates a cake by applying frosting and adding toppings.\n(C) The individual prepares a sandwich by layering ingredients and cutting it in half.\n(D) The individual makes a sushi roll by spreading rice and adding fish.\nOnly give the best option.<|im_end|><|im_start|>assistant\nBest option: (",
+          "\nQuestion: Which of the following options best summarizes the actions taking place just now?\nOptions:\n(A) The individual was spreading sauce on a pizza base and putting toppings on it.\n(B) The individual was applying flour to a pizza board and preparing the workstation for making pizza.\n(C) The individual was washing kitchen utensils and cleaning the floor.\n(D) The individual was grating cheese and chopping vegetables for a salad.\nOnly give the best option.<|im_end|><|im_start|>assistant\nBest option: (",
+          "\nQuestion: Which of the following options best summarizes the recent actions shown?\nOptions:\n(A) The worker picked up dough, kneaded it, and placed it into a proofing oven.\n(B) The worker stretched a pizza dough, then added marinara sauce to the center, spreading it out.\n(C) The worker prepared a sandwich, added condiments, and wrapped it in paper.\n(D) The worker chopped vegetables, placed them in a bowl, and added dressing.\nOnly give the best option.<|im_end|><|im_start|>assistant\nBest option: ("
+        ],
+        "questions": [
+          "Which of the following options best summarizes the actions just taken?",
+          "Which of the following options best summarizes the actions taken by the individual just now?",
+          "Which of the following options best summarizes the individual's actions just now?",
+          "Which of the following options best summarizes the actions taking place just now?",
+          "Which of the following options best summarizes the recent actions shown?"
+        ],
+        "schedule": [
+          [
+            10.0,
+            106
+          ],
+          [
+            188.0,
+            118
+          ],
+          [
+            366.0,
+            98
+          ],
+          [
+            539.0,
+            98
+          ],
+          [
+            722.0,
+            109
+          ]
+        ]
+      },
+      "453": {
+        "prefix": 13,
+        "prompts": [
+          "\nQuestion: What is the color of the bus zone sign visible right now?\nOptions:\n(A) Red and white.\n(B) Blue and white.\n(C) Green and white.\n(D) Black and yellow.\nOnly give the best option.<|im_end|><|im_start|>assistant\nBest option: (",
+          "\nQuestion: What is the color of the traffic light right now?\nOptions:\n(A) Green.\n(B) Yellow.\n(C) Red.\n(D) Blue.\nOnly give the best option.<|im_end|><|im_start|>assistant\nBest option: (",
+          "\nQuestion: What can be identified about the current traffic light status for vehicles?\nOptions:\n(A) Red light.\n(B) Yellow light.\n(C) Green light.\n(D) Flashing light.\nOnly give the best option.<|im_end|><|im_start|>assistant\nBest option: (",
+          "\nQuestion: What is the time displayed on the dashboard right now?\nOptions:\n(A) 7:10:30.\n(B) 7:11:02.\n(C) 7:12:15.\n(D) 7:11:45.\nOnly give the best option.<|im_end|><|im_start|>assistant\nBest option: (",
+          "\nQuestion: What is the current speed limit for this road?\nOptions:\n(A) 50.\n(B) 60.\n(C) 70.\n(D) 80.\nOnly give the best option.<|im_end|><|im_start|>assistant\nBest option: ("
+        ],
+        "questions": [
+          "What is the color of the bus zone sign visible right now?",
+          "What is the color of the traffic light right now?",
+          "What can be identified about the current traffic light status for vehicles?",
+          "What is the time displayed on the dashboard right now?",
+          "What is the current speed limit for this road?"
+        ],
+        "schedule": [
+          [
+            4.0,
+            56
+          ],
+          [
+            199.0,
+            46
+          ],
+          [
+            402.0,
+            53
+          ],
+          [
+            606.0,
+            74
+          ],
+          [
+            804.0,
+            53
+          ]
+        ]
+      }
+    },
+    "7b": {
+      "111": {
+        "prefix": 13,
+        "prompts": [
+          "\nQuestion: What is the main subject of the comparison shown right now?\nOptions:\n(A) The gadgets on the shelves.\n(B) The MediaTek \u5929\u7391 9000 chip and another chip labeled Snapdragon 8 Gen 1.\n(C) The person's hand gestures and facial expressions.\n(D) The blue wall with shelves in the background.\nOnly give the best option.<|im_end|><|im_start|>assistant\nBest option: (",
+          "\nQuestion: What is the label of the highlighted central block in the GPU section right now?\nOptions:\n(A) A510 1.8GHz.\n(B) G710MC10.\n(C) X2 3.05GHz.\n(D) A710 2.85GHz.\nOnly give the best option.<|im_end|><|im_start|>assistant\nBest option: (",
+          "\nQuestion: What are the performance values shown for the device labeled \u5929\u73919000 right now?\nOptions:\n(A) 42 and 115.\n(B) 43 and 100.\n(C) 100 and 42.\n(D) 42 and 100.\nOnly give the best option.<|im_end|><|im_start|>assistant\nBest option: (",
+          "\nQuestion: What is the average frame rate and power consumption for the \u9a81\u9f998 Gen1 device right now?\nOptions:\n(A) 59 fps/3.9W.\n(B) 59 fps/4.8W.\n(C) 58 fps/6.3W.\n(D) 48 fps/5.1W.\nOnly give the best option.<|im_end|><|im_start|>assistant\nBest option: (",
+          "\nQuestion: Which symbol is NOT displayed across the screen right now?\nOptions:\n(A) Thumbs-up icon.\n(B) forward icon.\n(C) Star.\n(D) Heart.\nOnly give the best option.<|im_end|><|im_start|>assistant\nBest option: ("
+        ],
+        "questions": [
+          "What is the main subject of the comparison shown right now?",
+          "What is the label of the highlighted central block in the GPU section right now?",
+          "What are the performance values shown for the device labeled \u5929\u73919000 right now?",
+          "What is the average frame rate and power consumption for the \u9a81\u9f998 Gen1 device right now?",
+          "Which symbol is NOT displayed across the screen right now?"
+        ],
+        "schedule": [
+          [
+            10.0,
+            85
+          ],
+          [
+            240.0,
+            81
+          ],
+          [
+            450.0,
+            83
+          ],
+          [
+            680.0,
+            89
+          ],
+          [
+            842.0,
+            50
+          ]
+        ]
+      },
+      "127": {
+        "prefix": 13,
+        "prompts": [
+          "\nQuestion: What colo was added to the eyes of the sketched portrait?\nOptions:\n(A) Green.\n(B) Brown.\n(C) Blue.\n(D) Hazel.\nOnly give the best option.<|im_end|><|im_start|>assistant\nBest option: (",
+          "\nQuestion: What action is the paintbrush performing right now?\nOptions:\n(A) Adding details to the hair.\n(B) Coloring the lips.\n(C) Adding details to the nose.\n(D) Shading the background.\nOnly give the best option.<|im_end|><|im_start|>assistant\nBest option: (",
+          "\nQuestion: Which parts of the face remain unpainted right now?\nOptions:\n(A) Eyes and lips.\n(B) Hair and surrounding skin areas.\n(C) Nose and lips.\n(D) Eyes and nose.\nOnly give the best option.<|im_end|><|im_start|>assistant\nBest option: (",
+          "\nQuestion: What is the primary focus of the video?\nOptions:\n(A) The artist mixing paints.\n(B) The artist adjusting the background.\n(C) The detailed painting of a woman's face.\n(D) The artist framing the artwork.\nOnly give the best option.<|im_end|><|im_start|>assistant\nBest option: (",
+          "\nQuestion: What does the painter focus on during the last strokes?\nOptions:\n(A) The eyes and hair.\n(B) The lower face.\n(C) The background and plant.\n(D) The canvas texture.\nOnly give the best option.<|im_end|><|im_start|>assistant\nBest option: ("
+        ],
+        "questions": [
+          "What colo was added to the eyes of the sketched portrait?",
+          "What action is the paintbrush performing right now?",
+          "Which parts of the face remain unpainted right now?",
+          "What is the primary focus of the video?",
+          "What does the painter focus on during the last strokes?"
+        ],
+        "schedule": [
+          [
+            20.0,
+            49
+          ],
+          [
+            229.0,
+            58
+          ],
+          [
+            240.0,
+            56
+          ],
+          [
+            460.0,
+            62
+          ],
+          [
+            680.0,
+            56
+          ]
+        ]
+      },
+      "16": {
+        "prefix": 13,
+        "prompts": [
+          "\nQuestion: What is the man from the introduction holding in his hand right now?\nOptions:\n(A) A cookbook.\n(B) A knife.\n(C) A towel.\n(D) A spatula.\nOnly give the best option.<|im_end|><|im_start|>assistant\nBest option: (",
+          "\nQuestion: What is placed on the ridged grill pan right now?\nOptions:\n(A) A large piece of raw ground meat.\n(B) A piece of chicken.\n(C) A slice of bread.\n(D) A fish fillet.\nOnly give the best option.<|im_end|><|im_start|>assistant\nBest option: (",
+          "\nQuestion: What items are present on the grill pan right now?\nOptions:\n(A) Chicken breast, tomato slices, and mushrooms.\n(B) Grilled onions, beef patty, and bacon strips.\n(C) Fish fillets, asparagus, and lemon slices.\n(D) Sausage links, green peppers, and onions.\nOnly give the best option.<|im_end|><|im_start|>assistant\nBest option: (",
+          "\nQuestion: What item is displayed on the phone screen right now?\nOptions:\n(A) A recipe.\n(B) A cooking video.\n(C) The time.\n(D) A shopping list.\nOnly give the best option.<|im_end|><|im_start|>assistant\nBest option: (",
+          "\nQuestion: What does the person with long blonde hair do in the video?\nOptions:\n(A) Cooks a meal.\n(B) Washes dishes.\n(C) Record a video about this food.\n(D) Sets the table.\nOnly give the best option.<|im_end|><|im_start|>assistant\nBest option: ("
+        ],
+        "questions": [
+          "What is the man from the introduction holding in his hand right now?",
+          "What is placed on the ridged grill pan right now?",
+          "What items are present on the grill pan right now?",
+          "What item is displayed on the phone screen right now?",
+          "What does the person with long blonde hair do in the video?"
+        ],
+        "schedule": [
+          [
+            9.0,
+            54
+          ],
+          [
+            327.0,
+            62
+          ],
+          [
+            481.0,
+            81
+          ],
+          [
+            642.0,
+            52
+          ],
+          [
+            659.0,
+            60
+          ]
+        ]
+      },
+      "193": {
+        "prefix": 13,
+        "prompts": [
+          "\nQuestion: What does the character mention he need?\nOptions:\n(A) Health potions.\n(B) Tools.\n(C) Enderpearls.\n(D) Weapons.\nOnly give the best option.<|im_end|><|im_start|>assistant\nBest option: (",
+          "\nQuestion: What color armor is the character wearing on the wooden platform?\nOptions:\n(A) Red.\n(B) Green.\n(C) Blue.\n(D) Yellow.\nOnly give the best option.<|im_end|><|im_start|>assistant\nBest option: (",
+          "\nQuestion: What is the player holding in the right hand right now?\nOptions:\n(A) A purple sword.\n(B) A diamond pickaxe.\n(C) A golden apple.\n(D) A shield.\nOnly give the best option.<|im_end|><|im_start|>assistant\nBest option: (",
+          "\nQuestion: What happens when the player shoots the arrow at the pillar?\nOptions:\n(A) It causes an explosion.\n(B) It regenerates the Ender Dragon.\n(C) It spawns more Endermen.\n(D) It creates a new portal.\nOnly give the best option.<|im_end|><|im_start|>assistant\nBest option: (",
+          "\nQuestion: What is the player holding in the right hand right now?\nOptions:\n(A) A firework rocket.\n(B) A stone block.\n(C) A wooden plank.\n(D) A shovel.\nOnly give the best option.<|im_end|><|im_start|>assistant\nBest option: ("
+        ],
+        "questions": [
+          "What does the character mention he need?",
+          "What color armor is the character wearing on the wooden platform?",
+          "What is the player holding in the right hand right now?",
+          "What happens when the player shoots the arrow at the pillar?",
+          "What is the player holding in the right hand right now?"
+        ],
+        "schedule": [
+          [
+            19.0,
+            47
+          ],
+          [
+            29.0,
+            47
+          ],
+          [
+            721.0,
+            55
+          ],
+          [
+            740.0,
+            66
+          ],
+          [
+            1087.0,
+            55
+          ]
+        ]
+      },
+      "227": {
+        "prefix": 13,
+        "prompts": [
+          "\nQuestion: What might the speaker discuss next?\nOptions:\n(A) The addition of decimals.\n(B) Converting fractions to decimals.\n(C) The subtraction of decimals.\n(D) The rules for multiplying decimals.\nOnly give the best option.<|im_end|><|im_start|>assistant\nBest option: (",
+          "\nQuestion: What is the teacher likely to explain next?\nOptions:\n(A) How to correctly align the decimal points when adding.\n(B) How to subtract decimal numbers.\n(C) How to multiply decimal numbers.\n(D) How to divide decimal numbers.\nOnly give the best option.<|im_end|><|im_start|>assistant\nBest option: (",
+          "\nQuestion: What might the speaker explain next?\nOptions:\n(A) How to multiply whole numbers.\n(B) The importance of carrying over digits.\n(C) The process of correctly placing the decimal in the product.\n(D) How to add the products from multiplication.\nOnly give the best option.<|im_end|><|im_start|>assistant\nBest option: (",
+          "\nQuestion: What topic might the speaker explain next?\nOptions:\n(A) The steps for decimal addition.\n(B) The steps for decimal subtraction.\n(C) The principles of decimal division.\n(D) The basics of whole number multiplication.\nOnly give the best option.<|im_end|><|im_start|>assistant\nBest option: (",
+          "\nQuestion: What might the speaker discuss next?\nOptions:\n(A) Simplifying square roots.\n(B) Finding least common multiples.\n(C) Shifting the decimal point in both numbers.\n(D) Converting decimals to fractions.\nOnly give the best option.<|im_end|><|im_start|>assistant\nBest option: ("
+        ],
+        "questions": [
+          "What might the speaker discuss next?",
+          "What is the teacher likely to explain next?",
+          "What might the speaker explain next?",
+          "What topic might the speaker explain next?",
+          "What might the speaker discuss next?"
+        ],
+        "schedule": [
+          [
+            66.0,
+            56
+          ],
+          [
+            180.0,
+            64
+          ],
+          [
+            328.0,
+            66
+          ],
+          [
+            482.0,
+            60
+          ],
+          [
+            633.0,
+            59
+          ]
+        ]
+      },
+      "228": {
+        "prefix": 13,
+        "prompts": [
+          "\nQuestion: What is the speaker likely to explain next?\nOptions:\n(A) How to solve the division problem using a different method.\n(B) How to add partial quotients.\n(C) The concept of division with partial quotients.\n(D) The importance of understanding division.\nOnly give the best option.<|im_end|><|im_start|>assistant\nBest option: (",
+          "\nQuestion: What might the speaker discuss next?\nOptions:\n(A) Multiplying 6 by the divisor.\n(B) Subtracting 6 from the dividend.\n(C) 2 is too small.\n(D) Adding 6 to the quotient.\nOnly give the best option.<|im_end|><|im_start|>assistant\nBest option: (",
+          "\nQuestion: What might the speaker explain next?\nOptions:\n(A) How to subtract the next two numbers.\n(B) How to add the remainder to the divisor.\n(C) How to multiply 100 by 35 again.\n(D) How to choose a number to subtract from 2928.\nOnly give the best option.<|im_end|><|im_start|>assistant\nBest option: (",
+          "\nQuestion: What might the speaker explain next?\nOptions:\n(A) How to simplify the calculation further.\n(B) The application of division in real-life problems.\n(C) Another example using a more complex number.\n(D) The advantage of using small steps in division.\nOnly give the best option.<|im_end|><|im_start|>assistant\nBest option: (",
+          "\nQuestion: What might the teacher explain next?\nOptions:\n(A) How to perform long division.\n(B) A different multiplication method for large numbers.\n(C) Why use samll steps in division is easier.\n(D) Explaining the significance of the answer 49r2.\nOnly give the best option.<|im_end|><|im_start|>assistant\nBest option: ("
+        ],
+        "questions": [
+          "What is the speaker likely to explain next?",
+          "What might the speaker discuss next?",
+          "What might the speaker explain next?",
+          "What might the speaker explain next?",
+          "What might the teacher explain next?"
+        ],
+        "schedule": [
+          [
+            11.0,
+            69
+          ],
+          [
+            204.0,
+            63
+          ],
+          [
+            380.0,
+            78
+          ],
+          [
+            544.0,
+            67
+          ],
+          [
+            642.0,
+            71
+          ]
+        ]
+      },
+      "245": {
+        "prefix": 13,
+        "prompts": [
+          "\nQuestion: Why did the elderly woman step off the bus with a tray of tea?\nOptions:\n(A) To serve tea to the bus driver during his break.\n(B) To offer refreshments to passengers waiting at the bus stop.\n(C) To deliver food to the elderly lady in a pink dress who has a foot injury.\n(D) To serve tea to passengers waiting at the bus stop.\nOnly give the best option.<|im_end|><|im_start|>assistant\nBest option: (",
+          "\nQuestion: Why is Mr. Bean in the hospital ward?\nOptions:\n(A) Because he is visiting a friend who is a patient.\n(B) Because this is his fantasy.\n(C) Because he mistakenly walked into the wrong building.\n(D) Because he is participating in a medical study.\nOnly give the best option.<|im_end|><|im_start|>assistant\nBest option: (",
+          "\nQuestion: Why does the character try to manipulate the thermometer reading?\nOptions:\n(A) To pretend to be sick.\n(B) To make the nurse angry.\n(C) To make the nurse laugh.\n(D) To test the accuracy of the thermometer.\nOnly give the best option.<|im_end|><|im_start|>assistant\nBest option: (",
+          "\nQuestion: Why is the patient prepped for surgery?\nOptions:\n(A) Because Mr. Bean tampered with the check, making himself appear very unhealthy.\n(B) Because the patient requested the surgery as a precaution.\n(C) Because the doctor misread the patient's medical chart.\n(D) Because the patient was mistakenly identified as someone else.\nOnly give the best option.<|im_end|><|im_start|>assistant\nBest option: (",
+          "\nQuestion: Why do the babies start crying?\nOptions:\n(A) Because they are hungry.\n(B) Because they need a diaper change.\n(C) Because the person in the wheelchair enters the room.\n(D) Because they are tired.\nOnly give the best option.<|im_end|><|im_start|>assistant\nBest option: ("
+        ],
+        "questions": [
+          "Why did the elderly woman step off the bus with a tray of tea?",
+          "Why is Mr. Bean in the hospital ward?",
+          "Why does the character try to manipulate the thermometer reading?",
+          "Why is the patient prepped for surgery?",
+          "Why do the babies start crying?"
+        ],
+        "schedule": [
+          [
+            21.0,
+            93
+          ],
+          [
+            149.0,
+            72
+          ],
+          [
+            287.0,
+            64
+          ],
+          [
+            423.0,
+            83
+          ],
+          [
+            556.0,
+            61
+          ]
+        ]
+      },
+      "255": {
+        "prefix": 13,
+        "prompts": [
+          "\nQuestion: What is visible near the goal post just now?\nOptions:\n(A) A coach in a fluorescent vest.\n(B) A player with a blue and yellow jersey.\n(C) A spectator with a hat.\n(D) A referee with a flag.\nOnly give the best option.<|im_end|><|im_start|>assistant\nBest option: (",
+          "\nQuestion: What indicates that the players are taking a break?\nOptions:\n(A) The players are lying down.\n(B) The players are leaving the field.\n(C) The game is stopped by the referee.\n(D) The subtitle mentions it is time for a water break.\nOnly give the best option.<|im_end|><|im_start|>assistant\nBest option: (",
+          "\nQuestion: What event are the players celebrating right now?\nOptions:\n(A) Scoring the first goal.\n(B) Winning the game.\n(C) A penalty kick.\n(D) Equalizing the score.\nOnly give the best option.<|im_end|><|im_start|>assistant\nBest option: (",
+          "\nQuestion: What was the player recording this video prepared to do just now?\nOptions:\n(A) Pass the ball.\n(B) Tackle the defender.\n(C) Block the ball.\n(D) Take a shot.\nOnly give the best option.<|im_end|><|im_start|>assistant\nBest option: (",
+          "\nQuestion: What is the label on the box on the left?\nOptions:\n(A) Recently upload video.\n(B) Click!.\n(C) Thanks for watching!.\n(D) Recommended Video.\nOnly give the best option.<|im_end|><|im_start|>assistant\nBest option: ("
+        ],
+        "questions": [
+          "What is visible near the goal post just now?",
+          "What indicates that the players are taking a break?",
+          "What event are the players celebrating right now?",
+          "What was the player recording this video prepared to do just now?",
+          "What is the label on the box on the left?"
+        ],
+        "schedule": [
+          [
+            6.0,
+            65
+          ],
+          [
+            284.0,
+            69
+          ],
+          [
+            580.0,
+            55
+          ],
+          [
+            848.0,
+            57
+          ],
+          [
+            1063.0,
+            53
+          ]
+        ]
+      },
+      "408": {
+        "prefix": 13,
+        "prompts": [
+          "\nQuestion: Which of the following best summarizes the actions taken by the individual just now?\nOptions:\n(A) The individual prepared a cocktail, straining it into a glass and adding a garnish.\n(B) The individual prepared a cold brew coffee, pouring it into a glass and adding ice cubes.\n(C) The individual set the table with cutlery and plates, then folded napkins.\n(D) The individual poured a hot coffee, added milk and sugar, and stirred it before serving.\nOnly give the best option.<|im_end|><|im_start|>assistant\nBest option: (",
+          "\nQuestion: Which of the following best summarizes the actions taken by the individual just now?\nOptions:\n(A) The individual cleaned the glasses, added garnishes, and served them to the customers.\n(B) The individual scooped ice into glasses.\n(C) The individual wiped down the counter, refilled condiment containers, and organized the bar area.\n(D) The individual prepared different cocktails, added straws and stirrers, and placed them on the counter.\nOnly give the best option.<|im_end|><|im_start|>assistant\nBest option: (",
+          "\nQuestion: Which of the following best summarizes the actions taken by the individual just now?\nOptions:\n(A) The individual mixed and served a drink, cleaned up the glasses, and rearranged the bottles.\n(B) The individual poured champagne for customers.\n(C) The individual prepared multiple cocktails, added garnishes, and served them to customers.\n(D) The individual restocked the bar, washed and dried glasses, and set the table.\nOnly give the best option.<|im_end|><|im_start|>assistant\nBest option: (",
+          "\nQuestion: Which of the following best summarizes the actions taken by the individuals just now?\nOptions:\n(A) The individuals prepared and cleaned glasses, arranged spirits, and set up the bar for service.\n(B) The individuals served drinks to customers, rearranged the menu items, and cleaned the bar.\n(C) The individuals stocked the refrigerator with new items, prepared snacks, and wiped down shelves.\n(D) The individuals mixed drinks while managing the bar area.\nOnly give the best option.<|im_end|><|im_start|>assistant\nBest option: (",
+          "\nQuestion: Which of the following best summarizes the actions taken by the individual just now?\nOptions:\n(A) The individual prepared different cocktails, added ice and garnishes, and served them to customers at the bar.\n(B) The individual cooked food, plated the dishes, and served them to customers at the bar.\n(C) The individual prepared different desserts, added toppings, and served them to customers at the bar.\n(D) The individual set up bar decorations, cleaned the glasses, and served water to customers at the bar.\nOnly give the best option.<|im_end|><|im_start|>assistant\nBest option: ("
+        ],
+        "questions": [
+          "Which of the following best summarizes the actions taken by the individual just now?",
+          "Which of the following best summarizes the actions taken by the individual just now?",
+          "Which of the following best summarizes the actions taken by the individual just now?",
+          "Which of the following best summarizes the actions taken by the individuals just now?",
+          "Which of the following best summarizes the actions taken by the individual just now?"
+        ],
+        "schedule": [
+          [
+            13.0,
+            113
+          ],
+          [
+            183.0,
+            107
+          ],
+          [
+            347.0,
+            101
+          ],
+          [
+            529.0,
+            105
+          ],
+          [
+            702.0,
+            119
+          ]
+        ]
+      },
+      "415": {
+        "prefix": 13,
+        "prompts": [
+          "\nQuestion: Which of the following options best summarizes the actions just taken?\nOptions:\n(A) The individual prepared a sandwich, applied condiments, and wrapped it for serving.\n(B) The individual selected toppings, spread sauce, and baked a pizza.\n(C) The individual prepared a pizza peel, dusted it with flour, and placed a dough bag on the counter.\n(D) The individual sliced vegetables, assembled a salad, and served it in a bowl.\nOnly give the best option.<|im_end|><|im_start|>assistant\nBest option: (",
+          "\nQuestion: Which of the following options best summarizes the actions taken by the individual just now?\nOptions:\n(A) The individual crafted a sandwich, adding lettuce and tomatoes, then cutting it in half before serving.\n(B) The individual prepared a salad by mixing several ingredients and garnishing it with dressing.\n(C) The individual baked a pizza, adding cheese and pepperoni, before placing it into the oven.\n(D) The individual composed a pizza, topping it with spinach, mushrooms, and some type of reddish ingredient.\nOnly give the best option.<|im_end|><|im_start|>assistant\nBest option: (",
+          "\nQuestion: Which of the following options best summarizes the individual's actions just now?\nOptions:\n(A) The individual prepares a pizza dough by rolling it out and forming a circular shape.\n(B) The individual decorates a cake by applying frosting and adding toppings.\n(C) The individual prepares a sandwich by layering ingredients and cutting it in half.\n(D) The individual makes a sushi roll by spreading rice and adding fish.\nOnly give the best option.<|im_end|><|im_start|>assistant\nBest option: (",
+          "\nQuestion: Which of the following options best summarizes the actions taking place just now?\nOptions:\n(A) The individual was spreading sauce on a pizza base and putting toppings on it.\n(B) The individual was applying flour to a pizza board and preparing the workstation for making pizza.\n(C) The individual was washing kitchen utensils and cleaning the floor.\n(D) The individual was grating cheese and chopping vegetables for a salad.\nOnly give the best option.<|im_end|><|im_start|>assistant\nBest option: (",
+          "\nQuestion: Which of the following options best summarizes the recent actions shown?\nOptions:\n(A) The worker picked up dough, kneaded it, and placed it into a proofing oven.\n(B) The worker stretched a pizza dough, then added marinara sauce to the center, spreading it out.\n(C) The worker prepared a sandwich, added condiments, and wrapped it in paper.\n(D) The worker chopped vegetables, placed them in a bowl, and added dressing.\nOnly give the best option.<|im_end|><|im_start|>assistant\nBest option: ("
+        ],
+        "questions": [
+          "Which of the following options best summarizes the actions just taken?",
+          "Which of the following options best summarizes the actions taken by the individual just now?",
+          "Which of the following options best summarizes the individual's actions just now?",
+          "Which of the following options best summarizes the actions taking place just now?",
+          "Which of the following options best summarizes the recent actions shown?"
+        ],
+        "schedule": [
+          [
+            10.0,
+            106
+          ],
+          [
+            188.0,
+            118
+          ],
+          [
+            366.0,
+            98
+          ],
+          [
+            539.0,
+            98
+          ],
+          [
+            722.0,
+            109
+          ]
+        ]
+      },
+      "453": {
+        "prefix": 13,
+        "prompts": [
+          "\nQuestion: What is the color of the bus zone sign visible right now?\nOptions:\n(A) Red and white.\n(B) Blue and white.\n(C) Green and white.\n(D) Black and yellow.\nOnly give the best option.<|im_end|><|im_start|>assistant\nBest option: (",
+          "\nQuestion: What is the color of the traffic light right now?\nOptions:\n(A) Green.\n(B) Yellow.\n(C) Red.\n(D) Blue.\nOnly give the best option.<|im_end|><|im_start|>assistant\nBest option: (",
+          "\nQuestion: What can be identified about the current traffic light status for vehicles?\nOptions:\n(A) Red light.\n(B) Yellow light.\n(C) Green light.\n(D) Flashing light.\nOnly give the best option.<|im_end|><|im_start|>assistant\nBest option: (",
+          "\nQuestion: What is the time displayed on the dashboard right now?\nOptions:\n(A) 7:10:30.\n(B) 7:11:02.\n(C) 7:12:15.\n(D) 7:11:45.\nOnly give the best option.<|im_end|><|im_start|>assistant\nBest option: (",
+          "\nQuestion: What is the current speed limit for this road?\nOptions:\n(A) 50.\n(B) 60.\n(C) 70.\n(D) 80.\nOnly give the best option.<|im_end|><|im_start|>assistant\nBest option: ("
+        ],
+        "questions": [
+          "What is the color of the bus zone sign visible right now?",
+          "What is the color of the traffic light right now?",
+          "What can be identified about the current traffic light status for vehicles?",
+          "What is the time displayed on the dashboard right now?",
+          "What is the current speed limit for this road?"
+        ],
+        "schedule": [
+          [
+            4.0,
+            56
+          ],
+          [
+            199.0,
+            46
+          ],
+          [
+            402.0,
+            53
+          ],
+          [
+            606.0,
+            74
+          ],
+          [
+            804.0,
+            53
+          ]
+        ]
+      }
+    }
+  },
+  "prepared_media": {
+    "111": "ccb0637b948d2344702ce2b62679c76742cf37347bd9823a97d6bb06a35d3395",
+    "127": "41f30c65958cee6f9f680a18704de9411333733e006ce0a7183ad41e165ef78a",
+    "16": "71df5cca221085ce3811582e950ded0ce3d0cf897ed9f14a077a3f28356036b2",
+    "193": "e99d6c43f469896cde12393a6aa339c5f5f551c968a4d1a88ae953df8c0aa60f",
+    "227": "1262e5f3c76600ee4890fb95593ae752deeffa8e701276183d231c75ceac7e63",
+    "228": "d7a08075502175e851985f08e09e241827043f05ef66b5cd699002034f04afab",
+    "245": "f740ea7d9df9b825f4659fad91169f73f406124b4eb97a84981ccb4091c70d87",
+    "255": "bb27676aa6719f356a77e044d71e51749a54247ee3bc6bf8bbea977a8522d5cb",
+    "408": "93288c8b91635d009980cb6a4b965e24a9735478ef6e2826b1826ad130d2129a",
+    "415": "78f5fba027845311eb0b706e3b22fbf067da7834de21617fa00cb6dfbef7dbe6",
+    "453": "30a795eca90cad2a8c1ead57209ea597d3ead6653cd9d41d4d38797c09d6ae73"
+  },
+  "probe_prompts": [
+    "Find recent details related to: Question: Why does the character take the teddy bear from the girl and give her money in exchange? Answer: Because the girl insisted on having the money instead of the teddy bear. Describe the current scene in detail, focusing on specific objects, fine-grained actions, and spatial relationships.",
+    "Context summary: Question: Why does the character take the teddy bear from the girl and give her money in exchange? Answer: Because the girl insisted on having the money instead of the teddy bear. Summarize the video narrative, identifying main characters, key events, timeline changes, and the overall theme."
+  ],
+  "source_sha256": {
+    "inference/abstract_hermes.py": "cbf62ad9f6dada32db598d7c37c27f995bbb37375e12a282a88cf4426f495dc0",
+    "inference/llavaov_hermes.py": "50cfb72272a664a64097d2b3f6a0833be87aedef69525d49a35c3cc2ca48780d",
+    "inference/reindex_1d.py": "22ca0dee63cd7a4d00161f1fc0485143a57145862b081555598b904bbc95e0b0",
+    "scripts/profile_streaming_gate0.py": "a4ebd2fec2720f9e50b483ee86ea60f1d20beea8848166224f32d05b97b435d6",
+    "scripts/run_siglip_vision_diagnostic.py": "1e46022e061769303d5c8af3bf96d882d1d81993d1bb1716dcbe11f52c6479a2",
+    "scripts/run_streaming_gate1.py": "1fe820a34fea5c0fc2bebe1f2eed0a188764665279c94c80e1fe3450d9e60087",
+    "scripts/run_streaming_memory_study.py": "51b2fd0c8d91f818ddab2932e7f0340058db3405b499a88a44019d4b85632ee0",
+    "scripts/streaming_memory_model.py": "bf66a7b647bbb916c00ca8428484f131696d2ff401b80113307615aa11a0ccb9",
+    "scripts/streaming_memory_worker.py": "4f51bf7f92313d00393dc91bf37420248b6df763ef40523d45d1df01c735c9ca",
+    "scripts/twinpast_backbone_model_cell.py": "b3198cc9cd0067c4da0248a2d55e4b3143d96e891ce3fa9483b50af2787cef18"
+  }
+}

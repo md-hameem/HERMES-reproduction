@@ -3222,3 +3222,73 @@ The CPU test replayed all 25 sample 423 FIFO 784 chunks with the archived frame 
 **Open hypotheses and blockers [HYPOTHESIS]** — The already downloaded model and media files still need to pass the refreshed AutoDL manifest check. No launch was attempted from this workspace.
 
 **Next gate/action** — Replace the notebook and run cells 1 and 3. Use the existing preparation backup and downloaded assets. Run cell 4 after the refreshed checks pass.
+
+## 127. Offline AutoDL fix handoff
+
+**Date** — 11 December 2026.
+
+**Trigger/objective** — Avoid the user-reported stalled GitHub fetch by transferring the small, pinned preparation fix offline.
+
+**Files and scripts** — Created an incremental Git bundle outside the repository for upload and updated project status and this log. No runner or notebook changes.
+
+**Verified commands and results [VERIFIED]** — The supplied process listing showed the Git fetch waiting for over four minutes. `git bundle create` produced a 21,595-byte bundle from base `3fe782a` to tip `c5d5b3f`. SHA-256 is `b03fc717cc7c9e35693829750ca613b1d3dfbe911ba74b61caa0ce5cb40b927d`. A clean shallow fixture at the same base passed `git bundle verify`, fetched the expected bundle tip, and checked out exact runtime `8cf54ff3cfd58f7166e1e4a5db3bdd74803d117c`.
+
+**Open hypotheses and blockers [HYPOTHESIS]** — The operator still needs to import the bundle and recheck the prepared files on AutoDL.
+
+**Next gate/action** — Interrupt the stalled fetch, upload the bundle, verify and import it, check out the fixed runtime, then rerun Cell 3 before GPU launch.
+
+## 128. Executed notebook launch evidence
+
+**Date** — 11 December 2026.
+
+**Trigger/objective** — Inspect the saved AutoDL notebook outputs supplied after the preparation fix.
+
+**Files and scripts** — Read the supplied notebook as JSON and updated project status and this log. No notebook code or GPU job was run from this workspace.
+
+**Verified commands and results [VERIFIED]** — Cell 3 reports both pinned checkpoints and 11 verified media files. Cell 4 records runtime `8cf54ff3cfd58f7166e1e4a5db3bdd74803d117c`, RTX 4080 SUPER, driver 595.71.05, 32,760 MiB reported by nvidia-smi and 32,230.81 MiB visible to PyTorch 2.10.0+cu128. The detached coordinator was PID 3716. The saved session spans 13:08:18 to 17:08:18 UTC on 11 December. Cell 5 was saved at 0.6 minutes elapsed with all blocks pending. Cell 6 found no archive receipt at that point.
+
+**Open hypotheses and blockers [HYPOTHESIS]** — The snapshot cannot establish current process status, completed preflight or scientific gate outcomes.
+
+**Next gate/action** — Check the existing coordinator, session log and probe log. Do not launch a second runner. Audit saved results after they exist.
+
+## 129. Block 2 shared RoPE initialization failure
+
+**Date** — 11 December 2026.
+
+**Trigger/objective** — Interpret the supplied coordinator and worker errors from the in-progress study and identify what evidence to save.
+
+**Files and scripts** — Updated project status and this log. No runner, inference, calibration or notebook changes.
+
+**Verified commands and results [VERIFIED]** — The supplied coordinator traceback points to `cells/245-7b-f16-kv50000-all/attribution/worker.log` and reports worker exit 1. The supplied worker failed at model load with `ValueError: Shared RoPE requires identical cos_cached buffers across layers`. The registered path launches attribution only after successful lean replay and archives accumulated evidence on an exception while time remains. The error is outside the isolated CUDA OOM allowance.
+
+**Open hypotheses and blockers [HYPOTHESIS]** — The condition also checks buffer dtype, device and shape, so the reason for rejection requires evidence beyond the traceback. Saved in-bounds measurements, the full-stack boundary lean peaks, and archive integrity remain unaudited. No Block 3 parity conclusion follows from the failure.
+
+**Next gate/action** — Preserve and download the partial ZIP, original preparation manifest and archive receipt. Audit saved artifacts before considering any changes or restart.
+
+## 130. Verified 32 GiB partial run and study verdict
+
+**Date** — 11 December 2026.
+
+**Trigger/objective** — Audit the original partial artifacts against the frozen predictor and answer the three registered kill criteria.
+
+**Files and scripts** — Preserved the original ZIP, preparation manifest and receipt, added the six-section dated report, and updated project status and this log. Inference and calibration were untouched. [Audit](<reports/2026-12-11 streaming memory 32g partial audit.md>) · [ZIP](../evidence/archives/streaming-memory-32g-2026-12-11/run.zip)
+
+**Verified commands and results [VERIFIED]** — Recomputed SHA-256 and ZIP CRCs, matched all source and worker receipts, and independently evaluated held-out predictions using the saved seven offsets. Preflight completed in 40.89 s. The probe scoring peak rose 8,998.85 MiB; retained scorer tensor payload increased 7,546.88 MiB by saved shape and FP16 dtype. Sample 453 produced 193.6069 MiB sharing and 809.0718 MiB combined allocated savings vs logits16 with exact anchor parity. All 15 eligible measured peaks pass both thresholds, with max error 63.88 MiB and 1.16%. Stage accuracy is 14/14. Median staged versus naive error is 23.98 versus 771.31 MiB across the 15 valid lean measurements. Full-stack 7B/50K has a valid lean output, then failed attribution at model load. Native 7B/50K and Block 3 were not run.
+
+**Open hypotheses and blockers [HYPOTHESIS]** — The probe supports the scorer mechanism for the historical 6.62 GiB residual; exact attribution of the old cumulative watermark is unavailable. The cause of the 7B attribution RoPE guard rejection remains unresolved.
+
+**Next gate/action** — Overall FAIL because exact held-out parity was not executed. Preserve the scoped engineering and prediction evidence and stop GPU work. Diagnose the recorded miss before deciding between thesis write-up and publication scope revision.
+
+## 131. Completion-only driver and CPU verification
+
+**Date** — 11 December 2026.
+
+**Trigger/objective** — Implement and publish the operator-approved continuation for the 32 GiB partial run with a 60-minute hard stop.
+
+**Files and scripts** — Added the completion driver, tests, notebook and operator guide. Preserved the audited parent ZIP and manifests, and updated this log and project status. [Driver](../scripts/run_streaming_memory_completion.py) · [Tests](../scripts/test_streaming_memory_completion.py) · [Notebook](../notebooks/autodl/hermes-streaming-memory-completion.ipynb) · [Operator guide](<reports/2026-12-11 streaming memory completion runbook.md>)
+
+**Verified commands and results [VERIFIED]** — Confirmed the ten pinned source blobs and paths remain unchanged against the parent manifest. Verified the original SHA-256, anchor hash and exact calibration bytes. The seven continuation CPU tests cover single retry, repeated guard rejection and CPU diagnostic, parity deviation, the hard-stop archive reserve, Native OOM, all 100 parity pairs, and linked archival without rewriting parent evidence. The full regression inventory contains ten historical source-fingerprint failures (seven assertions and three errors), which reproduced on the same unchanged baseline test selection. No existing regression or validation rule was weakened.
+
+**Open hypotheses and blockers [HYPOTHESIS]** — The original GPU load discrepancy may or may not recur. The continued results are unmeasured. The GPU instance must still match the archived hardware/runtime record and contain the original asset identities.
+
+**Next gate/action** — Operator runs the CPU-only `--check`, then uses either the notebook or terminal launcher. Download the verified child archive and linked receipt even if the continuation stops early.
