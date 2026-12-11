@@ -44,6 +44,38 @@ def fake_worker(job_path, output):
 
 
 class DryRun(unittest.TestCase):
+    def test_prepare_imports_hashes_without_notebook_setup(self):
+        from twinpast_backbone_model_cell import METADATA, SHARDS
+
+        expected = {"0.5b": runner.SMALL_HASHES, "7b": {
+            name: sha for name, _, sha in (*METADATA, *SHARDS)
+        }}
+        clips = runner.study_media()
+        geometry = {"453": {"prefix": 13, "schedule": [[1, 1]]}}
+        with tempfile.TemporaryDirectory() as directory:
+            work = Path(directory)
+            for model, hashes in expected.items():
+                root = runner.checkpoints(work)[model]
+                for name in hashes:
+                    item = root / name
+                    item.parent.mkdir(parents=True, exist_ok=True)
+                    item.touch()
+            (work / "media").mkdir()
+            for clip in clips.values():
+                (work / "media" / clip["filename"]).touch()
+            with patch.object(runner, "sha", side_effect=lambda path: (
+                expected[path.relative_to(work).parts[1]][
+                    Path(*path.relative_to(work).parts[2:]).as_posix()]
+                if path.is_relative_to(work) else "source-sha"
+            )), patch.object(runner, "geometry", return_value=geometry), patch(
+                "run_streaming_gate1.media_valid", return_value=True
+            ), contextlib.redirect_stdout(io.StringIO()):
+                runner.prepare(work, clips, fetch=False)
+            manifest = runner.read_json(work / "prepared.json")
+            self.assertEqual(manifest["model_sha256"], expected)
+            self.assertEqual(len(manifest["prepared_media"]), 11)
+            self.assertIn("scripts/twinpast_backbone_model_cell.py", manifest["source_sha256"])
+
     def test_hardware_uses_capacity_and_logs_actual_device(self):
         cuda = SimpleNamespace(device_count=lambda: 1,
                                get_device_name=lambda _: "NVIDIA GeForce RTX 4080 test device",

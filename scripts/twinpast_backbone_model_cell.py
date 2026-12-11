@@ -105,7 +105,7 @@ def fetch_pinned(name, size, expected, destination):
     partial.replace(destination)
 
 
-if not VALIDATE_ONLY:
+if not globals().get("VALIDATE_ONLY", True):
     assert MODEL_ID == "llava-hf/llava-onevision-qwen2-7b-ov-hf"
     assert MODEL_SHA == "0d50680527681998e456c7b78950205bedd8a068"
     repo = Path(ENV["HF_HOME"]) / "hub" / ("models--" + MODEL_ID.replace("/", "--"))

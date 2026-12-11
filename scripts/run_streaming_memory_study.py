@@ -105,6 +105,7 @@ def source_fingerprint():
     names = ("scripts/run_streaming_memory_study.py", "scripts/streaming_memory_model.py",
              "scripts/streaming_memory_worker.py", "scripts/profile_streaming_gate0.py",
              "scripts/run_siglip_vision_diagnostic.py", "scripts/run_streaming_gate1.py",
+             "scripts/twinpast_backbone_model_cell.py",
              "inference/llavaov_hermes.py", "inference/reindex_1d.py", "inference/abstract_hermes.py")
     return {name: sha(ROOT / name) for name in names}
 
