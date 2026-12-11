@@ -1,0 +1,298 @@
+"""Rebuild or verify the manuscript's CPU-only numerical evidence lock."""
+
+import argparse
+import csv
+import hashlib
+import io
+import json
+from collections import Counter
+from pathlib import Path
+from statistics import median
+from unittest.mock import patch
+from zipfile import ZipFile
+
+import analyze_streamingbench_pairs as benchmark
+import run_streaming_memory_completion as continuation
+import run_streaming_memory_study as study
+import streaming_memory_model as design
+
+ROOT = Path(__file__).resolve().parents[1]
+ARCHIVES = ROOT / "evidence/archives"
+PARENT = ARCHIVES / "streaming-memory-32g-2026-12-11"
+CHILD = ARCHIVES / "streaming-memory-completion-32g-2026-12-11"
+OUTPUT = ROOT / "paper/numbers_lock.json"
+OUTLINE = ROOT / "paper/OUTLINE.md"
+SUMMARIES = {
+    "gate0_logits": "fifo784-logits-control-5c50piec.zip",
+    "gate0_capture": "siglip-gate0-memory-r05m6y_v.zip",
+    "gate1": "streamingbench-gate1-4080-20261206T131226569754Z.zip",
+    "latency_tower": "siglip-latency-453-ahz5re_0.zip",
+    "latency_host": "siglip-host-453-2rmfqlbt.zip",
+}
+
+
+def checked(condition, description):
+    if not condition:
+        raise ValueError(description)
+
+
+def sha(data):
+    return hashlib.sha256(data).hexdigest()
+
+
+def path_hash(path):
+    with path.open("rb") as stream:
+        return hashlib.file_digest(stream, "sha256").hexdigest()
+
+
+def add_source(sources, key, path, members=()):
+    record = dict(path=path.relative_to(ROOT).as_posix(), sha256=path_hash(path))
+    if members:
+        with ZipFile(path) as bundle:
+            checked(bundle.testzip() is None, f"CRC failure: {path}")
+            record["member_sha256"] = {name: sha(bundle.read(name)) for name in members}
+    sources[key] = record
+
+
+def benchmark_numbers(sources):
+    archive = ARCHIVES / "HERMES_AutoDL_five_stage_evidence.zip"
+    predictions = tuple(f"exports/full_{arm}_4000_predictions.csv" for arm in ("hermes", "fifo"))
+    add_source(sources, "prediction_csvs", archive, predictions)
+    annotations = ROOT / "data/streamingbench/streamingbench_realtime.json"
+    sources["annotations"] = dict(
+        path=annotations.relative_to(ROOT).as_posix(),
+        sha256=sha(annotations.read_bytes().replace(b"\r\n", b"\n")),
+        line_endings="LF")
+    rows, _ = benchmark.load_pairs()
+    groups = {"all": rows, "episodic_memory": [
+        row for row in rows if row["required_ability"].lower() == "episodic memory"]}
+    summary = {}
+    for name, subset in groups.items():
+        n = len(subset)
+        count = Counter(row["outcome"] for row in subset)
+        h, f = (count["both_correct"] + count[f"{arm}_only"] for arm in ("hermes", "fifo"))
+        summary[name] = dict(questions=n, videos=len({row["video_id"] for row in subset}),
+                             hermes_correct=h, fifo_correct=f, hermes_pct=100*h/n, fifo_pct=100*f/n,
+                             delta_pp=100*(h-f)/n, outcomes=dict(count),
+                             mcnemar_p=benchmark.exact_mcnemar(count["hermes_only"], count["fifo_only"]))
+    paired = ROOT / "results/five_stage/full_benchmark_paired.csv"
+    add_source(sources, "audited_cluster_interval", paired)
+    saved, = csv.DictReader(io.StringIO(paired.read_text(encoding="utf-8-sig")))
+    headline = summary["all"]
+    checked((int(saved["n"]), int(saved["n_videos"]), int(saved["A_only_correct"]),
+             int(saved["B_only_correct"])) == (
+                 headline["questions"], headline["videos"], headline["outcomes"]["hermes_only"],
+                 headline["outcomes"]["fifo_only"])
+             and abs(float(saved["difference_A_minus_B_pp"]) - headline["delta_pp"]) < 1e-10,
+             "Audited cluster interval input does not match reconstructed paired rows")
+    headline["video_cluster_ci95_pp"] = [float(saved[f"video_cluster_CI95_{side}_pp"])
+                                         for side in ("low", "high")]
+    return summary
+
+
+def probe_numbers(parent, sources):
+    archive = PARENT / "run.zip"
+    with ZipFile(archive) as bundle:
+        rows = json.loads(bundle.read("run/preflight.json"))["rows"]
+    probe = []
+    for row in rows:
+        item = {key: row[key] for key in ("slots", "stage", "entry_MiB", "peak_allocated_MiB",
+                                          "peak_reserved_MiB", "kernels")}
+        if "score_tensor_shapes" in row:
+            sizes = [elements(shape) for group in row["score_tensor_shapes"] for shape in group]
+            item["retained_score_tensor_payload_mib"] = 2 * sum(sizes) / design.MIB
+        probe.append(item)
+    historical = ROOT / "evidence/autodl_2026-10-25/exports/efficiency/autodl_50_efficiency_summary.csv"
+    add_source(sources, "historical_50k_summary", historical)
+    with historical.open(newline="", encoding="utf-8-sig") as stream:
+        history = {int(r["kv_budget"]): float(r["max_reported_peak_allocated_gb"]) * 1024
+                   for r in csv.DictReader(stream) if int(r["kv_budget"]) in (4000, 50000)}
+    kv_delta = (max(history) - min(history)) * design.MODELS["0.5b"].kv / design.MIB
+    return dict(stages=probe, historical_peak_allocated_mib=history,
+                historical_saturated_kv_delta_mib=kv_delta,
+                historical_residual_mib=history[50000]-history[4000]-kv_delta,
+                runtime=parent.hardware)
+
+
+def elements(shape):
+    size = 1
+    for dimension in shape:
+        size *= dimension
+    return size
+
+
+def merged_numbers(sources):
+    parent_zip, child_zip = PARENT / "run.zip", CHILD / "completion_run.zip"
+    for key, path, members in (
+        ("parent", parent_zip, ("run/preflight.json", "run/calibration.json")),
+        ("completion", child_zip, ("run/provenance.json", "run/sweep.json", "run/parity.json",
+                                   "run/completion.json"))):
+        add_source(sources, key, path, members)
+    for key, path in (("prepared", PARENT / "prepared.json"), ("parent_receipt", PARENT / "archive.json"),
+                      ("completion_receipt", CHILD / "completion_archive.json")):
+        add_source(sources, key, path)
+    checked(study.read_json(PARENT / "archive.json")["sha256"] == sources["parent"]["sha256"],
+            "Parent archive receipt differs")
+    prepared_path = PARENT / "prepared.json"
+    expected = study.read_json(prepared_path)["source_sha256"]
+    verified = {}
+    for name, digest in expected.items():
+        raw = (ROOT / name).read_bytes()
+        checked(digest in (sha(raw), sha(raw.replace(b"\r\n", b"\n"))),
+                f"Pinned source differs beyond checkout line endings: {name}")
+        verified[name] = digest
+    # Match the archived Linux bytes on Windows checkouts without rewriting any runtime source.
+    checked(set(verified) == set(study.source_fingerprint()), "Pinned runtime path set differs")
+    with patch.object(study, "source_fingerprint", return_value=verified):
+        parent = continuation.Parent(parent_zip, prepared_path)
+    offsets = parent.calibration["offsets_MiB"]
+    receipt = study.read_json(CHILD / "completion_archive.json")
+    checked(receipt["sha256"] == sources["completion"]["sha256"] and receipt["status"] == "complete"
+            and receipt["parent_archive_sha256"] == continuation.PARENT_SHA, "Completion receipt differs")
+    with ZipFile(child_zip) as bundle:
+        def read(name):
+            return json.loads(bundle.read(f"run/{name}.json"))
+        provenance = read("provenance")
+        checked(provenance["parent_archive_sha256"] == continuation.PARENT_SHA
+                and provenance["runtime_source_sha256"] == parent.manifest["source_sha256"]
+                and provenance["parent_session"] == parent.session
+                and bundle.read("run/calibration.json") == parent.members["calibration.json"]
+                and provenance["frozen_calibration_sha256"] == sha(parent.members["calibration.json"])
+                and bundle.read("run/prepared.json") == parent.prepared_bytes
+                and read("hardware") == parent.hardware, "Completion provenance differs")
+        for name in bundle.namelist():
+            if name.endswith("/receipt.json"):
+                raw = bundle.read(name.removesuffix("/receipt.json") + "/worker.json")
+                checked(json.loads(bundle.read(name)) == dict(sha256=sha(raw), returncode=0)
+                        and json.loads(raw)["hardware"] == parent.hardware, f"Worker receipt differs: {name}")
+        sweep = read("sweep")
+        score = study.score_sweep(sweep["rows"])
+        checked(all(sweep[key] == value for key, value in score.items()),
+                "Frozen sweep scoring differs")
+        checked(score["error_gate_pass"] and score["beats_naive"], "Frozen sweep did not pass")
+        results = []
+        for cell, row in zip(design.SWEEP, sweep["rows"], strict=True):
+            forecast = parent.prediction(cell)
+            checked(row["cell"] == cell.key and row["prediction"] == forecast, "Forecast or matrix differs")
+            base = f"cells/{cell.key}"
+            lean = (read(f"{base}/lean/worker") if cell == continuation.NATIVE
+                    else parent.replay(cell, "lean"))
+            attr = (read(f"{base}/attribution/worker") if cell.capacity_boundary
+                    else parent.replay(cell, "attribution"))
+            study.assert_parity(lean, attr)
+            peaks = continuation.stage_peaks(attr)
+            peak, reserved = (lean[k] for k in ("peak_allocated_MiB", "peak_reserved_MiB"))
+            error = abs(peak - forecast["predicted_peak_MiB"])
+            item = dict(cell=cell.key, sample=cell.sample, model=cell.model, frames=cell.frames,
+                        kv_budget=cell.budget, arm=cell.arm, allocated_mib=peak, reserved_mib=reserved,
+                        observed_stage=max(peaks, key=peaks.get), observed_stages_mib=peaks,
+                        error_mib=error, error_pct=100*error/peak,
+                        naive_error_mib=abs(peak-forecast["naive_baseline_MiB"]),
+                        scored=cell != continuation.NATIVE, capacity_boundary=cell.capacity_boundary,
+                        within_limits=row.get("within_limits"), **forecast)
+            checked((row["peak_allocated_MiB"], row["peak_reserved_MiB"], row["observed_stage"])
+                    == (peak, reserved, item["observed_stage"]), "Merged row differs from workers")
+            results.append(item)
+        parity = {}
+        for left, right in zip(design.PARITY[::2], design.PARITY[1::2], strict=True):
+            a, b = (parent.parity[cell.key] if cell.sample == 245 else read(f"cells/{cell.key}/lean/worker")
+                    for cell in (left, right))
+            study.assert_parity(a, b)
+            counts = parity.setdefault(left.model, dict(pairs=0, greedy=0, choices=0))
+            for x, y in zip(a["answers"], b["answers"], strict=True):
+                counts["pairs"] += 1
+                counts["greedy"] += x["tokens"] == y["tokens"]
+                counts["choices"] += x["choice"] == y["choice"]
+        totals = {key: sum(row[key] for row in parity.values()) for key in ("pairs", "greedy", "choices")}
+        checked(totals == dict(pairs=100, greedy=100, choices=100) and read("completion")["status"] == "complete",
+                "Completion or exact parity gate differs")
+        anchor = [parent.read(f"cells/{cell.key}/result.json") for cell in design.ANCHOR]
+        reference = anchor[0]["peak_allocated_MiB"]
+        capacity = []
+        for cell in results:
+            if cell["model"] == "7b" and cell["kv_budget"] in (784, 50000):
+                capacity.append(dict(cell=cell["cell"], allocated_mib=cell["allocated_mib"],
+                                     reserved_mib=cell["reserved_mib"], thresholds=[
+                    dict(mib=limit, allocated_below=cell["allocated_mib"] < limit,
+                         reserved_below=cell["reserved_mib"] < limit) for limit in (16384, 24576)]))
+        return dict(
+            runtime=parent.hardware, calibration_sample=design.ANCHOR[0].sample,
+            calibration_offsets_mib=offsets,
+            anchors=[dict(arm=cell.arm, allocated_mib=row["peak_allocated_MiB"],
+                          reserved_mib=row["peak_reserved_MiB"], stage=row["observed_stage"],
+                          rope_rows=row["peak_rope"]["rope_rows_at_peak"],
+                          allocated_reduction_pct=100*(reference-row["peak_allocated_MiB"])/reference)
+                     for cell, row in zip(design.ANCHOR, anchor, strict=True)],
+            sweep=results, capacity_boundaries=capacity, numeric_gate=score,
+            all_summary=sweep_metrics(results),
+            scored_summary=sweep_metrics([row for row in results if row["scored"]]),
+            parity=dict(clips=list(design.HOLDOUT), distinct_questions=read("parity")["questions"],
+                        per_backbone=parity, total=totals),
+            continuation_elapsed_before_archive_s=read("completion")["elapsed_s"],
+            probe=probe_numbers(parent, sources))
+
+
+def sweep_metrics(rows):
+    return dict(cells=len(rows), stages_correct=sum(r["predicted_winning_stage"] == r["observed_stage"]
+                                                   for r in rows),
+                median_error_mib=median(r["error_mib"] for r in rows),
+                max_error_mib=max(r["error_mib"] for r in rows),
+                max_error_pct=max(r["error_pct"] for r in rows),
+                naive_median_error_mib=median(r["naive_error_mib"] for r in rows),
+                naive_max_error_mib=max(r["naive_error_mib"] for r in rows))
+
+
+def abstract(numbers):
+    m = numbers["merged"]
+    b = numbers["streamingbench"]["all"]
+    s = m["all_summary"]
+    p = m["parity"]
+    a = m["anchors"]
+    return (
+        "Streaming video-language models must retain context while processing new visual input and answering "
+        "questions. Which stage sets peak GPU memory can change at the same cache budget. We present a prospective "
+        "model that uses tensor lifetimes and the replay schedule to predict both peak allocated memory and the stage "
+        "that produces it. A paired StreamingBench reproduction on "
+        f"{b['questions']:,} questions motivates the study: HERMES and FIFO achieve "
+        f"{b['hermes_pct']:.2f}% and {b['fifo_pct']:.2f}% accuracy, respectively, at the same cache budget. "
+        "We combine one-row visual-prefill logits, capture of the final pre-normalization vision state, and "
+        "sharing of byte-identical rotary tables. On one GPU, we calibrate on one clip and evaluate "
+        f"{s['cells']} held-out configurations of the same model family on a second clip. "
+        f"The predictor identifies the peak stage in {s['stages_correct']}/{s['cells']} configurations and reduces "
+        f"median absolute prediction error from {s['naive_median_error_mib']:.2f} to {s['median_error_mib']:.2f} MiB "
+        "against a weights-plus-cache baseline with fixed overhead. The full stack reduces anchor peak allocation "
+        f"from {a[0]['allocated_mib']:,.2f} to {a[-1]['allocated_mib']:,.2f} MiB. Separate held-out replays yield "
+        f"exact greedy-token and answer-choice parity for all {p['total']['pairs']} model-question pairs across "
+        f"both checkpoints and {len(p['clips'])} clips. These results establish predictive accuracy and output "
+        "parity within the measured configuration scope."
+    )
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--check", action="store_true", help="Verify the JSON and blueprint abstract without writing")
+    args = parser.parse_args()
+    sources = {}
+    numbers = dict(schema_version=1, sources=sources, streamingbench=benchmark_numbers(sources),
+                   merged=merged_numbers(sources))
+    for key, filename in SUMMARIES.items():
+        path = ARCHIVES / filename
+        add_source(sources, key, path, ("summary.json",))
+        with ZipFile(path) as bundle:
+            numbers[key] = json.loads(bundle.read("summary.json"))
+    numbers["abstract"] = abstract(numbers)
+    encoded = (json.dumps(numbers, indent=2, sort_keys=True, allow_nan=False) + "\n").encode()
+    if args.check:
+        checked(OUTPUT.read_text(encoding="utf-8").encode() == encoded, "numbers_lock.json is stale")
+        text = OUTLINE.read_text(encoding="utf-8")
+        saved = text.split("<!-- numbers-lock:abstract:start -->")[1].split(
+            "<!-- numbers-lock:abstract:end -->")[0].strip()
+        checked(saved == numbers["abstract"], "Blueprint abstract does not match the numbers lock")
+        print("Numbers lock and blueprint abstract verified")
+    else:
+        OUTPUT.write_bytes(encoded)
+        print(OUTPUT)
+
+
+if __name__ == "__main__":
+    main()

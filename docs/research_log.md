@@ -3320,3 +3320,17 @@ The CPU test replayed all 25 sample 423 FIFO 784 chunks with the archived frame 
 **Open hypotheses and blockers [HYPOTHESIS]** — The archived guard's original intermittent cause is still undetermined. Capacity comparisons from the 32 GiB device do not establish execution outcomes on another GPU.
 
 **Next gate/action** — PASS. Freeze experiments and move to Neurocomputing manuscript drafting and figure generation using the scoped merged evidence. No GPU work was performed during this audit.
+
+## 134. Experiment tag and manuscript evidence lock
+
+**Date** — 11 December 2026.
+
+**Trigger/objective** — Freeze the merged PASS evidence and prepare the prospective peak-and-stage memory manuscript for author review.
+
+**Files and scripts** — Committed the final merged audit and evidence receipt, generated `paper/numbers_lock.json`, added its CPU verifier, drafted `paper/OUTLINE.md` and audited `paper/references.bib`. Synchronized project status. [Final audit](<reports/2026-12-11 streaming memory final merged audit.md>) · [Blueprint](../paper/OUTLINE.md)
+
+**Verified commands and results [VERIFIED]** — Annotated tag `v1.0-experiments-frozen` identifies `9ddee8be4bb62327be79731d4977203f4d9dd68c`. Parent SHA-256 is `b456f90e26e19d0424e2df67b1bb9d5dd6f28301c208dd9034f2bb6791bc9f16` and continuation SHA-256 is `09d3a14de672482281c404a57fe9c8ba9f23a66cccefb24fa49b08be2d1be0f5`. `python -B scripts/lock_paper_numbers.py --check` revalidated the locked inputs, archived scoring, exact parity and abstract. Rebuilding produced the same JSON SHA-256, `64df77375edfad9568399292501cdd484a600672d98332923f0300cc60182af4`. The blueprint maps four figures and five tables to the lock. Checked 19 unique BibTeX keys and marked 10 unresolved DOI or venue records. This work used only CPU and left inference, calibration and archived bytes frozen.
+
+**Open hypotheses and blockers [HYPOTHESIS]** — The narrow prospective prediction contribution remains a manuscript framing decision. The bibliography flags missing publication metadata where the sources did not establish it. The measured scope remains one model family and one GPU for the merged study.
+
+**Next gate/action** — Author review of the title, abstract, figures, tables and reference audit before figure generation and LaTeX drafting.
