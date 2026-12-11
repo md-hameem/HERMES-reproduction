@@ -254,6 +254,64 @@ def gate_limits():
             "relative_pct": 100 * ast.literal_eval(relative.comparators[0].left)}
 
 
+def intervention_evidence(numbers, sources):
+    report = ROOT / "docs/reports/2026-12-08 gate1 episodic regression forensics.md"
+    report_text = report.read_text(encoding="utf-8")
+    sources["episodic_forensics"] = dict(path=report.relative_to(ROOT).as_posix(),
+                                        sha256=sha(report_text.encode("utf-8")), line_endings="LF")
+    findings = report_text.split("## Visual findings", 1)[1].split("## Vision tower audit", 1)[0]
+    cases = [line.split("|")[1:-1] for line in findings.splitlines()
+             if line.startswith("|") and line.split("|")[1].strip().isdigit()]
+    assessed = [row[2].strip() for row in cases]
+    losses = numbers["gate1"]["episodic memory"]["comparisons"]["fifo784_minus_fifo4k"]["losses"]
+    checked(len(assessed) == losses and set(assessed) <= {"Yes", "No"},
+            "Complete-eviction audit differs from the archived discordances")
+
+    clip = design.ANCHOR[0].sample
+    gate_key = f"{clip}/tensor_gate.json"
+    capture_path = ARCHIVES / SUMMARIES["gate0_capture"]
+    with ZipFile(capture_path) as bundle:
+        raw_gate = bundle.read(gate_key)
+    sources["gate0_capture"]["member_sha256"][gate_key] = sha(raw_gate)
+    gate = json.loads(raw_gate)
+    checked(gate["status"] == "BIT_EXACT", "Vision tensor gate did not pass")
+    native, capture = (gate["checks"][arm] for arm in ("logits16", "encoder_capture"))
+    for field in ("shape", "dtype", "input_sha256", "tensor_sha256", "pooled_sha256"):
+        checked(native[field] == capture[field], f"Vision gate {field} differs")
+
+    trace_key = "423/fifo784.json"
+    with ZipFile(ARCHIVES / SUMMARIES["gate1"]) as bundle:
+        raw_trace = bundle.read(trace_key)
+    sources["gate1"]["member_sha256"][trace_key] = sha(raw_trace)
+    trace = json.loads(raw_trace)
+    chunks = trace["chunks"]
+    widths = trace["visual_token_widths"]
+    physical = logical = chunks[0]["slots"][0] - widths[0]
+    tokens_per_frame = {width // (chunk["stop"] - chunk["start"])
+                        for chunk, width in zip(chunks, widths, strict=True)}
+    tokens_per_frame, = tokens_per_frame
+    threshold = numbers["gate0_capture"]["clips"][0]["arms"]["logits16"]["provenance"]["rope_threshold"]
+    precompaction_lengths = []
+    for chunk, width in zip(chunks, widths, strict=True):
+        retained, = set(chunk["slots"])
+        logical += width
+        if physical + width > retained and logical - 1 > threshold:
+            precompaction_lengths.append(logical)
+            logical = retained
+        physical = retained
+    stage_ast = ast.parse(inspect.getsource(design.stage_bytes)).body[0]
+    initial_rows, = (ast.literal_eval(node.value) for node in stage_ast.body
+                     if isinstance(node, ast.Assign) and ast.unparse(node.targets[0]) == "capacity")
+    return dict(complete_eviction_cases=assessed.count("Yes"), reviewed_regressions=len(assessed),
+                vision_state_count=native["states_returned"], vision_gate_shape=native["shape"],
+                vision_dtype=native["dtype"], vision_tensor_gate=gate["status"],
+                visual_tokens_per_frame=tokens_per_frame, rope_initial_rows=initial_rows,
+                rope_compaction_threshold=threshold, rope_trace_sample=trace["sample_id"],
+                rope_precompaction_rows=max(precompaction_lengths),
+                decoder_layer_counts={key: cfg.layers for key, cfg in design.MODELS.items()},
+                calibration_model=design.ANCHOR[0].model)
+
+
 def abstract(numbers):
     m = numbers["merged"]
     b = numbers["streamingbench"]["all"]
@@ -312,6 +370,7 @@ def main():
         with ZipFile(path) as bundle:
             numbers[key] = json.loads(bundle.read("summary.json"))
     numbers["gate_limits"] = gate_limits()
+    numbers["intervention_evidence"] = intervention_evidence(numbers, sources)
     numbers["abstract"] = abstract(numbers)
     checked(len(numbers["abstract"].split()) <= 250, "Abstract exceeds 250 words")
     encoded = (json.dumps(numbers, indent=2, sort_keys=True, allow_nan=False) + "\n").encode()

@@ -2164,6 +2164,28 @@
     "absolute_mib": 300,
     "relative_pct": 5.0
   },
+  "intervention_evidence": {
+    "calibration_model": "0.5b",
+    "complete_eviction_cases": 0,
+    "decoder_layer_counts": {
+      "0.5b": 24,
+      "7b": 28
+    },
+    "reviewed_regressions": 4,
+    "rope_compaction_threshold": 31744,
+    "rope_initial_rows": 32768,
+    "rope_precompaction_rows": 34705,
+    "rope_trace_sample": 423,
+    "vision_dtype": "float16",
+    "vision_gate_shape": [
+      16,
+      729,
+      1152
+    ],
+    "vision_state_count": 27,
+    "vision_tensor_gate": "BIT_EXACT",
+    "visual_tokens_per_frame": 196
+  },
   "latency_host": {
     "attribution_allowed": false,
     "headline_lean_ttft": {
@@ -7791,8 +7813,14 @@
       "path": "evidence/archives/streaming-memory-completion-32g-2026-12-11/completion_archive.json",
       "sha256": "28f07dc75f7c67ade88eddfc9ab84a090a0eecf82a61b74ace26005e3279368b"
     },
+    "episodic_forensics": {
+      "line_endings": "LF",
+      "path": "docs/reports/2026-12-08 gate1 episodic regression forensics.md",
+      "sha256": "e711e03f65e08774899fa7f2585651bd6a89991a5b0f8398f95b1c8532068420"
+    },
     "gate0_capture": {
       "member_sha256": {
+        "453/tensor_gate.json": "8dd108fc825a2836505bf8d16fa4634be6044ea83f4edb38bb0f339195926c90",
         "summary.json": "093e4d954a0fcb451d5af47d130f4d13a013faec94f512a9e497032a8d0c5bb5"
       },
       "path": "evidence/archives/siglip-gate0-memory-r05m6y_v.zip",
@@ -7807,6 +7835,7 @@
     },
     "gate1": {
       "member_sha256": {
+        "423/fifo784.json": "d91734c7fa4c82228cb8d91c0160d730964150b90f2bf8592233d66d00e2b911",
         "summary.json": "1555a5faa4af79f219a00683665855f49cce78be23483cf88f4d202f0d4f4fd9"
       },
       "path": "evidence/archives/streamingbench-gate1-4080-20261206T131226569754Z.zip",

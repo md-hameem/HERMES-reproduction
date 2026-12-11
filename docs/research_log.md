@@ -3376,3 +3376,17 @@ The CPU test replayed all 25 sample 423 FIFO 784 chunks with the archived frame 
 **Open hypotheses and blockers [HYPOTHESIS]** — The manuscript's generalization claims remain scoped to the evaluated family and hardware. The bibliography wildcard is temporary and will be removed in Batch 2C. The software DOI placeholder and final author declarations remain open.
 
 **Next gate/action** — Review Sections 1 and 2 and their claim-evidence map before drafting any later section.
+
+## 138. Stage 2B draft and embedded artwork fonts
+
+**Date** — 12 December 2026.
+
+**Trigger/objective** — Draft manuscript Sections 3–5 and apply Elsevier's recommended figure fonts using CPU-only work.
+
+**Files and scripts** — Updated the manuscript, numerical verifier and artwork generator. Added the generated study-value include and expanded the lock with the existing episodic forensic assessment, vision tensor gate and reconstructed rotary growth witness. Regenerated the four figures and submission copies and synchronized project status. [Manuscript](../paper/main.tex) · [Study values](../paper/study_values.tex) · [Numbers lock](../paper/numbers_lock.json)
+
+**Verified commands and results [VERIFIED]** — Both `python -B scripts/lock_paper_numbers.py --check` and `python -B paper/scripts/build_assets.py --check` passed. The batch consumes 45 generated numerical definitions. The 13 manuscript displays match the audited equations after typesetting normalization. Arial TrueType embedding was verified for all four submission PDFs, and rendered label collision checks passed. MiKTeX produced a 21-page proof with zero LaTeX errors, undefined citations, BibTeX warnings or overfull hboxes above 2 pt. The prior body text in Sections 1–2 and the scaffolds in Sections 6–8 match Stage 2A. The visual-ingestion wrapper consumes the returned cache and preserves one logit row in the causal-model output.
+
+**Open hypotheses and blockers [HYPOTHESIS]** — The dense preflight provides stage attribution within the isolated probe. The calibrated FIFO model estimates allocated memory within its pinned runtime, while reserved memory is measured separately. The later manuscript sections await the next approved drafting batch.
+
+**Next gate/action** — Author review of Sections 3–5 and the claim-evidence map before drafting Sections 6–8.

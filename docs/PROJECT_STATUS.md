@@ -1,8 +1,8 @@
 # HERMES project status
 
-Updated 12 December 2026 after the Stage 1 hotfix and the Sections 1–2 draft.
+Updated 12 December 2026 after the Sections 3–5 draft and artwork font audit.
 
-**Manuscript Stage 2A [VERIFIED].** The Introduction and four Related Work subsections are drafted. Sections 3–8 remain scaffolded for the next approved batch. The Stage 1 proof fixes were checked in a fresh MiKTeX compile, including the page-one corresponding-author footnote, all five caption positions and the revised Figure 3 annotation. The proof has zero LaTeX errors, BibTeX warnings or undefined citations. [Manuscript](../paper/main.tex) · [Blueprint](../paper/OUTLINE.md)
+**Manuscript Stage 2B [VERIFIED].** Sections 3–5 cover paired StreamingBench and preflight evidence, the frozen analytical memory model, and the guarded inference stack. Sections 6–8 remain scaffolded. Empirical values in this batch render from the numbers lock, and all thirteen displayed equations match the audited math specification. All four submission PDFs embed Arial TrueType fonts. The 21-page MiKTeX proof has zero LaTeX errors, BibTeX warnings, undefined citations or overfull hboxes above 2 pt. [Manuscript](../paper/main.tex) · [Math specification](../paper/MATH_SPEC.md) · [Submission figures](../paper/submission_figures)
 
 **Pre-draft Stage 1 [VERIFIED].** Locked the revised title, American English and single-anonymized format. The audited math specification matches the frozen stage equations and documents the predictor's scope. All five tables and four figure pairs regenerate from the numbers lock, with matching submission PDFs. MiKTeX compiled the citation-free 186-word abstract and scaffold with 33 references and zero BibTeX warnings. The next gate is author review before body drafting. [Blueprint](../paper/OUTLINE.md) · [Math specification](../paper/MATH_SPEC.md) · [Scaffold](../paper/main.tex)
 

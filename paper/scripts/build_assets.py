@@ -3,6 +3,7 @@
 import argparse
 import json
 import re
+from itertools import combinations
 from pathlib import Path
 from shutil import copyfile
 from statistics import median
@@ -14,7 +15,8 @@ matplotlib.use("Agg")
 from matplotlib import pyplot as plt
 from matplotlib.lines import Line2D
 from matplotlib.patches import FancyBboxPatch, Patch
-from matplotlib.ticker import FuncFormatter
+from matplotlib.text import Text
+from matplotlib.ticker import FuncFormatter, LogLocator
 
 PAPER = Path(__file__).resolve().parents[1]
 FIGURES = ("fig1", "fig2", "fig3", "fig4")
@@ -197,6 +199,8 @@ def validation(merged, tolerance):
     ax.legend(handles=stages, loc="upper left", fontsize=7.4)
     panel(errors, "b", "Error vs. naive baseline")
     errors.set_xscale("log")
+    errors.xaxis.set_major_locator(LogLocator(base=100))
+    errors.xaxis.set_major_formatter(FuncFormatter(lambda value, _: f"{value:,g}"))
     errors.set_xlabel("Absolute allocated-peak error (MiB)")
     errors.set_yticks(range(len(rows)), [
         f"{configuration(r)} / {'N' if r['arm'] == 'native' else 'S'}{'*' if not r['scored'] else ''}"
@@ -384,6 +388,61 @@ def abstract_tex(text):
     return "% Generated from paper/numbers_lock.json.\n" + tex(text) + "\n"
 
 
+def study_values_tex(lock):
+    all_pairs = lock["streamingbench"]["all"]
+    episodic = lock["streamingbench"]["episodic_memory"]
+    gate = lock["gate1"]["episodic memory"]
+    small = gate["comparisons"]["fifo784_minus_fifo4k"]
+    m = lock["merged"]
+    method = lock["intervention_evidence"]
+    probe = m["probe"]
+    budget_short, budget_long = sorted(probe["historical_peak_allocated_mib"], key=int)
+    past_short, past_long = (probe["historical_peak_allocated_mib"][budget]
+                             for budget in (budget_short, budget_long))
+    visual, scorer = (sorted((row for row in probe["stages"] if row["stage"] == stage),
+                             key=lambda row: row["slots"])
+                      for stage in ("visual_prefill", "hermes_scoring"))
+    v_short, v_long = (row["peak_allocated_MiB"] for row in visual)
+    s_short, s_long = (row["peak_allocated_MiB"] for row in scorer)
+    payload_short, payload_long = (row["retained_score_tensor_payload_mib"] for row in scorer)
+    ci_low, ci_high = all_pairs["video_cluster_ci95_pp"]
+    frames, patches, vision_width = method["vision_gate_shape"]
+    values = {
+        "pairedQuestions": f"{all_pairs['questions']:,}",
+        "pairedVideos": all_pairs["videos"],
+        "pairedHermesPct": fmt(all_pairs["hermes_pct"]),
+        "pairedFifoPct": fmt(all_pairs["fifo_pct"]),
+        "pairedDelta": f"{all_pairs['delta_pp']:+.2f}",
+        "pairedCiLow": f"{ci_low:+.2f}", "pairedCiHigh": f"{ci_high:+.2f}",
+        "pairedP": f"{all_pairs['mcnemar_p']:.3f}",
+        "episodicQuestions": episodic["questions"], "episodicPct": fmt(episodic["fifo_pct"]),
+        "episodicP": f"{episodic['mcnemar_p']:.3f}", "gateQuestions": gate["questions"],
+        "gateLosses": small["losses"], "gateAllocDelta": fmt(small["median_paired_peak_allocated_mib"]),
+        "gateCompleteEviction": method["complete_eviction_cases"], "gateReviewed": method["reviewed_regressions"],
+        "historicalShort": f"{past_short/1024:.3f}", "historicalLong": f"{past_long/1024:.3f}",
+        "historicalDelta": f"{past_long-past_short:,.2f}",
+        "kvPayloadDelta": fmt(probe["historical_saturated_kv_delta_mib"]),
+        "visionPrefillShort": f"{v_short:,.2f}", "visionPrefillLong": f"{v_long:,.2f}",
+        "visionPrefillDelta": f"{v_long-v_short:,.2f}", "scoreShort": f"{s_short:,.2f}",
+        "scoreLong": f"{s_long:,.2f}", "scoreDelta": f"{s_long-s_short:,.2f}",
+        "scorePayloadDelta": f"{payload_long-payload_short:,.2f}", "scorePayloadLong": f"{payload_long:,.2f}",
+        "shortBudget": budget_label(int(budget_short)), "longBudget": budget_label(int(budget_long)),
+        "smallBudget": m["calibration_budget"], "calClip": m["calibration_sample"],
+        "calArms": len(m["anchors"]), "calScale": scale(method["calibration_model"]),
+        "largeScale": scale(max(method["decoder_layer_counts"], key=lambda key: float(key.rstrip("b")))),
+        "visualTokens": method["visual_tokens_per_frame"], "visionStateCount": method["vision_state_count"],
+        "guardFrames": frames, "visionPatches": patches, "visionWidth": vision_width,
+        "smallLayers": method["decoder_layer_counts"]["0.5b"], "largeLayers": method["decoder_layer_counts"]["7b"],
+        "ropeStartRows": f"{method['rope_initial_rows']:,}",
+        "ropeExpandedRows": f"{method['rope_precompaction_rows']:,}",
+        "ropeWitness": method["rope_trace_sample"],
+    }
+    return ("% Generated from paper/numbers_lock.json.\n"
+            r"\newcommand{\StudyValue}[1]{\csname study@#1\endcsname}" "\n"
+            + "".join(rf"\expandafter\def\csname study@{key}\endcsname{{{value}}}" "\n"
+                      for key, value in values.items()))
+
+
 def audit_table_layout(path):
     content = path.read_text(encoding="utf-8")
     if not (content.index(r"\caption{") < content.index(r"\toprule")
@@ -405,6 +464,29 @@ def audit_table_layout(path):
                     raise ValueError(f"Mixed decimal precision in {path.name}")
 
 
+def audit_figure_labels(fig, name):
+    fig.canvas.draw()
+    renderer = fig.canvas.get_renderer()
+    labels = []
+    for ax in fig.axes:
+        labels.extend([*ax.texts, ax.title, ax._left_title, ax._right_title])
+        if ax.axison:
+            for axis in (ax.xaxis, ax.yaxis):
+                low, high = sorted(axis.get_view_interval())
+                labels.append(axis.label)
+                labels.extend(tick.label1 for tick in axis.get_major_ticks()
+                              if low <= tick.get_loc() <= high)
+        if ax.get_legend():
+            labels.extend(ax.get_legend().get_texts())
+    boxes = [(label.get_text(), Text.get_window_extent(label, renderer)) for label in labels
+             if label.get_visible() and label.get_text().strip()]
+    for (left, a), (right, b) in combinations(boxes, 2):
+        width = min(a.x1, b.x1) - max(a.x0, b.x0)
+        height = min(a.y1, b.y1) - max(a.y0, b.y0)
+        if min(width, height) > 1:
+            raise ValueError(f"{name}: overlapping labels {left!r} and {right!r}")
+
+
 def build(root, lock):
     figures = root / "figures"
     submission = root / "submission_figures"
@@ -412,7 +494,9 @@ def build(root, lock):
     for folder in (figures, submission, tables):
         folder.mkdir(parents=True, exist_ok=True)
     plt.rcParams.update({
-        "font.family": "DejaVu Sans", "font.size": 8.4, "axes.spines.top": False,
+        "font.family": "sans-serif", "font.sans-serif": ["Arial", "Helvetica", "DejaVu Sans"],
+        "mathtext.fontset": "dejavusans", "axes.unicode_minus": True,
+        "font.size": 8.4, "axes.spines.top": False,
         "axes.spines.right": False, "axes.axisbelow": True, "axes.linewidth": .65, "pdf.fonttype": 42,
         "xtick.major.width": .6, "ytick.major.width": .6, "legend.frameon": False,
         "savefig.facecolor": "white",
@@ -426,6 +510,7 @@ def build(root, lock):
         if chart == validation:
             fig.axes[0].xaxis.set_major_formatter(FuncFormatter(short_mib))
             fig.axes[0].yaxis.set_major_formatter(FuncFormatter(short_mib))
+        audit_figure_labels(fig, stem)
         for extension in ("pdf", "png"):
             path = figures / f"{stem}.{extension}"
             info = {"CreationDate": None, "ModDate": None} if extension == "pdf" else {}
@@ -441,7 +526,8 @@ def build(root, lock):
         audit_table_layout(root / relative)
         paths.append(relative)
     (root / "abstract.tex").write_text(abstract_tex(lock["abstract"]), encoding="utf-8", newline="\n")
-    return [*paths, Path("abstract.tex")]
+    (root / "study_values.tex").write_text(study_values_tex(lock), encoding="utf-8", newline="\n")
+    return [*paths, Path("abstract.tex"), Path("study_values.tex")]
 
 
 def main():
@@ -456,7 +542,7 @@ def main():
                 read = (lambda file: file.read_text(encoding="utf-8")) if path.suffix == ".tex" else Path.read_bytes
                 if read(root / path) != read(PAPER / path):
                     raise SystemExit(f"Stale generated asset: {path}")
-            print("Verified four PDF/PNG pairs, four submission PDFs, five tables and abstract against numbers_lock.json")
+            print("Verified four PDF/PNG pairs, four submission PDFs, five tables and both TeX includes")
     else:
         build(PAPER, lock)
 
