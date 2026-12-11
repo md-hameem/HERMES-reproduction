@@ -5,6 +5,7 @@ import ast
 import csv
 import hashlib
 import inspect
+import re
 import io
 import json
 from collections import Counter
@@ -218,7 +219,9 @@ def merged_numbers(sources):
                     dict(mib=limit, allocated_below=cell["allocated_mib"] < limit,
                          reserved_below=cell["reserved_mib"] < limit) for limit in (16384, 24576)]))
         return dict(
-            runtime=parent.hardware, calibration_sample=design.ANCHOR[0].sample,
+            runtime=parent.hardware,
+            dtype=parent.replay(design.ANCHOR[0], "lean")["dtype"],
+            calibration_sample=design.ANCHOR[0].sample,
             calibration_frames=design.ANCHOR[0].frames, calibration_budget=design.ANCHOR[0].budget,
             calibration_offsets_mib=offsets,
             anchors=[dict(arm=cell.arm, allocated_mib=row["peak_allocated_MiB"],
@@ -230,7 +233,8 @@ def merged_numbers(sources):
             all_summary=sweep_metrics(results),
             scored_summary=sweep_metrics([row for row in results if row["scored"]]),
             parity=dict(clips=list(design.HOLDOUT), distinct_questions=read("parity")["questions"],
-                        per_backbone=parity, total=totals),
+                        budget=design.PARITY[0].budget,
+                        per_backbone=parity, total=totals, trace_pairs=len(design.PARITY) // 2),
             continuation_elapsed_before_archive_s=read("completion")["elapsed_s"],
             probe=probe_numbers(parent, sources))
 
@@ -252,6 +256,16 @@ def gate_limits():
     absolute, relative = assignment.value.values
     return {"absolute_mib": ast.literal_eval(absolute.comparators[0]),
             "relative_pct": 100 * ast.literal_eval(relative.comparators[0].left)}
+
+
+def rope_preregistration(sources):
+    path = ROOT / "docs/research_log.md"
+    entry = path.read_text(encoding="utf-8").split("## 108.", 1)[1].split("\n## ", 1)[0]
+    line, = (line for line in entry.splitlines() if line.startswith("**Task A execution status"))
+    sharing, combined = (list(map(int, bounds)) for bounds in re.findall(r"(\d+)–(\d+) MiB", line))
+    sources["rope_preregistration"] = dict(path=path.relative_to(ROOT).as_posix(),
+                                           section=108, sha256=sha(line.encode("utf-8")))
+    return {"sharing_mib": sharing, "combined_mib": combined}
 
 
 def intervention_evidence(numbers, sources):
@@ -370,6 +384,7 @@ def main():
         with ZipFile(path) as bundle:
             numbers[key] = json.loads(bundle.read("summary.json"))
     numbers["gate_limits"] = gate_limits()
+    numbers["rope_preregistration"] = rope_preregistration(sources)
     numbers["intervention_evidence"] = intervention_evidence(numbers, sources)
     numbers["abstract"] = abstract(numbers)
     checked(len(numbers["abstract"].split()) <= 250, "Abstract exceeds 250 words")

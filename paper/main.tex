@@ -57,10 +57,10 @@ The study makes three testable contributions. First, it specifies a tensor-lifet
 \label{sec:related}
 
 \subsection{Streaming and Long-Video Language Models}
-LLaVA-OneVision transfers visual task capabilities across images and video, and work on compute-optimal video vision-language models studies how inference compute is allocated to video inputs~\cite{li2025onevision,wang-etal-2025-inference}. VideoLLM-online addresses online generation, Flash-VStream uses memory to process long streams, and Dispider separates perception, decision, and response~\cite{chen2024videollmonline,zhang2025flashvstream,qian2025dispider}. StreamingBench supplies time-indexed questions for measuring streaming understanding~\cite{lin2026streamingbench}. These works develop and evaluate streaming capabilities. We use StreamingBench replays to ask when peak allocation occurs within a fixed video-language model family.
+LLaVA-OneVision transfers visual task capabilities across images and video, and work on compute-optimal video vision-language models studies how inference compute is allocated to video inputs~\cite{li2025onevision,wang-etal-2025-inference}. VideoLLM-online addresses online generation, Flash-VStream uses memory to process long streams, and Dispider separates perception, decision, and response~\cite{chen2024videollmonline,zhang2025flashvstream,qian2025dispider}. StreamingBench supplies time-indexed questions for measuring streaming understanding~\cite{lin2026streamingbench}. These works develop and evaluate streaming capabilities. We use StreamingBench replays to ask when peak allocation occurs within a fixed video-language model family. The evaluated checkpoints share the Qwen2 language-model architecture~\cite{yang2024qwen2}.
 
 \subsection{Key-Value Cache Eviction and Token Compression}
-StreamingLLM preserves attention sinks and recent tokens, while HERMES assigns different retention roles across layers~\cite{xiao2024streamingllm,zhang2026hermes}. InfiniPot and InfiniPot-V compress context under a fixed budget~\cite{kim-etal-2024-infinipot,kim2025infinipotv}. StreamKV and MuKV pair compression with retrieval~\cite{chen2025streamkv,xiao2026mukv}. StreamingTOM compresses streaming visual tokens, VisCache prunes visual KV entries, and KIVI reduces storage per entry through quantization~\cite{chen2026streamingtom,wang-etal-2026-viscache,liu2024kivi}. These mechanisms change the amount, precision, or content of retained state. Our predictor takes retention as a replay input and tracks the temporary allocations that coexist with it.
+StreamingLLM preserves attention sinks and recent tokens, while HERMES assigns different retention roles across layers~\cite{xiao2024streamingllm,zhang2026hermes}. InfiniPot and InfiniPot-V compress context under a fixed budget~\cite{kim-etal-2024-infinipot,kim2025infinipotv}. ReKV retrieves cached video context at query time~\cite{di2025rekv}. StreamKV and MuKV pair compression with retrieval~\cite{chen2025streamkv,xiao2026mukv}. StreamingTOM compresses streaming visual tokens, VisCache prunes visual KV entries, and KIVI reduces storage per entry through quantization~\cite{chen2026streamingtom,wang-etal-2026-viscache,liu2024kivi}. These mechanisms change the amount, precision, or content of retained state. Our predictor takes retention as a replay input and tracks the temporary allocations that coexist with it.
 
 \subsection{Analytical GPU Memory Modeling and Bottleneck Profiling}
 DNNMem estimates GPU memory from computation graphs and framework behavior, and LLMem estimates memory for fine-tuning pretrained language models~\cite{gao2020dnnmem,kim2024llmem}. Checkmate and Rockmate plan tensor rematerialization under memory constraints~\cite{jain2020checkmate,zhao2023rockmate}. FlexGen schedules inference across memory tiers, and VLMOpt profiles client inference and manages vision and language residency~\cite{sheng2023flexgen,ukarande2026vlmopt}. The broader vision-language inference literature identifies bottlenecks across the visual and language paths~\cite{zhang-etal-2026-efficient}. Our forecast follows a streaming schedule with eviction and dynamic RoPE growth, then predicts which stage reaches the largest allocation before the measured replay.
@@ -265,6 +265,21 @@ Before aliasing, \texttt{share\_rope\_tables} requires matching rotary geometry,
 
 \section{Experimental Validation}
 \label{sec:validation}
+
+\subsection{Experimental setup and provenance}
+\label{sec:experimental-setup}
+The primary study ran on a \StudyValue{gpuName} in the \StudyValue{gpuClass}~GiB class, with \StudyValue{gpuVisible}~MiB visible to PyTorch. Table~\ref{tab2} records PyTorch \StudyValue{torchVersion}, CUDA \StudyValue{cudaVersion}, and Transformers \StudyValue{transformersVersion}. We used pinned \StudyValue{calScale} and \StudyValue{largeScale} LLaVA-OneVision checkpoints in \StudyValue{studyDtype}. StreamingBench supplied the clips and time-indexed questions~\cite{streamingbench_dataset}. Clip \StudyValue{calClip} supplied the calibration data. Clip \StudyValue{sweepClip} supplied all \StudyValue{sweepCellCount} held-out memory configurations and was also included in the separate \StudyValue{parityBudget} parity cohort of \StudyValue{parityClips} clips and \StudyValue{parityQuestions} distinct questions.
+
+Each arm ran in an isolated subprocess with a warm-up covering visual ingestion, cache update, and question answering. The worker cleared the stream cache and reset the CUDA allocator peak counters before restarting from the initialization prompt. Lean replays supplied the allocated and reserved peaks. Separate attribution replays instrumented the stage boundaries and established the measured winning stage. The parity checks compared the saved greedy outputs, hash of the first full chunk's pre-normalization vision tensor, and the chunk-level KV lengths and RoPE positions.
+
+The parent session (archive \texttt{\StudyValue{parentShortHash}}) completed the \StudyValue{largeScale}/\StudyValue{longBudget} full-stack lean replay. During attribution, the byte-equality guard on \texttt{cos\_cached} rejected model loading and stopped the session. SHA-256 identifiers are abbreviated here and given in full in Data availability. The SHA-256-linked continuation (\texttt{\StudyValue{completionShortHash}}) kept the guard and pinned runtime, reused byte-identical \texttt{calibration.json} with no re-fitting, and passed the single attribution retry. The retry matched the archived lean greedy tokens, answer choices, tensor hash, and KV/RoPE traces. The measured winner was question-answering (QA) decode, as predicted. Scoring retained the original lean peak. The continuation also completed the \StudyValue{largeScale}/\StudyValue{longBudget} native capacity control and the held-out parity block.
+
+\subsection{Anchor ablation and frozen calibration}
+\label{sec:anchor}
+The \StudyValue{calArms}-arm anchor used clip \StudyValue{calClip}, the \StudyValue{calScale} model, \StudyValue{calFrames} frames per chunk, and a \StudyValue{smallBudget}-slot KV budget. The full stack reduced peak allocation from \StudyValue{nativeAllocated} to \StudyValue{stackAllocated}~MiB (\StudyValue{anchorAllocatedSavingPct}\%) and peak reservation from \StudyValue{nativeReserved} to \StudyValue{stackReserved}~MiB (\StudyValue{anchorReservedSavingPct}\%). The winning stage moved from chunk prefill to the vision tower when the visual logits were reduced to one row (Figure~\ref{fig:anchor}).
+
+Against the logits-only arm, RoPE sharing saved \StudyValue{sharingSaving}~MiB allocated and capture plus sharing saved \StudyValue{combinedSaving}~MiB. These reductions fall within the registered ranges of \StudyValue{sharingRange} and \StudyValue{combinedRange}~MiB, respectively. The rotary row counts and the distinct table pairs in Table~\ref{tab2} locate the sharing gain at the measured peak. The same table lists all \StudyValue{offsetCount} frozen offsets from Eq.~\eqref{eq:calibration}, including the naive comparator offset. The offsets were fixed before the sweep.
+
 \input{tables/tab2_calibration}
 \begin{figure}[tbp]
 \centering
@@ -272,6 +287,15 @@ Before aliasing, \texttt{share\_rope\_tables} requires matching rotary geometry,
 \caption{Anchor allocated and reserved peaks, winning stages and counts of unique RoPE table pairs.}
 \label{fig:anchor}
 \end{figure}
+
+\subsection{Blind held-out cross-scale and regime sweep}
+\label{sec:heldout-sweep}
+The registered sweep transferred calibration to \StudyValue{sweepCellCount} selected configurations on clip \StudyValue{sweepClip}, spanning \StudyValue{calScale} and \StudyValue{largeScale} checkpoints, chunk sizes $F\in\{\StudyValue{sweepFrames}\}$, and KV budgets of \StudyValue{sweepBudgets} slots. Table~\ref{tab3} lists the native and full-stack cells. The prediction for each cell was recorded before replay. Winning-stage accuracy was \StudyValue{stageMatches}/\StudyValue{sweepCellCount}, covering chunk prefill, the vision tower, and QA decode (Figure~\ref{fig:validation}). All \StudyValue{scoredPass}/\StudyValue{scoredCount} scored cells met both registered error limits of \StudyValue{absoluteLimit}~MiB and \StudyValue{relativeLimit}\%.
+
+Median and maximum allocated-peak errors were \StudyValue{scoredMedian} and \StudyValue{scoredMax}~MiB on the scored cells, compared with \StudyValue{scoredNaiveMedian} and \StudyValue{scoredNaiveMax}~MiB for the naive comparator. Across the full sweep, they were \StudyValue{allMedian} and \StudyValue{allMax}~MiB, compared with \StudyValue{allNaiveMedian} and \StudyValue{allNaiveMax}~MiB for the comparator. The maximum relative error was \StudyValue{allMaxPct}\%. The native \StudyValue{largeScale}/\StudyValue{longBudget} capacity control was outside the numeric gate and had an error of \StudyValue{controlError}~MiB (\StudyValue{controlErrorPct}\%).
+
+The naive comparator was closer for the \StudyValue{largeScale}, $F=\StudyValue{exceptionFrames}$, \StudyValue{exceptionBudget} full-stack cell. Its error there was \StudyValue{exceptionError}~MiB, compared with \StudyValue{exceptionPeakError}~MiB for the stage model. The fixed \StudyValue{naiveOffset}~MiB offset from the \StudyValue{calScale} anchor nearly equals the measured allocation above weights and budgeted KV in this cell, whose peak occurs at chunk prefill. This incidental cancellation makes the scalar prediction close even though the comparator has no prefill activation term or stage prediction. Its errors over the other configurations span approximately \StudyValue{otherNaiveErrorRange}~MiB.
+
 \input{tables/tab3_sweep}
 \begin{figure}[tbp]
 \centering
@@ -279,32 +303,72 @@ Before aliasing, \texttt{share\_rope\_tables} requires matching rotary geometry,
 \caption{Held-out allocated-peak predictions and errors. Colors encode the observed winning stage. Circles indicate the smaller backbone and triangles the larger one. Gray crosses mark naive-baseline errors. The dashed vertical line marks the registered absolute-error limit. The numeric gate also checks relative error. N denotes native, S denotes full stack, and the open marker and asterisk identify the capacity control outside the numeric gate.}
 \label{fig:validation}
 \end{figure}
+
+\subsection{Capacity reference boundaries and held-out exact parity}
+\label{sec:capacity-parity}
+Table~\ref{tab4} compares the measured peaks on the study GPU with capacity reference lines. At \StudyValue{capacitySmall}~GiB, the \StudyValue{largeScale}/\StudyValue{smallBudget} full stack crossed the line between its allocated peak of \StudyValue{shortFullAllocated}~MiB and reserved peak of \StudyValue{shortFullReserved}~MiB. At \StudyValue{capacityLarge}~GiB, the \StudyValue{largeScale}/\StudyValue{longBudget} full stack likewise fell below in allocated memory (\StudyValue{longFullAllocated}~MiB) and above in reserved memory (\StudyValue{longFullReserved}~MiB). The native control exceeded the latter line on both counters (\StudyValue{longNativeAllocated}~MiB allocated and \StudyValue{longNativeReserved}~MiB reserved).
+
+At \StudyValue{parityBudget}, native and full-stack executions matched \StudyValue{parityGreedy}/\StudyValue{parityPairs} greedy token sequences and \StudyValue{parityChoices}/\StudyValue{parityPairs} answer choices across \StudyValue{parityQuestions} questions on both backbones. The per-clip, per-backbone comparisons also matched \StudyValue{parityTracePairs}/\StudyValue{parityTracePairs} tensor hashes and KV/RoPE traces. Clip \StudyValue{sweepClip} reused its archived \StudyValue{parityBudget} lean workers. The other parity clips were replayed in the continuation.
+
 \input{tables/tab4_capacity_parity}
+
+\subsection{Supporting capture controls and order-specific latency}
+\label{sec:capture-controls}
+The supporting controls ran on a \StudyValue{capacitySmall}~GiB \StudyValue{gpuName}. Limiting visual logits lowered peak allocation by \StudyValue{logitsControlSaving}~MiB across \StudyValue{logitsControlClips} clips. Adding encoder capture to the logits arm saved \StudyValue{captureControlSaving}~MiB allocated and \StudyValue{captureControlReservedSaving}~MiB reserved on each of \StudyValue{captureControlClips} clips. The pre-normalization tensor was bit-exact on all capture clips, and the answer and cache traces matched (Table~\ref{tab5}).
+
+The capture latency audit used \StudyValue{latencyPairs} alternating-order pairs on clip \StudyValue{calClip}. Both order-specific confidence intervals for lean time to first token (TTFT) included zero. The result is ``no detectable latency effect at this noise level; equivalence not established.''
+
 \input{tables/tab5_capture_latency}
 
-\section{Limitations and Scope}
+\section{Discussion, Practical Implications, and Limitations}
 \label{sec:limitations}
-% Cover capacity, family and hardware scope, continuation provenance and latency wording.
+
+\subsection{Implications for memory planning}
+Once the offsets are fixed, Eq.~\eqref{eq:predictions} can screen an unseen configuration before a profiling replay and identify the stage to inspect first. This is a zero-trial forecast for the candidate configuration within the calibrated regime. The anchor and sweep illustrate why planning around only the persistent KV budget can miss the peak. Full visual logits dominate chunk prefill in the native anchor, and retaining encoder states makes the tower dominant after logits reduction. With longer FIFO context, the query cache makes QA decode the peak in some configurations. The separate HERMES probe shows that dense scorer tensors can remain live in addition to the cache (Figure~\ref{fig:preflight}).
+
+Capacity planning also needs headroom for allocator behavior, fragmentation, and device allocations outside the measured tensors. The \StudyValue{capacitySmall} and \StudyValue{capacityLarge}~GiB crossings in Table~\ref{tab4} show why allocated peak alone cannot certify fit on a smaller device. Reserved memory includes allocator-held blocks, and its observed peak is specific to the allocator, process, and runtime. An allocated prediction can guide configuration selection, while a device-fit claim requires evidence on the target allocation path.
+
+\subsection{Scope and limitations}
+The primary results cover a single model family, LLaVA-OneVision with Qwen2 and SigLIP, single-example \StudyValue{studyDtype} replays, and one \StudyValue{gpuClass}~GiB-class GPU. The \StudyValue{capacitySmall}~GiB controls in Section~\ref{sec:capture-controls} cover selected interventions. Model-family and hardware transfer of the predictor remain unverified.
+
+The \StudyValue{sweepCellCount}-cell memory sweep uses a single held-out clip, \StudyValue{sweepClip}. Shape determines key terms in the model. The identical capture saving on \StudyValue{captureControlClips} clips is consistent with the same frame count and hidden-state geometry at peak. Prompt lengths and replay boundaries can vary with content and change which stage peaks. The separate multi-clip result measures greedy-token and answer-choice parity at \StudyValue{parityBudget}.
+
+The predictor estimates peak allocation. Reserved-memory fragmentation remains empirical, and latency equivalence remains unestablished even for the audited capture control. The latency evidence does not cover the entire stack. Quantized weights, other model architectures, and a predictive account of reserved memory remain open extensions.
 
 \section{Conclusion}
 \label{sec:conclusion}
+A stage-wise accounting of tensor lifetimes predicted both the allocated peak and the winning stage in the registered streaming Video-LLM sweep. A calibration on one \StudyValue{calScale} clip transferred to \StudyValue{sweepCellCount} configurations across the two LLaVA-OneVision scales, matching every winning stage and yielding a median peak error of \StudyValue{allMedian}~MiB. The allocated and reserved counters straddled capacity reference lines, limiting what an allocated forecast alone can say about deployment.
+
+The activation-aware stack reduced the anchor peak from \StudyValue{nativeAllocated} to \StudyValue{stackAllocated}~MiB allocated. The stack limits visual logits, captures encoder outputs before normalization, and shares rotary tables. Greedy tokens and answer choices matched on all \StudyValue{parityPairs} held-out model-question pairs. These results characterize the pinned FIFO runtime and the evaluated hardware.
+
+\section*{CRediT authorship contribution statement}
+\textbf{[Author name(s)]:} Conceptualization, Methodology, Software, Validation, Formal analysis, Investigation, Data curation, Visualization, Writing -- original draft.
+\textbf{[Author name(s)]:} Supervision, Writing -- review \& editing.
+\emph{[Confirm each author's roles before submission.]}
+
+\section*{Declaration of competing interest}
+\emph{[Confirm against the separately uploaded editable Declarations Tool document.]}
+The authors declare that they have no known competing financial interests or personal relationships that could have appeared to influence the work reported in this paper.
+
+\section*{Funding}
+\emph{[Confirm funding and sponsor roles before submission.]}
+This research did not receive any specific grant from funding agencies in the public, commercial, or not-for-profit sectors.
 
 \section*{Data availability}
-\href{https://github.com/md-hameem/HERMES-reproduction/tree/v1.0-experiments-frozen}{HERMES Reproduction GitHub repository, frozen release}
-% References for the licensed benchmark and frozen release.
-\nocite{streamingbench_dataset,onevision_frozen_software}
-\section*{CRediT authorship contribution statement}
-\section*{Funding}
-\section*{Declaration of competing interest}
+The code, manifests, and study audit are available from the \href{https://github.com/md-hameem/HERMES-reproduction/tree/v1.0-experiments-frozen}{frozen GitHub tag \texttt{v1.0-experiments-frozen}}~\cite{onevision_frozen_software}. The archival deposit identifier is [INSERT ZENODO DOI BEFORE SUBMISSION]. StreamingBench inputs are referenced by public identifiers and media hashes~\cite{streamingbench_dataset}. The release does not redistribute benchmark videos. The evidence archive checksums are:
+
+\noindent\texttt{run.zip} (SHA-256)\par
+{\footnotesize\noindent\texttt{\StudyValue{parentHash}}\par}
+\noindent\texttt{completion\_run.zip} (SHA-256)\par
+{\footnotesize\noindent\texttt{\StudyValue{completionHash}}\par}
+
 \section*{Declaration of generative AI and AI-assisted technologies in the manuscript preparation process}
-% Finalize before submission.
+During the preparation of this work, the author(s) used [NAME OF TOOL / SERVICE] in order to [REASON]. After using this tool/service, the author(s) reviewed and edited the content as needed and take(s) full responsibility for the content of the published article.
 
 \section*{Acknowledgements}
-% Complete before submission.
+[Add acknowledgements and confirm permission to name contributors before submission.]
 
-% Temporary bibliography inventory. Remove the wildcard in Batch 2C so only
-% cited works remain in order of first appearance.
-\nocite{*}
+
 \bibliographystyle{elsarticle-num}
 \clearpage
 \begingroup\raggedright

@@ -3390,3 +3390,17 @@ The CPU test replayed all 25 sample 423 FIFO 784 chunks with the archived frame 
 **Open hypotheses and blockers [HYPOTHESIS]** — The dense preflight provides stage attribution within the isolated probe. The calibrated FIFO model estimates allocated memory within its pinned runtime, while reserved memory is measured separately. The later manuscript sections await the next approved drafting batch.
 
 **Next gate/action** — Author review of Sections 3–5 and the claim-evidence map before drafting Sections 6–8.
+
+## 139. Stage 2C full manuscript draft
+
+**Date** — 12 December 2026.
+
+**Trigger/objective** — Draft Sections 6–8 and required backmatter, replace the bibliography wildcard with actual citations, and verify the complete draft in CPU-only mode.
+
+**Files and scripts** — Updated the manuscript, numerical verifier, generated numbers lock and study-value include, asset generator, and project status. Added a dated draft audit with the reverse outline and evidence map. [Draft audit](<reports/2026-12-12 neurocomputing Stage 2C draft audit.md>)
+
+**Verified commands and results [VERIFIED]** — Both numbers-lock and asset `--check` commands passed. The four-pass MiKTeX/BibTeX build produced 25 pages with zero LaTeX errors, LaTeX or BibTeX warnings, undefined citations or references, and overfull hboxes above 2 pt. TeXcount recorded 3,292 body-prose words. All 34 cited keys match the 34 bibliography entries in first-appearance order. All 76 distinct study-value keys used in the batch resolve. A freeze-tag diff of inference, models, evidence, and calibration paths was empty.
+
+**Open hypotheses and blockers [HYPOTHESIS]** — The reserved counter, hardware and family transfer, and latency equivalence remain outside the demonstrated claims. Author information, contributions, declarations, acknowledgements, Vitae, and the Zenodo DOI await author confirmation.
+
+**Next gate/action** — Author review of the complete draft. Stages 3 and 4 await approval.

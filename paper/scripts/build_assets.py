@@ -4,6 +4,7 @@ import argparse
 import json
 import re
 from itertools import combinations
+from math import ceil
 from pathlib import Path
 from shutil import copyfile
 from statistics import median
@@ -437,6 +438,74 @@ def study_values_tex(lock):
         "ropeExpandedRows": f"{method['rope_precompaction_rows']:,}",
         "ropeWitness": method["rope_trace_sample"],
     }
+    anchors = {row["arm"]: row for row in m["anchors"]}
+    native, logits, full = (anchors[arm] for arm in ("native", "logits16", "all"))
+    sweep = m["sweep"]
+    control, = (row for row in sweep if not row["scored"])
+    exception_row, = (row for row in sweep if row["naive_error_mib"] < row["error_mib"])
+    other_errors = [row["naive_error_mib"] for row in sweep if row != exception_row]
+    parity = m["parity"]
+    capacities = {row["cell"]: row for row in m["capacity_boundaries"]}
+    short_full, long_full, long_native = (
+        next(row for key, row in capacities.items() if key.endswith(suffix))
+        for suffix in (f"kv{m['calibration_budget']}-all", f"kv{control['kv_budget']}-all",
+                       f"kv{control['kv_budget']}-native"))
+    cap_small, cap_large = (row["mib"] // 1024 for row in short_full["thresholds"])
+    capture = lock["gate0_capture"]["clips"]
+    latency = lock["latency_host"]["headline_lean_ttft"]
+    logits_controls = lock["gate0_logits"]["clips"]
+    values.update({
+        "gpuName": tex(m["runtime"]["gpu"]), "gpuVisible": f"{m['runtime']['total_MiB']:,.2f}",
+        "gpuClass": ceil(m["runtime"]["total_MiB"] / 1024),
+        "studyDtype": {"torch.float16": "FP16"}[m["dtype"]],
+        "torchVersion": m["runtime"]["torch"], "cudaVersion": m["runtime"]["cuda"],
+        "transformersVersion": m["runtime"]["transformers"],
+        "parentShortHash": lock["sources"]["parent"]["sha256"][:8],
+        "completionShortHash": lock["sources"]["completion"]["sha256"][:8],
+        "parentHash": lock["sources"]["parent"]["sha256"], "completionHash": lock["sources"]["completion"]["sha256"],
+        "calFrames": m["calibration_frames"], "offsetCount": len(m["calibration_offsets_mib"]),
+        "nativeAllocated": f"{native['allocated_mib']:,.2f}", "stackAllocated": f"{full['allocated_mib']:,.2f}",
+        "nativeReserved": f"{native['reserved_mib']:,.0f}", "stackReserved": f"{full['reserved_mib']:,.0f}",
+        "anchorAllocatedSavingPct": f"{full['allocated_reduction_pct']:.1f}",
+        "anchorReservedSavingPct": f"{100*(1-full['reserved_mib']/native['reserved_mib']):.1f}",
+        "sharingSaving": fmt(logits["allocated_mib"] - anchors["share_rope"]["allocated_mib"]),
+        "combinedSaving": fmt(logits["allocated_mib"] - full["allocated_mib"]),
+        "sharingRange": "--".join(map(str, lock["rope_preregistration"]["sharing_mib"])),
+        "combinedRange": "--".join(map(str, lock["rope_preregistration"]["combined_mib"])),
+        "sweepClip": control["sample"],
+        "sweepFrames": ", ".join(map(str, sorted({row["frames"] for row in sweep}))),
+        "sweepBudgets": ", ".join(budget_label(b) for b in sorted({row["kv_budget"] for row in sweep})),
+        "sweepCellCount": len(sweep), "stageMatches": m["all_summary"]["stages_correct"],
+        "scoredCount": m["numeric_gate"]["fit_cells"], "scoredPass": sum(
+            row["scored"] and row["within_limits"] is True for row in sweep),
+        "absoluteLimit": f"{lock['gate_limits']['absolute_mib']:g}",
+        "relativeLimit": f"{lock['gate_limits']['relative_pct']:g}",
+        "controlError": fmt(control["error_mib"]), "controlErrorPct": fmt(control["error_pct"]),
+        "exceptionError": fmt(exception_row["naive_error_mib"]), "exceptionPeakError": fmt(exception_row["error_mib"]),
+        "exceptionFrames": exception_row["frames"], "exceptionBudget": budget_label(exception_row["kv_budget"]),
+        "naiveOffset": fmt(m["calibration_offsets_mib"]["naive"]),
+        "otherNaiveErrorRange": f"{min(other_errors):,.0f}--{max(other_errors):,.0f}",
+        "parityClips": len(parity["clips"]), "parityQuestions": parity["distinct_questions"],
+        "parityPairs": parity["total"]["pairs"], "parityGreedy": parity["total"]["greedy"],
+        "parityChoices": parity["total"]["choices"], "parityTracePairs": parity["trace_pairs"],
+        "capacitySmall": cap_small, "capacityLarge": cap_large,
+        "parityBudget": budget_label(parity["budget"]),
+        "logitsControlClips": len(logits_controls), "captureControlClips": len(capture),
+        "logitsControlSaving": f"{-median(row['comparisons']['logits16_minus_baseline16']['peak_allocated_change_mib'] for row in logits_controls):,.2f}",
+        "captureControlSaving": fmt(-median(row["candidate_minus_baseline_mib"]["replay_peak_allocated_mib"]
+                                            for row in capture)),
+        "captureControlReservedSaving": f"{-median(row['candidate_minus_baseline_mib']['replay_peak_reserved_mib'] for row in capture):,.0f}",
+        "latencyPairs": sum(len(order["pairs_ms"]) for order in latency.values()),
+    })
+    for prefix, row in (("shortFull", short_full), ("longFull", long_full), ("longNative", long_native)):
+        values[f"{prefix}Allocated"] = f"{row['allocated_mib']:,.2f}"
+        values[f"{prefix}Reserved"] = f"{row['reserved_mib']:,.0f}"
+    for prefix, summary in (("all", m["all_summary"]), ("scored", m["scored_summary"])):
+        for name, key in (
+            ("Median", "median_error_mib"), ("Max", "max_error_mib"), ("MaxPct", "max_error_pct"),
+            ("NaiveMedian", "naive_median_error_mib"), ("NaiveMax", "naive_max_error_mib"),
+        ):
+            values[prefix + name] = f"{summary[key]:,.2f}"
     return ("% Generated from paper/numbers_lock.json.\n"
             r"\newcommand{\StudyValue}[1]{\csname study@#1\endcsname}" "\n"
             + "".join(rf"\expandafter\def\csname study@{key}\endcsname{{{value}}}" "\n"

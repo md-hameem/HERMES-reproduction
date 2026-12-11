@@ -1,8 +1,10 @@
 # HERMES project status
 
-Updated 12 December 2026 after the Sections 3–5 draft and artwork font audit.
+Updated 12 December 2026 after completing and verifying the full Stage 2C draft.
 
-**Manuscript Stage 2B [VERIFIED].** Sections 3–5 cover paired StreamingBench and preflight evidence, the frozen analytical memory model, and the guarded inference stack. Sections 6–8 remain scaffolded. Empirical values in this batch render from the numbers lock, and all thirteen displayed equations match the audited math specification. All four submission PDFs embed Arial TrueType fonts. The 21-page MiKTeX proof has zero LaTeX errors, BibTeX warnings, undefined citations or overfull hboxes above 2 pt. [Manuscript](../paper/main.tex) · [Math specification](../paper/MATH_SPEC.md) · [Submission figures](../paper/submission_figures)
+**Manuscript Stage 2C [VERIFIED].** Sections 6–8 and the required backmatter are drafted. The full MiKTeX proof has 25 pages, 3,292 body-prose words, 34/34 bibliography entries cited in first-appearance order, and zero LaTeX errors, LaTeX or BibTeX warnings, undefined citations or references, or overfull hboxes above 2 pt. The new text uses generated study-value macros. Stage 2C records the linked retry, the isolated naive-comparator exception, scope limits, and open author declarations. The next action is author review of the full draft. [Manuscript](../paper/main.tex) · [Draft audit](<reports/2026-12-12 neurocomputing Stage 2C draft audit.md>)
+
+**Manuscript Stage 2B [VERIFIED].** Sections 3–5 cover paired StreamingBench and preflight evidence, the frozen analytical memory model, and the guarded inference stack. All thirteen displayed equations match the audited math specification. All four submission PDFs embed Arial TrueType fonts. [Math specification](../paper/MATH_SPEC.md) · [Submission figures](../paper/submission_figures)
 
 **Pre-draft Stage 1 [VERIFIED].** Locked the revised title, American English and single-anonymized format. The audited math specification matches the frozen stage equations and documents the predictor's scope. All five tables and four figure pairs regenerate from the numbers lock, with matching submission PDFs. MiKTeX compiled the citation-free 186-word abstract and scaffold with 33 references and zero BibTeX warnings. The next gate is author review before body drafting. [Blueprint](../paper/OUTLINE.md) · [Math specification](../paper/MATH_SPEC.md) · [Scaffold](../paper/main.tex)
 

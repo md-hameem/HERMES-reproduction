@@ -7035,6 +7035,7 @@
       }
     ],
     "continuation_elapsed_before_archive_s": 2215.101770732552,
+    "dtype": "torch.float16",
     "numeric_gate": {
       "beats_naive": true,
       "capacity_cells": 2,
@@ -7051,6 +7052,7 @@
       "stage_scored": 15
     },
     "parity": {
+      "budget": 4000,
       "clips": [
         245,
         255,
@@ -7080,7 +7082,8 @@
         "choices": 100,
         "greedy": 100,
         "pairs": 100
-      }
+      },
+      "trace_pairs": 20
     },
     "probe": {
       "historical_peak_allocated_mib": {
@@ -7788,6 +7791,16 @@
       }
     ]
   },
+  "rope_preregistration": {
+    "combined_mib": [
+      799,
+      810
+    ],
+    "sharing_mib": [
+      184,
+      195
+    ]
+  },
   "schema_version": 1,
   "sources": {
     "annotations": {
@@ -7882,6 +7895,11 @@
     "prepared": {
       "path": "evidence/archives/streaming-memory-32g-2026-12-11/prepared.json",
       "sha256": "96bc2fae87b790b523fa7ad5dce000535d2a548b27f54a171e2ffd72c18593d8"
+    },
+    "rope_preregistration": {
+      "path": "docs/research_log.md",
+      "section": 108,
+      "sha256": "97bba13e9bb36442365a52f879351497e9779a35053c1ef0742f972143b533e4"
     }
   },
   "streamingbench": {
