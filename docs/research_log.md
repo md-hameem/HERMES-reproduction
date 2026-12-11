@@ -3026,3 +3026,185 @@ The CPU test replayed all 25 sample 423 FIFO 784 chunks with the archived frame 
 **Open hypotheses and blockers [HYPOTHESIS]** — Both boundary outcomes, measured allocation overlap and actual sweep duration remain open. Full-stack 7B/16K stays in the sweep at a zero-offset 18,242.38 MiB forecast with QA decode winning. The 32K cell stays out because no measured sweep time establishes slack before 02:30.
 
 **Next gate/action** — Publish the CPU-tested runner to main and prepare the pinned assets in AutoDL No-GPU mode. GPU rental and execution still await approval.
+
+## 113. RTX 4090 audit intake
+
+**Date** — 11 December 2026.
+
+**Trigger/objective** — Audit the user-reported completed RTX 4090 session strictly from the saved archive and decide the three registered gates.
+
+**Files and scripts** — Added the dated audit intake report and updated the project status and this log. [Audit intake](<reports/2026-12-11 streaming memory 4090 audit intake.md>)
+
+**Verified commands and results [VERIFIED]** — `git status --short --branch`, local `rg --files` searches for the archive and result manifests, and the chat attachment inventory yielded no accessible session archive. Only the design and earlier results are available. No inference code or calibration changed.
+
+**Open hypotheses and blockers [HYPOTHESIS]** — The 4090 session results and all three gates remain unverified until the archive can be opened.
+
+**Next gate/action** — Audit the existing `run.zip` once the user provides an attachment or a readable local path.
+
+## 114. AutoDL evidence location check
+
+**Date** — 11 December 2026.
+
+**Trigger/objective** — Check the user-supplied AutoDL terminal output for the original 4090 study artifacts.
+
+**Files and scripts** — Updated project status and this log.
+
+**Verified commands and results [VERIFIED]** — The supplied AutoDL `df` output reports 18G available on `/root/autodl-tmp`. The supplied `git log` output identifies the checkout as `0caa1c1`. Local Git history places the 4090 runner at the later commit `bbc63b2`. The supplied file checks and search found no study manifest, session log or archive on the checked instance.
+
+**Open hypotheses and blockers [HYPOTHESIS]** — The original launch may have used another instance or checkout. The checked instance cannot establish whether the study ran elsewhere.
+
+**Next gate/action** — Locate the original AutoDL instance, terminal or notebook output, or an existing archive. Keep GPU work on hold.
+
+## 115. Historical GPU archive inventory
+
+**Date** — 11 December 2026.
+
+**Trigger/objective** — Search stored repository results and logs for evidence that could answer the blocked four-hour 4090 audit.
+
+**Files and scripts** — Updated project status and this log.
+
+**Verified commands and results [VERIFIED]** — Used `rg` to find study-specific markers in loose results, logs and notebooks, and inspected the member lists of 46 evidence ZIPs with Python `ZipFile`. Found earlier 4K/50K AutoDL results, a five-clip logits16 trial, a six-clip capture trial and TwinPast 7B runs. Read sample 453's raw `run.json` records from the logits16 and capture bundles. They show allocated/reserved peaks of 4,722.8164/4,818 MiB for native, 2,846.9731/2,998 MiB for logits16 and 2,231.8794/2,378 MiB for logits16 plus capture, across two studies on the RTX 4080 SUPER. No frozen calibration, sweep or parity artifact for the new study was found. [Historical 50K summary](../evidence/autodl_2026-10-25/exports/efficiency/autodl_50_efficiency_summary.csv) · [Logits16 ZIP](../evidence/archives/fifo784-logits-control-5c50piec.zip) · [Capture ZIP](../evidence/archives/siglip-gate0-memory-r05m6y_v.zip) · [TwinPast 7B ZIP](../evidence/archives/HERMES_twinpast_backbone_evidence.zip)
+
+**Open hypotheses and blockers [HYPOTHESIS]** — The old 50K cumulative peak supports the historical capacity difference. The winning allocation and the prospective model's held-out accuracy and parity remain unresolved.
+
+**Next gate/action** — Preserve the scoped historical results and leave the four-hour study verdict unevaluated pending original artifacts. No GPU or inference changes.
+
+## 116. AutoDL storage inventory
+
+**Date** — 11 December 2026.
+
+**Trigger/objective** — Identify the occupied data-disk space before organizing or removing files.
+
+**Files and scripts** — Updated project status and this log.
+
+**Verified commands and results [VERIFIED]** — The user supplied read-only `df`, `du`, file and process listings. The data disk shows 33G used and 18G available. The largest listed directories are Gate 1 media (13G), cache (9.1G), the Gate 0 environment (7.3G), and Gate 0 media (2.3G). Several large PyTorch/CUDA library filenames and lengths recur in both the uv cache and installed environment. Jupyter and Python processes are present. No AutoDL files were changed.
+
+**Open hypotheses and blockers [HYPOTHESIS]** — Repeated files may share inodes. Cache space reclaimable without affecting the environment is unverified. Matching video filenames require content checks before deduplication.
+
+**Next gate/action** — Check cache breakdown, file identities, active process locations and overlapping media names before any cleanup.
+
+## 117. AutoDL uv cache linkage check
+
+**Date** — 11 December 2026.
+
+**Trigger/objective** — Confirm what can be cleaned first while preserving the installed environment and experiment assets.
+
+**Files and scripts** — Updated project status and this log.
+
+**Verified commands and results [VERIFIED]** — The supplied cache listing gives 7.4G for uv and 1.7G for Hugging Face. The two inspected CUDA library paths have distinct inodes and link counts of one. The supplied symlink check found no cache targets in the environment. The media directories returned no matching top-level video filenames. Both inspected processes use the system Miniconda executable. The official uv reference confirms that `uv cache clean --cache-dir` scopes cleanup to the named cache. No cleanup has been verified. [uv reference](https://docs.astral.sh/uv/reference/cli/#uv-cache-clean)
+
+**Open hypotheses and blockers [HYPOTHESIS]** — Other cache entries could have shared backing storage. Actual reclaimed space requires a before/after filesystem check.
+
+**Next gate/action** — Clean the explicit uv cache path, check `df`, and smoke-test imports in the existing environment with CUDA hidden before considering media changes.
+
+## 118. AutoDL cache cleanup verification
+
+**Date** — 11 December 2026.
+
+**Trigger/objective** — Verify reclaimed space and whether the workspace meets the requested 45G free-space target.
+
+**Files and scripts** — Updated project status and this log.
+
+**Verified commands and results [VERIFIED]** — The user-supplied `uv cache clean` output reports 29,844 files removed and 7.4 GiB cleared. `df -h` moved from 18G to 25G available and from 66% to 51% utilization. The Hugging Face cache remains at 1.7G. CPU imports succeeded for PyTorch 2.10.0+cu128, Transformers 4.45.0.dev0 and Decord 0.6.0.
+
+**Open hypotheses and blockers [HYPOTHESIS]** — The 45G target requires about 20G more free space on the current volume. The measured media folders total about 15.3G, so moving both would still leave a gap at the displayed precision.
+
+**Next gate/action** — Preserve the environment, media and evidence pending a storage decision.
+
+## 119. AutoDL storage target met
+
+**Date** — 11 December 2026.
+
+**Trigger/objective** — Confirm free space on the AutoDL data volume after the capacity increase.
+
+**Files and scripts** — Updated project status and this log.
+
+**Verified commands and results [VERIFIED]** — The user-supplied `df -h /root/autodl-tmp` shows a 100G volume, 26G used, 75G available and 26% utilization. The 45G free-space target is met.
+
+**Open hypotheses and blockers [HYPOTHESIS]** — The storage check leaves the separate 4090 evidence audit unresolved.
+
+**Next gate/action** — Keep the current environment and files. No further cleanup is needed for this storage target.
+
+## 120. AutoDL operator notebook
+
+**Date** — 11 December 2026.
+
+**Trigger/objective** — Provide a JupyterLab entry point for the same pinned 4090 study after the operator reported completing No-GPU preparation and recording the billing-start epoch.
+
+**Files and scripts** — Added the operator notebook and updated project status and this log. Inference code and the runbook were untouched. [Notebook](../notebooks/autodl/hermes-streaming-memory-4090.ipynb)
+
+**Verified commands and results [VERIFIED]** — Parsed the notebook JSON, compiled all six code cells, checked the archived tokenizer-based 16-cell plan and both boundary cells, and rejected a truncated plan. A synthetic expired clock refused launch before hardware checks. Archive checks accepted a CRC-valid fixture and rejected a mismatched SHA-256. No GPU work was performed.
+
+**Open hypotheses and blockers [HYPOTHESIS]** — The detached runner has not been launched or exercised through AutoDL JupyterLab in this audit. The operator must preserve the existing session clock.
+
+**Next gate/action** — Upload the notebook directly to `/root/autodl-tmp/hermes-streaming-memory-4090.ipynb`. If the existing preflight window is open, initialize and launch with cells 1 and 4, then inspect progress and download the archived evidence.
+
+## 121. AutoDL Decord wheel tag check
+
+**Date** — 11 December 2026.
+
+**Trigger/objective** — Fix notebook setup after AutoDL reported pinned imports passed and `uv pip check` rejected Decord's platform metadata.
+
+**Files and scripts** — Updated the notebook's setup check, project status and this log. [Notebook](../notebooks/autodl/hermes-streaming-memory-4090.ipynb)
+
+**Verified commands and results [VERIFIED]** — The archived freeze pins `decord==0.6.0`. The supplied screenshot shows one incompatibility and names only Decord. Published troubleshooting identifies the discrepancy between the universal Python wheel filename and its internal CPython 3.6 tag. The six notebook code cells compile. A fixture matching the screenshot is accepted. Fixtures with another package, a second incompatibility or added failure text are rejected. The notebook requires a two-frame CPU decode of prepared sample 453 before reporting ready. [Decord wheel metadata discrepancy](https://sgl-project.github.io/sglang-omni/get_started/troubleshooting.html)
+
+**Open hypotheses and blockers [HYPOTHESIS]** — The two-frame decode has not been verified on the user's current AutoDL instance.
+
+**Next gate/action** — Replace the uploaded notebook and run cells 1 and 2 in No-GPU mode. Preserve the recorded session clock.
+
+## 122. Notebook launch on an already-running GPU
+
+**Date** — 11 December 2026.
+
+**Trigger/objective** — Support launch without restarting the AutoDL instance after the operator encountered an expired preliminary marker.
+
+**Files and scripts** — Updated the operator notebook, project status and this log. The pinned runner, inference and runbook were untouched.
+
+**Verified commands and results [VERIFIED]** — The supplied traceback places the deadline failure before subprocess launch. The notebook compiles. CPU fixtures verified prompt cancellation, an explicit first study start that preserves the preliminary marker, second-start rejection and precedence of the persisted coordinator clock when resuming.
+
+**Open hypotheses and blockers [HYPOTHESIS]** — The user's AutoDL run directory must still have no prior study evidence for the first-study option. Earlier billed GPU time is outside the study window in that option.
+
+**Next gate/action** — Replace the uploaded notebook and use cells 1, 3 and 4 on the current 4090, preserving the clock of any already-started session.
+
+## 123. RTX 4080 SUPER CPU feasibility
+
+**Date** — 11 December 2026.
+
+**Trigger/objective** — Update the notebook and check whether the registered study can run after the operator identified the current AutoDL GPU as an RTX 4080 SUPER.
+
+**Files and scripts** — Updated the operator notebook, this log and project status. The pinned runner, inference code and runbook were untouched.
+
+**Verified commands and results [VERIFIED]** — All notebook code cells compiled. The CPU fixture used the registered 16-cell forecasts regenerated from the archived tokenizer schedule. It identified five in-bounds allocations above 16,384 MiB. The 4080 SUPER notebook route passed a mocked execution that forbids CUDA and confirmed it creates no billing marker, study marker or session state. The pinned worker requires an RTX 4090.
+
+**Open hypotheses and blockers [HYPOTHESIS]** — The predicted peaks are uncalibrated. Native 7B/4K is forecast at 19,165.42 MiB and is required for parity. No GPU results were collected.
+
+**Next gate/action** — Use cells 1 and 3 to view the CPU assessment on the current instance. The registered full matrix remains blocked on the 4080 SUPER.
+
+## 124. Operator notebook session status
+
+**Date** — 11 December 2026.
+
+**Trigger/objective** — Clarify the monitor's elapsed time after the operator supplied screenshots showing an empty run and missing archive.
+
+**Files and scripts** — Updated the notebook status and archive cells, project status and this log.
+
+**Verified commands and results [VERIFIED]** — The supplied monitor displayed all blocks pending and no session log. The archive cell reported no archive or receipt. All notebook code cells compile. CPU fixtures verified that the monitor reports elapsed study time only when session state exists and identifies a marker-only case separately.
+
+**Open hypotheses and blockers [HYPOTHESIS]** — The screenshots establish no results for the registered study. No GPU work was attempted from this workspace.
+
+**Next gate/action** — Use cell 3 for CPU feasibility on the current 4080 SUPER. Archive verification requires evidence from an executed study.
+
+## 125. Capacity-based GPU validation
+
+**Date** — 11 December 2026.
+
+**Trigger/objective** — Enable the registered study on the operator-reported 32,760 MiB AutoDL device with the same experiment matrix and gates.
+
+**Files and scripts** — Updated the worker's hardware validation, its CPU suite, the operator notebook, project status and this log. Pinned runtime commit `3fe782ad0eadd01fbed85871ef5ba81703c9e460`. The coordinator, equations, matrix, inference and runbook were untouched.
+
+**Verified commands and results [VERIFIED]** — Inspected the coordinator and found the exact-name and maximum-capacity gate in its delegated worker. With CUDA hidden, all five runner CPU tests passed. The mocked hardware test accepts 32,760 MiB and the exact 24,000 MiB minimum, rejects 23,999 MiB and multiple visible devices, and preserves the reported name. The six notebook cells compile. CPU fixtures verified stale marker handling with run evidence protection, prepared-file fingerprint refresh without fetch, and separate allocated and reserved peak comparisons against 16 and 24 GiB.
+
+**Open hypotheses and blockers [HYPOTHESIS]** — The reported VRAM is sufficient for the zero-offset forecasts, subject to actual runtime allocation, reserved overhead and calibration. The 7B/50K outcomes and all scientific gates remain unmeasured. A 32 GiB success would measure the peak, while 16 and 24 GiB comparisons are comparisons to capacity thresholds.
+
+**Next gate/action** — Upload the updated notebook, run cells 1, 3 and 4, then monitor both final capacity cells and retain the full audit bundle.
