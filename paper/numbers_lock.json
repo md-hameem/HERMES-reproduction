@@ -1,5 +1,5 @@
 {
-  "abstract": "We predict peak allocated GPU memory and its bottleneck stage before streaming video-language model replay. Across 2,495 StreamingBench questions, HERMES and FIFO scored 62.32% and 61.96%, respectively, and tied at 58.07% on episodic memory. At the 50K budget, the isolated preflight attributed the spike to retained dense scorer tensors. Scoring peaked at 12,158.57 MiB, including 8,574.73 MiB of scorer tensor payload. The corresponding KV budget increase accounts for 539.06 MiB. Calibration on a single 0.5B clip transferred to 16 held-out configurations across 0.5B and 7B checkpoints, 8- and 16-frame chunks, and KV budgets from 784 to 50K. The predictor identified 16/16 winning stages. Median and maximum allocated-peak errors were 26.56 and 63.88 MiB (maximum relative error 1.16%), compared with 959.11 and 6,031.02 MiB for weights plus KV and fixed overhead. Last-row visual-prefill logits, pre-normalization vision capture, and shared rotary tables reduced anchor peak allocation from 4,750.68 to 2,067.30 MiB. Held-out replays preserved exact greedy tokens and answer choices for 100/100 model-question pairs. Evidence covers one model family and one GPU. Allocated and reserved peaks fell on opposite sides of the 16 and 24 GiB capacity reference lines in separate configurations.",
+  "abstract": "An analytical tensor-lifetime model predicts peak allocated graphics processing unit (GPU) memory and its bottleneck stage before streaming video-language model replay. On 2,495 StreamingBench questions, hierarchical cache management and first-in, first-out eviction scored 62.32% and 61.96%, with an episodic-memory tie at 58.07%. In an isolated 50,000-token probe, scoring rose by 8,998.85 mebibytes (MiB). Retained dense scorer tensors grew by 7,546.88 MiB. The key-value (KV) cache budget implied a 539.06 MiB payload increase. Single-clip calibration at 0.5 billion parameters transferred zero-shot to 7 billion parameters. The 16 held-out configurations span both scales, 8- and 16-frame chunks, and KV budgets from 784 to 50,000 tokens. The predictor identified 16/16 winning stages. Median and maximum allocated-peak errors were 26.56 and 63.88 MiB (maximum relative error 1.16%), compared with 959.11 and 6,031.02 MiB for weights plus KV and fixed overhead. The exact-parity stack reduced anchor peak allocation from 4,750.68 to 2,067.30 MiB. Held-out replays preserved exact greedy tokens and answer choices for 100/100 model-question pairs. The study covers one model family and one GPU. Allocated and reserved peaks straddled capacity reference lines at 16 and 24 gibibytes in separate configurations.",
   "gate0_capture": {
     "clips": [
       {
@@ -2159,6 +2159,10 @@
       },
       "questions": 30
     }
+  },
+  "gate_limits": {
+    "absolute_mib": 300,
+    "relative_pct": 5.0
   },
   "latency_host": {
     "attribution_allowed": false,

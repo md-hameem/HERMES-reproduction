@@ -1,5 +1,6 @@
 \documentclass[preprint,12pt]{elsarticle}
 \usepackage[T1]{fontenc}
+\usepackage[american]{babel}
 \usepackage{graphicx}
 \usepackage{booktabs}
 \usepackage{siunitx}
@@ -18,8 +19,10 @@
 
 \begin{document}
 \begin{frontmatter}
-\title{Predicting Peak GPU Memory and Its Bottleneck Stage in Exact-Parity Streaming Video-LLM Inference}
+\title{Predicting Peak GPU Memory and Bottleneck Stages in Exact-Parity Streaming Video-Language Model Inference}
 \author[affiliation]{Author Name}
+\ead{corresponding.author@example.org}
+% Corresponding-author placeholder for single-anonymized review.
 \affiliation[affiliation]{organization={Institution}, city={City}, country={Country}}
 
 \begin{abstract}
@@ -35,7 +38,7 @@ Streaming video understanding \sep Vision-language models \sep GPU memory
 % Introduce the prospective prediction target and contribution scope.
 \begin{figure}[tbp]
 \centering
-\includegraphics[width=\linewidth]{figures/fig1_pipeline.pdf}
+\includegraphics[width=\linewidth]{figures/fig1.pdf}
 \caption{Streaming stages and illustrative tensor lifetimes. The arrows identify where the exact-parity stack changes allocation lifetimes or storage.}
 \label{fig:pipeline}
 \end{figure}
@@ -47,13 +50,16 @@ Streaming video understanding \sep Vision-language models \sep GPU memory
 \input{tables/tab1_streamingbench}
 \begin{figure}[tbp]
 \centering
-\includegraphics{figures/fig2_preflight_probe.pdf}
+\includegraphics{figures/fig2.pdf}
 \caption{Stage-isolated preflight peaks at short and long KV budgets. Hatching marks the retained scorer tensor payload within the scoring peak.}
 \label{fig:preflight}
 \end{figure}
 
 \section{Prospective Peak-and-Stage Memory Model}
 % Derive the stage equations and describe the frozen calibration.
+% Units for Section 4: bytes internally; 1 MiB = 2^20 bytes (about 1.049 MB),
+% and 1 GiB = 2^30 bytes (about 1.074 GB). Use MB and GB for decimal SI quantities.
+% See MATH_SPEC.md for the audited equations and notation.
 
 \section{Exact-Parity Activation-Aware Stack}
 % Describe last-row visual logits, pre-normalization capture and shared rotary tables.
@@ -62,15 +68,15 @@ Streaming video understanding \sep Vision-language models \sep GPU memory
 \input{tables/tab2_calibration}
 \begin{figure}[tbp]
 \centering
-\includegraphics[width=\linewidth]{figures/fig3_anchor_ablation.pdf}
+\includegraphics[width=\linewidth]{figures/fig3.pdf}
 \caption{Anchor allocated and reserved peaks, winning stages and counts of unique RoPE table pairs.}
 \label{fig:anchor}
 \end{figure}
 \input{tables/tab3_sweep}
 \begin{figure}[tbp]
 \centering
-\includegraphics[width=\linewidth]{figures/fig4_validation.pdf}
-\caption{Held-out allocated-peak predictions and errors. Colors encode the observed winning stage. Circles indicate the smaller backbone and triangles the larger one. Gray crosses mark naive-baseline errors. N denotes native, S denotes full stack, and the open marker and asterisk identify the capacity control outside the numeric gate.}
+\includegraphics[width=\linewidth]{figures/fig4.pdf}
+\caption{Held-out allocated-peak predictions and errors. Colors encode the observed winning stage. Circles indicate the smaller backbone and triangles the larger one. Gray crosses mark naive-baseline errors. The dashed vertical line marks the registered absolute-error limit. The numeric gate also checks relative error. N denotes native, S denotes full stack, and the open marker and asterisk identify the capacity control outside the numeric gate.}
 \label{fig:validation}
 \end{figure}
 \input{tables/tab4_capacity_parity}
@@ -82,7 +88,9 @@ Streaming video understanding \sep Vision-language models \sep GPU memory
 \section{Conclusion}
 
 \section*{Data availability}
-% Add the versioned evidence location and licensed benchmark access instructions.
+\href{https://github.com/md-hameem/HERMES-reproduction/tree/v1.0-experiments-frozen}{HERMES Reproduction GitHub repository, frozen release}
+% References for the licensed benchmark and frozen release.
+\nocite{streamingbench_dataset,onevision_frozen_software}
 \section*{CRediT authorship contribution statement}
 \section*{Funding}
 \section*{Declaration of competing interest}

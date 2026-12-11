@@ -1,8 +1,10 @@
 """Rebuild or verify the manuscript's CPU-only numerical evidence lock."""
 
 import argparse
+import ast
 import csv
 import hashlib
+import inspect
 import io
 import json
 from collections import Counter
@@ -243,6 +245,15 @@ def sweep_metrics(rows):
                 naive_max_error_mib=max(r["naive_error_mib"] for r in rows))
 
 
+def gate_limits():
+    tree = ast.parse(inspect.getsource(study.score_sweep))
+    assignment, = (node for node in ast.walk(tree) if isinstance(node, ast.Assign)
+                   and ast.unparse(node.targets[0]) == "row['within_limits']")
+    absolute, relative = assignment.value.values
+    return {"absolute_mib": ast.literal_eval(absolute.comparators[0]),
+            "relative_pct": 100 * ast.literal_eval(relative.comparators[0].left)}
+
+
 def abstract(numbers):
     m = numbers["merged"]
     b = numbers["streamingbench"]["all"]
@@ -261,27 +272,30 @@ def abstract(numbers):
                          if bound["allocated_below"] and not bound["reserved_below"]})
     checked(episodic["hermes_pct"] == episodic["fifo_pct"], "Episodic scores are no longer tied")
     checked(p["greedy"] == p["choices"], "Greedy and answer parity totals differ")
+    short, long = scorer
+    scoring_delta = long["peak_allocated_MiB"] - short["peak_allocated_MiB"]
+    payload_delta = long["retained_score_tensor_payload_mib"] - short["retained_score_tensor_payload_mib"]
     return (
-        "We predict peak allocated GPU memory and its bottleneck stage before streaming video-language model replay. "
-        f"Across {b['questions']:,} StreamingBench questions, HERMES and FIFO scored {b['hermes_pct']:.2f}% "
-        f"and {b['fifo_pct']:.2f}%, respectively, and tied at {episodic['fifo_pct']:.2f}% on episodic memory. "
-        f"At the {budgets[-1] // 1000}K budget, the isolated preflight attributed the spike to retained dense scorer "
-        f"tensors. Scoring peaked at {scorer[-1]['peak_allocated_MiB']:,.2f} MiB, including "
-        f"{scorer[-1]['retained_score_tensor_payload_mib']:,.2f} MiB of scorer tensor payload. "
-        f"The corresponding KV budget increase accounts for {m['probe']['historical_saturated_kv_delta_mib']:.2f} MiB. "
-        f"Calibration on a single {scales[0]:g}B clip transferred to {s['cells']} held-out configurations across "
-        f"{scales[0]:g}B and {scales[-1]:g}B checkpoints, {chunks[0]}- and {chunks[-1]}-frame chunks, "
-        f"and KV budgets from {budgets[0]:,} to {budgets[-1] // 1000}K. "
+        "An analytical tensor-lifetime model predicts peak allocated graphics processing unit (GPU) memory "
+        "and its bottleneck stage before streaming video-language model replay. "
+        f"On {b['questions']:,} StreamingBench questions, hierarchical cache management and first-in, first-out eviction "
+        f"scored {b['hermes_pct']:.2f}% and {b['fifo_pct']:.2f}%, with an episodic-memory tie at {episodic['fifo_pct']:.2f}%. "
+        f"In an isolated {budgets[-1]:,}-token probe, scoring rose by {scoring_delta:,.2f} mebibytes (MiB). "
+        f"Retained dense scorer tensors grew by {payload_delta:,.2f} MiB. The key-value (KV) cache budget "
+        f"implied a {m['probe']['historical_saturated_kv_delta_mib']:.2f} MiB payload increase. "
+        f"Single-clip calibration at {scales[0]:g} billion parameters transferred zero-shot to "
+        f"{scales[-1]:g} billion parameters. The {s['cells']} held-out configurations span both scales, "
+        f"{chunks[0]}- and {chunks[-1]}-frame chunks, and KV budgets from {budgets[0]:,} to {budgets[-1]:,} tokens. "
         f"The predictor identified {s['stages_correct']}/{s['cells']} winning stages. "
         f"Median and maximum allocated-peak errors were {s['median_error_mib']:.2f} and "
         f"{s['max_error_mib']:.2f} MiB (maximum relative error {s['max_error_pct']:.2f}%), "
         f"compared with {s['naive_median_error_mib']:,.2f} and {s['naive_max_error_mib']:,.2f} MiB "
-        "for weights plus KV and fixed overhead. Last-row visual-prefill logits, pre-normalization vision capture, "
-        f"and shared rotary tables reduced anchor peak allocation from {a[0]['allocated_mib']:,.2f} to "
+        "for weights plus KV and fixed overhead. The exact-parity stack reduced anchor peak allocation "
+        f"from {a[0]['allocated_mib']:,.2f} to "
         f"{a[-1]['allocated_mib']:,.2f} MiB. Held-out replays preserved exact greedy tokens and answer choices "
-        f"for {p['greedy']}/{p['pairs']} model-question pairs. Evidence covers one model family and one GPU. "
-        f"Allocated and reserved peaks fell on opposite sides of the {boundaries[0]} and {boundaries[-1]} GiB "
-        "capacity reference lines in separate configurations."
+        f"for {p['greedy']}/{p['pairs']} model-question pairs. The study covers one model family and one GPU. "
+        f"Allocated and reserved peaks straddled capacity reference lines at {boundaries[0]} and {boundaries[-1]} "
+        "gibibytes in separate configurations."
     )
 
 
@@ -297,7 +311,9 @@ def main():
         add_source(sources, key, path, ("summary.json",))
         with ZipFile(path) as bundle:
             numbers[key] = json.loads(bundle.read("summary.json"))
+    numbers["gate_limits"] = gate_limits()
     numbers["abstract"] = abstract(numbers)
+    checked(len(numbers["abstract"].split()) <= 250, "Abstract exceeds 250 words")
     encoded = (json.dumps(numbers, indent=2, sort_keys=True, allow_nan=False) + "\n").encode()
     if args.check:
         checked(OUTPUT.read_text(encoding="utf-8").encode() == encoded, "numbers_lock.json is stale")

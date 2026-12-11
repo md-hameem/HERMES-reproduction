@@ -2,17 +2,23 @@
 
 ## Locked title
 
-Predicting Peak GPU Memory and Its Bottleneck Stage in Exact-Parity Streaming Video-LLM Inference
+Predicting Peak GPU Memory and Bottleneck Stages in Exact-Parity Streaming Video-Language Model Inference
 
 ## Abstract
 
 <!-- numbers-lock:abstract:start -->
-We predict peak allocated GPU memory and its bottleneck stage before streaming video-language model replay. Across 2,495 StreamingBench questions, HERMES and FIFO scored 62.32% and 61.96%, respectively, and tied at 58.07% on episodic memory. At the 50K budget, the isolated preflight attributed the spike to retained dense scorer tensors. Scoring peaked at 12,158.57 MiB, including 8,574.73 MiB of scorer tensor payload. The corresponding KV budget increase accounts for 539.06 MiB. Calibration on a single 0.5B clip transferred to 16 held-out configurations across 0.5B and 7B checkpoints, 8- and 16-frame chunks, and KV budgets from 784 to 50K. The predictor identified 16/16 winning stages. Median and maximum allocated-peak errors were 26.56 and 63.88 MiB (maximum relative error 1.16%), compared with 959.11 and 6,031.02 MiB for weights plus KV and fixed overhead. Last-row visual-prefill logits, pre-normalization vision capture, and shared rotary tables reduced anchor peak allocation from 4,750.68 to 2,067.30 MiB. Held-out replays preserved exact greedy tokens and answer choices for 100/100 model-question pairs. Evidence covers one model family and one GPU. Allocated and reserved peaks fell on opposite sides of the 16 and 24 GiB capacity reference lines in separate configurations.
+An analytical tensor-lifetime model predicts peak allocated graphics processing unit (GPU) memory and its bottleneck stage before streaming video-language model replay. On 2,495 StreamingBench questions, hierarchical cache management and first-in, first-out eviction scored 62.32% and 61.96%, with an episodic-memory tie at 58.07%. In an isolated 50,000-token probe, scoring rose by 8,998.85 mebibytes (MiB). Retained dense scorer tensors grew by 7,546.88 MiB. The key-value (KV) cache budget implied a 539.06 MiB payload increase. Single-clip calibration at 0.5 billion parameters transferred zero-shot to 7 billion parameters. The 16 held-out configurations span both scales, 8- and 16-frame chunks, and KV budgets from 784 to 50,000 tokens. The predictor identified 16/16 winning stages. Median and maximum allocated-peak errors were 26.56 and 63.88 MiB (maximum relative error 1.16%), compared with 959.11 and 6,031.02 MiB for weights plus KV and fixed overhead. The exact-parity stack reduced anchor peak allocation from 4,750.68 to 2,067.30 MiB. Held-out replays preserved exact greedy tokens and answer choices for 100/100 model-question pairs. The study covers one model family and one GPU. Allocated and reserved peaks straddled capacity reference lines at 16 and 24 gibibytes in separate configurations.
 <!-- numbers-lock:abstract:end -->
 
-**Keywords** — Streaming video understanding, vision-language models, GPU memory, memory prediction, KV cache, inference optimization.
+**Keywords** — Streaming video understanding, Vision-language models, GPU memory, Memory prediction, KV cache, Inference optimization.
 
 ## Submission constraints
+
+**Format lock [VERIFIED].** Use American English and single-anonymized review. Retain a visible author block with contact placeholders and the repository link. The abstract is citation-free. The keywords use established terms and omit standalone conjunctions and prepositions.
+
+**Type 1 positioning.** Lead with the analytical tensor-lifetime model for prospective peak and bottleneck-stage prediction in streaming neural-network inference. Treat the exact-parity optimizations as controlled interventions for validating the model's predicted stage handoffs.
+
+**Section 4 notation rule.** Use bytes (B) in derivations and identify IEC units beside reported values. State the SI equivalents at first use. One mebibyte is 1 MiB = 2²⁰ bytes ≈ 1.049 MB. One gibibyte is 1 GiB = 2³⁰ bytes ≈ 1.074 GB. Use decimal MB and GB only for SI quantities. The [audited math specification](MATH_SPEC.md) gives the frozen equations, complexity and code trace.
 
 [VERIFIED] The saved Neurocomputing assessment identifies Type 1 as the relevant article category and calls for a substantial technical contribution. Keep the abstract within 250 words and use up to seven English keywords. Prepare editable source and separate publication-quality figure files. Retain CRediT, funding, competing-interests, data availability and applicable AI-use declarations. Follow the guide assessment's research-data Option C and point to permitted dataset sources and reproducibility artifacts. Use the report's licensing checks when choosing what evidence to redistribute. [Saved journal assessment](<../docs/reports/Neurocomputing submission requirements and HERMES readiness.md>)
 
@@ -20,7 +26,7 @@ We predict peak allocated GPU memory and its bottleneck stage before streaming v
 
 | Section | Drafting brief | Planned evidence |
 | --- | --- | --- |
-| Introduction | **[HYPOTHESIS]** Frame the broad problem as prospectively identifying which streaming stage sets peak GPU allocation. **[VERIFIED]** Present the three contributions as a frozen peak-and-stage predictor, an activation-aware stack with tested output parity, and an evaluation showing when the bottleneck moves and when reserved memory crosses capacity reference lines. | F1, F4, T4 |
+| Introduction | **[HYPOTHESIS]** Frame the broad problem as prospectively identifying which streaming stage sets peak GPU allocation. **[VERIFIED]** Lead with the analytical tensor-lifetime model. Present the exact-parity stack as a controlled intervention, and use the held-out tests to show how the peak changes stages and when reserved memory crosses capacity reference lines. | F1, F4, T4 |
 | Related Work | **[VERIFIED]** Compare prediction targets and inputs for DNNMem, LLMem and VLMOpt. Cover stage-level video acceleration in STC and stream memory management in HERMES, Flash-VStream, StreamingTOM, ReKV, InfiniPot-V, StreamKV and MuKV. Distinguish managed KV capacity in PagedAttention, exact attention algorithms in FlashAttention and the SDPA dispatch path used here. **[HYPOTHESIS]** The candidate distinction is forecasting both peak allocation and its winning stage before streaming replay from model and schedule inputs. | F1, T2, [bibliography](references.bib), [prior-work audit](<../docs/reports/2026-12-11 streaming memory CPU gate.md>) |
 | Empirical Motivation from StreamingBench and the 50K Probe | **[VERIFIED]** Report the matched-budget paired benchmark counts, interval and discordance. Present Gate 1 as a separate diagnostic. Show that the isolated HERMES scorer materializes retained attention tensors at long context. Describe this as an explanation supported by the instrumented probe for the historical residual. Preserve the distinction between the historical cumulative allocation log and the stage-isolated replay. | F2, T1 |
 | Prospective Peak-and-Stage Memory Model | **[VERIFIED]** Reproduce the frozen per-stage equations and naive comparator from the registered protocol. Define the replay schedule, physical KV occupancy, parameter and buffer bytes, logits, vision activations and context-dependent transients. Derive predicted peak and stage as the maximum and argmax of the candidate stage estimates. Specify exactly which offsets were learned on the anchor and frozen before replay. | F1, T2, T3 |
@@ -33,7 +39,7 @@ We predict peak allocated GPU memory and its bottleneck stage before streaming v
 
 The paths below resolve in [the generated numbers lock](numbers_lock.json). The abstract in [the LaTeX scaffold](main.tex) and every figure and table build from that lock.
 
-From the repository root, run `python -B scripts/lock_paper_numbers.py --check` to verify the source metrics and the abstract above. Run `python -B paper/scripts/build_assets.py` to rebuild the typesetting assets, then add `--check` to verify them by regeneration. The recorded figure environment uses Matplotlib 3.10.9. Use the vector PDFs in the submission and the PNGs for preview.
+From the repository root, run `python -B scripts/lock_paper_numbers.py --check` to verify the source metrics and the abstract above. Run `python -B paper/scripts/build_assets.py` to rebuild the typesetting assets, then add `--check` to verify them by regeneration. The recorded figure environment uses Matplotlib 3.10.9. Table verification checks decimal precision within each numeric column, caption and note order, and the absence of vertical rules or shading. The sweep and capacity tables distinguish scored cells, the capacity control, allocated memory and reserved memory. Use the vector PDFs in `submission_figures/` and the PNGs for preview.
 
 | ID | Figure | Locked data |
 | --- | --- | --- |

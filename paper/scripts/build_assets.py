@@ -2,7 +2,9 @@
 
 import argparse
 import json
+import re
 from pathlib import Path
+from shutil import copyfile
 from statistics import median
 from tempfile import TemporaryDirectory
 
@@ -11,11 +13,11 @@ import matplotlib
 matplotlib.use("Agg")
 from matplotlib import pyplot as plt
 from matplotlib.lines import Line2D
-from matplotlib.patches import Patch
+from matplotlib.patches import FancyBboxPatch, Patch
 from matplotlib.ticker import FuncFormatter
 
 PAPER = Path(__file__).resolve().parents[1]
-FIGURES = ("fig1_pipeline", "fig2_preflight_probe", "fig3_anchor_ablation", "fig4_validation")
+FIGURES = ("fig1", "fig2", "fig3", "fig4")
 TABLES = ("tab1_streamingbench", "tab2_calibration", "tab3_sweep", "tab4_capacity_parity",
           "tab5_capture_latency")
 BLUE, ORANGE, GREEN, GRAY, BLACK = "#0072B2", "#E69F00", "#009E73", "#E5E5E5", "#232323"
@@ -59,8 +61,11 @@ def pipeline(merged):
     ax.set_ylim(0, 4.5)
     for index, key in enumerate(stages):
         name = STAGES[key].replace(" / ", " /\n").replace(" ", "\n", 1) if key != "projector_pool" else "Projector /\npool"
-        ax.text(index + 0.37, 3.89, name, ha="center", va="center", fontweight="bold",
-                bbox={"boxstyle": "round,pad=.32", "fc": "#F4F4F4", "ec": "#AAAAAA"})
+        ax.add_patch(FancyBboxPatch((index + .01, 3.55), .76, .68,
+                                   boxstyle="round,pad=.02,rounding_size=.05",
+                                   ec="#AAAAAA", fc="#F4F4F4"))
+        ax.text(index + .39, 3.89, name, ha="center", va="center",
+                fontsize=7.8, fontweight="bold")
         if index < len(stages) - 1:
             ax.annotate("", (index + 0.92, 3.89), (index + 0.79, 3.89),
                         arrowprops={"arrowstyle": "->", "color": BLACK, "lw": 0.75})
@@ -69,6 +74,7 @@ def pipeline(merged):
         (2.66, 0, len(stages) - 0.20, "#D4EAF3", "Model weights, KV state and RoPE tables"),
         (1.87, 0, 1.66, "#C9E9E1", "Vision hidden states\nand projected features"),
         (1.87, 2, .84, "#F8E5B4", "Visual logits"),
+        (1.87, 4.36, 1.43, "#F8E5B4", "Live stream KV +\nQA K/V expansion"),
     ]
     for y, x, length, color, label in bands:
         ax.barh(y, length, left=x, height=.56, color=color, edgecolor="none")
@@ -76,7 +82,7 @@ def pipeline(merged):
     edits = [
         (.34, 1.48, .20, "Capture the final pre-norm state\nRelease the hidden-state stack", GREEN),
         (2.44, 1.48, 2.28, "Keep the last\nvisual logit row", BLUE),
-        (4.75, 2.29, 4.11, "Share RoPE tables\nacross layers", BLACK),
+        (3.83, 2.29, 3.52, "Share RoPE tables\nacross layers", BLACK),
     ]
     for x, y, tx, label, color in edits:
         ax.annotate("", (x, y + .08), (x, .98), arrowprops={"arrowstyle": "->", "color": color})
@@ -88,7 +94,7 @@ def preflight(merged):
     probe = merged["probe"]["stages"]
     slots = sorted({r["slots"] for r in probe})
     stages = ("visual_prefill", "hermes_scoring", "hermes_pruning")
-    fig, ax = plt.subplots(figsize=(3.55, 2.75), layout="constrained")
+    fig, ax = plt.subplots(figsize=(5.1, 3.15), layout="constrained")
     for delta, count, color in zip((-.19, .19), slots, (BLUE, ORANGE), strict=True):
         rows = [next(r for r in probe if r["slots"] == count and r["stage"] == stage)
                 for stage in stages]
@@ -96,17 +102,22 @@ def preflight(merged):
                       [r["peak_allocated_MiB"] for r in rows], .34, color=color,
                       label=f"{budget_label(round(count, -3))} budget")
         scorer = rows[stages.index("hermes_scoring")]
-        bar = bars[stages.index("hermes_scoring")]
-        ax.annotate(short_mib_value(bar.get_height()),
-                    (bar.get_x() + bar.get_width() / 2, bar.get_height()),
-                    xytext=(7 if delta < 0 else 0, 3), textcoords="offset points",
-                    ha="right" if delta < 0 else "center", va="bottom", fontsize=8)
+        ax.bar_label(bars, fmt=short_mib_value, padding=3, fontsize=7.4)
         payload = scorer["retained_score_tensor_payload_mib"]
         ax.bar(stages.index("hermes_scoring") + delta, payload, .34, facecolor="none",
                edgecolor=BLACK, linewidth=.4, hatch="///")
+        if count == slots[-1]:
+            ax.annotate(f"Retained scorer\n{payload:,.1f} MiB",
+                        (1 + delta, payload * .59), (1.72, payload * .78),
+                        ha="center", va="center", fontsize=7.4,
+                        bbox={"boxstyle": "round,pad=.24", "fc": "white", "ec": "none"},
+                        arrowprops={"arrowstyle": "-", "color": BLACK, "linewidth": .65})
     ax.set_xticks(range(len(stages)), ["Visual\nprefill", "HERMES\nscoring", "HERMES\npruning"])
     ax.set_ylabel("Peak allocated (MiB)")
     ax.set_ylim(0, ax.get_ylim()[1]*1.15)
+    delta_kv = merged["probe"]["historical_saturated_kv_delta_mib"]
+    ax.text(.02, .89, f"KV payload increase\n{delta_kv:,.1f} MiB",
+            transform=ax.transAxes, va="top", fontsize=8)
     handles, labels = ax.get_legend_handles_labels()
     ax.legend(handles + [Patch(facecolor="white", edgecolor=BLACK, hatch="///")],
               labels + ["Retained scorer payload"], loc="lower center", bbox_to_anchor=(.5, 1.03),
@@ -122,7 +133,8 @@ def anchor(merged):
                                         (.18, "reserved_mib", GRAY, "Reserved")):
         bars = ax.bar([i + delta for i in x], [r[field] for r in rows], .33, color=color,
                       edgecolor=BLUE if field == "allocated_mib" else "#707070", linewidth=.55, label=label)
-        ax.bar_label(bars, fmt=short_mib_value, padding=2, fontsize=7.6)
+        ax.bar_label(bars, fmt=short_mib_value if field == "allocated_mib" else "{:,.0f}",
+                     padding=2, fontsize=7.6)
     labels = [
         f"{ARMS[r['arm']]}\n{STAGES[r['stage']]}\n"
         f"{len(r['rope_rows'])} table {'pair' if len(r['rope_rows']) == 1 else 'pairs'}"
@@ -131,6 +143,13 @@ def anchor(merged):
     ax.set_xticks(list(x), labels)
     ax.set_ylabel("Peak GPU memory (MiB)")
     ax.set_ylim(0, ax.get_ylim()[1]*1.14)
+    full = next(r for r in rows if r["arm"] == "all")
+    native = next(r for r in rows if r["arm"] == "native")
+    alloc = 100 * (1 - full["allocated_mib"] / native["allocated_mib"])
+    reserve = 100 * (1 - full["reserved_mib"] / native["reserved_mib"])
+    ax.annotate(f"−{alloc:.1f}% alloc / −{reserve:.1f}% res",
+                (rows.index(full), full["reserved_mib"]), xytext=(0, 30),
+                textcoords="offset points", ha="center", fontsize=7.8, fontweight="bold")
     ax.legend(loc="upper right", ncols=2)
     return fig
 
@@ -139,24 +158,32 @@ def short_mib_value(value):
     return f"{value:,.2f}"
 
 
-def validation(merged):
+def validation(merged, tolerance):
     rows = merged["sweep"]
-    fig, (ax, errors) = plt.subplots(1, 2, figsize=(7.1, 4.2), layout="constrained")
+    fig = plt.figure(figsize=(7.1, 5.0), layout="constrained")
+    grid_spec = fig.add_gridspec(2, 2, height_ratios=[17, 2])
+    ax = fig.add_subplot(grid_spec[0, 0])
+    errors = fig.add_subplot(grid_spec[0, 1])
+    legend = fig.add_subplot(grid_spec[1, :])
+    legend.set_axis_off()
     peak_max = max(max(r["allocated_mib"], r["predicted_peak_MiB"]) for r in rows)
+    small, large = sorted({r["model"] for r in rows}, key=lambda model: float(model.rstrip("b")))
     ax.plot([0, peak_max*1.08], [0, peak_max*1.08], "--", color="#777777", lw=.8, zorder=0)
     for i, r in enumerate(rows):
         color = STAGE_COLORS[r["observed_stage"]]
-        marker = "o" if r["model"] == min(row["model"] for row in rows) else "^"
+        marker = "o" if r["model"] == small else "^"
         control = not r["scored"]
+        face = "white" if control or r["model"] == small else color
         ax.scatter(r["allocated_mib"], r["predicted_peak_MiB"], marker=marker,
-                   facecolors="none" if control else color, edgecolors=color, s=30, linewidth=.85)
+                   facecolors=face, edgecolors=color, s=30, linewidth=1.05)
         errors.hlines(i, r["error_mib"], r["naive_error_mib"], color="#909090", lw=.75)
         errors.scatter(r["error_mib"], i, marker=marker, s=20, edgecolors=color,
-                       facecolors="none" if control else color, linewidth=.85)
+                       facecolors=face, linewidth=1.05)
         errors.scatter(r["naive_error_mib"], i, marker="x", color="#707070", s=19, linewidth=.85)
     panel(ax, "a", "Predicted vs. measured")
     ax.set(xlabel="Measured allocated peak (MiB)", ylabel="Predicted allocated peak (MiB)",
            xlim=(0, peak_max*1.08), ylim=(0, peak_max*1.08), aspect="equal")
+    ax.set_anchor("N")
     stages = [Line2D([0], [0], marker="s", color=c, linestyle="none", markersize=5, label=STAGES[k])
               for k, c in STAGE_COLORS.items()]
     ax.legend(handles=stages, loc="upper left", fontsize=7.4)
@@ -167,6 +194,23 @@ def validation(merged):
         f"{configuration(r)} / {'N' if r['arm'] == 'native' else 'S'}{'*' if not r['scored'] else ''}"
         for r in rows], fontsize=7.4)
     errors.invert_yaxis()
+    section_break = sum(r["model"] == small for r in rows) - .5
+    errors.axhline(section_break, lw=.65, color="#BFBFBF", zorder=0)
+    errors.axvline(tolerance, linestyle="--", color="#696969", lw=.75, zorder=0)
+    errors.annotate(f"{tolerance:g} MiB", (tolerance, 1), xycoords=errors.get_xaxis_transform(),
+                    xytext=(-4, -3), textcoords="offset points",
+                    ha="right", va="top", fontsize=7.1, color="#555555")
+    symbols = [
+        Line2D([], [], ls="none", marker="o", mfc="white", color=BLACK, label=scale(small)),
+        Line2D([], [], ls="none", marker="^", color=BLACK, label=scale(large)),
+        Line2D([], [], ls="none", marker="^", mfc="white", color=BLACK,
+               label=f"{scale(large)} capacity control (N*)"),
+        Line2D([], [], ls="none", marker="x", color="#707070", label="Naive baseline"),
+        Line2D([], [], ls="none", color="none", label="N = Native"),
+        Line2D([], [], ls="none", color="none", label="S = Full stack"),
+    ]
+    legend.legend(handles=symbols, loc="center", ncols=3, fontsize=7.3, handlelength=1.1,
+                  columnspacing=1.5, labelspacing=.42)
     return fig
 
 
@@ -229,7 +273,8 @@ def streamingbench(folder, lock):
                r"95\% CI (pp)", "$p$"], rows),
           grid("l r r r r S", ["Diagnostic", "Questions", f"FIFO {baseline}", f"FIFO {small}",
                f"HERMES {small}", r"$\Delta$ alloc. (MiB)"], gate_rows),
-          notes=rf"The benchmark interval is video-clustered. The diagnostic reports correct counts and median paired FIFO {small} minus FIFO {baseline} allocated peaks.")
+          notes=rf"The benchmark interval is video-clustered and $p$ is from the exact paired McNemar test. "
+                rf"The diagnostic reports correct counts and median paired FIFO {small} minus FIFO {baseline} allocated peaks.")
 
 
 def calibration(folder, lock):
@@ -325,10 +370,32 @@ def abstract_tex(text):
     return "% Generated from paper/numbers_lock.json.\n" + tex(text) + "\n"
 
 
+def audit_table_layout(path):
+    content = path.read_text(encoding="utf-8")
+    if not (content.index(r"\caption{") < content.index(r"\toprule")
+            and content.rindex(r"\bottomrule") < content.index(r"\footnotesize")):
+        raise ValueError(f"Caption or note order differs in {path.name}")
+    if re.search(r"\\(?:hline|vline|cellcolor|rowcolor|columncolor)\b", content):
+        raise ValueError(f"Unexpected grid rule or shading in {path.name}")
+    for spec, body in re.findall(r"\\begin\{tabular\}\{([^}]+)\}(.*?)\\end\{tabular\}", content, re.S):
+        if "|" in spec:
+            raise ValueError(f"Unexpected vertical rule in {path.name}")
+        numeric_rows = [line.removesuffix(r"\\").strip().split(" & ")
+                        for line in body.split(r"\midrule", 1)[1].splitlines()
+                        if line.endswith(r"\\")]
+        for position, field in enumerate(spec.split()):
+            if field == "S":
+                values = [row[position].strip() for row in numeric_rows]
+                if (not all(re.fullmatch(r"-?\d+\.\d+", value) for value in values)
+                        or len({len(value.split(".")[1]) for value in values}) != 1):
+                    raise ValueError(f"Mixed decimal precision in {path.name}")
+
+
 def build(root, lock):
     figures = root / "figures"
+    submission = root / "submission_figures"
     tables = root / "tables"
-    for folder in (figures, tables):
+    for folder in (figures, submission, tables):
         folder.mkdir(parents=True, exist_ok=True)
     plt.rcParams.update({
         "font.family": "DejaVu Sans", "font.size": 8.4, "axes.spines.top": False,
@@ -337,8 +404,9 @@ def build(root, lock):
         "savefig.facecolor": "white",
     })
     paths = []
-    for stem, chart in zip(FIGURES, (pipeline, preflight, anchor, validation), strict=True):
-        fig = chart(lock["merged"])
+    for number, (stem, chart) in enumerate(zip(FIGURES, (pipeline, preflight, anchor, validation), strict=True), 1):
+        merged = lock["merged"]
+        fig = validation(merged, lock["gate_limits"]["absolute_mib"]) if chart is validation else chart(merged)
         if chart in (preflight, anchor):
             fig.axes[0].yaxis.set_major_formatter(FuncFormatter(short_mib))
         if chart == validation:
@@ -349,10 +417,15 @@ def build(root, lock):
             info = {"CreationDate": None, "ModDate": None} if extension == "pdf" else {}
             fig.savefig(path, dpi=DPI, metadata=info)
             paths.append(path.relative_to(root))
+        exported = submission / f"Figure_{number}.pdf"
+        copyfile(figures / f"{stem}.pdf", exported)
+        paths.append(exported.relative_to(root))
         plt.close(fig)
     for name, render in zip(TABLES, (streamingbench, calibration, sweep, capacity, latency), strict=True):
         render(tables, lock)
-        paths.append(Path("tables") / f"{name}.tex")
+        relative = Path("tables") / f"{name}.tex"
+        audit_table_layout(root / relative)
+        paths.append(relative)
     (root / "abstract.tex").write_text(abstract_tex(lock["abstract"]), encoding="utf-8", newline="\n")
     return [*paths, Path("abstract.tex")]
 
@@ -369,7 +442,7 @@ def main():
                 read = (lambda file: file.read_text(encoding="utf-8")) if path.suffix == ".tex" else Path.read_bytes
                 if read(root / path) != read(PAPER / path):
                     raise SystemExit(f"Stale generated asset: {path}")
-            print("Verified four PDF/PNG pairs, five tables and abstract against numbers_lock.json")
+            print("Verified four PDF/PNG pairs, four submission PDFs, five tables and abstract against numbers_lock.json")
     else:
         build(PAPER, lock)
 

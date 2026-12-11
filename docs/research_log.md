@@ -3348,3 +3348,17 @@ The CPU test replayed all 25 sample 423 FIFO 784 chunks with the archived frame 
 **Open hypotheses and blockers [HYPOTHESIS]** — Publication scope remains the tested model family and device. Publication DOI fields remain blank where no DOI could be verified, and some proceedings records omit page ranges. Body prose and final author declarations await the drafting phase.
 
 **Next gate/action** — Review the figures, tables, references and LaTeX scaffold before drafting the manuscript body.
+
+## 136. Pre-draft technical audit and submission asset polish
+
+**Date** — 12 December 2026.
+
+**Trigger/objective** — Complete Stage 1 against the user's 12 December Neurocomputing author-guide PDF in CPU-only mode.
+
+**Files and scripts** — Updated the blueprint, generated abstract, numbers lock and lock verifier, bibliography, LaTeX scaffold and asset generator. Added the audited math specification and separate vector submission figures. Regenerated the artwork and verified the five tables. Synchronized project status. [Math specification](../paper/MATH_SPEC.md) · [Blueprint](../paper/OUTLINE.md)
+
+**Verified commands and results [VERIFIED]** — Visually inspected the supplied author guide pages for article type, single-anonymized review, title, abstract, keywords, SI equivalents, tables, artwork and references. The four pinned Transformers model source files matched the recorded SHA-256 hashes. An independent CPU transcription matched the six byte envelopes for all five anchor arms and all sixteen held-out configurations. The thirteen equation displays compiled. Both `python -B scripts/lock_paper_numbers.py --check` and `python -B paper/scripts/build_assets.py --check` passed. All submission PDFs use embedded fonts. Ten prior missing page ranges were verified from proceedings metadata. MiKTeX compiled the scaffold with 33 bibliography entries, zero BibTeX warnings and no LaTeX layout warnings. Matched the inference, model, calibration and archive paths to the experiment freeze tag. No GPU work ran.
+
+**Open hypotheses and blockers [HYPOTHESIS]** — Stage overlap remains a calibrated lifetime approximation scoped to the tested family, GPU and backend. The frozen software citation carries a Zenodo DOI placeholder pending deposit. The visible author details and declarations remain placeholders.
+
+**Next gate/action** — Author review of the compliance lock, math audit and submission figures before body drafting.
