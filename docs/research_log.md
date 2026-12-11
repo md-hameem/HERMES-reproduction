@@ -3292,3 +3292,31 @@ The CPU test replayed all 25 sample 423 FIFO 784 chunks with the archived frame 
 **Open hypotheses and blockers [HYPOTHESIS]** — The original GPU load discrepancy may or may not recur. The continued results are unmeasured. The GPU instance must still match the archived hardware/runtime record and contain the original asset identities.
 
 **Next gate/action** — Operator runs the CPU-only `--check`, then uses either the notebook or terminal launcher. Download the verified child archive and linked receipt even if the continuation stops early.
+
+## 132. Offline completion install
+
+**Date** — 11 December 2026.
+
+**Trigger/objective** — Supply an offline checkout after the operator's uploaded notebook found the completion driver missing on AutoDL.
+
+**Files and scripts** — Created a Git bundle outside the repository and updated this log and project status. No runtime, notebook or model changes.
+
+**Verified commands and results [VERIFIED]** — The supplied screenshot shows Cell 1 failing before driver startup because `scripts/run_streaming_memory_completion.py` is absent. Built and verified a 453,287-byte incremental bundle from `8cf54ff` to `ced7703553fef958a0b31e3092c86988e604db4a` in a shallow fixture. SHA-256 is `5d26f1aabd7cabf65a806e012708d9a88e3472dc13b85938a1c32c0c039f29e7`.
+
+**Open hypotheses and blockers [HYPOTHESIS]** — AutoDL still needs to import the bundle and pass Cell 1.
+
+**Next gate/action** — Upload the bundle, fetch it locally, check out the completion commit and rerun Cell 1. No GPU work launched.
+
+## 133. Final merged study audit and experiment freeze
+
+**Date** — 11 December 2026.
+
+**Trigger/objective** — Verify the completion archive against the immutable parent and decide the three registered gates.
+
+**Files and scripts** — Preserved the completion ZIP and receipt and added the final five-section audit. Updated this log and project status. No code or calibration changes. [Final audit](<reports/2026-12-11 streaming memory final merged audit.md>) · [Completion archive](../evidence/archives/streaming-memory-completion-32g-2026-12-11/completion_run.zip)
+
+**Verified commands and results [VERIFIED]** — Verified both SHA-256 values and ZIP CRCs, all 79 worker receipts, the parent link, ten pinned runtime hashes, the continuation driver hash and byte-identical calibration. The saved work elapsed was 2,215.102 s before packaging. Full-stack 7B/50K attribution passed with exact lean parity and QA decode winning. Native 7B/50K completed at 25,052.53 MiB allocated and 26,292 MiB reserved. All 15 scored cells passed both tolerances, the merged stage accuracy was 16/16, and median allocated error was 26.56 MiB vs 959.11 MiB naive across all cells. Rechecked 100/100 exact greedy-token and answer-choice pairs from raw outputs on both backbones.
+
+**Open hypotheses and blockers [HYPOTHESIS]** — The archived guard's original intermittent cause is still undetermined. Capacity comparisons from the 32 GiB device do not establish execution outcomes on another GPU.
+
+**Next gate/action** — PASS. Freeze experiments and move to Neurocomputing manuscript drafting and figure generation using the scoped merged evidence. No GPU work was performed during this audit.
