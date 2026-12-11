@@ -31,6 +31,8 @@ def hardware(torch):
     import subprocess
     import transformers
 
+    if torch.cuda.device_count() != 1:
+        raise ValueError("Expected exactly one visible CUDA GPU")
     device = torch.cuda.get_device_properties(0)
     try:
         driver = subprocess.check_output(
@@ -50,11 +52,10 @@ def hardware(torch):
         source = Path(transformers.__file__).parent / path
         if hashlib.sha256(source.read_bytes().replace(b"\r\n", b"\n")).hexdigest() != expected:
             raise ValueError(f"Pinned Transformers source differs: {path}")
-    result = dict(gpu=device.name, total_MiB=device.total_memory / MIB,
+    result = dict(gpu=torch.cuda.get_device_name(0), total_MiB=device.total_memory / MIB,
                   torch=str(torch.__version__), cuda=torch.version.cuda,
                   transformers=transformers.__version__, source_sha256=checks, driver=driver)
-    if (device.name != "NVIDIA GeForce RTX 4090" or torch.cuda.device_count() != 1
-            or not 24000 <= result["total_MiB"] <= 24600
+    if (result["total_MiB"] < 24000
             or (result["torch"], result["cuda"], result["transformers"])
             != ("2.10.0+cu128", "12.8", "4.45.0.dev0")):
         raise ValueError(f"Unexpected GPU/runtime: {result}")

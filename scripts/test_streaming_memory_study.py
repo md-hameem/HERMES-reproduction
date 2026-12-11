@@ -8,10 +8,12 @@ import tempfile
 import time
 import unittest
 from pathlib import Path
+from types import SimpleNamespace
+from unittest.mock import patch
 
 import run_streaming_memory_study as runner
 import streaming_memory_model as design
-from streaming_memory_worker import align_mask_storage, write_json
+from streaming_memory_worker import align_mask_storage, hardware, write_json
 
 
 def fake_worker(job_path, output):
@@ -42,6 +44,25 @@ def fake_worker(job_path, output):
 
 
 class DryRun(unittest.TestCase):
+    def test_hardware_uses_capacity_and_logs_actual_device(self):
+        cuda = SimpleNamespace(device_count=lambda: 1,
+                               get_device_name=lambda _: "NVIDIA GeForce RTX 4080 test device",
+                               get_device_properties=lambda _: SimpleNamespace(total_memory=32760 * design.MIB))
+        torch = SimpleNamespace(cuda=cuda, __version__="2.10.0+cu128",
+                                version=SimpleNamespace(cuda="12.8"))
+        with patch("subprocess.check_output", return_value="595.71.05\n"):
+            result = hardware(torch)
+            self.assertEqual(result["gpu"], "NVIDIA GeForce RTX 4080 test device")
+            self.assertEqual(result["total_MiB"], 32760)
+            cuda.get_device_properties = lambda _: SimpleNamespace(total_memory=24000 * design.MIB)
+            self.assertEqual(hardware(torch)["total_MiB"], 24000)
+            cuda.get_device_properties = lambda _: SimpleNamespace(total_memory=23999 * design.MIB)
+            with self.assertRaisesRegex(ValueError, "Unexpected GPU/runtime"):
+                hardware(torch)
+            cuda.device_count = lambda: 2
+            with self.assertRaisesRegex(ValueError, "exactly one visible CUDA GPU"):
+                hardware(torch)
+
     def test_registered_media_and_sweep(self):
         media = runner.study_media()
         self.assertEqual(tuple(map(int, media)), (453, *design.HOLDOUT))
