@@ -347,11 +347,11 @@ Algorithm~\ref{alg:screen} screens one supported configuration without a measure
 \item For an unsupported runtime, incomplete schedule, or unknown usable capacity, return the boundary outcome below. A stage forecast requires a supported runtime and schedule.
 \item Initialize $(c,\ell,j)$ and $P$ by Eq.~\eqref{eq:base}. Visit the scheduled ingestion, compression, and answer events using Eqs.~\eqref{eq:transients}--\eqref{eq:qa-decode}. Carry the grown capacity $P$ between events. Discard question-local KV after each question while preserving stream state.
 \item Compute $(\widehat M,\widehat s)$ with the previously frozen offsets and the ordered maximizer in Eq.~\eqref{eq:predictions}. Return $\widehat s$ as the first stage to target whenever the forecast is defined.
-\item If $\widehat M>C_{\mathrm{dev}}$, return \textsc{Projected exceeds capacity}. Otherwise, if the target allocator headroom is unknown, the allowance is invalid, or $\widehat M+m_{\mathrm{safe}}\ge C_{\mathrm{dev}}$, return \emph{Boundary --- abstain (requires target-device verification)}. In the remaining case return \textsc{Projected safe}.
+\item If $\widehat M>C_{\mathrm{dev}}$, return \textsc{PROJECTED EXCEEDS CAPACITY}. Otherwise, if the target allocator headroom is unknown, the allowance is invalid, or $\widehat M+m_{\mathrm{safe}}\ge C_{\mathrm{dev}}$, return \textsc{BOUNDARY ABSTAIN} (requires target-device verification). In the remaining case return \textsc{PROJECTED SAFE}.
 \end{enumerate}
 \end{quote}
 
-The label \textsc{Projected safe} is conditional on the supplied margin and runtime match. It does not certify that the target GPU will avoid out-of-memory errors. The study estimates allocated bytes and does not calibrate a reserve margin for other GPUs. The observed errors and reserved-to-allocated ratios describe the measured replay configurations. They are not a basis for silently filling in an unknown target margin. Section~\ref{sec:capacity-parity} provides measured examples where the allocation and reservation counters fall on opposite sides of a capacity reference.
+The label \textsc{PROJECTED SAFE} is conditional on the supplied margin and runtime match. It does not certify that the target GPU will avoid out-of-memory errors. The study estimates allocated bytes and does not calibrate a reserve margin for other GPUs. The observed errors and reserved-to-allocated ratios describe the measured replay configurations. They are not a basis for silently filling in an unknown target margin. Section~\ref{sec:capacity-parity} provides measured examples where the allocation and reservation counters fall on opposite sides of a capacity reference.
 
 
 \section{Exact-Parity Activation-Aware Stack}
@@ -388,7 +388,7 @@ Both archives are indexed in the \href{https://github.com/md-hameem/HERMES-repro
 
 The continuation manifest links the parent digest and copied calibration. Its calibration hash begins with \texttt{\StudyValue{calibrationShortHash}}. Its successful worker receipt and the sweep and parity manifests record the completed results.
 
-A CPU verification starts with the archive digests in Data availability and runs \texttt{python -B scripts/lock\_paper\_numbers.py --check} from the manuscript checkout. It checks the frozen predictions against the archived observations. The preparation manifest pins the weights, media, and runtime needed to replay the experiment. A fresh replay and an audit of the stored results are separate procedures.
+A CPU verification starts with the archive digests in Data availability and runs \texttt{python -B scripts/lock\_paper\_numbers.py -{}-check} from the manuscript checkout. It checks the frozen predictions against the archived observations. The preparation manifest pins the weights, media, and runtime needed to replay the experiment. A fresh replay and an audit of the stored results are separate procedures.
 
 \subsection{Anchor ablation and frozen calibration}
 \label{sec:anchor}
@@ -416,7 +416,7 @@ The naive comparator was closer for the \StudyValue{largeScale}, $F=\StudyValue{
 
 The full-stack configuration at \StudyValue{largeScale} illustrates the handoff across budgets. At \StudyValue{exceptionBudget}, chunk prefill led QA decode by \StudyValue{handoffShortGap}~MiB. At \StudyValue{handoffBudget}, QA decode instead led chunk prefill by \StudyValue{handoffLongGap}~MiB. The stack settings and chunk cap are the same in both cells. In Eq.~\eqref{eq:qa-decode}, a longer retained stream increases the combined cache occupancy during the question forward. That coexistence can outweigh the chunk forward even when the decoder projects one row per generation step. The frozen model predicted both winning stages.
 
-Signed error, computed as prediction minus measured allocation, is negative for \StudyValue{sweepUnder}/\StudyValue{sweepCellCount} cells. All \StudyValue{largeUnder}/\StudyValue{largeCells} \StudyValue{largeScale} cells are underestimates, from \StudyValue{largeWorst} to \StudyValue{largeBest}~MiB. The chunk-prefill winners span \StudyValue{prefillWorst} to \StudyValue{prefillBest}~MiB and QA-decode winners span \StudyValue{decodeWorst} to \StudyValue{decodeBest}~MiB. A fixed additive calibration cannot express any residual workspace that scales with decoder width or depth. Such unmodeled workspace and lifetime overlap are plausible contributors to the sign pattern. The saved profiles do not isolate them as a physical cause. The offsets remain fixed.
+Signed error, computed as prediction minus measured allocation, is negative for \StudyValue{sweepUnder}/\StudyValue{sweepCellCount} cells. All \StudyValue{largeUnder}/\StudyValue{largeCells} \StudyValue{largeScale} cells are underestimates, from \StudyValue{largeWorst} to \StudyValue{largeBest}~MiB. The chunk-prefill winners span $\StudyValue{prefillWorst}$ to $\StudyValue{prefillBest}$~MiB and QA-decode winners span $\StudyValue{decodeWorst}$ to $\StudyValue{decodeBest}$~MiB. A fixed additive calibration cannot express any residual workspace that scales with decoder width or depth. Such unmodeled workspace and lifetime overlap are plausible contributors to the sign pattern. The saved profiles do not isolate them as a physical cause. The offsets remain fixed.
 
 The smallest absolute error is \StudyValue{minAbsolute}~MiB. The largest errors and the sign pattern are more useful for capacity planning than this near-zero match. The observed winners comprise \StudyValue{chunkWinners} chunk-prefill, \StudyValue{visionWinners} vision-tower, and \StudyValue{decodeWinners} QA-decode cells. The smallest measured lead over a runner-up is \StudyValue{stageGap}~MiB. This gap describes the tested matrix and gives no stability guarantee for other schedules. Every cell shares one clip, so the counts describe configuration coverage.
 
@@ -477,7 +477,6 @@ The activation-aware stack reduced the anchor peak from \StudyValue{nativeAlloca
 \emph{[Confirm each author's roles before submission.]}
 
 \section*{Declaration of competing interest}
-\emph{[Confirm against the separately uploaded editable Declarations Tool document.]}
 The authors declare that they have no known competing financial interests or personal relationships that could have appeared to influence the work reported in this paper.
 
 \section*{Funding}
@@ -493,7 +492,7 @@ The code, manifests, and study audit are available from the \href{https://github
 {\footnotesize\noindent\texttt{\StudyValue{completionHash}}\par}
 
 \section*{Declaration of generative AI and AI-assisted technologies in the manuscript preparation process}
-During the preparation of this work, the author(s) used [NAME OF TOOL / SERVICE] in order to [REASON]. After using this tool/service, the author(s) reviewed and edited the content as needed and take(s) full responsibility for the content of the published article.
+During the preparation of this work, the author(s) used ChatGPT and Gemini in order to assist with code verification, LaTeX formatting, and language editing. After using this tool/service, the author(s) reviewed and edited the content as needed and take(s) full responsibility for the content of the published article.
 
 \section*{Acknowledgements}
 [Add acknowledgements and confirm permission to name contributors before submission.]

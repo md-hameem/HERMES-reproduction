@@ -3446,3 +3446,32 @@ The CPU test replayed all 25 sample 423 FIFO 784 chunks with the archived frame 
 **Open hypotheses and blockers [HYPOTHESIS]** — No author metadata was supplied beyond examples. Names, affiliations, corresponding email, contributions, funding and interests, acknowledgements, AI disclosure, Vitae/photos, the declarations file, and the verified Zenodo DOI remain open. The draft cover letter does not attest to author approval, originality, or exclusivity.
 
 **Next gate/action** — Obtain those confirmations, rebuild from the completed metadata, and rerun the flight check before the authors submit.
+
+
+## 143. Stage 5 proof and confirmed declarations
+
+**Date** — 12 December 2026.
+
+**Trigger/objective** — Verify that the Editorial Manager PDF contains the Stage 4 manuscript and apply author-confirmed submission declarations.
+
+**Files and scripts** — Updated the manuscript back matter and editable cover letter. Rebuilt the flat source bundle and updated the project status and research log.
+
+**Verified commands and results [VERIFIED]** — `pdfinfo` and `pdftotext` verified 32 pages, 35 numbered references, seven table captions, Algorithm 1, and the AAAI 2026 StreamKV entry. The packager rebuilt the flat ZIP with zero LaTeX or BibTeX errors and warnings. The numbers-lock and assets checks passed, and the scientific body matched Stage 4. The independent flight check remained at 8/11. The author confirmed no competing interests, the ChatGPT and Gemini disclosure, and all-author approval, originality, and exclusivity.
+
+**Open hypotheses and blockers [HYPOTHESIS]** — Author identities, postal affiliation, email, funding, acknowledgements, biographies, and the Zenodo version DOI remain pending. The editorial submission also requires the separate editable declarations form and author photographs.
+
+**Next gate/action** — The author deferred the remaining metadata. Finalize the package and publish the submission commit after the complete flight check passes.
+
+## 144. Stage 5 typography and draft rebuild
+
+**Date** — 12 December 2026.
+
+**Trigger/objective** — Verify five typography details in the submission proof and rerun the Stage 5 flight check.
+
+**Files and scripts** — Updated `paper/main.tex`, rebuilt the flat source package and the editable Word companions, and updated the research log and project status.
+
+**Verified commands and results [VERIFIED]** — The rebuilt proof has 32 pages, 35 consecutively numbered references, and seven tables. PDF extraction confirmed both signed ranges, the Table 5 footnote, the literal double-hyphen CLI flag, all three uppercase decision labels, the capitalization of xLM in reference 24, and the dataset brackets in reference 34. The source ZIP and all three Word files passed CRC checks. The flight check passed 8/11 with zero LaTeX or BibTeX errors or warnings. The independent numbers-lock and asset checks passed, as did freeze-tag runtime and evidence invariance.
+
+**Open hypotheses and blockers [HYPOTHESIS]** — Author names, contact and affiliation, funding, acknowledgement choice, biographies, and the Zenodo version DOI still appear as examples. The placeholder, biography, and declarations/deposit checks remain open.
+
+**Next gate/action** — Supply the confirmed metadata and complete the flight check before the final submission commit and push.

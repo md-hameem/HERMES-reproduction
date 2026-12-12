@@ -1,6 +1,6 @@
 # Cover letter to the Editor-in-Chief of Neurocomputing
 
-[HUMAN ACTION REQUIRED] Draft for author confirmation. Remove this marker once the declarations below are confirmed.
+[HUMAN ACTION REQUIRED] Draft pending corresponding-author details and the Zenodo version DOI.
 
 Dear Editor-in-Chief,
 
@@ -12,7 +12,7 @@ The article addresses neural-network inference systems by modeling how tensor li
 - An isolated 50K-slot HERMES scorer probe traced its allocation spike to retained dense tensors. Separately measured allocator peaks showed why allocated memory alone can misclassify headroom at 16 and 24 GiB reference lines.
 - The exact-parity stack reduced the anchor's allocated peak from 4,750.68 to 2,067.30 MiB. Native and optimized replays matched greedy tokens and answer choices for 100/100 model-question pairs.
 
-For author confirmation before use: the work is original and unpublished, it is not under consideration elsewhere, and all authors approve the manuscript and its submission. The final manuscript and submission forms will include the confirmed competing-interest and generative-AI disclosures. The study's code and provenance are indexed at the v1.0-experiments-frozen GitHub release. The final letter will cite the permanent artifact archive as PENDING_ZENODO_DOI.
+The work is original and unpublished. It is not under consideration elsewhere. All authors approve the manuscript and its submission. The authors declare no competing interests. The manuscript includes the generative-AI disclosure. The study's code and provenance are indexed at the v1.0-experiments-frozen GitHub release. The final letter will cite the permanent artifact archive as PENDING_ZENODO_DOI.
 
 Sincerely,
 
