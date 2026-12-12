@@ -1,0 +1,37 @@
+%% Generated from paper/numbers_lock.json.
+\begin{table}[tbp]
+\centering\small\setlength{\tabcolsep}{4pt}
+\begin{minipage}{\linewidth}
+\centering
+\caption{Held-out peak forecasts and measured bottleneck stages.}
+\label{tab3}
+\par\smallskip
+\fitpapergrid{%
+\begin{tabular}{l r r l S S r S S S S c c}
+\toprule
+\multicolumn{11}{c}{} & \multicolumn{2}{c}{Peak stage} \\
+\cmidrule(lr){12-13}
+\multicolumn{1}{c}{Model} & \multicolumn{1}{c}{$F$} & \multicolumn{1}{c}{KV} & \multicolumn{1}{c}{Arm} & \multicolumn{1}{c}{Pred.} & \multicolumn{1}{c}{Alloc.} & \multicolumn{1}{c}{Res.} & \multicolumn{1}{c}{$\Delta$ signed} & \multicolumn{1}{c}{$|\Delta|$\%} & \multicolumn{1}{c}{Naive err.} & \multicolumn{1}{c}{Res./Alloc.} & \multicolumn{1}{c}{Pred.} & \multicolumn{1}{c}{Obs.} \\
+\midrule
+0.5B & 8 & 784 & N & 3351.07 & 3348.09 & 3952 & \StudyValue{sweepSigned1} & 0.09 & 665.33 & \StudyValue{sweepRatio1} & CP & CP \\
+0.5B & 8 & 784 & S & 1914.50 & 1911.45 & 2076 & \StudyValue{sweepSigned2} & 0.16 & 771.31 & \StudyValue{sweepRatio2} & VT & VT \\
+0.5B & 16 & 784 & N & 4751.83 & 4752.68 & 6528 & \StudyValue{sweepSigned3} & 0.02 & 2069.92 & \StudyValue{sweepRatio3} & CP & CP \\
+0.5B & 16 & 784 & S & 2043.02 & 2066.98 & 2392 & \StudyValue{sweepSigned4} & 1.16 & 615.78 & \StudyValue{sweepRatio4} & VT & VT \\
+0.5B & 16 & 4K & N & 4827.79 & 4836.55 & 6608 & \StudyValue{sweepSigned5} & 0.18 & 2116.10 & \StudyValue{sweepRatio5} & CP & CP \\
+0.5B & 16 & 4K & S & 2081.29 & 2105.27 & 2472 & \StudyValue{sweepSigned6} & 1.14 & 615.18 & \StudyValue{sweepRatio6} & VT & VT \\
+0.5B & 8 & 16K & S & 2420.06 & 2423.41 & 2700 & \StudyValue{sweepSigned7} & 0.14 & 437.67 & \StudyValue{sweepRatio7} & QD & QD \\
+0.5B & 16 & 50K & S & 3729.40 & 3729.39 & 7794 & \StudyValue{sweepSigned8} & 0.00 & 469.88 & \StudyValue{sweepRatio8} & QD & QD \\
+7B & 16 & 784 & N & 18856.08 & 18906.53 & 20976 & \StudyValue{sweepSigned9} & 0.27 & 2576.52 & \StudyValue{sweepRatio9} & CP & CP \\
+7B & 16 & 784 & S & 16077.64 & 16125.74 & 16744 & \StudyValue{sweepSigned10} & 0.30 & 204.27 & \StudyValue{sweepRatio10} & CP & CP \\
+7B & 16 & 4K & N & 19208.51 & 19272.40 & 20816 & \StudyValue{sweepSigned11} & 0.33 & 2766.52 & \StudyValue{sweepRatio11} & CP & CP \\
+7B & 16 & 4K & S & 16449.32 & 16501.96 & 16812 & \StudyValue{sweepSigned12} & 0.32 & 3.92 & \StudyValue{sweepRatio12} & CP & CP \\
+7B & 16 & 16K & N & 20523.58 & 20569.48 & 22636 & \StudyValue{sweepSigned13} & 0.22 & 3407.34 & \StudyValue{sweepRatio13} & CP & CP \\
+7B & 16 & 16K & S & 18278.83 & 18309.04 & 19190 & \StudyValue{sweepSigned14} & 0.17 & 1146.91 & \StudyValue{sweepRatio14} & QD & QD \\
+7B & 16 & 50K & S & 24322.69 & 24353.28 & 27272 & \StudyValue{sweepSigned15} & 0.13 & 5331.78 & \StudyValue{sweepRatio15} & QD & QD \\
+\midrule
+7B & 16 & 50K & N\textsuperscript{*} & 25023.38 & 25052.53 & 26292 & \StudyValue{sweepSigned16} & 0.12 & 6031.02 & \StudyValue{sweepRatio16} & QD & QD \\
+\bottomrule
+\end{tabular}}
+\par\smallskip\raggedright\footnotesize N = native; S = full stack. CP = chunk prefill; VT = vision tower; QD = question-answering decode. Memory is in MiB. Signed error is predicted minus allocated; naive error is absolute. The numeric gate covers 15 of the 16 cells. \textsuperscript{*}Capacity control outside the numeric gate. Stage agreement 16/16. Median absolute errors 26.56 MiB (frozen) and 959.11 MiB (naive).
+\end{minipage}
+\end{table}

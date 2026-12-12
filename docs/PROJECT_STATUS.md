@@ -1,6 +1,8 @@
 # HERMES project status
 
-Updated 12 December 2026 after the Stage 4 revision and Round-2 review.
+Updated 12 December 2026 after the Stage 5 packaging and flight check.
+
+**Manuscript Stage 5 — package built, HOLD for author inputs.** The flat Editorial Manager ZIP compiles cleanly and the editable Highlights, cover letter, and Vitae drafts render in Word. Eight flight checks pass. Three remain blocked by placeholders, incomplete biographies, and pending declarations and deposit details. Stage 4 scientific text and archived experiments remain frozen. [Flight check](<reports/2026-12-12 neurocomputing Stage 5 submission flight check.md>) · [Author checklist](../paper/submission_package/author_checklist.md)
 
 **Manuscript Stage 4 — internal scientific gate PASS.** The revised draft scored 28/35 in the simulated review, up from 20/35, with zero scientific blockers at the stated scope. Sections 1–2 position the prospective forecast against prior memory work. Section 4 adds the notation table and conservative screening procedure. Sections 6–7 report locked signed errors, stage handoffs, counter ratios, and the linked archive trail. The 32-page proof contains 5,209 body-prose words and 35/35 cited references. All seven captions render above their tables. Author metadata and submission packaging remain Stage 5 work. [Round-2 review](<reports/2026-12-12 neurocomputing mock peer review r2.md>) · [Manuscript](../paper/main.tex)
 

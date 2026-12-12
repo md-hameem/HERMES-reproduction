@@ -1,0 +1,30 @@
+%% Generated from paper/numbers_lock.json.
+\begin{table}[tbp]
+\centering\small\setlength{\tabcolsep}{4pt}
+\begin{minipage}{\linewidth}
+\centering
+\caption{Matched-budget StreamingBench accuracy (upper panel) and a separate small-cache diagnostic (lower panel).}
+\label{tab1}
+\par\smallskip
+\fitpapergrid{%
+\begin{tabular}{l r S S S c S}
+\toprule
+\multicolumn{1}{c}{Subset} & \multicolumn{1}{c}{Questions} & \multicolumn{1}{c}{HERMES (\%)} & \multicolumn{1}{c}{FIFO (\%)} & \multicolumn{1}{c}{$\Delta$ pp} & \multicolumn{1}{c}{95\% CI (pp)} & \multicolumn{1}{c}{$p$} \\
+\midrule
+All & 2495 & 62.32 & 61.96 & 0.36 & [-0.48, 1.16] & 0.439 \\
+Episodic memory & 997 & 58.07 & 58.07 & 0.00 & -- & 1.000 \\
+\bottomrule
+\end{tabular}}
+\par\medskip
+\fitpapergrid{%
+\begin{tabular}{l r r r r S}
+\toprule
+\multicolumn{1}{c}{Diagnostic} & \multicolumn{1}{c}{Questions} & \multicolumn{1}{c}{FIFO 4K} & \multicolumn{1}{c}{FIFO 784} & \multicolumn{1}{c}{HERMES 784} & \multicolumn{1}{c}{$\Delta$ alloc. (MiB)} \\
+\midrule
+Episodic memory & 30 & 21 & 17 & 18 & -38.27 \\
+Working memory & 30 & 19 & 21 & 21 & -38.27 \\
+\bottomrule
+\end{tabular}}
+\par\smallskip\raggedright\footnotesize The benchmark interval is video-clustered and $p$ is from the exact paired McNemar test. The diagnostic reports correct counts and median paired FIFO 784 minus FIFO 4K allocated peaks.
+\end{minipage}
+\end{table}

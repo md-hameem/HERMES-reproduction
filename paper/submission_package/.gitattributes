@@ -1,0 +1,5 @@
+# Preserve the exact materialized bytes shipped inside the Editorial Manager ZIP.
+em_source/** -text whitespace=cr-at-eol
+# The publisher's vendored bibliography style has its own whitespace.
+em_source/*.bst whitespace=-blank-at-eol,-blank-at-eof
+*.docx binary

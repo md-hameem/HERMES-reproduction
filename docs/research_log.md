@@ -3432,3 +3432,17 @@ The CPU test replayed all 25 sample 423 FIFO 784 chunks with the archived frame 
 **Open hypotheses and blockers [HYPOTHESIS]** — The simulated panel scored 28/35, with no scientific blockers at the manuscript's declared scope. The domain referee scored 27/35. Width- or depth-dependent omitted workspaces plausibly contribute to the consistently negative 7B residuals, but the archives do not isolate their physical cause. The paper makes no broader architecture, hardware, clip-schedule, device-fit, or latency-equivalence claim. Human-author declarations, deposit, and final submission metadata remain open.
 
 **Next gate/action** — Stage 5 author inputs and submission packaging await approval.
+
+## 142. Stage 5 submission packaging and desk-rejection flight check
+
+**Date** — 12 December 2026.
+
+**Trigger/objective** — Build and check the Neurocomputing Type 1 submission package without changing the accepted scientific manuscript or frozen evidence.
+
+**Files and scripts** — Added the flat LaTeX packager, Word companion renderer, and flight-check script. Created the verified source ZIP, editable companion drafts, author checklist, optional graphical abstract spec, and Zenodo inventory with SHA-256 sidecar. [Stage 5 flight check](<reports/2026-12-12 neurocomputing Stage 5 submission flight check.md>)
+
+**Verified commands and results [VERIFIED]** — The packager and independent flat rebuild passed with zero LaTeX errors and warnings, BibTeX warnings, unresolved citations or references, and overfull hboxes above 2 pt. The ZIP contains 16 files at one level. The Word proof showed one page each for the letter, Highlights, and Vitae. All five Highlights passed the 85-character limit. The flight check returned the expected nonzero status with eight passes and three author-side failures. Both numbers and figure/table reproducibility checks passed. The scientific text, references and locked values matched Stage 4, and the frozen runtime, evidence, and calibration diff was empty.
+
+**Open hypotheses and blockers [HYPOTHESIS]** — No author metadata was supplied beyond examples. Names, affiliations, corresponding email, contributions, funding and interests, acknowledgements, AI disclosure, Vitae/photos, the declarations file, and the verified Zenodo DOI remain open. The draft cover letter does not attest to author approval, originality, or exclusivity.
+
+**Next gate/action** — Obtain those confirmations, rebuild from the completed metadata, and rerun the flight check before the authors submit.

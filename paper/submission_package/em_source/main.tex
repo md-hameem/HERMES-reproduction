@@ -1,0 +1,507 @@
+\documentclass[preprint,12pt]{elsarticle}
+\usepackage[T1]{fontenc}
+\usepackage[american]{babel}
+\usepackage{amsmath}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{siunitx}
+\usepackage[hidelinks]{hyperref}
+\hypersetup{pdfauthor={Author Name}}
+\sisetup{group-digits=false}
+\journal{Neurocomputing}
+\input{study_values.tex}
+\newcounter{screeningalgorithm}
+\newcolumntype{P}[1]{>{\raggedright\arraybackslash}p{#1}}
+\newsavebox{\papergrid}
+\newcommand{\fitpapergrid}[1]{%
+  \sbox{\papergrid}{#1}%
+  \ifdim\wd\papergrid>\linewidth
+    \resizebox{\linewidth}{!}{\usebox{\papergrid}}%
+  \else
+    \usebox{\papergrid}%
+  \fi
+}
+
+\begin{document}
+\begin{frontmatter}
+\title{Predicting Peak GPU Memory and Bottleneck Stages in Exact-Parity Streaming Video-Language Model Inference}
+\author[affiliation]{Author Name\corref{cor1}}
+\cortext[cor1]{Corresponding author.}
+\ead{corresponding.author@example.org}
+\affiliation[affiliation]{organization={Institution}, city={City}, country={Country}}
+
+\begin{abstract}
+\input{abstract.tex}
+\end{abstract}
+\begin{keyword}
+Streaming video understanding \sep Vision-language models \sep GPU memory
+\sep Memory prediction \sep KV cache \sep Inference optimization
+\end{keyword}
+\end{frontmatter}
+
+\section{Introduction}
+A streaming video-language model interleaves two workloads on one accelerator. It encodes and ingests new frames as the stream advances, then generates answers at question cutoffs. A key-value (KV) cache budget bounds the retained visual history. That bound leaves open how much storage is live during frame ingestion, cache updates, and question answering. Peak allocated memory depends on the point in the replay where the largest set of live tensors coexists.
+
+Consider changing only the number of visual logit rows written by the language model. The retained KV budget stays fixed, yet the peak can move from chunk prefill to the vision encoder. Cache bytes alone cannot distinguish those cases. A similar ambiguity occurs later in a long replay. Physically retained KV slots can remain bounded while the logical positions that index rotary position embedding (RoPE) tables increase. During a question, the persistent stream cache can coexist with a larger question-local cache. An intervention chosen from the cache budget alone can therefore reduce a resident term while leaving the winning transient stage intact.
+
+StreamingBench supplies questions at successive points in a stream~\cite{lin2026streamingbench}. Hierarchical cache management and first-in, first-out (FIFO) eviction produce similar accuracies in our matched-budget reproduction. The difference estimate remains uncertain. The reproduction motivates a systems question: how much peak allocation comes from the retained cache and how much comes from each transient stage? An isolated HERMES probe addresses the scorer side of that question~\cite{zhang2026hermes}. Our forecast and its output-parity evaluation use a separately specified FIFO runtime.
+
+We treat peak allocation and the winning stage as joint outputs of a prospective model. It takes a replay schedule, checkpoint dimensions, storage choices, and frozen stage offsets. It follows the evolving physical cache and logical rotary capacity, assigns live storage to each candidate stage, and returns the stage with the largest estimate. The comparison against a scalar weights-plus-cache estimate tests the value of modeling these live overlaps. The intervention arms also test whether the forecast can identify when a different stage becomes limiting.
+
+Figure~\ref{fig:pipeline} shows where the three interventions change allocation. The interventions limit visual logit rows, retain the required pre-normalization encoder output, and share byte-identical rotary tables. We evaluate them at fixed inputs and retention policy so that memory savings can be checked against identical generated tokens and parsed choices. The contributions are a schedule-aware allocated-peak and stage forecast, a frozen cross-scale validation with controlled stage handoffs, and a guarded stack with measured output parity. The prediction covers the pinned inference path. Device fit is a separate question because the allocator can reserve more memory than the tensors occupy.
+
+\begin{figure}[tbp]
+\centering
+\includegraphics[width=\linewidth]{Figure_1.pdf}
+\caption{Streaming stages and illustrative tensor lifetimes. Arrows identify the allocations changed by limiting visual logits, capturing the required vision state, and sharing rotary tables.}
+\label{fig:pipeline}
+\end{figure}
+
+\section{Related Work}
+\label{sec:related}
+
+\subsection{Streaming and long-video language models}
+LLaVA-OneVision provides the shared visual and language architecture used in this study, with Qwen2 as its language model~\cite{li2025onevision,yang2024qwen2}. Work on compute-optimal video input allocation asks how visual evidence should be sampled or represented under an inference budget~\cite{wang-etal-2025-inference}. In an online system, the workload also depends on when frames enter the model and when queries arrive. The same set of frames can be divided into different chunks by its question schedule. That division changes which transient allocations coexist, even with the same checkpoint.
+
+VideoLLM-online addresses continuing online generation, Flash-VStream maintains complementary memories for a long stream, and Dispider separates perception, decision, and response~\cite{chen2024videollmonline,zhang2025flashvstream,qian2025dispider}. Their storage and execution policies define different schedules. StreamingBench provides recorded question cutoffs for a paired replay~\cite{lin2026streamingbench}. Our study fixes the checkpoints and the visual input schedule within each comparison. It asks where memory peaks within that schedule and whether a predicted handoff occurs after changing storage lifetimes.
+
+\subsection{Key-value cache eviction and token compression}
+StreamingLLM retains attention sinks and recent tokens, while HERMES assigns retention roles across layers~\cite{xiao2024streamingllm,zhang2026hermes}. InfiniPot and InfiniPot-V compress the history under a fixed memory budget~\cite{kim-etal-2024-infinipot,kim2025infinipotv}. ReKV retrieves cached video context for a question, and StreamKV and MuKV combine retrieval with compression~\cite{di2025rekv,chen2026streamkv,xiao2026mukv}. These designs make different choices about which evidence remains accessible. A cache policy can also incur allocation while deciding what to evict. The HERMES preflight in Section~\ref{sec:probe} examines one such cost in isolation.
+
+VisCache prunes visual KV entries, KIVI reduces bytes per entry, and StreamingTOM reduces incoming visual tokens and maintains quantized online memory~\cite{wang-etal-2026-viscache,liu2024kivi,chen2026streamingtom}. StreamingTOM already shows why both visual processing and cache management deserve attention. Here the question is which stage limits a specific replay before its measured execution. We hold FIFO fixed because changes in visual content, retention, or precision would change the parity question. The peak forecast tracks physical cache occupancy and logical rotary capacity separately so that a fixed visual budget does not imply fixed rotary storage.
+
+\subsection{Analytical GPU memory modeling and bottleneck profiling}
+DNNMem is the closest precedent for liveness accounting. It reconstructs an operator schedule, tracks live and newly allocated storage, includes framework runtime terms, and takes the maximum across operators~\cite{gao2020dnnmem}. LLMem adapts prospective memory estimation to transformer fine-tuning, including distributed states, while xMem uses CPU dynamic analysis to estimate training memory~\cite{kim2024llmem,shi2025xmem}. The stage maximum in this paper uses the same accounting principle. Its specialization is the replay-state recurrence: repeated visual ingestion expands and prunes physical slots, rotary capacity can outlive compaction, and question-local decode can coexist with persistent stream state. An operator maximum in a training estimate and a prospective winner among these replay stages are distinct targets.
+
+Checkmate and Rockmate plan tensor rematerialization under training-memory constraints~\cite{jain2020checkmate,zhao2023rockmate}. FlexGen schedules inference across memory tiers, and the VLMOpt work profiles client inference and controls the residency of vision and language components~\cite{sheng2023flexgen,ukarande2026vlmopt}. These approaches make memory planning an execution decision. Our immediate output is narrower: a peak allocated-memory estimate and a named winning stage under a given replay plan. The broader vision-language inference literature identifies visual and language bottlenecks across diverse systems~\cite{zhang-etal-2026-efficient}. Table~\ref{tab:related-work} identifies the closest overlaps. Reported results from these different workloads cannot serve as matched runtime baselines.
+
+\begin{table}[tbp]
+\centering\small
+\begin{minipage}{\linewidth}
+\centering
+\caption{Scope of the closest memory estimators, planners, and streaming systems. NR means the cited work does not report the specific result in the column.}
+\label{tab:related-work}
+\par\smallskip
+\setlength{\tabcolsep}{2pt}
+\begin{tabular}{@{}P{76pt}P{50pt}P{59pt}P{42pt}P{48pt}P{48pt}P{43pt}@{}}
+\toprule
+Work & Workload & Dynamic eviction / RoPE growth & Peak before replay & Winning stage & Frozen transfer & Exact output parity \\
+\midrule
+DNNMem \cite{gao2020dnnmem} & Training & Outside tested scope & Graph peak & Operator maximum & NR & N/A \\
+LLMem \cite{kim2024llmem} & Fine-tuning & Outside tested scope & Yes & NR & NR & N/A \\
+VLMOpt \cite{ukarande2026vlmopt} & Client inference & Outside tested scope & Profiled plan & NR & NR & NR \\
+Checkmate / Rockmate \cite{jain2020checkmate,zhao2023rockmate} & Training & Outside tested scope & Budget plan & NR & NR & N/A \\
+Flash-VStream \cite{zhang2025flashvstream} & Streaming inference & Flash memory / NR & NR & NR & NR & NR \\
+StreamingTOM \cite{chen2026streamingtom} & Streaming inference & Bounded cache / NR & NR & NR & NR & NR \\
+HERMES \cite{zhang2026hermes} & Streaming inference & Layer-specific eviction / NR & NR & NR & NR & NR \\
+This work & Streaming inference & FIFO / explicit & Alloc. peak & Yes & Within family & Greedy tokens and choices \\
+\bottomrule
+\end{tabular}
+\par\smallskip\raggedright\footnotesize Winning stage here means a streaming replay stage. Frozen transfer means reusing fitted offsets across checkpoint scales. Parity refers to a paired generation test. N/A marks a different evaluation target.
+\end{minipage}
+\end{table}
+
+\subsection{Exact-parity multimodal and language-model inference}
+PagedAttention changes how KV storage is laid out across requests~\cite{kwon2023pagedattention}. FlashAttention and FlashAttention-2 implement exact attention with different storage and execution schedules, and PyTorch dispatches scaled dot-product attention (SDPA) among available implementations~\cite{dao2022flashattention,dao2024flashattention2,pytorch2026sdpa}. Mathematical equivalence of an operator, numerical equality of a tensor, and equality of generated token sequences have different scopes. The latter can fail even when an operator computes the same expression in exact arithmetic. We compare saved greedy sequences and parsed choices, and use byte-equality checks at the eligible vision and rotary interfaces.
+
+RoFormer supplies the rotary formulation, and the evaluated OneVision checkpoints use SigLIP in the vision path~\cite{su2024roformer,zhai2023siglip}. Streaming token compression can reduce work by changing visual tokens~\cite{wang2026stc}. Our storage controls keep those tokens and the downstream cache policy fixed. The pinned Qwen2 API already exposes the last-row logits control~\cite{transformers2024qwen2implementation}. We use that existing capability as an intervention to test which stage becomes limiting. The forecast ties these separate implementation controls to the measured handoffs.
+
+\section{Empirical Motivation from StreamingBench and the Preflight Probe}
+\label{sec:motivation}
+
+\subsection{Paired StreamingBench Reproduction and Small-Cache Diagnostic}
+\label{sec:paired}
+Table~\ref{tab1} reports same-question comparisons at a \StudyValue{shortBudget}-slot visual budget. Across \StudyValue{pairedQuestions} questions from \StudyValue{pairedVideos} videos, HERMES achieved \StudyValue{pairedHermesPct}\% accuracy and FIFO achieved \StudyValue{pairedFifoPct}\%. The gap was $\StudyValue{pairedDelta}$ percentage points (pp), with a 95\% video-clustered confidence interval of $[\StudyValue{pairedCiLow},\StudyValue{pairedCiHigh}]$ pp. The exact McNemar test gave $p=\StudyValue{pairedP}$. Both policies scored \StudyValue{episodicPct}\% on the \StudyValue{episodicQuestions} episodic-memory questions, with $p=\StudyValue{episodicP}$.
+
+In the separate episodic-memory diagnostic, changing FIFO from \StudyValue{shortBudget} to \StudyValue{smallBudget} slots gave a median paired change of $\StudyValue{gateAllocDelta}$\,MiB in peak allocation. The smaller budget lost \StudyValue{gateLosses} previously correct answers across \StudyValue{gateQuestions} focal questions. A CPU review inspected the sampled frames for each loss at the question cutoff. Complete cue eviction was established in \StudyValue{gateCompleteEviction} of \StudyValue{gateReviewed} cases. This result closed the retention-heuristic branch for this cohort.
+
+The benchmark and the small-cache diagnostic answer different questions. The matched-budget comparison isolates retention policy in the observed predictions. The confidence interval spans zero, so this comparison establishes neither superiority nor equivalence. The separate diagnostic changes budget and inspects the sampled visual evidence. Its purpose is to check whether clear cue eviction explains the recorded regressions. Partial cues or missing evidence at the sampled frame rate can remain ambiguous. These results motivate changing tensor lifetimes at a fixed cache policy.
+
+\input{tab1_streamingbench.tex}
+
+\subsection{Stage-Isolated Preflight Probe}
+\label{sec:probe}
+The historical allocation peak increased from \StudyValue{historicalShort} to \StudyValue{historicalLong}\,GiB when the budget rose from \StudyValue{shortBudget} to \StudyValue{longBudget}. The \StudyValue{historicalDelta}\,MiB peak increase exceeded the \StudyValue{kvPayloadDelta}\,MiB payload added by a fully occupied KV cache at the higher budget. The isolated probe in Figure~\ref{fig:preflight} separates the operators that can account for this gap.
+
+Under memory-efficient scaled dot-product attention (SDPA), the visual-prefill peak rose from \StudyValue{visionPrefillShort} to \StudyValue{visionPrefillLong}\,MiB, an increase of \StudyValue{visionPrefillDelta}\,MiB. Manual dense scoring in HERMES rose from \StudyValue{scoreShort} to \StudyValue{scoreLong}\,MiB, an increase of \StudyValue{scoreDelta}\,MiB. Retained half-precision scorer tensors contributed \StudyValue{scorePayloadDelta}\,MiB of additional payload and reached \StudyValue{scorePayloadLong}\,MiB at \StudyValue{longBudget}. These per-stage measurements come from a separate probe. They identify dense scoring as the main contributor within that probe. The KV payload accounts for persistent storage, while live scoring and forward tensors determine how much additional memory a stage can allocate.
+
+At fixed dense-scoring code, a longer attended sequence increases the payload available to the scorer even if the KV cache grows by much less. The historical readings and isolated probe use different measurement paths. The probe identifies the largest tested contributor under its own conditions and cannot recover the allocator history of the earlier full replay. The FIFO sweep excludes dense HERMES scoring. Long context instead stresses the answering path.
+
+\begin{figure}[tbp]
+\centering
+\includegraphics{Figure_2.pdf}
+\caption{Stage-isolated preflight peaks at short and long KV budgets. Hatching marks the retained scorer tensor payload within the scoring peak.}
+\label{fig:preflight}
+\end{figure}
+
+\section{Prospective Peak-and-Stage Memory Model}
+\label{sec:model}
+The model counts tensor storage in bytes. We report memory in IEC binary units with SI equivalents ($1\,\mathrm{MiB}=2^{20}$ bytes $\approx1.049\,\mathrm{MB}$ and $1\,\mathrm{GiB}=2^{30}$ bytes $\approx1.074\,\mathrm{GB}$). Time is reported in seconds (s) or milliseconds (ms). The model estimates PyTorch peak allocated memory. We measure peak reserved memory empirically.
+
+\begin{table}[tbp]
+\centering
+\begin{minipage}{\linewidth}
+\centering
+\caption{Notation for the allocated-memory predictor and capacity screen.}
+\label{tab:notation}
+\par\smallskip
+\renewcommand{\baselinestretch}{1}\footnotesize
+\setlength{\tabcolsep}{2.5pt}
+\resizebox{.88\linewidth}{!}{%
+\begin{tabular}{@{}P{108pt}P{50pt}P{168pt}P{49pt}@{}}
+\toprule
+Symbol & Units & Meaning & First use \\
+\midrule
+$W$, $\kappa$, $\rho(\xi)$ & B, B/slot, B & Weight bytes, KV bytes per slot, position bytes for $\xi$ slots & Sec.~\ref{sec:replay-state} \\
+$L,H,H_{\mathrm{kv}},d_h,d,d_{\mathrm{ff}},V$ & Counts & Layers, query and KV heads, head/hidden/MLP widths, vocabulary & Sec.~\ref{sec:replay-state} \\
+$p_0,B,c,\ell,j$ & Counts & Prefix, visual budget, retained slots, next logical position, frame cursor & Sec.~\ref{sec:replay-state} \\
+$J,P,h,P_0$, $\operatorname{Base}(h)$ & Counts, B & Pair count, current rows per pair, total rows, initial rows per pair, resident bytes & Eq.~\eqref{eq:base} \\
+$u,q,g,k,n,o,P'$ & Counts, B for $o$ & Incoming slots, new tokens, logical start, expanded slots, logit rows, live input bytes, updated capacity & Eq.~\eqref{eq:transients} \\
+$\mu_0,\mu_1,\mu_{\mathrm{co}}$, $\mathbf{1}_{(\cdot)}$ & B, flag & Raw, aligned, coexisting mask storage, and indicator & Eq.~\eqref{eq:transients} \\
+$\alpha,\beta,\lambda,\gamma$ & B & Attention, MLP, logits, and rotary rebuild envelopes & Eq.~\eqref{eq:transients} \\
+$b$, $\operatorname{Forward}$ & Index, B & Pairs already rebuilt and estimated forward allocation & Eq.~\eqref{eq:forward} \\
+$t,Q,F,f$ & s, counts & Cutoff, prompt length, chunk cap, current frames & Sec.~\ref{sec:stage-candidates} \\
+$x,a,m_v,y,z$ & B & Pixels, a vision state, vision MLP expansion, pooled and unpooled projections & Eq.~\eqref{eq:vision-bytes} \\
+$\sigma_{\mathrm{cap}},\sigma_{\mathrm{log}}$ & Binary & Encoder capture and last-row visual logits & Sec.~\ref{sec:stage-candidates} \\
+$m_{\mathrm{vision}}$, $m_{\mathrm{proj}}$, $m_{\mathrm{chunk}}$ & B & Vision, projection, and chunk candidates & Eqs.~\eqref{eq:vision}--\eqref{eq:chunk} \\
+$r,i$ & Count, index & Retained slots after eviction and decode index & Eqs.~\eqref{eq:compression}, \eqref{eq:qa-decode} \\
+$m_{\mathrm{comp}}$, $m_{\mathrm{pre}}$, $m_{\mathrm{dec},i}$ & B & Compression, question prefill, and decode candidates & Eqs.~\eqref{eq:compression}--\eqref{eq:qa-decode} \\
+$\mathcal S,s,\mathcal E_s,\mathcal I$ & Sets, label & Ordered stages, stage label, events, anchor arms & Sec.~\ref{sec:peak-calibration} \\
+$m_{s,\tau}, b_s,U$ & B, B, B/MiB & Event estimate, raw stage maximum, unit divisor & Sec.~\ref{sec:peak-calibration} \\
+$A_{s,e}$, $A_{\mathrm{replay},e}$, $\delta_s$, $\delta_{\mathrm{base}}$ & MiB & Measured anchor peaks and fitted offsets & Eq.~\eqref{eq:calibration} \\
+$\widehat M_s$, $\widehat M$, $\widehat M_{\mathrm{base}}$, $\widehat s$ & MiB, label & Forecasts by stage, overall and scalar baseline, predicted winner & Eq.~\eqref{eq:predictions} \\
+$P_{\max}$, $P_\star$, $M_{\mathrm{native}}$, $M_{\mathrm{stack}}$ & Rows, B & Largest position, rotary capacity, and space envelopes & Eq.~\eqref{eq:complexity} \\
+$C_{\mathrm{dev}},m_{\mathrm{safe}}$ & MiB & Usable target capacity and safety allowance & Alg.~\ref{alg:screen} \\
+\bottomrule
+\end{tabular}
+}
+\par\smallskip\raggedright\footnotesize Counts and indices are nonnegative integers. Index $\tau$ denotes a replay event. Subscript $e$ selects an anchor arm. A statistical $p$-value uses $p$.
+\end{minipage}
+\end{table}
+
+\subsection{Replay state and forward envelope}
+\label{sec:replay-state}
+Let $W$ denote the resident weight bytes. The decoder has $L$ layers, $H$ query heads, $H_{\mathrm{kv}}$ KV heads, head width $d_h$, hidden width $d=Hd_h$, feed-forward width $d_{\mathrm{ff}}$, and vocabulary size $V$. A physical cache slot costs $\kappa=4LH_{\mathrm{kv}}d_h$ bytes for half-precision keys and values. The visual budget $B$ excludes the $p_0$ prefix slots. The retained stream occupies $c$ physical slots, and $\ell$ is its next logical rotary position. Eviction reduces $c$ immediately.
+
+Let $P$ be the allocated row capacity of a rotary-table pair, $h$ the total stored rows across pairs, and $J$ the pair count. Native execution uses $J=L$, and sharing uses $J=1$. Position tracking costs $\rho(\xi)=8L\xi$ bytes for $\xi$ slots. The replay starts at frame cursor $j=0$. The state update treats physical slots and logical coordinates separately. FIFO eviction reduces the former. Compaction can reset logical positions, while an already allocated rotary table remains at its high-water capacity. Table~\ref{tab:notation} collects the variables and units.
+\begin{equation}
+\label{eq:base}
+\begin{aligned}
+\operatorname{Base}(h)&=W+4d_hh+2Ld_h+8\cdot729,\\
+P_0&=32768,\qquad(c,\ell,j)_0=(p_0,p_0,0).
+\end{aligned}
+\end{equation}
+
+For a forward with $u$ incoming slots, $q$ new tokens, and logical start $g$, set $k=u+q$ and $P'=\max(P,g+q)$. Let $n$ denote the number of output logit rows and $o$ the bytes of live input state in that call. The model counts raw and stride-aligned mask buffers ($\mu_0$ and $\mu_1$) and their possible coexistence ($\mu_{\mathrm{co}}$). The remaining envelopes cover attention ($\alpha$), the feed-forward network ($\beta$), output projection ($\lambda$), and rotary growth ($\gamma$).
+\begin{equation}
+\label{eq:transients}
+\begin{aligned}
+(\mu_0,\mu_1)&=
+\begin{cases}
+(2q(k+1),16q\lceil(k+1)/8\rceil),&q>1,\ u>0,\\
+(0,0),&\text{otherwise},
+\end{cases}\\
+\mu_{\mathrm{co}}&=\mu_1+\mathbf{1}_{\mu_0\ne\mu_1}\mu_0,\\
+\alpha&=4qd+4kd+\mu_1,\quad \beta=4qd+6qd_{\mathrm{ff}}+\mu_1,\\
+\lambda&=6Vn,\quad \gamma=d_h(16P'+4P).
+\end{aligned}
+\end{equation}
+
+The forward envelope maximizes over the regular case and each rotary rebuild step $b$ when the required length grows. After the call, the row capacity becomes $P'$. The raw mask includes the extra column of the pinned causal-mask path. The aligned representation rounds the row stride to admit the fused backend, and the coexistence term accounts for carrying the raw allocation during an alignment copy. The projection term counts half-precision projection storage together with float logits. The rotary candidate charges both the old storage and the rebuilt pairs as replacement proceeds. These candidates approximate storage overlap at the implementation boundaries; the byte sizes of their individual tensors follow from their shapes and dtypes.
+\begin{equation}
+\label{eq:forward}
+\begin{gathered}
+\operatorname{Forward}(u,q,g,o,n;P)\\
+=\max\left\{
+\begin{aligned}
+&\operatorname{Base}(JP')+o+\max(\alpha,\beta,\lambda,\mu_{\mathrm{co}}),\\
+&\left.\left\{\operatorname{Base}\bigl(bP'+(J-b)P\bigr)
++o+\alpha+\gamma\right\}_{b=1}^{J}\right|_{P'>P}
+\end{aligned}
+\right\}.
+\end{gathered}
+\end{equation}
+
+\subsection{Stage candidates}
+\label{sec:stage-candidates}
+The replay schedule supplies the question cutoff $t$ in seconds and tokenizer length $Q$. For $j<\lceil t/2\rceil$, a visual chunk ingests $f=\min(F,\lceil t/2\rceil-j)$ frames given frame cap $F$ and adds $q=196f$ tokens. Let $x$ be input pixel bytes, $a$ one vision state's bytes, $m_v$ the vision feed-forward expansion bytes, and $z$ and $y$ the projected feature bytes before and after pooling.
+\begin{equation}
+\label{eq:vision-bytes}
+\begin{aligned}
+x&=2f\cdot3\cdot384^2,&
+a&=2f\cdot729\cdot1152,\\
+m_v&=2f\cdot729\cdot4304,&
+y&=2qd,\quad z=2f\cdot729d.
+\end{aligned}
+\end{equation}
+
+Before visual prefill, the vision tower and projector share the resident stream state and pixels. The switches $\sigma_{\mathrm{cap}},\sigma_{\mathrm{log}}\in\{0,1\}$ select the corresponding storage paths. The registered multiplicities represent coexistence of retained states and temporary activations.
+\begin{equation}
+\label{eq:vision}
+\begin{aligned}
+m_{\mathrm{vision}}={}&\operatorname{Base}(JP)+\rho(c)+\kappa c+x\\
+ &+\max\bigl([25(1-\sigma_{\mathrm{cap}})+2]a+2m_v,\,
+ (28-26\sigma_{\mathrm{cap}})a\bigr).
+\end{aligned}
+\end{equation}
+\begin{equation}
+\label{eq:projector}
+\begin{aligned}
+m_{\mathrm{proj}}={}&\operatorname{Base}(JP)+\rho(c)+\kappa c+x\\
+ &+(28-27\sigma_{\mathrm{cap}})a+\max(2z,z+y).
+\end{aligned}
+\end{equation}
+
+Visual prefill uses $k=c+q$ and retains the incoming and expanded caches during the modeled forward. The switch $\sigma_{\mathrm{log}}$ selects one visual logit row when set to one.
+\begin{equation}
+\label{eq:chunk}
+\begin{aligned}
+m_{\mathrm{chunk}}=\operatorname{Forward}\bigl(&c,q,\ell,
+\rho(c)+x+y+\kappa(c+k),\\
+ &q(1-\sigma_{\mathrm{log}})+\sigma_{\mathrm{log}};P\bigr).
+\end{aligned}
+\end{equation}
+
+After that forward, $\ell$ advances by $q$ and FIFO retains $r=\min(k,p_0+B)$ slots. When $k>r$ and $\ell-1>31744$, compaction resets the next logical position to $r$ and rerotates retained keys. The cache update sets $c\gets r$ and advances the frame cursor by $f$. The allocated rotary capacity follows the growth rule in Section~\ref{sec:replay-state}.
+\begin{equation}
+\label{eq:compression}
+\begin{aligned}
+m_{\mathrm{comp}}={}&\operatorname{Base}(JP)+\kappa k+\rho(k)\\
+ &+\mathbf{1}_{k>r}\bigl[\kappa r+\rho(k)+2\rho(r)\\
+ &\hspace{4em}+\mathbf{1}_{\ell-1>31744}\,2r(d+12d_h+3H_{\mathrm{kv}}d_h)\bigr].
+\end{aligned}
+\end{equation}
+
+Question answering preserves the persistent stream cache while expanding a question-local cache. Question prefill projects all $Q$ rows. Decode projects one row, and its first step can coexist with the previous full set of question-prefill logits. With zero-based decode index $i$, the frozen predictor evaluates the full registered decode cap even if measured generation ends earlier. This choice makes the pre-replay calculation independent of the generated text. A shorter actual answer can remove a candidate that the forecast considered, change QA's winning event, or leave the next image chunk with a smaller rotary table. The cap therefore defines the simulated schedule rather than proving a bound on measured allocator behavior.
+\begin{equation}
+\label{eq:qa-prefill}
+\begin{aligned}
+m_{\mathrm{pre}}=\operatorname{Forward}\bigl(&c,Q,\ell,
+\rho(c+Q)+8Q+2Qd\\
+&+\kappa(2c+Q),Q;P\bigr).
+\end{aligned}
+\end{equation}
+\begin{equation}
+\label{eq:qa-decode}
+\begin{aligned}
+u&=c+Q+i,\qquad i\in\{0,\ldots,15\},\\
+m_{\mathrm{dec},i}&=\operatorname{Forward}\bigl(u,1,\ell+Q+i,
+\rho(u+1)+8+2d\\
+&\qquad+\kappa(c+2u+1)+4V
+\begin{cases}Q,&i=0,\\1,&i>0,\end{cases}\!,1;P\bigr).
+\end{aligned}
+\end{equation}
+
+\subsection{Calibration, peak prediction, and comparator}
+\label{sec:peak-calibration}
+Let $\mathcal S$ be the ordered sequence of stages from Eqs.~\eqref{eq:vision}--\eqref{eq:qa-decode}. For stage $s$, let $\mathcal E_s$ be its scheduled event set. The uncalibrated maximum is $b_s=\max(\{0\}\cup\{m_{s,\tau}:\tau\in\mathcal E_s\})$ bytes, and $U=2^{20}$ bytes per MiB. The calibration cohort $\mathcal I$ contains the \StudyValue{calArms} arms of clip \StudyValue{calClip} on the \StudyValue{calScale} model. For arm $e$, let $A_{s,e}$ be the measured allocated stage peak and $A_{\mathrm{replay},e}$ its lean replay peak, both in MiB. We fit one median residual per stage and one for the naive comparator. All offsets in Table~\ref{tab2} are frozen before holdout. Separate offsets let the vision tower and language-side stages carry different residuals. Their median is taken across arms of the same clip, so it summarizes discrepancies across the anchor interventions rather than independent samples of schedules. No offset scales with model size. Across checkpoint sizes, differences in weights, KV head geometry, vocabulary width, and layer count enter through the analytic terms. The held-out sweep tests the remaining assumption that the same additive residuals suffice.
+\begin{equation}
+\label{eq:calibration}
+\begin{aligned}
+\delta_s&=\operatorname{median}_{e\in\mathcal I}(A_{s,e}-b_{s,e}/U),\\
+\delta_{\mathrm{base}}&=\operatorname{median}_{e\in\mathcal I}
+\bigl(A_{\mathrm{replay},e}-[W_e+\kappa_e(p_{0,e}+B_e)]/U\bigr).
+\end{aligned}
+\end{equation}
+
+The predictor returns the maximum adjusted stage estimate and the first maximizing stage in the declared order $\mathcal S$. The comparator adds a fixed calibrated offset to the weight and budgeted KV bytes, with the prefix included at every budget.
+\begin{equation}
+\label{eq:predictions}
+\begin{aligned}
+\widehat M_s&=b_s/U+\delta_s,\\
+\widehat M&=\max_{s\in\mathcal S}\widehat M_s,\qquad
+\widehat s=\arg\max_{s\in\mathcal S}\widehat M_s,\\
+\widehat M_{\mathrm{base}}&=[W+\kappa(p_0+B)]/U+\delta_{\mathrm{base}}.
+\end{aligned}
+\end{equation}
+
+\subsection{Memory complexity and scope}
+\label{sec:memory-complexity}
+Let $P_{\max}$ be the largest logical rotary position required by the schedule and $P_\star=\max(32768,P_{\max}+1)$. Fix the vision geometry, prefix, question length, decode cap, and dtype. With $d_{\mathrm{ff}}=O(d)$ and $H_{\mathrm{kv}}d_h\le d$, the fused-attention FIFO replay has the following allocated-memory upper bounds.
+\begin{equation}
+\label{eq:complexity}
+\begin{aligned}
+M_{\mathrm{native}}
+ &=O\bigl(W+L(B+F)d+LP_\star d_h+F(B+F)+FV\bigr),\\
+M_{\mathrm{stack}}
+ &=O\bigl(W+L(B+F)d+P_\star d_h+F(B+F)+V\bigr).
+\end{aligned}
+\end{equation}
+The shared stack removes the layer multiplier from the large rotary tables and the frame multiplier from visual logits. Visual feature capture reduces a retained-state factor at fixed tower geometry. The transient lifetime terms are calibrated approximations for the pinned execution path. Dense scoring in Section~\ref{sec:probe} is outside this FIFO envelope.
+
+\subsection{Prospective capacity screening}
+\label{sec:screening}
+The forecast requires a checkpoint and runtime configuration, known question cutoffs and tokenized prompt lengths, and a decode cap. Before replay, these inputs determine the sequence of updates to physical slots, logical positions, and table capacity. In a live application with unknown future questions, the screen requires a specified schedule envelope or must abstain for that workload. A prediction for a recorded schedule does not bound arbitrary subsequent inputs.
+
+Algorithm~\ref{alg:screen} screens one supported configuration without a measured replay at that configuration. The largest estimated stage gives the first stage to inspect. Chunk prefill suggests inspecting visual logits and chunk allocation, and the vision tower suggests inspecting hidden-state retention. Question-answering decode suggests inspecting the overlap of the persistent and query-local caches. Every proposed change needs its own forecast because reducing the current winner can expose a different limiting stage.
+
+\refstepcounter{screeningalgorithm}\label{alg:screen}
+\begin{quote}
+\small
+\textbf{Algorithm \thescreeningalgorithm. Prospective pre-replay screening, stage targeting, and abstention.}
+
+\textbf{Input.} Model geometry and runtime flags, ordered replay schedule, frozen offsets, usable target-device memory $C_{\mathrm{dev}}$, and a conservative safety allowance $m_{\mathrm{safe}}$ in MiB when known. The allowance covers allocation-prediction bias, allocator reservation overhead, and any other device overhead not already excluded from usable capacity.
+
+\begin{enumerate}
+\item For an unsupported runtime, incomplete schedule, or unknown usable capacity, return the boundary outcome below. A stage forecast requires a supported runtime and schedule.
+\item Initialize $(c,\ell,j)$ and $P$ by Eq.~\eqref{eq:base}. Visit the scheduled ingestion, compression, and answer events using Eqs.~\eqref{eq:transients}--\eqref{eq:qa-decode}. Carry the grown capacity $P$ between events. Discard question-local KV after each question while preserving stream state.
+\item Compute $(\widehat M,\widehat s)$ with the previously frozen offsets and the ordered maximizer in Eq.~\eqref{eq:predictions}. Return $\widehat s$ as the first stage to target whenever the forecast is defined.
+\item If $\widehat M>C_{\mathrm{dev}}$, return \textsc{Projected exceeds capacity}. Otherwise, if the target allocator headroom is unknown, the allowance is invalid, or $\widehat M+m_{\mathrm{safe}}\ge C_{\mathrm{dev}}$, return \emph{Boundary --- abstain (requires target-device verification)}. In the remaining case return \textsc{Projected safe}.
+\end{enumerate}
+\end{quote}
+
+The label \textsc{Projected safe} is conditional on the supplied margin and runtime match. It does not certify that the target GPU will avoid out-of-memory errors. The study estimates allocated bytes and does not calibrate a reserve margin for other GPUs. The observed errors and reserved-to-allocated ratios describe the measured replay configurations. They are not a basis for silently filling in an unknown target margin. Section~\ref{sec:capacity-parity} provides measured examples where the allocation and reservation counters fall on opposite sides of a capacity reference.
+
+
+\section{Exact-Parity Activation-Aware Stack}
+\label{sec:stack}
+The interventions in Figure~\ref{fig:pipeline} vary visual logit storage, vision-state retention, and rotary-table duplication at fixed inputs and FIFO policy. That design lets the ablations test whether the bottleneck moves as predicted by Eq.~\eqref{eq:predictions}. Byte-equality guards protect the eligible tensor paths, and the held-out comparison verifies end-to-end greedy tokens and answer choices in Section~\ref{sec:validation}.
+
+\subsection{Last-row visual-prefill logits}
+Without the \texttt{logits16} control, a full visual chunk projects a tensor of shape $[1,F\times\StudyValue{visualTokens},V]$. The wrapper passes the pinned Qwen2 model a last-row request only during visual ingestion~\cite{transformers2024qwen2implementation}. It keeps a single full-vocabulary row in the causal-model output. The ingestion loop commits the returned KV state. Question prefill and decode follow their existing logit paths. This intervention changes the projection term in Eq.~\eqref{eq:transients} through the row count in Eq.~\eqref{eq:chunk}.
+
+\subsection{Pre-normalization vision-encoder capture}
+The native SigLIP path requests the full hidden-state tuple and takes the final encoder state~\cite{zhai2023siglip}. In the pinned tower this retains \StudyValue{visionStateCount} half-precision tensors of shape $[F,\StudyValue{visionPatches},\StudyValue{visionWidth}]$. The tower's public \texttt{last\_hidden\_state} has passed through post-LayerNorm. The projector expects the encoder state before that normalization.
+
+The \texttt{vision\_capture\_pre\_norm} path disables hidden-state collection and uses a forward hook on the encoder to capture its output. A \texttt{finally} block always removes the hook. An untimed guard compares both paths on one real \StudyValue{guardFrames}-frame chunk and checks the bytes before normalization, after projection, and after pooling. Once validated, the replay uses the captured state and leaves the hidden-state tuple unallocated. This changes Eqs.~\eqref{eq:vision} and \eqref{eq:projector}.
+
+Capture changes which encoder outputs the wrapper holds. It keeps the attention backend and the tensor supplied to the projector fixed. Its memory benefit depends on frame count, patch count, hidden width, dtype, and retained layer count. Comparing actual tensor bytes is stronger evidence at this interface than comparing parsed choices alone. The held-out sequence comparisons separately test the complete stack.
+
+\subsection{Cross-layer shared rotary tables}
+The pinned \StudyValue{calScale} and \StudyValue{largeScale} Qwen2 backbones create \StudyValue{smallLayers} and \StudyValue{largeLayers} rotary modules, respectively. Each module initially stores its own \texttt{cos\_cached} and \texttt{sin\_cached} buffers for \StudyValue{ropeStartRows} positions~\cite{transformers2024qwen2implementation}. Logical positions can outgrow this capacity between compaction events. In the small-cache diagnostic, clip \StudyValue{ropeWitness} required \StudyValue{ropeExpandedRows} rows before compaction.
+
+Before aliasing, \texttt{share\_rope\_tables} requires matching rotary geometry, device, dtype, and buffer shape, then compares contiguous \texttt{uint8} views of the buffer contents. Compatible layers reference one rotary module. A single growth operation replaces that module's buffers, and all layers see the updated capacity. The forward path retains the device and dtype check. This intervention sets the table multiplicity $J$ in Eqs.~\eqref{eq:base} and \eqref{eq:forward}.
+
+\section{Experimental Validation}
+\label{sec:validation}
+
+\subsection{Experimental setup and provenance}
+\label{sec:experimental-setup}
+The primary study ran on an \StudyValue{gpuName} in the \StudyValue{gpuClass}~GiB class, with \StudyValue{gpuVisible}~MiB visible to PyTorch. Table~\ref{tab2} records PyTorch \StudyValue{torchVersion}, CUDA \StudyValue{cudaVersion}, and Transformers \StudyValue{transformersVersion}. We used pinned \StudyValue{calScale} and \StudyValue{largeScale} LLaVA-OneVision checkpoints in \StudyValue{studyDtype}. StreamingBench supplied the clips and time-indexed questions~\cite{streamingbench_dataset}. Clip \StudyValue{calClip} supplied the calibration data. Clip \StudyValue{sweepClip} supplied all \StudyValue{sweepCellCount} held-out memory configurations and was also included in the separate \StudyValue{parityBudget} parity cohort of \StudyValue{parityClips} clips and \StudyValue{parityQuestions} distinct questions.
+
+Each arm ran in an isolated subprocess with a warm-up covering visual ingestion, cache update, and question answering. The worker cleared the stream cache and reset the CUDA allocator peak counters before restarting from the initialization prompt. Lean replays supplied the allocated and reserved peaks. Separate attribution replays instrumented the stage boundaries and established the measured winning stage. The parity checks compared the saved greedy outputs, hash of the first full chunk's pre-normalization vision tensor, and the chunk-level KV lengths and RoPE positions.
+
+The parent session (archive \texttt{\StudyValue{parentShortHash}}) completed the \StudyValue{largeScale}/\StudyValue{longBudget} full-stack lean replay. During attribution, the byte-equality guard on \texttt{cos\_cached} rejected model loading and stopped the session. SHA-256 identifiers are abbreviated here and given in full in Data availability. The SHA-256-linked continuation (\texttt{\StudyValue{completionShortHash}}) kept the guard and pinned runtime, reused byte-identical \texttt{calibration.json} with no re-fitting, and passed the single attribution retry. The retry matched the archived lean greedy tokens, answer choices, tensor hash, and KV/RoPE traces. The measured winner was question-answering (QA) decode, as predicted. Scoring retained the original lean peak. The continuation also completed the \StudyValue{largeScale}/\StudyValue{longBudget} native capacity control and the held-out parity block.
+
+Both archives are indexed in the \href{https://github.com/md-hameem/HERMES-reproduction/tree/v1.0-experiments-frozen}{frozen release}~\cite{onevision_frozen_software}. The parent \texttt{run.zip} preserves its runtime in \texttt{session.json} and the offsets in \texttt{calibration.json}. Its worker log records the failed load. The cause of the original guard rejection remains unresolved.
+
+The continuation manifest links the parent digest and copied calibration. Its calibration hash begins with \texttt{\StudyValue{calibrationShortHash}}. Its successful worker receipt and the sweep and parity manifests record the completed results.
+
+A CPU verification starts with the archive digests in Data availability and runs \texttt{python -B scripts/lock\_paper\_numbers.py --check} from the manuscript checkout. It checks the frozen predictions against the archived observations. The preparation manifest pins the weights, media, and runtime needed to replay the experiment. A fresh replay and an audit of the stored results are separate procedures.
+
+\subsection{Anchor ablation and frozen calibration}
+\label{sec:anchor}
+The \StudyValue{calArms}-arm anchor used clip \StudyValue{calClip}, the \StudyValue{calScale} model, \StudyValue{calFrames} frames per chunk, and a \StudyValue{smallBudget}-slot KV budget. The full stack reduced peak allocation from \StudyValue{nativeAllocated} to \StudyValue{stackAllocated}~MiB (\StudyValue{anchorAllocatedSavingPct}\%) and peak reservation from \StudyValue{nativeReserved} to \StudyValue{stackReserved}~MiB (\StudyValue{anchorReservedSavingPct}\%). The winning stage moved from chunk prefill to the vision tower when the visual logits were reduced to one row (Figure~\ref{fig:anchor}).
+
+Against the logits-only arm, RoPE sharing saved \StudyValue{sharingSaving}~MiB allocated and capture plus sharing saved \StudyValue{combinedSaving}~MiB. These reductions fall within the registered ranges of \StudyValue{sharingRange} and \StudyValue{combinedRange}~MiB, respectively. The rotary row counts and the distinct table pairs in Table~\ref{tab2} locate the sharing gain at the measured peak. The same table lists all \StudyValue{offsetCount} frozen offsets from Eq.~\eqref{eq:calibration}, including the naive comparator offset. The offsets were fixed before the sweep.
+
+The logits-only arm changes chunk-prefill projection and exposes the vision peak. Adding capture or sharing separately on that arm tests each modification at the new bottleneck. Capture lowers retained-state storage at the tower and sharing lowers the base storage charged across stages. The combined arm tests both changes where they coexist. The measured reductions describe these arms and their winners. A full factorial estimate of independent effects would require a different ablation design.
+
+\input{tab2_calibration.tex}
+\begin{figure}[tbp]
+\centering
+\includegraphics[width=\linewidth]{Figure_3.pdf}
+\caption{Anchor allocated and reserved peaks, winning stages and counts of unique RoPE table pairs.}
+\label{fig:anchor}
+\end{figure}
+
+\subsection{Blind held-out cross-scale and regime sweep}
+\label{sec:heldout-sweep}
+The registered sweep transferred calibration to \StudyValue{sweepCellCount} selected configurations on clip \StudyValue{sweepClip}, spanning \StudyValue{calScale} and \StudyValue{largeScale} checkpoints, chunk sizes $F\in\{\StudyValue{sweepFrames}\}$, and KV budgets of \StudyValue{sweepBudgets} slots. Table~\ref{tab3} lists the native and full-stack cells. The prediction for each cell was recorded before replay. Winning-stage accuracy was \StudyValue{stageMatches}/\StudyValue{sweepCellCount}, covering chunk prefill, the vision tower, and QA decode (Figure~\ref{fig:validation}). All \StudyValue{scoredPass}/\StudyValue{scoredCount} scored cells met both registered error limits of \StudyValue{absoluteLimit}~MiB and \StudyValue{relativeLimit}\%.
+
+Median and maximum allocated-peak errors were \StudyValue{scoredMedian} and \StudyValue{scoredMax}~MiB on the scored cells, compared with \StudyValue{scoredNaiveMedian} and \StudyValue{scoredNaiveMax}~MiB for the naive comparator. Across the full sweep, they were \StudyValue{allMedian} and \StudyValue{allMax}~MiB, compared with \StudyValue{allNaiveMedian} and \StudyValue{allNaiveMax}~MiB for the comparator. The maximum relative error was \StudyValue{allMaxPct}\%. The native \StudyValue{largeScale}/\StudyValue{longBudget} capacity control was outside the numeric gate and had an error of \StudyValue{controlError}~MiB (\StudyValue{controlErrorPct}\%).
+
+The naive comparator was closer for the \StudyValue{largeScale}, $F=\StudyValue{exceptionFrames}$, \StudyValue{exceptionBudget} full-stack cell. Its error there was \StudyValue{exceptionError}~MiB, compared with \StudyValue{exceptionPeakError}~MiB for the stage model. Its errors over the other configurations span approximately \StudyValue{otherNaiveErrorRange}~MiB. After removing weights and budgeted KV, the measured increment is \StudyValue{nonbaseMeasured}~MiB, close to the \StudyValue{calScale} anchor offset of \StudyValue{naiveOffset}~MiB. This incidental cancellation gives the scalar comparator a good peak estimate for this configuration without a stage prediction. The archived stage identifies where the peak occurred. It does not apportion the increment to particular tensors or kernel workspaces.
+
+The full-stack configuration at \StudyValue{largeScale} illustrates the handoff across budgets. At \StudyValue{exceptionBudget}, chunk prefill led QA decode by \StudyValue{handoffShortGap}~MiB. At \StudyValue{handoffBudget}, QA decode instead led chunk prefill by \StudyValue{handoffLongGap}~MiB. The stack settings and chunk cap are the same in both cells. In Eq.~\eqref{eq:qa-decode}, a longer retained stream increases the combined cache occupancy during the question forward. That coexistence can outweigh the chunk forward even when the decoder projects one row per generation step. The frozen model predicted both winning stages.
+
+Signed error, computed as prediction minus measured allocation, is negative for \StudyValue{sweepUnder}/\StudyValue{sweepCellCount} cells. All \StudyValue{largeUnder}/\StudyValue{largeCells} \StudyValue{largeScale} cells are underestimates, from \StudyValue{largeWorst} to \StudyValue{largeBest}~MiB. The chunk-prefill winners span \StudyValue{prefillWorst} to \StudyValue{prefillBest}~MiB and QA-decode winners span \StudyValue{decodeWorst} to \StudyValue{decodeBest}~MiB. A fixed additive calibration cannot express any residual workspace that scales with decoder width or depth. Such unmodeled workspace and lifetime overlap are plausible contributors to the sign pattern. The saved profiles do not isolate them as a physical cause. The offsets remain fixed.
+
+The smallest absolute error is \StudyValue{minAbsolute}~MiB. The largest errors and the sign pattern are more useful for capacity planning than this near-zero match. The observed winners comprise \StudyValue{chunkWinners} chunk-prefill, \StudyValue{visionWinners} vision-tower, and \StudyValue{decodeWinners} QA-decode cells. The smallest measured lead over a runner-up is \StudyValue{stageGap}~MiB. This gap describes the tested matrix and gives no stability guarantee for other schedules. Every cell shares one clip, so the counts describe configuration coverage.
+
+\input{tab3_sweep.tex}
+\begin{figure}[tbp]
+\centering
+\includegraphics[width=\linewidth]{Figure_4.pdf}
+\caption{Held-out allocated-peak predictions and errors. Colors encode the observed winning stage. Circles indicate the smaller backbone and triangles the larger one. Gray crosses mark naive-baseline errors. The dashed vertical line marks the registered absolute-error limit. The numeric gate also checks relative error. N denotes native, S denotes full stack, and the open marker and asterisk identify the capacity control outside the numeric gate.}
+\label{fig:validation}
+\end{figure}
+
+\subsection{Capacity reference boundaries and held-out exact parity}
+\label{sec:capacity-parity}
+Table~\ref{tab4} compares the measured peaks on the study GPU with capacity reference lines. At \StudyValue{capacitySmall}~GiB, the \StudyValue{largeScale}/\StudyValue{smallBudget} full stack crossed the line between its allocated peak of \StudyValue{shortFullAllocated}~MiB and reserved peak of \StudyValue{shortFullReserved}~MiB. At \StudyValue{capacityLarge}~GiB, the \StudyValue{largeScale}/\StudyValue{longBudget} full stack likewise fell below in allocated memory (\StudyValue{longFullAllocated}~MiB) and above in reserved memory (\StudyValue{longFullReserved}~MiB). The native control exceeded the latter line on both counters (\StudyValue{longNativeAllocated}~MiB allocated and \StudyValue{longNativeReserved}~MiB reserved).
+
+At \StudyValue{parityBudget}, native and full-stack executions matched \StudyValue{parityGreedy}/\StudyValue{parityPairs} greedy token sequences and \StudyValue{parityChoices}/\StudyValue{parityPairs} answer choices across \StudyValue{parityQuestions} questions on both backbones. The per-clip, per-backbone comparisons also matched \StudyValue{parityTracePairs}/\StudyValue{parityTracePairs} tensor hashes and KV/RoPE traces. Clip \StudyValue{sweepClip} reused its archived \StudyValue{parityBudget} lean workers. The other parity clips were replayed in the continuation. The paired unit is a model-question observation. Backbones share questions, and questions within a clip share visual input. These are exact recorded counts under fixed decoding and cache policies, with no population-level equivalence claim.
+
+Across the sweep, the ratio of reserved to allocated peak ranges from \StudyValue{ratioMin}$\times$ for the \StudyValue{largeScale}/\StudyValue{exceptionBudget} full-stack cell to \StudyValue{ratioMax}$\times$ for the \StudyValue{calScale}/\StudyValue{longBudget} full-stack cell. The largest peak spread is \StudyValue{peakSpreadMax}~MiB. Each ratio uses two separate maxima and describes those counters. It does not identify fragmentation or establish a reusable safety multiplier. The lower-ratio cell illustrates why the absolute reserve also matters when usable memory is tight.
+
+\input{tab4_capacity_parity.tex}
+
+\subsection{Supporting capture controls and order-specific latency}
+\label{sec:capture-controls}
+The supporting controls ran on a \StudyValue{capacitySmall}~GiB \StudyValue{gpuName}. Limiting visual logits lowered peak allocation by \StudyValue{logitsControlSaving}~MiB across \StudyValue{logitsControlClips} clips. Adding encoder capture to the logits arm saved \StudyValue{captureControlSaving}~MiB allocated and \StudyValue{captureControlReservedSaving}~MiB reserved on each of \StudyValue{captureControlClips} clips. The pre-normalization tensor was bit-exact on all capture clips, and the answer and cache traces matched (Table~\ref{tab5}).
+
+The capture latency audit used \StudyValue{latencyPairs} alternating-order pairs on clip \StudyValue{calClip}. Both order-specific confidence intervals for lean time to first token (TTFT) included zero. The result is ``no detectable latency effect at this noise level; equivalence not established.''
+
+\input{tab5_capture_latency.tex}
+
+\section{Discussion, Practical Implications, and Limitations}
+\label{sec:limitations}
+
+\subsection{Implications for memory planning}
+Once the offsets are fixed, Eq.~\eqref{eq:predictions} can screen an unseen configuration before a profiling replay and identify the stage to inspect first. This is a zero-trial forecast for the candidate configuration within the calibrated regime. The anchor and sweep illustrate why planning around only the persistent KV budget can miss the peak. Full visual logits dominate chunk prefill in the native anchor, and retaining encoder states makes the tower dominant after logits reduction. With longer FIFO context, the query cache makes QA decode the peak in some configurations. The separate HERMES probe shows that dense scorer tensors can remain live in addition to the cache (Figure~\ref{fig:preflight}).
+
+Capacity planning also needs headroom for allocator behavior, fragmentation, and device allocations outside the measured tensors. The \StudyValue{capacitySmall} and \StudyValue{capacityLarge}~GiB crossings in Table~\ref{tab4} show why allocated peak alone cannot certify fit on a smaller device. Reserved memory includes allocator-held blocks, and its observed peak is specific to the allocator, process, and runtime. The allocated prediction guides configuration selection. A device-fit claim requires evidence on the target allocation path.
+
+For example, a planner considering the \StudyValue{largeScale}/\StudyValue{smallBudget} full stack against \StudyValue{capacitySmall}~GiB would see that the measured allocation is below that threshold, while the reserved peak crosses it on the study GPU. The \StudyValue{largeScale}/\StudyValue{longBudget} full stack shows the same disagreement at \StudyValue{capacityLarge}~GiB, and the native control exceeds the latter threshold on both counters. Algorithm~\ref{alg:screen} abstains if the estimated allocation is below the limit but target allocator headroom is unavailable. A different GPU can change allocator and kernel behavior. The crossings are counterexamples to allocated-only certification under the measured counters.
+
+An underestimated allocation and a wrong stage prediction have different practical consequences. The former calls for more conservative capacity screening. The latter directs the engineer to the wrong part of the replay. Reporting stage labels alongside peak error separates these failure modes. In the measured sweep, the model underestimated several peaks while still identifying the stage to inspect.
+
+\subsection{Scope and limitations}
+The primary results cover a single model family, LLaVA-OneVision with Qwen2 and SigLIP, single-example \StudyValue{studyDtype} replays, and one \StudyValue{gpuClass}~GiB-class GPU. The \StudyValue{capacitySmall}~GiB controls in Section~\ref{sec:capture-controls} cover selected interventions. Model-family and hardware transfer of the predictor remain unverified.
+
+The \StudyValue{sweepCellCount}-cell memory sweep uses a single held-out clip, \StudyValue{sweepClip}. Shape determines key terms in the model. The identical capture saving on \StudyValue{captureControlClips} clips is consistent with the same frame count and hidden-state geometry at peak. Prompt lengths and replay boundaries can vary with content and change which stage peaks. The separate multi-clip result measures greedy-token and answer-choice parity at \StudyValue{parityBudget}.
+
+The predictor estimates peak allocation. Reserved-memory fragmentation remains empirical, and latency equivalence remains unestablished even for the audited capture control. The latency evidence does not cover the entire stack. The visual-only logits and sharing controls can change work or residency, but their combined effect on first-token latency and throughput was not measured by the latency audit. The captured tensor, cache trace, and greedy sequence checks address output equality under fixed execution conditions. Quantized weights, other model architectures, and a predictive account of reserved memory remain open extensions.
+
+\section{Conclusion}
+\label{sec:conclusion}
+A stage-wise accounting of tensor lifetimes predicted both the allocated peak and the winning stage in the registered streaming video-language model sweep. A calibration on one \StudyValue{calScale} clip transferred to \StudyValue{sweepCellCount} configurations across the two LLaVA-OneVision scales, matching every winning stage and yielding a median peak error of \StudyValue{allMedian}~MiB. The allocated and reserved counters straddled capacity reference lines, limiting what an allocated forecast alone can say about deployment.
+
+The activation-aware stack reduced the anchor peak from \StudyValue{nativeAllocated} to \StudyValue{stackAllocated}~MiB allocated. The stack limits visual logits, captures encoder outputs before normalization, and shares rotary tables. Greedy tokens and answer choices matched on all \StudyValue{parityPairs} held-out model-question pairs. These results characterize the pinned FIFO runtime and the evaluated hardware.
+
+\section*{CRediT authorship contribution statement}
+\textbf{[Author name(s)]:} Conceptualization, Methodology, Software, Validation, Formal analysis, Investigation, Data curation, Visualization, Writing -- original draft.
+\textbf{[Author name(s)]:} Supervision, Writing -- review \& editing.
+\emph{[Confirm each author's roles before submission.]}
+
+\section*{Declaration of competing interest}
+\emph{[Confirm against the separately uploaded editable Declarations Tool document.]}
+The authors declare that they have no known competing financial interests or personal relationships that could have appeared to influence the work reported in this paper.
+
+\section*{Funding}
+\emph{[Confirm funding and sponsor roles before submission.]}
+This research did not receive any specific grant from funding agencies in the public, commercial, or not-for-profit sectors.
+
+\section*{Data availability}
+The code, manifests, and study audit are available from the \href{https://github.com/md-hameem/HERMES-reproduction/tree/v1.0-experiments-frozen}{frozen GitHub tag \texttt{v1.0-experiments-frozen}}~\cite{onevision_frozen_software}. The archival deposit identifier is [INSERT ZENODO DOI BEFORE SUBMISSION]. StreamingBench inputs are referenced by public identifiers and media hashes~\cite{streamingbench_dataset}. The release does not redistribute benchmark videos. The evidence archive checksums are:
+
+\noindent\texttt{run.zip} (SHA-256)\par
+{\footnotesize\noindent\texttt{\StudyValue{parentHash}}\par}
+\noindent\texttt{completion\_run.zip} (SHA-256)\par
+{\footnotesize\noindent\texttt{\StudyValue{completionHash}}\par}
+
+\section*{Declaration of generative AI and AI-assisted technologies in the manuscript preparation process}
+During the preparation of this work, the author(s) used [NAME OF TOOL / SERVICE] in order to [REASON]. After using this tool/service, the author(s) reviewed and edited the content as needed and take(s) full responsibility for the content of the published article.
+
+\section*{Acknowledgements}
+[Add acknowledgements and confirm permission to name contributors before submission.]
+
+
+\bibliographystyle{elsarticle-num}
+\clearpage
+\begingroup\raggedright
+\bibliography{references}
+\endgroup
+\end{document}

@@ -1,0 +1,5 @@
+- Predicts peak allocated GPU memory and its bottleneck stage before video replay.
+- 0.5B to 7B transfer, with 16/16 stages and ≤1.16% peak error across both scales.
+- At 50K slots, retained dense tensors drove the HERMES scorer's memory spike.
+- Greedy token and answer parity held for 100/100 model-question pairs.
+- Allocated and reserved peaks straddled 16 and 24 GiB reference lines.
