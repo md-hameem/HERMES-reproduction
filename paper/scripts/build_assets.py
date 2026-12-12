@@ -265,10 +265,11 @@ def table(folder, name, caption, *grids, notes=""):
     body = "\n\\par\\medskip\n".join(grids)
     content = ("%% Generated from paper/numbers_lock.json.\n"
                "\\begin{table}[tbp]\n\\centering\\small\\setlength{\\tabcolsep}{4pt}\n"
+               "\\begin{minipage}{\\linewidth}\n\\centering\n"
                f"\\caption{{{caption}}}\n\\label{{{name.split('_')[0]}}}\n\\par\\smallskip\n"
                f"{body}\n"
                + (f"\\par\\smallskip\\raggedright\\footnotesize {notes}\n" if notes else "")
-               + "\\end{table}\n")
+               + "\\end{minipage}\n\\end{table}\n")
     (folder / f"{name}.tex").write_text(content, encoding="utf-8", newline="\n")
 
 
@@ -287,7 +288,7 @@ def streamingbench(folder, lock):
     budgets = sorted({r["kv_budget"] for r in lock["merged"]["sweep"]})
     baseline = budget_label(budgets[1])
     small = budget_label(budgets[0])
-    table(folder, TABLES[0], "Paired StreamingBench results and the separate small-cache diagnostic.",
+    table(folder, TABLES[0], "Matched-budget StreamingBench accuracy (upper panel) and a separate small-cache diagnostic (lower panel).",
           grid("l r S S S c S", ["Subset", "Questions", r"HERMES (\%)", r"FIFO (\%)", r"$\Delta$ pp",
                r"95\% CI (pp)", "$p$"], rows),
           grid("l r r r r S", ["Diagnostic", "Questions", f"FIFO {baseline}", f"FIFO {small}",
@@ -315,20 +316,26 @@ def calibration(folder, lock):
 def sweep(folder, lock):
     m = lock["merged"]
     rows = []
-    for r in m["sweep"]:
+    stage_codes = {"chunk_prefill": "CP", "vision_tower": "VT", "qa_decode": "QD"}
+    for index, r in enumerate(m["sweep"], 1):
         flag = r"\textsuperscript{*}" if not r["scored"] else ""
         if flag:
             rows.append(r"\midrule")
         rows.append(row([scale(r["model"]), r["frames"], budget_label(r["kv_budget"]),
                          ("N" if r["arm"] == "native" else "S")+flag,
                          fmt(r["predicted_peak_MiB"]), fmt(r["allocated_mib"]), whole_mib(r["reserved_mib"]),
-                         fmt(r["error_mib"]), fmt(r["error_pct"]), fmt(r["naive_error_mib"]),
-                         STAGES[r["predicted_winning_stage"]], STAGES[r["observed_stage"]]]))
+                         rf"\StudyValue{{sweepSigned{index}}}", fmt(r["error_pct"]), fmt(r["naive_error_mib"]),
+                         rf"\StudyValue{{sweepRatio{index}}}", stage_codes[r["predicted_winning_stage"]],
+                         stage_codes[r["observed_stage"]]]))
     s = m["all_summary"]
     table(folder, TABLES[2], "Held-out peak forecasts and measured bottleneck stages.",
-          grid("l r r l S S r S S S l l", ["Model", "$F$", "KV", "Arm", "Pred.", "Alloc.", "Res.",
-               "Error", r"Error \%", "Naive err.", "Pred. stage", "Obs. stage"], rows),
-          notes=(f"N = native. S = full stack. Memory is in MiB. The numeric gate covers {m['scored_summary']['cells']} "
+          grid("l r r l S S r S S S S c c", ["Model", "$F$", "KV", "Arm", "Pred.", "Alloc.", "Res.",
+               r"$\Delta$ signed", r"$|\Delta|$\%", "Naive err.", "Res./Alloc.", "Pred.", "Obs."], rows,
+               groups=r"\multicolumn{11}{c}{} & \multicolumn{2}{c}{Peak stage} \\" + "\n"
+                      + r"\cmidrule(lr){12-13}"),
+          notes=(f"N = native; S = full stack. CP = chunk prefill; VT = vision tower; QD = question-answering decode. "
+                 f"Memory is in MiB. Signed error is predicted minus allocated; naive error is absolute. "
+                 f"The numeric gate covers {m['scored_summary']['cells']} "
                  f"of the {s['cells']} cells. "
                  r"\textsuperscript{*}Capacity control outside the numeric gate. "
                  f"Stage agreement {s['stages_correct']}/{s['cells']}. Median absolute errors "
@@ -378,7 +385,7 @@ def latency(folder, lock):
                                   interval(t["bootstrap_95"])]),
                             row(["Lean TTFT", order_name, len(h["pairs_ms"]), fmt(h["median_ms"]),
                                  interval(h["ci95_ms"])])])
-    table(folder, TABLES[4], "Supporting capture controls and order-specific latency results.",
+    table(folder, TABLES[4], "Replay peaks for the logits and capture controls (upper panel) and paired capture timing by run order (lower panel).",
           grid("l r S r r", ["Comparison", "Clips", r"$\Delta$ alloc. MiB", r"$\Delta$ res. MiB",
                "Parity clips"], mem),
           grid("l l r S c", ["Metric", "Run order", "Pairs", "Median (ms)", r"95\% CI (ms)"], timing_rows),
@@ -497,6 +504,35 @@ def study_values_tex(lock):
         "captureControlReservedSaving": f"{-median(row['candidate_minus_baseline_mib']['replay_peak_reserved_mib'] for row in capture):,.0f}",
         "latencyPairs": sum(len(order["pairs_ms"]) for order in latency.values()),
     })
+    diagnostics = m["sweep_diagnostics"]
+    large_summary = diagnostics["signed_by_scale"]["7b"]
+    phase_summary = diagnostics["large_signed_by_stage"]
+    cells = {row["cell"]: row for row in sweep}
+    values.update({
+        "sweepUnder": diagnostics["overall_signed"]["underestimates"],
+        "largeUnder": large_summary["underestimates"], "largeCells": large_summary["cells"],
+        "largeWorst": fmt(large_summary["min_mib"]), "largeBest": fmt(large_summary["max_mib"]),
+        "prefillWorst": fmt(phase_summary["chunk_prefill"]["min_mib"]),
+        "prefillBest": fmt(phase_summary["chunk_prefill"]["max_mib"]),
+        "decodeWorst": fmt(phase_summary["qa_decode"]["min_mib"]),
+        "decodeBest": fmt(phase_summary["qa_decode"]["max_mib"]),
+        "minAbsolute": f"{diagnostics['smallest_absolute_mib']:.3f}",
+        "stageGap": fmt(diagnostics["minimum_stage_gap_mib"]),
+        "chunkWinners": diagnostics["stage_counts"]["chunk_prefill"],
+        "visionWinners": diagnostics["stage_counts"]["vision_tower"],
+        "decodeWinners": diagnostics["stage_counts"]["qa_decode"],
+        "ratioMin": fmt(cells[diagnostics["ratio_min_cell"]]["reserved_to_allocated"]),
+        "ratioMax": fmt(cells[diagnostics["ratio_max_cell"]]["reserved_to_allocated"]),
+        "peakSpreadMax": f"{diagnostics['maximum_peak_spread_mib']:,.2f}",
+        "nonbaseMeasured": fmt(diagnostics["naive_exception_measured_nonbase_mib"]),
+        "calibrationShortHash": m["calibration_sha256"][:8],
+        "handoffBudget": budget_label(cells[diagnostics["handoff_cell"]]["kv_budget"]),
+        "handoffShortGap": fmt(diagnostics["handoff_short_decode_gap_mib"]),
+        "handoffLongGap": fmt(diagnostics["handoff_long_decode_gap_mib"]),
+    })
+    for index, cell in enumerate(sweep, 1):
+        values[f"sweepSigned{index}"] = f"{cell['signed_error_mib']:.3f}"
+        values[f"sweepRatio{index}"] = fmt(cell["reserved_to_allocated"])
     for prefix, row in (("shortFull", short_full), ("longFull", long_full), ("longNative", long_native)):
         values[f"{prefix}Allocated"] = f"{row['allocated_mib']:,.2f}"
         values[f"{prefix}Reserved"] = f"{row['reserved_mib']:,.0f}"
@@ -512,7 +548,7 @@ def study_values_tex(lock):
                       for key, value in values.items()))
 
 
-def audit_table_layout(path):
+def audit_table_layout(path, study_values):
     content = path.read_text(encoding="utf-8")
     if not (content.index(r"\caption{") < content.index(r"\toprule")
             and content.rindex(r"\bottomrule") < content.index(r"\footnotesize")):
@@ -527,7 +563,9 @@ def audit_table_layout(path):
                         if line.endswith(r"\\")]
         for position, field in enumerate(spec.split()):
             if field == "S":
-                values = [row[position].strip() for row in numeric_rows]
+                values = [re.sub(r"\\StudyValue\{([^}]+)\}",
+                                 lambda match: study_values[match[1]], row[position].strip())
+                          for row in numeric_rows]
                 if (not all(re.fullmatch(r"-?\d+\.\d+", value) for value in values)
                         or len({len(value.split(".")[1]) for value in values}) != 1):
                     raise ValueError(f"Mixed decimal precision in {path.name}")
@@ -589,13 +627,15 @@ def build(root, lock):
         copyfile(figures / f"{stem}.pdf", exported)
         paths.append(exported.relative_to(root))
         plt.close(fig)
+    study_text = study_values_tex(lock)
+    study_values = dict(re.findall(r"study@(\w+)\\endcsname\{([^}\n]+)\}", study_text))
     for name, render in zip(TABLES, (streamingbench, calibration, sweep, capacity, latency), strict=True):
         render(tables, lock)
         relative = Path("tables") / f"{name}.tex"
-        audit_table_layout(root / relative)
+        audit_table_layout(root / relative, study_values)
         paths.append(relative)
     (root / "abstract.tex").write_text(abstract_tex(lock["abstract"]), encoding="utf-8", newline="\n")
-    (root / "study_values.tex").write_text(study_values_tex(lock), encoding="utf-8", newline="\n")
+    (root / "study_values.tex").write_text(study_text, encoding="utf-8", newline="\n")
     return [*paths, Path("abstract.tex"), Path("study_values.tex")]
 
 

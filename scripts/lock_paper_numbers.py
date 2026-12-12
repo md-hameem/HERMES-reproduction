@@ -190,6 +190,9 @@ def merged_numbers(sources):
                         kv_budget=cell.budget, arm=cell.arm, allocated_mib=peak, reserved_mib=reserved,
                         observed_stage=max(peaks, key=peaks.get), observed_stages_mib=peaks,
                         error_mib=error, error_pct=100*error/peak,
+                        signed_error_mib=forecast["predicted_peak_MiB"] - peak,
+                        reserved_to_allocated=reserved / peak,
+                        peak_spread_mib=reserved - peak,
                         naive_error_mib=abs(peak-forecast["naive_baseline_MiB"]),
                         scored=cell != continuation.NATIVE, capacity_boundary=cell.capacity_boundary,
                         within_limits=row.get("within_limits"), **forecast)
@@ -229,7 +232,10 @@ def merged_numbers(sources):
                           rope_rows=row["peak_rope"]["rope_rows_at_peak"],
                           allocated_reduction_pct=100*(reference-row["peak_allocated_MiB"])/reference)
                      for cell, row in zip(design.ANCHOR, anchor, strict=True)],
-            sweep=results, capacity_boundaries=capacity, numeric_gate=score,
+            sweep=results, sweep_diagnostics=sweep_diagnostics(results, offsets["naive"]),
+            capacity_boundaries=capacity, numeric_gate=score,
+            calibration_sha256=provenance["frozen_calibration_sha256"],
+            guard_log_member=f"run/cells/{continuation.FULL.key}/attribution/worker.log",
             all_summary=sweep_metrics(results),
             scored_summary=sweep_metrics([row for row in results if row["scored"]]),
             parity=dict(clips=list(design.HOLDOUT), distinct_questions=read("parity")["questions"],
@@ -247,6 +253,47 @@ def sweep_metrics(rows):
                 max_error_pct=max(r["error_pct"] for r in rows),
                 naive_median_error_mib=median(r["naive_error_mib"] for r in rows),
                 naive_max_error_mib=max(r["naive_error_mib"] for r in rows))
+
+
+def sweep_diagnostics(rows, naive_offset):
+    def signed(subset):
+        errors = [row["signed_error_mib"] for row in subset]
+        return dict(cells=len(errors), underestimates=sum(error < 0 for error in errors),
+                    min_mib=min(errors), max_mib=max(errors), median_mib=median(errors))
+
+    scales = {row["model"] for row in rows}
+    large_scale = max(scales, key=lambda name: float(name.rstrip("b")))
+    large_rows = [row for row in rows if row["model"] == large_scale]
+    low_ratio, high_ratio = (extreme(rows, key=lambda row: row["reserved_to_allocated"])
+                             for extreme in (min, max))
+    exception, = (row for row in rows if row["naive_error_mib"] < row["error_mib"])
+    handoff, = (row for row in large_rows if row["arm"] == "all"
+                and row["scored"] and not row["capacity_boundary"]
+                and row["observed_stage"] == "qa_decode")
+    gaps = {}
+    for row in rows:
+        first, second, *_ = sorted(row["observed_stages_mib"].values(), reverse=True)
+        gaps[row["cell"]] = first - second
+    tightest = min(gaps, key=gaps.get)
+    return dict(
+        overall_signed=signed(rows),
+        signed_by_scale={scale: signed([row for row in rows if row["model"] == scale])
+                         for scale in sorted(scales)},
+        large_signed_by_stage={stage: signed([row for row in large_rows if row["observed_stage"] == stage])
+                               for stage in sorted({row["observed_stage"] for row in large_rows})},
+        stage_counts=dict(Counter(row["observed_stage"] for row in rows)),
+        smallest_absolute_mib=min(row["error_mib"] for row in rows),
+        minimum_stage_gap_mib=gaps[tightest], minimum_stage_gap_cell=tightest,
+        ratio_min_cell=low_ratio["cell"], ratio_max_cell=high_ratio["cell"],
+        maximum_peak_spread_mib=max(row["peak_spread_mib"] for row in rows),
+        handoff_cell=handoff["cell"],
+        handoff_short_decode_gap_mib=exception["observed_stages_mib"]["chunk_prefill"]
+        - exception["observed_stages_mib"]["qa_decode"],
+        handoff_long_decode_gap_mib=handoff["observed_stages_mib"]["qa_decode"]
+        - handoff["observed_stages_mib"]["chunk_prefill"],
+        naive_exception_measured_nonbase_mib=exception["allocated_mib"]
+        - (exception["naive_baseline_MiB"] - naive_offset),
+    )
 
 
 def gate_limits():
@@ -355,8 +402,9 @@ def abstract(numbers):
         f"In an isolated {budgets[-1]:,}-token probe, scoring rose by {scoring_delta:,.2f} mebibytes (MiB). "
         f"Retained dense scorer tensors grew by {payload_delta:,.2f} MiB. The key-value (KV) cache budget "
         f"implied a {m['probe']['historical_saturated_kv_delta_mib']:.2f} MiB payload increase. "
-        f"Single-clip calibration at {scales[0]:g} billion parameters transferred zero-shot to "
-        f"{scales[-1]:g} billion parameters. The {s['cells']} held-out configurations span both scales, "
+        f"Calibration at {scales[0]:g} billion parameters transferred to "
+        f"{scales[-1]:g} billion parameters without re-fitting. On a single held-out clip, "
+        f"{s['cells']} configurations span both scales, "
         f"{chunks[0]}- and {chunks[-1]}-frame chunks, and KV budgets from {budgets[0]:,} to {budgets[-1]:,} tokens. "
         f"The predictor identified {s['stages_correct']}/{s['cells']} winning stages. "
         f"Median and maximum allocated-peak errors were {s['median_error_mib']:.2f} and "

@@ -3404,3 +3404,31 @@ The CPU test replayed all 25 sample 423 FIFO 784 chunks with the archived frame 
 **Open hypotheses and blockers [HYPOTHESIS]** — The reserved counter, hardware and family transfer, and latency equivalence remain outside the demonstrated claims. Author information, contributions, declarations, acknowledgements, Vitae, and the Zenodo DOI await author confirmation.
 
 **Next gate/action** — Author review of the complete draft. Stages 3 and 4 await approval.
+
+## 140. Neurocomputing Type 1 mock peer review
+
+**Date** — 12 December 2026.
+
+**Trigger/objective** — Adversarially review the accepted Stage 2C manuscript through three simulated referee perspectives using the exact ChatGPT Skills `q1 peer review and refs` and `q1 experiment auditor`.
+
+**Files and scripts** — Added the dated review report and synchronized project status. [Mock review](<reports/2026-12-12 neurocomputing mock peer review.md>)
+
+**Verified commands and results [VERIFIED]** — Verified the 25-page proof and compared its source and bibliography hashes to the reviewed checkout. OCR-read the 19-page local Elsevier guide. The numbers-lock and asset checks passed. A CPU calculation on the frozen sweep found underprediction in 13/16 cells, including all eight 7B cells, and a reserved-to-allocated peak ratio up to 2.090. Crossref confirms the AAAI 2026 StreamKV record. The Flash-VStream preprint field refers to the 2024 version, distinct from the ICCV version. The scoped diff against the accepted draft showed no changes to the manuscript, code, frozen evidence, or calibration.
+
+**Open hypotheses and blockers [HYPOTHESIS]** — The mock panel judged the draft below the internal bar at 20/35. It flagged four blockers covering novelty and prior-work comparison, assumptions and claim boundaries, artifact/citation integrity, and human-author compliance inputs. The score is an editorial simulation. The verified experiment verdict remains separate.
+
+**Next gate/action** — Author review and approval of the manuscript-only revision scope. No revision started.
+
+## 141. Substantive manuscript revision and Round-2 gate
+
+**Date** — 12 December 2026.
+
+**Trigger/objective** — Revise the Type 1 manuscript after the mock review, audit the amended paper against the frozen experiment evidence, and re-score its scientific readiness before Stage 5.
+
+**Files and scripts** — Updated the manuscript, math specification, outline, bibliography, numbers-lock verifier, generated numbers and TeX inputs, asset generator and tables. Added the Round-2 report, including the reverse outline, claim–evidence map, and author-controlled submission items. [Round-2 review](<reports/2026-12-12 neurocomputing mock peer review r2.md>)
+
+**Verified commands and results [VERIFIED]** — The numbers-lock and asset `--check` commands passed. All thirteen displayed equations match the prior manuscript modulo the requested renames. CPU verification covered all signed-error and ratio cells and the screening branches. The 32-page MiKTeX proof has 5,209 body-prose words, 35/35 synchronized references in first-appearance order, all seven captions above their tables, and no LaTeX or BibTeX warnings, build errors, undefined references, or overfull hboxes above 2 pt. PaperOrchestra's LaTeX/citation audit passed and its refinement gate accepted the +8-point change. The scoped diff against the frozen experiment tag was empty for inference, model runtime, archives, and calibration. No GPU work was undertaken.
+
+**Open hypotheses and blockers [HYPOTHESIS]** — The simulated panel scored 28/35, with no scientific blockers at the manuscript's declared scope. The domain referee scored 27/35. Width- or depth-dependent omitted workspaces plausibly contribute to the consistently negative 7B residuals, but the archives do not isolate their physical cause. The paper makes no broader architecture, hardware, clip-schedule, device-fit, or latency-equivalence claim. Human-author declarations, deposit, and final submission metadata remain open.
+
+**Next gate/action** — Stage 5 author inputs and submission packaging await approval.

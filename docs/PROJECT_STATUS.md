@@ -1,6 +1,10 @@
 # HERMES project status
 
-Updated 12 December 2026 after completing and verifying the full Stage 2C draft.
+Updated 12 December 2026 after the Stage 4 revision and Round-2 review.
+
+**Manuscript Stage 4 — internal scientific gate PASS.** The revised draft scored 28/35 in the simulated review, up from 20/35, with zero scientific blockers at the stated scope. Sections 1–2 position the prospective forecast against prior memory work. Section 4 adds the notation table and conservative screening procedure. Sections 6–7 report locked signed errors, stage handoffs, counter ratios, and the linked archive trail. The 32-page proof contains 5,209 body-prose words and 35/35 cited references. All seven captions render above their tables. Author metadata and submission packaging remain Stage 5 work. [Round-2 review](<reports/2026-12-12 neurocomputing mock peer review r2.md>) · [Manuscript](../paper/main.tex)
+
+**Type 1 mock review — HOLD.** The simulated panel scored the draft 20/35 against the 28/35 readiness bar, with two dimensions below 3/5 and four submission blockers. The findings cover differentiation from prior memory predictors, limits of the single-clip validation, artifact and reference corrections, and author-controlled submission fields. The accepted manuscript and frozen evidence remain unchanged. Next action is author approval of the proposed revision scope. [Mock review](<reports/2026-12-12 neurocomputing mock peer review.md>)
 
 **Manuscript Stage 2C [VERIFIED].** Sections 6–8 and the required backmatter are drafted. The full MiKTeX proof has 25 pages, 3,292 body-prose words, 34/34 bibliography entries cited in first-appearance order, and zero LaTeX errors, LaTeX or BibTeX warnings, undefined citations or references, or overfull hboxes above 2 pt. The new text uses generated study-value macros. Stage 2C records the linked retry, the isolated naive-comparator exception, scope limits, and open author declarations. The next action is author review of the full draft. [Manuscript](../paper/main.tex) · [Draft audit](<reports/2026-12-12 neurocomputing Stage 2C draft audit.md>)
 

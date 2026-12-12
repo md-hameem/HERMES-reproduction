@@ -1,5 +1,5 @@
 {
-  "abstract": "An analytical tensor-lifetime model predicts peak allocated graphics processing unit (GPU) memory and its bottleneck stage before streaming video-language model replay. On 2,495 StreamingBench questions, hierarchical cache management and first-in, first-out eviction scored 62.32% and 61.96%, with an episodic-memory tie at 58.07%. In an isolated 50,000-token probe, scoring rose by 8,998.85 mebibytes (MiB). Retained dense scorer tensors grew by 7,546.88 MiB. The key-value (KV) cache budget implied a 539.06 MiB payload increase. Single-clip calibration at 0.5 billion parameters transferred zero-shot to 7 billion parameters. The 16 held-out configurations span both scales, 8- and 16-frame chunks, and KV budgets from 784 to 50,000 tokens. The predictor identified 16/16 winning stages. Median and maximum allocated-peak errors were 26.56 and 63.88 MiB (maximum relative error 1.16%), compared with 959.11 and 6,031.02 MiB for weights plus KV and fixed overhead. The exact-parity stack reduced anchor peak allocation from 4,750.68 to 2,067.30 MiB. Held-out replays preserved exact greedy tokens and answer choices for 100/100 model-question pairs. The study covers one model family and one GPU. Allocated and reserved peaks straddled capacity reference lines at 16 and 24 gibibytes in separate configurations.",
+  "abstract": "An analytical tensor-lifetime model predicts peak allocated graphics processing unit (GPU) memory and its bottleneck stage before streaming video-language model replay. On 2,495 StreamingBench questions, hierarchical cache management and first-in, first-out eviction scored 62.32% and 61.96%, with an episodic-memory tie at 58.07%. In an isolated 50,000-token probe, scoring rose by 8,998.85 mebibytes (MiB). Retained dense scorer tensors grew by 7,546.88 MiB. The key-value (KV) cache budget implied a 539.06 MiB payload increase. Calibration at 0.5 billion parameters transferred to 7 billion parameters without re-fitting. On a single held-out clip, 16 configurations span both scales, 8- and 16-frame chunks, and KV budgets from 784 to 50,000 tokens. The predictor identified 16/16 winning stages. Median and maximum allocated-peak errors were 26.56 and 63.88 MiB (maximum relative error 1.16%), compared with 959.11 and 6,031.02 MiB for weights plus KV and fixed overhead. The exact-parity stack reduced anchor peak allocation from 4,750.68 to 2,067.30 MiB. Held-out replays preserved exact greedy tokens and answer choices for 100/100 model-question pairs. The study covers one model family and one GPU. Allocated and reserved peaks straddled capacity reference lines at 16 and 24 gibibytes in separate configurations.",
   "gate0_capture": {
     "clips": [
       {
@@ -6964,6 +6964,7 @@
       "vision_tower": 64.28496551513672
     },
     "calibration_sample": 453,
+    "calibration_sha256": "3cd9b030e47adc735e05ee0dbb6ac81d3c276c09f9d3cb13da0bd43b42807952",
     "capacity_boundaries": [
       {
         "allocated_mib": 18906.52880859375,
@@ -7036,6 +7037,7 @@
     ],
     "continuation_elapsed_before_archive_s": 2215.101770732552,
     "dtype": "torch.float16",
+    "guard_log_member": "run/cells/245-7b-f16-kv50000-all/attribution/worker.log",
     "numeric_gate": {
       "beats_naive": true,
       "capacity_cells": 2,
@@ -7234,11 +7236,14 @@
           "qa_prefill": 2033.09033203125,
           "vision_tower": 2404.6611328125
         },
+        "peak_spread_mib": 603.912109375,
         "predicted_peak_MiB": 3351.06787109375,
         "predicted_winning_stage": "chunk_prefill",
         "reserved_mib": 3952.0,
+        "reserved_to_allocated": 1.1803752258314417,
         "sample": 245,
         "scored": true,
+        "signed_error_mib": 2.97998046875,
         "stages_MiB": {
           "chunk_prefill": 3351.06787109375,
           "compression": 1974.14111328125,
@@ -7270,11 +7275,14 @@
           "qa_prefill": 1849.154296875,
           "vision_tower": 1911.44970703125
         },
+        "peak_spread_mib": 164.55029296875,
         "predicted_peak_MiB": 1914.503662109375,
         "predicted_winning_stage": "vision_tower",
         "reserved_mib": 2076.0,
+        "reserved_to_allocated": 1.0860866453160936,
         "sample": 245,
         "scored": true,
+        "signed_error_mib": 3.053955078125,
         "stages_MiB": {
           "chunk_prefill": 1863.020751953125,
           "compression": 1789.169677734375,
@@ -7306,11 +7314,14 @@
           "qa_prefill": 2037.02685546875,
           "vision_tower": 2876.8408203125
         },
+        "peak_spread_mib": 1775.31591796875,
         "predicted_peak_MiB": 4751.82958984375,
         "predicted_winning_stage": "chunk_prefill",
         "reserved_mib": 6528.0,
+        "reserved_to_allocated": 1.3735396435628429,
         "sample": 245,
         "scored": true,
+        "signed_error_mib": -0.8544921875,
         "stages_MiB": {
           "chunk_prefill": 4751.82958984375,
           "compression": 2002.27783203125,
@@ -7342,11 +7353,14 @@
           "qa_prefill": 1849.0791015625,
           "vision_tower": 2066.98486328125
         },
+        "peak_spread_mib": 325.01513671875,
         "predicted_peak_MiB": 2043.017822265625,
         "predicted_winning_stage": "vision_tower",
         "reserved_mib": 2392.0,
+        "reserved_to_allocated": 1.1572411789231984,
         "sample": 245,
         "scored": true,
+        "signed_error_mib": -23.967041015625,
         "stages_MiB": {
           "chunk_prefill": 1952.057373046875,
           "compression": 1808.501708984375,
@@ -7378,11 +7392,14 @@
           "qa_prefill": 2110.42138671875,
           "vision_tower": 2912.5595703125
         },
+        "peak_spread_mib": 1771.447265625,
         "predicted_peak_MiB": 4827.79345703125,
         "predicted_winning_stage": "chunk_prefill",
         "reserved_mib": 6608.0,
+        "reserved_to_allocated": 1.3662623696904472,
         "sample": 245,
         "scored": true,
+        "signed_error_mib": -8.75927734375,
         "stages_MiB": {
           "chunk_prefill": 4827.79345703125,
           "compression": 2092.57080078125,
@@ -7414,11 +7431,14 @@
           "qa_prefill": 1916.6171875,
           "vision_tower": 2105.27001953125
         },
+        "peak_spread_mib": 366.72998046875,
         "predicted_peak_MiB": 2081.294189453125,
         "predicted_winning_stage": "vision_tower",
         "reserved_mib": 2472.0,
+        "reserved_to_allocated": 1.1741961729690162,
         "sample": 245,
         "scored": true,
+        "signed_error_mib": -23.975830078125,
         "stages_MiB": {
           "chunk_prefill": 2047.257568359375,
           "compression": 1898.794677734375,
@@ -7450,11 +7470,14 @@
           "qa_prefill": 2202.93359375,
           "vision_tower": 2095.88720703125
         },
+        "peak_spread_mib": 276.59130859375,
         "predicted_peak_MiB": 2420.0641479492188,
         "predicted_winning_stage": "qa_decode",
         "reserved_mib": 2700.0,
+        "reserved_to_allocated": 1.114133166879603,
         "sample": 245,
         "scored": true,
+        "signed_error_mib": -3.34454345703125,
         "stages_MiB": {
           "chunk_prefill": 2319.946533203125,
           "compression": 2216.376708984375,
@@ -7486,11 +7509,14 @@
           "qa_prefill": 3113.759765625,
           "vision_tower": 2655.24462890625
         },
+        "peak_spread_mib": 4064.6064453125,
         "predicted_peak_MiB": 3729.3955688476562,
         "predicted_winning_stage": "qa_decode",
         "reserved_mib": 7794.0,
+        "reserved_to_allocated": 2.089884021546524,
         "sample": 245,
         "scored": true,
+        "signed_error_mib": 0.00201416015625,
         "stages_MiB": {
           "chunk_prefill": 3633.41650390625,
           "compression": 3194.849365234375,
@@ -7522,11 +7548,14 @@
           "qa_prefill": 16018.62939453125,
           "vision_tower": 16819.7177734375
         },
+        "peak_spread_mib": 2069.47119140625,
         "predicted_peak_MiB": 18856.075592041016,
         "predicted_winning_stage": "chunk_prefill",
         "reserved_mib": 20976.0,
+        "reserved_to_allocated": 1.1094580190979104,
         "sample": 245,
         "scored": true,
+        "signed_error_mib": -50.453216552734375,
         "stages_MiB": {
           "chunk_prefill": 18856.075592041016,
           "compression": 16095.418090820312,
@@ -7558,11 +7587,14 @@
           "qa_prefill": 15572.1884765625,
           "vision_tower": 15750.14013671875
         },
+        "peak_spread_mib": 618.2646484375,
         "predicted_peak_MiB": 16077.642486572266,
         "predicted_winning_stage": "chunk_prefill",
         "reserved_mib": 16744.0,
+        "reserved_to_allocated": 1.0383402452637667,
         "sample": 245,
         "scored": true,
+        "signed_error_mib": -48.092864990234375,
         "stages_MiB": {
           "chunk_prefill": 16077.642486572266,
           "compression": 15640.465454101562,
@@ -7594,11 +7626,14 @@
           "qa_prefill": 16396.24755859375,
           "vision_tower": 17017.03564453125
         },
+        "peak_spread_mib": 1543.603515625,
         "predicted_peak_MiB": 19208.512603759766,
         "predicted_winning_stage": "chunk_prefill",
         "reserved_mib": 20816.0,
+        "reserved_to_allocated": 1.0800940099419638,
         "sample": 245,
         "scored": true,
+        "signed_error_mib": -63.883880615234375,
         "stages_MiB": {
           "chunk_prefill": 19208.512603759766,
           "compression": 16490.744262695312,
@@ -7630,11 +7665,14 @@
           "qa_prefill": 15918.048828125,
           "vision_tower": 15927.3837890625
         },
+        "peak_spread_mib": 310.03662109375,
         "predicted_peak_MiB": 16449.315826416016,
         "predicted_winning_stage": "chunk_prefill",
         "reserved_mib": 16812.0,
+        "reserved_to_allocated": 1.0187878626303375,
         "sample": 245,
         "scored": true,
+        "signed_error_mib": -52.647552490234375,
         "stages_MiB": {
           "chunk_prefill": 16449.315826416016,
           "compression": 16035.791625976562,
@@ -7666,11 +7704,14 @@
           "qa_prefill": 17841.5390625,
           "vision_tower": 17656.7041015625
         },
+        "peak_spread_mib": 2066.52490234375,
         "predicted_peak_MiB": 20523.576080322266,
         "predicted_winning_stage": "chunk_prefill",
         "reserved_mib": 22636.0,
+        "reserved_to_allocated": 1.100465611909524,
         "sample": 245,
         "scored": true,
+        "signed_error_mib": -45.899017333984375,
         "stages_MiB": {
           "chunk_prefill": 20523.576080322266,
           "compression": 17965.841918945312,
@@ -7702,11 +7743,14 @@
           "qa_prefill": 17388.0849609375,
           "vision_tower": 16585.96728515625
         },
+        "peak_spread_mib": 880.95556640625,
         "predicted_peak_MiB": 18278.830780029297,
         "predicted_winning_stage": "qa_decode",
         "reserved_mib": 19190.0,
+        "reserved_to_allocated": 1.0481158680673612,
         "sample": 245,
         "scored": true,
+        "signed_error_mib": -30.213653564453125,
         "stages_MiB": {
           "chunk_prefill": 17841.422271728516,
           "compression": 17510.889282226562,
@@ -7738,11 +7782,14 @@
           "qa_prefill": 21587.18359375,
           "vision_tower": 18461.6064453125
         },
+        "peak_spread_mib": 2918.71826171875,
         "predicted_peak_MiB": 24322.685455322266,
         "predicted_winning_stage": "qa_decode",
         "reserved_mib": 27272.0,
+        "reserved_to_allocated": 1.1198490738572937,
         "sample": 245,
         "scored": true,
+        "signed_error_mib": -30.596282958984375,
         "stages_MiB": {
           "chunk_prefill": 22290.045318603516,
           "compression": 21699.434204101562,
@@ -7774,11 +7821,14 @@
           "qa_prefill": 22286.43310546875,
           "vision_tower": 19747.58984375
         },
+        "peak_spread_mib": 1239.46875,
         "predicted_peak_MiB": 25023.380279541016,
         "predicted_winning_stage": "qa_decode",
         "reserved_mib": 26292.0,
+        "reserved_to_allocated": 1.0494747910952111,
         "sample": 245,
         "scored": false,
+        "signed_error_mib": -29.150970458984375,
         "stages_MiB": {
           "chunk_prefill": 24504.433013916016,
           "compression": 22400.129028320312,
@@ -7789,7 +7839,63 @@
         },
         "within_limits": null
       }
-    ]
+    ],
+    "sweep_diagnostics": {
+      "handoff_cell": "245-7b-f16-kv16000-all",
+      "handoff_long_decode_gap_mib": 424.4404296875,
+      "handoff_short_decode_gap_mib": 328.31298828125,
+      "large_signed_by_stage": {
+        "chunk_prefill": {
+          "cells": 5,
+          "max_mib": -45.899017333984375,
+          "median_mib": -50.453216552734375,
+          "min_mib": -63.883880615234375,
+          "underestimates": 5
+        },
+        "qa_decode": {
+          "cells": 3,
+          "max_mib": -29.150970458984375,
+          "median_mib": -30.213653564453125,
+          "min_mib": -30.596282958984375,
+          "underestimates": 3
+        }
+      },
+      "maximum_peak_spread_mib": 4064.6064453125,
+      "minimum_stage_gap_cell": "245-0.5b-f16-kv4000-all",
+      "minimum_stage_gap_mib": 54.80517578125,
+      "naive_exception_measured_nonbase_mib": 964.9525756835938,
+      "overall_signed": {
+        "cells": 16,
+        "max_mib": 3.053955078125,
+        "median_mib": -26.563400268554688,
+        "min_mib": -63.883880615234375,
+        "underestimates": 13
+      },
+      "ratio_max_cell": "245-0.5b-f16-kv50000-all",
+      "ratio_min_cell": "245-7b-f16-kv4000-all",
+      "signed_by_scale": {
+        "0.5b": {
+          "cells": 8,
+          "max_mib": 3.053955078125,
+          "median_mib": -2.099517822265625,
+          "min_mib": -23.975830078125,
+          "underestimates": 5
+        },
+        "7b": {
+          "cells": 8,
+          "max_mib": -29.150970458984375,
+          "median_mib": -46.995941162109375,
+          "min_mib": -63.883880615234375,
+          "underestimates": 8
+        }
+      },
+      "smallest_absolute_mib": 0.00201416015625,
+      "stage_counts": {
+        "chunk_prefill": 8,
+        "qa_decode": 5,
+        "vision_tower": 3
+      }
+    }
   },
   "rope_preregistration": {
     "combined_mib": [

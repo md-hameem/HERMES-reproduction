@@ -7,7 +7,7 @@ Predicting Peak GPU Memory and Bottleneck Stages in Exact-Parity Streaming Video
 ## Abstract
 
 <!-- numbers-lock:abstract:start -->
-An analytical tensor-lifetime model predicts peak allocated graphics processing unit (GPU) memory and its bottleneck stage before streaming video-language model replay. On 2,495 StreamingBench questions, hierarchical cache management and first-in, first-out eviction scored 62.32% and 61.96%, with an episodic-memory tie at 58.07%. In an isolated 50,000-token probe, scoring rose by 8,998.85 mebibytes (MiB). Retained dense scorer tensors grew by 7,546.88 MiB. The key-value (KV) cache budget implied a 539.06 MiB payload increase. Single-clip calibration at 0.5 billion parameters transferred zero-shot to 7 billion parameters. The 16 held-out configurations span both scales, 8- and 16-frame chunks, and KV budgets from 784 to 50,000 tokens. The predictor identified 16/16 winning stages. Median and maximum allocated-peak errors were 26.56 and 63.88 MiB (maximum relative error 1.16%), compared with 959.11 and 6,031.02 MiB for weights plus KV and fixed overhead. The exact-parity stack reduced anchor peak allocation from 4,750.68 to 2,067.30 MiB. Held-out replays preserved exact greedy tokens and answer choices for 100/100 model-question pairs. The study covers one model family and one GPU. Allocated and reserved peaks straddled capacity reference lines at 16 and 24 gibibytes in separate configurations.
+An analytical tensor-lifetime model predicts peak allocated graphics processing unit (GPU) memory and its bottleneck stage before streaming video-language model replay. On 2,495 StreamingBench questions, hierarchical cache management and first-in, first-out eviction scored 62.32% and 61.96%, with an episodic-memory tie at 58.07%. In an isolated 50,000-token probe, scoring rose by 8,998.85 mebibytes (MiB). Retained dense scorer tensors grew by 7,546.88 MiB. The key-value (KV) cache budget implied a 539.06 MiB payload increase. Calibration at 0.5 billion parameters transferred to 7 billion parameters without re-fitting. On a single held-out clip, 16 configurations span both scales, 8- and 16-frame chunks, and KV budgets from 784 to 50,000 tokens. The predictor identified 16/16 winning stages. Median and maximum allocated-peak errors were 26.56 and 63.88 MiB (maximum relative error 1.16%), compared with 959.11 and 6,031.02 MiB for weights plus KV and fixed overhead. The exact-parity stack reduced anchor peak allocation from 4,750.68 to 2,067.30 MiB. Held-out replays preserved exact greedy tokens and answer choices for 100/100 model-question pairs. The study covers one model family and one GPU. Allocated and reserved peaks straddled capacity reference lines at 16 and 24 gibibytes in separate configurations.
 <!-- numbers-lock:abstract:end -->
 
 **Keywords** — Streaming video understanding, Vision-language models, GPU memory, Memory prediction, KV cache, Inference optimization.
@@ -37,7 +37,7 @@ An analytical tensor-lifetime model predicts peak allocated graphics processing 
 
 ## Figure and table plan
 
-The paths below resolve in [the generated numbers lock](numbers_lock.json). The abstract in [the LaTeX scaffold](main.tex) and every figure and table build from that lock.
+The paths below resolve in [the generated numbers lock](numbers_lock.json). The abstract and empirical tables and figures in [the manuscript](main.tex) build from that lock. The Related Work matrix and notation table use cited literature and model definitions. T1–T5 below are stable asset IDs. With the new tables inserted, they render as Tables 2, 4, 5, 6, and 7.
 
 From the repository root, run `python -B scripts/lock_paper_numbers.py --check` to verify the source metrics and the abstract above. Run `python -B paper/scripts/build_assets.py` to rebuild the typesetting assets, then add `--check` to verify them by regeneration. The recorded figure environment uses Matplotlib 3.10.9. Table verification checks decimal precision within each numeric column, caption and note order, and the absence of vertical rules or shading. The sweep and capacity tables distinguish scored cells, the capacity control, allocated memory and reserved memory. Use the vector PDFs in `submission_figures/` and the PNGs for preview.
 
@@ -52,11 +52,11 @@ From the repository root, run `python -B scripts/lock_paper_numbers.py --check` 
 | --- | --- | --- |
 | T1 | StreamingBench paired correctness, video-cluster interval, Episodic subgroup and Gate 1 diagnostics | `streamingbench.all`, `streamingbench.episodic_memory`, `gate1` |
 | T2 | Runtime, calibration sample, frozen stage and baseline offsets, and anchor ablations | `merged.runtime`, `merged.calibration_sample`, `merged.calibration_offsets_mib`, `merged.anchors` |
-| T3 | Complete held-out sweep with allocated and reserved peaks, error, stage labels and gate eligibility | `merged.sweep`, `merged.all_summary`, `merged.scored_summary` |
+| T3 | Complete held-out sweep with allocated and reserved peaks, signed and relative error, reserved-to-allocated ratio, stage labels, and gate eligibility | `merged.sweep`, `merged.all_summary`, `merged.scored_summary` |
 | T4 | Allocated and reserved capacity comparisons, plus exact 4K parity by checkpoint | `merged.capacity_boundaries`, `merged.parity` |
 | T5 | Supporting capture controls and order-specific latency intervals | `gate0_logits`, `gate0_capture`, `latency_tower`, `latency_host` |
 
-The [bibliography](references.bib) cites Qwen2 Technical Report and StreamKV by their official arXiv records and cites SDPA as versioned PyTorch documentation. A proceedings or journal link identifies each published work whose publication DOI could not be verified.
+The [bibliography](references.bib) cites the Qwen2 Technical Report by its arXiv record and StreamKV by its AAAI publication and cites SDPA as versioned PyTorch documentation. A proceedings or journal link identifies each published work whose publication DOI could not be verified.
 
 ## Reviewer-facing scope text
 

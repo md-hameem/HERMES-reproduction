@@ -1,7 +1,9 @@
 %% Generated from paper/numbers_lock.json.
 \begin{table}[tbp]
 \centering\small\setlength{\tabcolsep}{4pt}
-\caption{Supporting capture controls and order-specific latency results.}
+\begin{minipage}{\linewidth}
+\centering
+\caption{Replay peaks for the logits and capture controls (upper panel) and paired capture timing by run order (lower panel).}
 \label{tab5}
 \par\smallskip
 \fitpapergrid{%
@@ -26,4 +28,5 @@ Lean TTFT & Capture first & 6 & 52.29 & [-154.26, 120.78] \\
 \bottomrule
 \end{tabular}}
 \par\smallskip\raggedright\footnotesize Deltas are candidate minus baseline. The CUDA tower summary pools high-ingestion questions within a repeat. Lean TTFT is the headline latency metric.
+\end{minipage}
 \end{table}

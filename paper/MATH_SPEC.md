@@ -11,23 +11,23 @@ Scalars are italic. Bold lowercase is reserved for vectors, bold uppercase for t
 | $\mathcal S,\ \mathcal E_s,\ \mathcal I$ | Ordered stage labels, event collections, calibration records | Six stages in implementation order, events of each stage, five anchor arms | 4 |
 | $F,f,j$ | Positive integers, with $f\le F$ | Chunk cap, current frame count, consumed-frame cursor | 4 |
 | $t$ | Nonnegative seconds | Question cutoff in replay schedule | 4 |
-| $B,p,c,\ell$ | Nonnegative integers | Visual-slot budget, fixed prefix slots, persistent stream slots, next stream logical position | 4 |
+| $B,p_0,c,\ell$ | Nonnegative integers | Visual-slot budget, fixed prefix slots, persistent stream slots, next stream logical position | 4 |
 | $u,q,k,r$ | Nonnegative integers | Incoming forward cache length, new tokens in this forward, expanded cache length, retained stream slots | 4 |
 | $Q,i,n$ | Nonnegative integers | Tokenized question length, zero-based decode-forward index, rows projected to vocabulary | 4 |
 | $L,H,H_{\mathrm{kv}},d_h,d,d_{\mathrm{ff}},V$ | Positive integers | Decoder depth, query heads, KV heads, head width, decoder hidden width, MLP width, vocabulary size | 4 |
 | $W,\kappa,U$ | Bytes, bytes per slot, bytes per MiB | Fixed resident weights, FP16 KV cost per slot across layers, binary unit divisor | 4 |
 | $\mathbf x_{\mathrm{pos}},\mathbf X_{\mathrm{vis}},\mathbf K,\mathbf V$ | $[c]$, $[f,729,1152]$, $[1,H_{\mathrm{kv}},c,d_h]$ each for the last pair | Per-layer positions, vision state, per-layer key and value tensors | 4 |
-| $a_{\mathrm{log}},a_{\mathrm{cap}},a_{\mathrm{share}}$ | Binary scalars | Last-row visual logits, pre-norm capture, shared RoPE flags | 4 |
+| $\sigma_{\mathrm{log}},\sigma_{\mathrm{cap}}$ | Binary scalars | Last-row visual logits and pre-norm capture flags | 4 |
 | $J,P,P',P_{\max},b,g$ | Nonnegative integers | Unique rotary table pairs, previous and updated row capacities, largest logical position, copies rebuilt so far, forward logical start | 4 |
 | $\rho,\mu_0,\mu_1,\mu_{\mathrm{co}}$ | Byte-valued functions | Position storage, raw and aligned attention masks, coexisting mask storage | 4 |
 | $\alpha,\beta,\lambda,\gamma$ | Byte-valued functions | Attention, MLP, output projection and rotary growth transients | 4 |
 | $x,a,z,y,m_v$ | Bytes | Pixels, one vision state, unpooled projection, pooled projection, one vision MLP expansion | 4 |
 | $\operatorname{Base}(h),\ \operatorname{Forward}(u,q,g,o,n;P)$ | Byte-valued functions | Resident base for $h$ table rows and forward peak including the live input overhead $o$ | 4 |
-| $m_{s,e},P_\star$ | Bytes, rows | Uncalibrated per-event memory candidate and row capacity at the largest logical position | 4 |
+| $m_{s,\tau},P_\star$ | Bytes, rows | Uncalibrated per-event memory candidate and row capacity at the largest logical position | 4 |
 | $A_s,b_s,\delta_s,\widehat M_s,\widehat M$ | Bytes for $b_s$; MiB for all others | Measured stage peak, uncalibrated maximum, calibrated offset, predicted stage peak, predicted end-to-end peak | 4 |
 | $A_{\mathrm{replay}},\delta_{\mathrm{base}},\widehat M_{\mathrm{base}},\widehat s$ | MiB for memory quantities, stage label for $\widehat s$ | Measured lean peak, baseline offset, naive baseline, first predicted maximizer | 4 |
 
-The unbolded scalar $V$ is vocabulary size. The bold uppercase $\mathbf V$ is a per-layer value tensor.
+Prefix slots are $p_0$. The statistical $p$-value appears only in the benchmark analysis. The unbolded scalar $V$ is vocabulary size. The bold uppercase $\mathbf V$ is a per-layer value tensor.
 
 ## Code-to-equation trace
 
@@ -47,7 +47,7 @@ These equations describe the single-stream batch size and pinned geometry used b
 
 $$
 \operatorname{Base}(h)=W+4d_h h+2Ld_h+8\cdot729,\qquad
-P_0=32768,\qquad (c,\ell,j)_0=(p,p,0).
+P_0=32768,\qquad (c,\ell,j)_0=(p_0,p_0,0).
 \tag{1}
 $$
 
@@ -93,25 +93,25 @@ $$
 
 $$
 m_{\mathrm{vision}}=\operatorname{Base}(JP)+\rho(c)+\kappa c+x+
-\max\left(\left[25(1-a_{\mathrm{cap}})+2\right]a+2m_v,\,
-(28-26a_{\mathrm{cap}})a\right).
+\max\left(\left[25(1-\sigma_{\mathrm{cap}})+2\right]a+2m_v,\,
+(28-26\sigma_{\mathrm{cap}})a\right).
 \tag{5}
 $$
 
 $$
 m_{\mathrm{proj}}=\operatorname{Base}(JP)+\rho(c)+\kappa c+x+
-(28-27a_{\mathrm{cap}})a+\max(2z,z+y).
+(28-27\sigma_{\mathrm{cap}})a+\max(2z,z+y).
 \tag{6}
 $$
 
 $$
 m_{\mathrm{chunk}}=\operatorname{Forward}\!\left(c,q,\ell,
-\rho(c)+x+y+\kappa(c+k),\; q(1-a_{\mathrm{log}})+a_{\mathrm{log}}; P\right),
+\rho(c)+x+y+\kappa(c+k),\; q(1-\sigma_{\mathrm{log}})+\sigma_{\mathrm{log}}; P\right),
 \qquad k=c+q.
 \tag{7}
 $$
 
-After chunk prefill advance $\ell\gets\ell+q$. Set $r=\min(k,p+B)$. The reset flag is true only if $k>r$ and $\ell-1>31744$. Evaluate compression with the post-prefill $P$. Then set $c\gets r$, $j\gets j+f$, and set $\ell\gets r$ only on reset.
+After chunk prefill advance $\ell\gets\ell+q$. Set $r=\min(k,p_0+B)$. The reset flag is true only if $k>r$ and $\ell-1>31744$. Evaluate compression with the post-prefill $P$. Then set $c\gets r$, $j\gets j+f$, and set $\ell\gets r$ only on reset.
 
 $$
 \begin{aligned}
@@ -142,13 +142,13 @@ m_{\mathrm{dec},i}
 \tag{10}
 $$
 
-For each stage set $b_s=\max(\{0\}\cup\{m_{s,e}:e\in\mathcal E_s\})$, including every event from the replay. The seven residual offsets use only the five arms on the calibration clip and zero-offset forecasts. The calibrated values are rendered from the lock in [Table 2](tables/tab2_calibration.tex), keyed by `merged.calibration_offsets_mib`. The calibration identifier and model scope are stored alongside the offsets.
+For each stage set $b_s=\max(\{0\}\cup\{m_{s,\tau}:\tau\in\mathcal E_s\})$, including every event from the replay. The seven residual offsets use only the five arms on the calibration clip and zero-offset forecasts. The calibrated values are rendered from the lock in [Table 2](tables/tab2_calibration.tex), keyed by `merged.calibration_offsets_mib`. The calibration identifier and model scope are stored alongside the offsets.
 
 $$
 \delta_s=\operatorname{median}_{e\in\mathcal I}\bigl(A_{s,e}-b_{s,e}/U\bigr),
 \qquad
 \delta_{\mathrm{base}}=\operatorname{median}_{e\in\mathcal I}
-\bigl(A_{\mathrm{replay},e}-[W_e+\kappa_e(p_e+B_e)]/U\bigr).
+\bigl(A_{\mathrm{replay},e}-[W_e+\kappa_e(p_{0,e}+B_e)]/U\bigr).
 \tag{11}
 $$
 
@@ -157,7 +157,7 @@ $$
 \widehat M=\max_{s\in\mathcal S}\widehat M_s,\qquad
 \widehat s=\arg\max_{s\in\mathcal S}\widehat M_s,
 \qquad
-\widehat M_{\mathrm{base}}=[W+\kappa(p+B)]/U+\delta_{\mathrm{base}}.
+\widehat M_{\mathrm{base}}=[W+\kappa(p_0+B)]/U+\delta_{\mathrm{base}}.
 \tag{12}
 $$
 
@@ -182,3 +182,7 @@ O(M_{\mathrm{stack}}) &= O\bigl(W+L(B+F)d+P_\star d_h+F(B+F)+V\bigr).
 $$
 
 The envelope excludes the separate dense scoring probe. The approximations and fitted constants remain specific to the pinned replay, and the limits of the half-precision storage and fused-attention paths must stay explicit.
+
+## Prospective screening
+
+Algorithm 1 in the manuscript uses the same state recurrences and frozen offsets. It adds a decision layer over Eq. (12), with usable target capacity $C_{\mathrm{dev}}$ and a user-supplied safety allowance $m_{\mathrm{safe}}$, both in MiB. An unsupported runtime or schedule, or unknown usable capacity, abstains. A supported forecast above capacity is projected to exceed capacity. For remaining cases, unknown allocator headroom, an invalid margin, or an estimate plus allowance at or above usable capacity triggers abstention. A supported forecast strictly below capacity after the known allowance is labeled projected safe. The label is conditional and is not an OOM guarantee. The archived predictor and calibration routine do not implement or fit this decision layer.
