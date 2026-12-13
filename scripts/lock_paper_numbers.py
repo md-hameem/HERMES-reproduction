@@ -431,6 +431,89 @@ def intervention_evidence(numbers, sources):
                 calibration_model=design.ANCHOR[0].model)
 
 
+def session_a(numbers, sources):
+    """Replay the registered CPU validator against the immutable worker receipts."""
+    from pathlib import PurePosixPath
+    from tempfile import TemporaryDirectory
+    from types import SimpleNamespace
+    import path_b_common as common
+    import run_path_b_study as runner
+    import validate_path_b_evidence as validator
+    import fetch_path_b_assets as assets
+
+    protocol = ROOT / "docs/reports/2026-12-13 Path B CPU preregistration.md"
+    raw = protocol.read_bytes().replace(b"\r\n", b"\n")
+    sources["session_protocol"] = dict(path=protocol.relative_to(ROOT).as_posix(),
+                                       sha256=sha(raw), line_endings="LF")
+    confidence = int(re.search(rb"percentile (\d+)% intervals", raw)[1])
+    folder = ARCHIVES / "path-b-32g-2026-12-13"
+    archive = folder / "path_b_32g_run.zip"
+    receipt = archive.with_suffix(".json")
+    meta = common.read(receipt)
+    checked(path_hash(archive) == meta["sha256"] ==
+            "1dee2f08bfb2ba783f6c571ecab01e5915f9b78fcd42ec39048a46212fd42956"
+            and archive.stat().st_size == meta["bytes"] and not meta["dry"]
+            and meta["calibration"] == numbers["merged"]["calibration_sha256"], "Session A identity")
+    add_source(sources, "session_a", archive, ("manifest.json", "summary.json"))
+    add_source(sources, "session_a_receipt", receipt)
+    with TemporaryDirectory() as tmp, ZipFile(archive) as z:
+        root = Path(tmp)
+        z.extractall(root)
+        manifest = common.read(root/"manifest.json")
+        hw = manifest["hardware"]
+        checked(all(hw[k] == numbers["merged"]["runtime"][k]
+                    for k in ("gpu", "torch", "cuda", "transformers", "source_sha256")), "Runtime drift")
+        prepared = manifest["prepared"]
+        checked({k: v[:2] for k, v in prepared["assets"].items()} == assets.expected()
+                and prepared["packages"] == assets.PIN, "Session A inputs")
+        # Reconstruct Linux job identifiers on Windows without modifying archived jobs.
+        spec = runner.spec
+        with patch.object(common, "frozen", return_value=common.frozen()), patch.object(
+                runner, "output", return_value=root), patch.object(
+                runner, "spec", lambda r, m, _: spec(r, m, PurePosixPath("/root/autodl-tmp"))):
+            result = validator.validate(SimpleNamespace(root=root, mode=common.MODES[0], dry_run=False))
+        checked(result == common.read(root/"summary.json"), "Session A summary differs")
+        retries = sum(len(common.read(p)["attempts"])-1 for p in root.glob("*/receipt.json"))
+        memory = {r["cell"]: r for r in result["memory"]}
+        rows = []
+        for plan in manifest["plan"]["B1"]:
+            k = plan["cell"]
+            r = memory[k]
+            stages = common.read(root/(k+"-attribution")/"attempt1.json")["stages"]
+            peaks = sorted(v["peak_allocated_MiB"] for v in stages.values())
+            rows.append(dict(plan | r, signed_error_mib=r["predicted"]-r["allocated"],
+                             margin=peaks[-1]-peaks[-2], error_mib=r["abs_error"], error_pct=r["pct"],
+                             observed_stage=r["observed"], naive_error_mib=abs(plan["naive_baseline_MiB"]-r["allocated"])))
+        brackets = list(zip(rows[:-2:2], rows[1:-2:2], strict=True))
+        checked(all(a["sample"] == b["sample"] and a["observed"] != b["observed"] and
+                    a["budget"] < b["budget"] for a,b in brackets), "Bracket change")
+        a,b = rows[-2:]
+        checked(all(a[k] == b[k] for k in ("model","frames","budget","arm"))
+                and a["observed"] != b["observed"], "Schedule contrast")
+        checked(not retries and all(r["stage_match"] and r["within_limits"] for r in rows), "B1 gates")
+        latency = result["latency"]
+        plan = manifest["plan"]["B2a"]
+        answers = [common.read(p)["answers"] for p in root.glob("*-pair*-native/attempt1.json")]
+        cached = sum(a["frames"] == 0 for group in answers for a in group)
+        checked(not cached and len({len(g) for g in answers}) == 1, "Latency strata")
+        orders = latency["orders"]
+        model = plan["models"][-1]
+        rates = [orders[f"{model}/{o}-first/replay"]["frames_s"] for o in ("native","all")]
+        ttft = [orders[f"{model}/{o}-first/visual"]["stream_ttft_ms"]["delta_ci"][0] for o in ("native","all")]
+        latency.update(plan=plan, confidence=confidence, cached=cached, questions=len(answers[0]),
+                       approx_ms=round(-median(ttft), -2),
+                       fps_pct=[100*r["delta_ci"][0]/r["native"] for r in rates])
+        parent = common.read(PARENT/"prepared.json")
+        old = numbers["merged"]["sweep"]
+        clips = sorted({r["sample"] for r in rows})
+        times = {str(i): parent["models"][model][str(i)]["schedule"][-1][0]
+                 for i in set(clips) | {r["sample"] for r in old}}
+        return dict(hardware=hw, retries=retries, workers=result["workers"], latency=latency,
+                    clips=clips, last_questions=times, rows=rows, brackets=len(brackets),
+                    summary=sweep_metrics(rows), combined_correct=sweep_metrics(rows+old)["stages_correct"],
+                    combined_cells=len(rows+old))
+
+
 def abstract(numbers):
     m = numbers["merged"]
     b = numbers["streamingbench"]["all"]
@@ -452,30 +535,32 @@ def abstract(numbers):
     short, long = scorer
     scoring_delta = long["peak_allocated_MiB"] - short["peak_allocated_MiB"]
     payload_delta = long["retained_score_tensor_payload_mib"] - short["retained_score_tensor_payload_mib"]
+    session = numbers["session_a"]
+    new, lat = session["summary"], session["latency"]
     return (
         "An analytical tensor-lifetime model predicts peak allocated graphics processing unit (GPU) memory "
-        "and its bottleneck stage before streaming video-language model replay. "
+        "and the limiting stage before streaming video-language inference. "
         f"On {b['questions']:,} StreamingBench questions, hierarchical cache management and first-in, first-out eviction "
-        f"scored {b['hermes_pct']:.2f}% and {b['fifo_pct']:.2f}%, with an episodic-memory tie at {episodic['fifo_pct']:.2f}%. "
-        f"In an isolated {budgets[-1]:,}-token probe, peak memory during scoring increased by {scoring_delta:,.2f} mebibytes (MiB). "
-        f"Retained dense scorer tensors grew by {payload_delta:,.2f} MiB. The key-value (KV) cache budget "
-        f"implied a {m['probe']['historical_saturated_kv_delta_mib']:.2f} MiB payload increase. "
-        f"Calibration at {scales[0]:g} billion parameters transferred to "
-        f"{scales[-1]:g} billion parameters without refitting. On a single held-out clip, "
-        f"{s['cells']} configurations span both scales, "
-        f"{chunks[0]}- and {chunks[-1]}-frame chunks, and KV budgets from {budgets[0]:,} to {budgets[-1]:,} tokens. "
-        f"The predictor identified {s['stages_correct']}/{s['cells']} winning stages. "
-        f"Median and maximum allocated-peak errors were {s['median_error_mib']:.2f} and "
-        f"{s['max_error_mib']:.2f} MiB (maximum relative error {s['max_error_pct']:.2f}%), "
-        f"compared with {s['naive_median_error_mib']:,.2f} and {s['naive_max_error_mib']:,.2f} MiB "
-        "for weights plus KV and fixed overhead. The exact-parity stack reduced anchor peak allocation "
-        f"from {a[0]['allocated_mib']:,.2f} to "
-        f"{a[-1]['allocated_mib']:,.2f} MiB. Held-out replays preserved exact greedy tokens and answer choices "
-        f"for {p['greedy']}/{p['pairs']} model-question pairs. The primary study covers one model family and one "
-        f"{ceil(m['runtime']['total_MiB'] / 1024)}-gibibyte (GiB)-class GPU, with supporting controls on a separate "
-        f"{boundaries[0]} GiB GPU. "
-        f"Allocated and reserved peaks straddled capacity reference lines at {boundaries[0]} and {boundaries[-1]} "
-        "GiB in separate configurations."
+        f"scored {b['hermes_pct']:.2f}% and {b['fifo_pct']:.2f}%. "
+        f"At {budgets[-1]:,} visual slots, retained dense scoring tensors accounted for "
+        f"{payload_delta:,.2f} mebibytes (MiB) of the {scoring_delta:,.2f} MiB increase in scoring peak. "
+        f"Offsets calibrated on one clip at {scales[0]:g} billion parameters transferred to "
+        f"{scales[-1]:g} billion without refitting. On one held-out clip, the model identified "
+        f"{s['stages_correct']}/{s['cells']} peak stages across chunk sizes and cache budgets. "
+        f"Median and maximum absolute errors were {s['median_error_mib']:.2f} and {s['max_error_mib']:.2f} MiB, "
+        f"versus {s['naive_median_error_mib']:,.2f} and {s['naive_max_error_mib']:,.2f} MiB "
+        "for weights plus cache and fixed overhead. "
+        f"A prospective test on {len(session['clips'])} additional clips matched {new['stages_correct']}/{new['cells']} "
+        f"stages (median absolute error {new['median_error_mib']:.2f} MiB), including a schedule-dependent switch "
+        f"at fixed configuration, giving {session['combined_correct']}/{session['combined_cells']} across "
+        f"{len(session['last_questions'])} clips. Limiting logits, capturing encoder outputs and sharing rotary tables "
+        f"reduced anchor allocation from {a[0]['allocated_mib']:,.2f} to {a[-1]['allocated_mib']:,.2f} MiB "
+        f"with exact greedy-token and answer parity on {p['greedy']}/{p['pairs']} held-out comparisons. "
+        f"On the calibration clip at {scales[-1]:g} billion parameters, both run orders showed approximately "
+        f"{lat['approx_ms']:.0f} ms lower streaming time to first token and {median(lat['fps_pct']):.0f}% higher frame throughput. "
+        f"Greedy tokens and choices matched in {lat['exact_pairs']}/{lat['exact_pairs']} repeated comparisons. "
+        f"Prediction tests cover one model family on a {ceil(m['runtime']['total_MiB']/1024)}-gibibyte (GiB) GPU tier. "
+        f"Allocated and reserved peaks straddled {boundaries[0]} and {boundaries[-1]} GiB reference lines in separate configurations."
     )
 
 
@@ -541,6 +626,7 @@ def main():
     numbers["streamingbench"] = benchmark_numbers(sources, numbers["intervention_evidence"])
     control_numbers(numbers, sources)
     numbers["handoffs"] = handoff_numbers(numbers)
+    numbers["session_a"] = session_a(numbers, sources)
     numbers["abstract"] = abstract(numbers)
     checked(len(numbers["abstract"].split()) <= 250, "Abstract exceeds 250 words")
     encoded = (json.dumps(numbers, indent=2, sort_keys=True, allow_nan=False) + "\n").encode()
@@ -553,6 +639,11 @@ def main():
         print("Numbers lock and blueprint abstract verified")
     else:
         OUTPUT.write_bytes(encoded)
+        start, end = "<!-- numbers-lock:abstract:start -->", "<!-- numbers-lock:abstract:end -->"
+        outline = OUTLINE.read_text(encoding="utf8")
+        before, after = outline.split(start)
+        OUTLINE.write_text(before + start + "\n" + numbers["abstract"] + "\n" + end +
+                           after.split(end)[1], encoding="utf8", newline="\n")
         print(OUTPUT)
 
 

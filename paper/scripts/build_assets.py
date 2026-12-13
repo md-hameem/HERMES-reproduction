@@ -20,9 +20,9 @@ from matplotlib.text import Text
 from matplotlib.ticker import FuncFormatter, LogLocator
 
 PAPER = Path(__file__).resolve().parents[1]
-FIGURES = ("fig1", "fig2", "fig3", "fig4")
+FIGURES = ("fig1", "fig2", "fig3", "fig4", "fig5")
 TABLES = ("tab1_streamingbench", "tab2_calibration", "tab3_sweep", "tab4_capacity_parity",
-          "tab5_capture_latency")
+          "tab5_capture_latency", "tab6_schedules", "tab7_stack")
 BLUE, ORANGE, GREEN, GRAY, BLACK = "#0072B2", "#E69F00", "#009E73", "#E5E5E5", "#232323"
 STAGES = {
     "vision_tower": "Vision tower", "projector_pool": "Projector / pool",
@@ -287,6 +287,7 @@ def grid(columns, headers, rows, groups=""):
 
 def table(folder, name, caption, *grids, notes=""):
     titles = {
+        TABLES[5]: ("Crossover endpoints", "Fixed configuration, different schedules"),
         TABLES[0]: ("Matched-budget accuracy", "Small-cache diagnostic"),
         TABLES[1]: ("Runtime", "Frozen offsets", "Anchor ablation"),
         TABLES[3]: ("Capacity thresholds", "Exact parity"),
@@ -298,7 +299,7 @@ def table(folder, name, caption, *grids, notes=""):
         body = "\n\\par\\medskip\n".join(panels)
     else:
         body, = grids
-    size = r"\footnotesize" if name == TABLES[2] else r"\small"
+    size = r"\footnotesize" if name in (TABLES[2], *TABLES[5:]) else r"\small"
     content = ("%% Generated from paper/numbers_lock.json.\n"
                "\\begin{table}[pos=tbp]\n\\centering\\setlength{\\tabcolsep}{3pt}\n"
                "\\begin{minipage}{\\linewidth}\n\\raggedright\n"
@@ -434,6 +435,102 @@ def latency(folder, lock):
                "Parity clips"], mem),
           grid("l l r S c", ["Metric", "Run order", "Pairs", "Median (ms)", r"95\% CI (ms)"], timing_rows),
           notes="Deltas are candidate minus baseline. The CUDA tower summary pools high-ingestion questions within a repeat. Lean TTFT is the headline latency metric.")
+
+
+def schedules(folder, lock):
+    rows = lock["session_a"]["rows"]
+    names = {"chunk_prefill": "Chunk", "vision_tower": "Vision", "qa_decode": "Decode"}
+
+    def panel_grid(group):
+        return grid("r r r r r r r r r r l",
+                    ["Clip", "Scale", "$F$", "KV", "Pred.", "Alloc.", "Res.", r"$\Delta$", r"Abs. \%", "Margin", "Stage"],
+                    [row([r["sample"], scale(r["model"]), r["frames"], f'{r["budget"]:,}',
+                          f'{r["predicted"]:,.2f}', f'{r["allocated"]:,.2f}', f'{r["reserved"]:,.0f}',
+                          "$" + f'{r["signed_error_mib"]:+.2f}$', f'{r["pct"]:.3f}', fmt(r["margin"]), names[r["observed"]]])
+                     for r in group])
+    table(folder, TABLES[5], "Prospective full-stack forecasts on additional schedules. "
+          "Each stage prediction matched the observed winner.",
+          panel_grid(rows[:-2]), panel_grid(rows[-2:]),
+          notes=r"Memory in MiB. $\Delta$ is predicted minus allocated peak. Absolute percentage error uses the allocated peak as denominator. Margin is the measured "
+                "gap between the two largest stage peaks in the attribution replay. "
+                "Chunk, Vision and Decode denote chunk prefill, vision tower and QA decode.")
+
+
+def stack_latency(folder, lock):
+    lat = lock["session_a"]["latency"]
+    metrics = {"stream_ttft_ms": "Streaming TTFT (ms)", "qa_ttft_ms": "QA-only TTFT (ms)",
+               "answer_ms": "Answer latency (ms)", "decode_tps": "Decode (tokens/s)",
+               "frames_s": "Frames/s", "answers_s": "Answers/s"}
+    lines = []
+    for model in lat["plan"]["models"]:
+        for metric, label in metrics.items():
+            cells = [scale(model), label]
+            for order in ("native", "all"):
+                group = "replay" if metric in ("frames_s", "answers_s") else "visual"
+                v = lat["orders"][f"{model}/{order}-first/{group}"][metric]
+                d, lo, hi = v["delta_ci"]
+                p = 2 if abs(v["native"]) > 100 else 3
+                cells.extend([f'{v[k]:,.{p}f}' for k in ("native", "all")])
+                cells.append("$" + f"{d:+.{p}f}~[{lo:.{p}f}, {hi:.{p}f}]$")
+            lines.append(row(cells))
+        lines.append(r"\addlinespace")
+    body = grid("l l r r r r r r", ["Scale", "Metric", "N", "S", r"$\Delta$ [CI]", "N", "S", r"$\Delta$ [CI]"],
+                lines[:-1], r"& & \multicolumn{3}{c}{Native first} & \multicolumn{3}{c}{Stack first}\\"
+                r"\cmidrule(lr){3-5}\cmidrule(lr){6-8}")
+    table(folder, TABLES[6], f"Alternating-order replay on clip {lat['plan']['sample']}. "
+          "Streaming gains at the larger scale persist in both orders.", body,
+          notes=r"N and S are native and full-stack medians. $\Delta$ is the median paired difference "
+                rf"(S minus N) with a {lat['confidence']}\% percentile bootstrap interval. It can differ from the difference "
+                r"of the marginal medians. Replay rates share the same elapsed time.")
+
+
+def schedule_figure(session):
+    fig = plt.figure(figsize=(6.75, 4.1))
+    left = fig.add_axes([.355, .17, .16, .72])
+    right = fig.add_axes([.68, .31, .29, .53])
+    rows = session["rows"]
+    left.set_ylim(len(rows)-.5, -1.5)
+    left.set_xlim(-75, 18)
+    left.axvline(0, color=BLACK, lw=.8, ls="--")
+    left.grid(axis="x", color=GRAY)
+    left.set_xticks([-60, -30, 0])
+    left.set_yticks([])
+    left.set_xlabel("Predicted − measured (MiB)")
+    trans = left.get_yaxis_transform()
+    cols = [-2.02, -1.61, -1.19, -.85, -.08]
+    for pos, name in zip(cols, ["Clip", "Scale", "F", "KV", "Peak"]):
+        left.text(pos, -1, name, transform=trans, ha="right" if name == "Peak" else "center",
+                  va="center", fontweight="bold")
+    symbols = {"vision_tower": "s", "qa_decode": "o", "chunk_prefill": "^"}
+    for i, r in enumerate(rows):
+        if i % 2 == 0:
+            left.plot([-2.2, 1], [i-.5]*2, transform=trans, clip_on=False,
+                      color=BLACK if i == len(rows)-2 else GRAY, lw=.8)
+        for pos, value in zip(cols, [r["sample"], scale(r["model"]), r["frames"], f'{r["budget"]/1000:g}']):
+            left.text(pos, i, str(value), transform=trans, ha="center", va="center")
+        left.text(cols[-1], i, f'{r["allocated"]:,.0f}', transform=trans, ha="right", va="center")
+        left.plot([0, r["signed_error_mib"]], [i]*2, color="#777777", lw=1)
+        stage = r["observed"]
+        left.plot(r["signed_error_mib"], i, marker=symbols[stage], color=STAGE_COLORS[stage], ms=5)
+    fig.text(.015, .948, "(a)   Peak error by schedule", weight="bold")
+    fig.text(.56, .948, "(b)   Streaming TTFT", weight="bold")
+    fig.legend([Line2D([], [], marker=symbols[k], color=STAGE_COLORS[k], ls="") for k in symbols],
+               [STAGES[k] for k in symbols], loc="lower left", ncol=3, handletextpad=.2,
+               columnspacing=.8, bbox_to_anchor=(0, 0))
+    right.axvline(0, ls="--", lw=.9, color=BLACK)
+    right.axhline(1.5, color=GRAY, lw=1)
+    labels = []
+    for model in session["latency"]["plan"]["models"]:
+        for order, marker, color in (("native", "o", BLUE), ("all", "s", BLACK)):
+            d, lo, hi = session["latency"]["orders"][f"{model}/{order}-first/visual"]["stream_ttft_ms"]["delta_ci"]
+            right.errorbar(d, len(labels), xerr=[[d-lo], [hi-d]], fmt=marker, color=color, capsize=3, ms=5)
+            labels.append(scale(model) + "\n" + ("N first" if order == "native" else "S first"))
+    right.set_yticks(range(len(labels)), labels)
+    right.set_ylim(len(labels)-.5, -.5)
+    right.set_xlabel("Stack − native (ms)")
+    right.set_xlim(-500, 85)
+    right.set_xticks([-400, -200, 0])
+    return fig
 
 
 def abstract_tex(text):
@@ -629,6 +726,28 @@ def study_values_tex(lock):
             if prefix == "scored" and name == "MaxPct":
                 continue
             values[prefix + name] = f"{summary[key]:,.2f}"
+    b = lock["session_a"]
+    h, s, lat = b["hardware"], b["summary"], b["latency"]
+    times = b["last_questions"].values()
+    narrow = min(b["rows"], key=lambda r: r["margin"])
+    plan = lat["plan"]
+    values.update(bDriver=h["driver"][0], bVisible=f'{h["total_MiB"]:,.2f}', bRetries=b["retries"],
+                  bHash=lock["sources"]["session_a"]["sha256"], bWorkers=b["workers"],
+                  bClips=len(b["clips"]), bCells=s["cells"], bHits=s["stages_correct"],
+                  bMedian=fmt(s["median_error_mib"]), bMax=fmt(s["max_error_mib"]),
+                  bNaive=fmt(s["naive_median_error_mib"]), bBrackets=b["brackets"],
+                  jointHits=b["combined_correct"], jointCells=b["combined_cells"],
+                  jointClips=len(times), minTime=f"{min(times):,.0f}", maxTime=f"{max(times):,.0f}",
+                  narrowClip=narrow["sample"], narrowKV=budget_label(narrow["budget"]),
+                  narrowMargin=fmt(narrow["margin"]), flipKV=budget_label(b["rows"][-1]["budget"]),
+                  flipF=b["rows"][-1]["frames"], bCI=lat["confidence"], bPairs=plan["pairs"], bQ=lat["questions"],
+                  bOrders=len(plan["orders"])//2, bDraws=f'{plan["bootstrap_draws"]:,}',
+                  bExact=lat["exact_pairs"], bCached=lat["cached"], bRate=round(min(lat["fps_pct"])),
+                  bGain=int(lat["approx_ms"]), bKV=budget_label(plan["budget"]), bF=plan["frames"])
+    for name, record in zip(("first", "second"), b["rows"][-2:]):
+        values[name+"Clip"] = record["sample"]
+        values[name+"Peak"] = f'{record["allocated"]:,.2f}'
+        values[name+"Margin"] = fmt(record["margin"])
     return ("% Generated from paper/numbers_lock.json.\n"
             r"\newcommand{\StudyValue}[1]{\csname study@#1\endcsname}" "\n"
             + "".join(rf"\expandafter\def\csname study@{key}\endcsname{{{value}}}" "\n"
@@ -699,9 +818,9 @@ def build(root, lock):
         "savefig.facecolor": "white",
     })
     paths = []
-    for number, (stem, chart) in enumerate(zip(FIGURES, (pipeline, preflight, anchor, validation), strict=True), 1):
+    for number, (stem, chart) in enumerate(zip(FIGURES, (pipeline, preflight, anchor, validation, schedule_figure), strict=True), 1):
         merged = lock["merged"]
-        fig = validation(merged, lock["gate_limits"]["absolute_mib"]) if chart is validation else chart(merged)
+        fig = validation(merged, lock["gate_limits"]["absolute_mib"]) if chart is validation else chart(lock["session_a"] if chart is schedule_figure else merged)
         if chart in (preflight, anchor):
             fig.axes[0].yaxis.set_major_formatter(FuncFormatter(short_mib))
         if chart == validation:
@@ -719,7 +838,7 @@ def build(root, lock):
         plt.close(fig)
     study_text = study_values_tex(lock)
     study_values = dict(re.findall(r"study@(\w+)\\endcsname\{([^}\n]+)\}", study_text))
-    for name, render in zip(TABLES, (streamingbench, calibration, sweep, capacity, latency), strict=True):
+    for name, render in zip(TABLES, (streamingbench, calibration, sweep, capacity, latency, schedules, stack_latency), strict=True):
         render(tables, lock)
         relative = Path("tables") / f"{name}.tex"
         audit_table_layout(root / relative, study_values)
@@ -741,7 +860,7 @@ def main():
                 read = (lambda file: file.read_text(encoding="utf-8")) if path.suffix == ".tex" else Path.read_bytes
                 if read(root / path) != read(PAPER / path):
                     raise SystemExit(f"Stale generated asset: {path}")
-            print("Verified four PDF/PNG pairs, four submission PDFs, five tables and both TeX includes")
+            print("Verified five PDF/PNG pairs, five submission PDFs, seven generated tables and both TeX includes")
     else:
         build(PAPER, lock)
 

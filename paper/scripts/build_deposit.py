@@ -39,6 +39,9 @@ def main():
         raise ValueError("Frozen code export differs")
     (OUT / CODE).write_bytes(raw)
     members = {v["path"] for k, v in sources.items() if k not in PRIMARY}
+    members.update(p.relative_to(ROOT).as_posix() for p in ROOT.glob("scripts/*path_b*.py")
+                   if not p.name.startswith("test_"))
+    members.update(["scripts/path_b_matrix.json", "notebooks/executed/2026-12-13_hermes-path-b-v2-32g.ipynb"])
     members.update(["README.md", "LICENSE", "THIRD_PARTY_NOTICES.md", "CITATION.cff", "requirements-cpu.txt",
                     "assets/overview.png", "results/kaggle/streamingbench_50_video_statistics.csv",
                     "scripts/screen_streaming_config.py", "scripts/test_screen_streaming_config.py",
@@ -61,7 +64,7 @@ def main():
                 section = content.decode().split("## 108.", 1)[1].split("\n## ", 1)[0]
                 content = ("## 108." + section).encode()
             z.writestr(ZipInfo(name), content, ZIP_DEFLATED)
-    paths = [OUT / CODE, *(ROOT / sources[k]["path"] for k in PRIMARY), lock, OUT / BUNDLE]
+    paths = [OUT / CODE, ROOT / sources["session_a"]["path"], *(ROOT / sources[k]["path"] for k in PRIMARY), lock, OUT / BUNDLE]
     rows, sums = [], []
     for path in paths:
         content = path.read_bytes()

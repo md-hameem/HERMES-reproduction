@@ -1,0 +1,41 @@
+%% Generated from paper/numbers_lock.json.
+\begin{table}[pos=tbp]
+\centering\setlength{\tabcolsep}{3pt}
+\begin{minipage}{\linewidth}
+\raggedright
+\caption{Prospective full-stack forecasts on additional schedules. Each stage prediction matched the observed winner.}
+\label{tab6}
+\par\smallskip
+\footnotesize\renewcommand{\arraystretch}{1.13}
+\noindent\textbf{(a) Crossover endpoints}\par\smallskip
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}r r r r r r r r r r l@{}}
+\toprule
+Clip & Scale & $F$ & KV & Pred. & Alloc. & Res. & $\Delta$ & Abs. \% & Margin & Stage \\
+\midrule
+227 & 0.5B & 8 & 3,000 & 1,940.84 & 1,937.82 & 2,120 & $+3.02$ & 0.156 & 16.35 & Vision \\
+227 & 0.5B & 8 & 6,000 & 2,022.13 & 2,032.19 & 2,224 & $-10.06$ & 0.495 & 1.90 & Decode \\
+16 & 0.5B & 8 & 3,000 & 1,940.84 & 1,937.82 & 2,188 & $+3.02$ & 0.156 & 13.49 & Vision \\
+16 & 0.5B & 8 & 6,000 & 2,031.23 & 2,041.48 & 2,184 & $-10.25$ & 0.502 & 10.86 & Decode \\
+193 & 7B & 16 & 7,500 & 16,853.74 & 16,914.91 & 17,452 & $-61.17$ & 0.362 & 128.73 & Chunk \\
+193 & 7B & 16 & 10,500 & 17,288.06 & 17,318.45 & 17,922 & $-30.39$ & 0.176 & 67.77 & Decode \\
+408 & 7B & 16 & 7,500 & 16,853.45 & 16,912.97 & 17,374 & $-59.52$ & 0.352 & 85.24 & Chunk \\
+408 & 7B & 16 & 10,500 & 17,325.06 & 17,357.62 & 17,944 & $-32.56$ & 0.188 & 105.82 & Decode \\
+228 & 0.5B & 16 & 13,000 & 2,321.93 & 2,320.76 & 2,704 & $+1.18$ & 0.051 & 13.18 & Chunk \\
+228 & 0.5B & 16 & 20,000 & 2,572.02 & 2,578.39 & 3,232 & $-6.37$ & 0.247 & 48.08 & Decode \\
+111 & 0.5B & 16 & 13,000 & 2,322.22 & 2,319.25 & 2,692 & $+2.97$ & 0.128 & 5.78 & Chunk \\
+111 & 0.5B & 16 & 20,000 & 2,579.07 & 2,586.48 & 3,492 & $-7.40$ & 0.286 & 52.38 & Decode \\
+\bottomrule
+\end{tabular*}
+\par\medskip
+\noindent\textbf{(b) Fixed configuration, different schedules}\par\smallskip
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}r r r r r r r r r r l@{}}
+\toprule
+Clip & Scale & $F$ & KV & Pred. & Alloc. & Res. & $\Delta$ & Abs. \% & Margin & Stage \\
+\midrule
+408 & 0.5B & 16 & 16,000 & 2,442.13 & 2,446.18 & 3,076 & $-4.05$ & 0.165 & 14.85 & Decode \\
+227 & 0.5B & 16 & 16,000 & 2,422.02 & 2,431.16 & 2,838 & $-9.14$ & 0.376 & 18.82 & Chunk \\
+\bottomrule
+\end{tabular*}
+\par\smallskip\raggedright\footnotesize Memory in MiB. $\Delta$ is predicted minus allocated peak. Absolute percentage error uses the allocated peak as denominator. Margin is the measured gap between the two largest stage peaks in the attribution replay. Chunk, Vision and Decode denote chunk prefill, vision tower and QA decode.
+\end{minipage}
+\end{table}

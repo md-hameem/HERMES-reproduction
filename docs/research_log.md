@@ -3603,3 +3603,31 @@ The CPU test replayed all 25 sample 423 FIFO 784 chunks with the archived frame 
 **Open hypotheses and blockers [HYPOTHESIS]** — Real latency, capacity and handoffs remain unmeasured. The quick gate has a 4.9-second timeout. Full asset hashing is disk-bound and has no five-second guarantee. The prepared 453 schedule supplies no cached-only queries.
 
 **Next gate/action** — AutoDL CPU preparation and operator-run notebook in the two specified environments. Preserve all attempts and the two receipts. No Path A changes.
+
+## 154. Path B 32 GiB evidence audit
+
+**Date** — 13 December 2026.
+
+**Trigger/objective** — Validate the operator-supplied Session A archive and interpret B1 and B2a under the preregistered rule.
+
+**Files** — [Session A report](<reports/2026-12-13 Path B 32g execution audit.md>), docs/PROJECT_STATUS.md and this log.
+
+**Verified commands and results [VERIFIED]** — Get-FileHash, Python ZipFile.testzip and validate_path_b_evidence.validate on a temporary extraction with original POSIX job paths. Receipt and summary match. 76 workers, 14/14 correct stages, 6/6 handoff brackets, both flip endpoints, 8.27 MiB median and 61.17 MiB maximum absolute error. All 120 paired outputs exact. 7B streaming TTFT and answer latency improved in both orders on 453. No 0.5B metric cleared the rule.
+
+**Open hypotheses and blockers [HYPOTHESIS]** — Timing attribution and transfer beyond sample 453 are unresolved. The supplied files remain in Downloads.
+
+**Next gate/action** — Physical 24 GiB B2b remains separate. No GPU launched by this audit.
+
+## 155. Session A manuscript integration
+
+**Date** — 14 December 2026, following the 13 December audit.
+
+**Trigger/objective** — Integrate only B1 and B2a in the Path B draft. The operator skipped B2b and kept B3 on hold. Preserve main, the experiment tag, all prior evidence and the frozen calibration.
+
+**Files** — The new evidence/archives/path-b-32g-2026-12-13/ archive and receipt, executed notebook, README, lock and offline scripts, paper source and blueprint, figures and tables, submission and deposit packages, audit and [Round 4](<reports/2026-12-13 neurocomputing mock peer review r4.md>), this log and PROJECT_STATUS.md.
+
+**Verified commands and results [VERIFIED]** — python -B scripts/verify_artifact.py passed in both the checkout and a clean directory after scripts/prepare_offline.py. All nine payloads matched. The lock reproduced all 76 receipts. Signed errors follow predicted minus measured. Stage matches were 16/16 and 14/14 on separate cohorts, 30/30 across seven clips. The 120 repeated timing comparisons preserved tokens and choices. Only 7B met both orders for streaming latency and replay rates. The original experiment files and offsets are unchanged. The staged Git check initially misread a tab separator. After correcting the parser, paper/scripts/flight_check.py returned 8 PASS and 3 human holds. The flat rebuild and build_assets.py --check passed. The 21-page proof has 35 citations, nine tables, five figures, 260 used macros and no technical warnings. The minimum finished lettering was 7.58 pt. The offline package contains no videos.
+
+**Open hypotheses and blockers [HYPOTHESIS]** — The simulated review scores 30/35. Timing attribution to a specific intervention, generalization beyond the timed clip, and smaller-device fit are unresolved. Author placeholders, biographies, final declarations and DOI prevent submission.
+
+**Next gate/action** — Author visual inspection before any push or merge. No GPU work.

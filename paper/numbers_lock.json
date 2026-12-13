@@ -1,5 +1,5 @@
 {
-  "abstract": "An analytical tensor-lifetime model predicts peak allocated graphics processing unit (GPU) memory and its bottleneck stage before streaming video-language model replay. On 2,495 StreamingBench questions, hierarchical cache management and first-in, first-out eviction scored 62.32% and 61.96%, with an episodic-memory tie at 58.07%. In an isolated 50,000-token probe, peak memory during scoring increased by 8,998.85 mebibytes (MiB). Retained dense scorer tensors grew by 7,546.88 MiB. The key-value (KV) cache budget implied a 539.06 MiB payload increase. Calibration at 0.5 billion parameters transferred to 7 billion parameters without refitting. On a single held-out clip, 16 configurations span both scales, 8- and 16-frame chunks, and KV budgets from 784 to 50,000 tokens. The predictor identified 16/16 winning stages. Median and maximum allocated-peak errors were 26.56 and 63.88 MiB (maximum relative error 1.16%), compared with 959.11 and 6,031.02 MiB for weights plus KV and fixed overhead. The exact-parity stack reduced anchor peak allocation from 4,750.68 to 2,067.30 MiB. Held-out replays preserved exact greedy tokens and answer choices for 100/100 model-question pairs. The primary study covers one model family and one 32-gibibyte (GiB)-class GPU, with supporting controls on a separate 16 GiB GPU. Allocated and reserved peaks straddled capacity reference lines at 16 and 24 GiB in separate configurations.",
+  "abstract": "An analytical tensor-lifetime model predicts peak allocated graphics processing unit (GPU) memory and the limiting stage before streaming video-language inference. On 2,495 StreamingBench questions, hierarchical cache management and first-in, first-out eviction scored 62.32% and 61.96%. At 50,000 visual slots, retained dense scoring tensors accounted for 7,546.88 mebibytes (MiB) of the 8,998.85 MiB increase in scoring peak. Offsets calibrated on one clip at 0.5 billion parameters transferred to 7 billion without refitting. On one held-out clip, the model identified 16/16 peak stages across chunk sizes and cache budgets. Median and maximum absolute errors were 26.56 and 63.88 MiB, versus 959.11 and 6,031.02 MiB for weights plus cache and fixed overhead. A prospective test on 6 additional clips matched 14/14 stages (median absolute error 8.27 MiB), including a schedule-dependent switch at fixed configuration, giving 30/30 across 7 clips. Limiting logits, capturing encoder outputs and sharing rotary tables reduced anchor allocation from 4,750.68 to 2,067.30 MiB with exact greedy-token and answer parity on 100/100 held-out comparisons. On the calibration clip at 7 billion parameters, both run orders showed approximately 200 ms lower streaming time to first token and 3% higher frame throughput. Greedy tokens and choices matched in 120/120 repeated comparisons. Prediction tests cover one model family on a 32-gibibyte (GiB) GPU tier. Allocated and reserved peaks straddled 16 and 24 GiB reference lines in separate configurations.",
   "gate0_capture": {
     "clips": [
       {
@@ -8117,6 +8117,915 @@
     ]
   },
   "schema_version": 1,
+  "session_a": {
+    "brackets": 6,
+    "clips": [
+      16,
+      111,
+      193,
+      227,
+      228,
+      408
+    ],
+    "combined_cells": 30,
+    "combined_correct": 30,
+    "hardware": {
+      "allocator": {
+        "PYTORCH_ALLOC_CONF": null,
+        "PYTORCH_CUDA_ALLOC_CONF": null
+      },
+      "cuda": "12.8",
+      "driver": [
+        "620.73.04"
+      ],
+      "gpu": "NVIDIA GeForce RTX 4080 SUPER",
+      "source_sha256": {
+        "models/llava_onevision/modeling_llava_onevision.py": "03e45399d4abc0f6821bc21b326eca8827337d5c3cc80cb02e580f4313f9c7d8",
+        "models/qwen2/configuration_qwen2.py": "ea02472b5612467a8fb9ae87a6f0546b4e5f73335cbcc0ffeeac644a96791e0c",
+        "models/qwen2/modeling_qwen2.py": "88098010cc478561c667026fbb693b99712a3b04c0b1176bc6d270102f6ea805",
+        "models/siglip/modeling_siglip.py": "5b5f8a7d17c04a5dd56a5e05949f32e989536e416afc64a7819aea5011412061"
+      },
+      "torch": "2.10.0+cu128",
+      "total_MiB": 32280.3125,
+      "transformers": "4.45.0.dev0",
+      "uuid": "79d3c7d0-81be-9122-7b7f-ccdbfb0b3568"
+    },
+    "last_questions": {
+      "111": 842.0,
+      "16": 659.0,
+      "193": 1087.0,
+      "227": 633.0,
+      "228": 642.0,
+      "245": 556.0,
+      "408": 702.0
+    },
+    "latency": {
+      "approx_ms": 200.0,
+      "cached": 0,
+      "confidence": 95,
+      "exact_pairs": 120,
+      "fps_pct": [
+        3.002235862434143,
+        3.003869771478365
+      ],
+      "orders": {
+        "0.5b/all-first/cached": {},
+        "0.5b/all-first/replay": {
+          "answers_s": {
+            "all": 0.3331379298696734,
+            "delta_ci": [
+              0.008912862022291884,
+              0.002688178823790549,
+              0.014489763378982473
+            ],
+            "native": 0.3234988122037664,
+            "pairs": 6
+          },
+          "frames_s": {
+            "all": 26.78428956152174,
+            "delta_ci": [
+              0.7165941065922663,
+              0.21612957743275985,
+              1.1649769756701946
+            ],
+            "native": 26.009304501182818,
+            "pairs": 6
+          }
+        },
+        "0.5b/all-first/visual": {
+          "answer_ms": {
+            "all": 3675.3241599653848,
+            "delta_ci": [
+              -80.43698302935809,
+              -124.30537899490446,
+              -13.440495415125042
+            ],
+            "native": 3773.4017969924025,
+            "pairs": 6
+          },
+          "decode_tps": {
+            "all": 58.65849462086619,
+            "delta_ci": [
+              0.04965668175941573,
+              -1.1626891471128893,
+              0.23889778676367612
+            ],
+            "native": 59.05375161029163,
+            "pairs": 6
+          },
+          "qa_ttft_ms": {
+            "all": 18.111412995494902,
+            "delta_ci": [
+              0.17550250049680471,
+              -0.1468200352974236,
+              0.4717629635706544
+            ],
+            "native": 18.249705550260842,
+            "pairs": 6
+          },
+          "stream_ttft_ms": {
+            "all": 3572.00715795625,
+            "delta_ci": [
+              -83.0329135642387,
+              -125.56213897187263,
+              -14.622157497797161
+            ],
+            "native": 3671.6255074716173,
+            "pairs": 6
+          }
+        },
+        "0.5b/native-first/cached": {},
+        "0.5b/native-first/replay": {
+          "answers_s": {
+            "all": 0.33191264073029964,
+            "delta_ci": [
+              0.006004311496224157,
+              -0.001563518924945273,
+              0.007903670033610366
+            ],
+            "native": 0.32759046099537537,
+            "pairs": 6
+          },
+          "frames_s": {
+            "all": 26.685776314716094,
+            "delta_ci": [
+              0.4827466442964212,
+              -0.12570692156559815,
+              0.6354550707022746
+            ],
+            "native": 26.33827306402818,
+            "pairs": 6
+          }
+        },
+        "0.5b/native-first/visual": {
+          "answer_ms": {
+            "all": 3663.732535962481,
+            "delta_ci": [
+              -51.93269095616415,
+              -85.73111146688461,
+              20.890780491754413
+            ],
+            "native": 3752.00264446903,
+            "pairs": 6
+          },
+          "decode_tps": {
+            "all": 59.75218402205675,
+            "delta_ci": [
+              0.984549896220777,
+              -1.1533222423483345,
+              1.2922005549515028
+            ],
+            "native": 59.40182544687034,
+            "pairs": 6
+          },
+          "qa_ttft_ms": {
+            "all": 17.930485017132014,
+            "delta_ci": [
+              -0.33531890949234366,
+              -0.45017607044428587,
+              0.4353574477136135
+            ],
+            "native": 18.040457973256707,
+            "pairs": 6
+          },
+          "stream_ttft_ms": {
+            "all": 3564.6057670237496,
+            "delta_ci": [
+              -53.251029923558235,
+              -83.86415900895372,
+              12.653892510570586
+            ],
+            "native": 3650.332184508443,
+            "pairs": 6
+          }
+        },
+        "7b/all-first/cached": {},
+        "7b/all-first/replay": {
+          "answers_s": {
+            "all": 0.1636206002102988,
+            "delta_ci": [
+              0.004770312153901168,
+              0.002054732230955106,
+              0.010807598173509958
+            ],
+            "native": 0.1588055580569807,
+            "pairs": 6
+          },
+          "frames_s": {
+            "all": 13.155096256908024,
+            "delta_ci": [
+              0.3835330971736539,
+              0.16520047136879068,
+              0.8689308931502007
+            ],
+            "native": 12.767966867781247,
+            "pairs": 6
+          }
+        },
+        "7b/all-first/visual": {
+          "answer_ms": {
+            "all": 7556.143233494367,
+            "delta_ci": [
+              -198.76575708622113,
+              -459.4227015040815,
+              -73.74172349227592
+            ],
+            "native": 7808.28407255467,
+            "pairs": 6
+          },
+          "decode_tps": {
+            "all": 34.6927000305013,
+            "delta_ci": [
+              0.028025836186536424,
+              -0.059722800016484,
+              0.04121162826986691
+            ],
+            "native": 34.68427419910237,
+            "pairs": 6
+          },
+          "qa_ttft_ms": {
+            "all": 39.253129449207336,
+            "delta_ci": [
+              -0.018702528905123472,
+              -0.17014506738632917,
+              0.08161395089700818
+            ],
+            "native": 39.24927499610931,
+            "pairs": 6
+          },
+          "stream_ttft_ms": {
+            "all": 7382.591591449454,
+            "delta_ci": [
+              -198.69347859639674,
+              -459.2752734897658,
+              -70.41217799996957
+            ],
+            "native": 7634.382421034388,
+            "pairs": 6
+          }
+        },
+        "7b/native-first/cached": {},
+        "7b/native-first/replay": {
+          "answers_s": {
+            "all": 0.16376867570901277,
+            "delta_ci": [
+              0.004768020825353089,
+              0.003048658032358542,
+              0.00594698240882631
+            ],
+            "native": 0.15881566418593396,
+            "pairs": 6
+          },
+          "frames_s": {
+            "all": 13.167001527004627,
+            "delta_ci": [
+              0.38334887435838816,
+              0.24511210580162768,
+              0.47813738566963515
+            ],
+            "native": 12.76877940054909,
+            "pairs": 6
+          }
+        },
+        "7b/native-first/visual": {
+          "answer_ms": {
+            "all": 7571.483128995169,
+            "delta_ci": [
+              -211.965411901474,
+              -245.52564398618415,
+              -118.64307709038258
+            ],
+            "native": 7814.187678042799,
+            "pairs": 6
+          },
+          "decode_tps": {
+            "all": 34.72376410720052,
+            "delta_ci": [
+              0.010177772778320104,
+              -0.02515079693645461,
+              0.06101094959470288
+            ],
+            "native": 34.69694477746182,
+            "pairs": 6
+          },
+          "qa_ttft_ms": {
+            "all": 39.21131050447002,
+            "delta_ci": [
+              -0.010547926649451256,
+              -0.057560973800718784,
+              0.0442519667558372
+            ],
+            "native": 39.2069544759579,
+            "pairs": 6
+          },
+          "stream_ttft_ms": {
+            "all": 7397.915274486877,
+            "delta_ci": [
+              -211.90896449843422,
+              -245.51086546853185,
+              -117.45085305301473
+            ],
+            "native": 7640.622010047082,
+            "pairs": 6
+          }
+        }
+      },
+      "plan": {
+        "bootstrap_draws": 10000,
+        "budget": 4000,
+        "frames": 16,
+        "models": [
+          "0.5b",
+          "7b"
+        ],
+        "orders": [
+          [
+            "native",
+            "all"
+          ],
+          [
+            "all",
+            "native"
+          ],
+          [
+            "native",
+            "all"
+          ],
+          [
+            "all",
+            "native"
+          ],
+          [
+            "native",
+            "all"
+          ],
+          [
+            "all",
+            "native"
+          ],
+          [
+            "native",
+            "all"
+          ],
+          [
+            "all",
+            "native"
+          ],
+          [
+            "native",
+            "all"
+          ],
+          [
+            "all",
+            "native"
+          ],
+          [
+            "native",
+            "all"
+          ],
+          [
+            "all",
+            "native"
+          ]
+        ],
+        "pairs": 12,
+        "sample": 453,
+        "seed": 20261213
+      },
+      "questions": 5
+    },
+    "retries": 0,
+    "rows": [
+      {
+        "abs_error": 3.01904296875,
+        "allocated": 1937.81689453125,
+        "arm": "all",
+        "attribution": "ok",
+        "budget": 3000,
+        "cell": "227-0.5b-f8-kv3000-all",
+        "error_mib": 3.01904296875,
+        "error_pct": 0.15579609081075196,
+        "frames": 8,
+        "lead_mib": 23.49853515625,
+        "margin": 16.35302734375,
+        "model": "0.5b",
+        "naive_baseline_MiB": 2708.72998046875,
+        "naive_error_mib": 770.9130859375,
+        "observed": "vision_tower",
+        "observed_stage": "vision_tower",
+        "pct": 0.15579609081075196,
+        "predicted": 1940.8359375,
+        "predicted_peak_MiB": 1940.8359375,
+        "predicted_stage": "vision_tower",
+        "predicted_winning_stage": "vision_tower",
+        "reserved": 2120.0,
+        "sample": 227,
+        "signed_error_mib": 3.01904296875,
+        "stage_match": true,
+        "stages_MiB": {
+          "chunk_prefill": 1917.33740234375,
+          "compression": 1851.34423828125,
+          "projector_pool": 1826.51611328125,
+          "qa_decode": 1905.85986328125,
+          "qa_prefill": 1877.5648803710938,
+          "vision_tower": 1940.8359375
+        },
+        "status": "ok",
+        "within_limits": true
+      },
+      {
+        "abs_error": 10.06298828125,
+        "allocated": 2032.19482421875,
+        "arm": "all",
+        "attribution": "ok",
+        "budget": 6000,
+        "cell": "227-0.5b-f8-kv6000-all",
+        "error_mib": 10.06298828125,
+        "error_pct": 0.49517832450530824,
+        "frames": 8,
+        "lead_mib": 24.96044921875,
+        "margin": 1.900390625,
+        "model": "0.5b",
+        "naive_baseline_MiB": 2743.88623046875,
+        "naive_error_mib": 711.69140625,
+        "observed": "qa_decode",
+        "observed_stage": "qa_decode",
+        "pct": 0.49517832450530824,
+        "predicted": 2022.1318359375,
+        "predicted_peak_MiB": 2022.1318359375,
+        "predicted_stage": "qa_decode",
+        "predicted_winning_stage": "qa_decode",
+        "reserved": 2224.0,
+        "sample": 227,
+        "signed_error_mib": -10.06298828125,
+        "stage_match": true,
+        "stages_MiB": {
+          "chunk_prefill": 1997.17138671875,
+          "compression": 1935.57275390625,
+          "projector_pool": 1862.2216796875,
+          "qa_decode": 2022.1318359375,
+          "qa_prefill": 1948.4266967773438,
+          "vision_tower": 1976.54150390625
+        },
+        "status": "ok",
+        "within_limits": true
+      },
+      {
+        "abs_error": 3.01904296875,
+        "allocated": 1937.81689453125,
+        "arm": "all",
+        "attribution": "ok",
+        "budget": 3000,
+        "cell": "16-0.5b-f8-kv3000-all",
+        "error_mib": 3.01904296875,
+        "error_pct": 0.15579609081075196,
+        "frames": 8,
+        "lead_mib": 23.49853515625,
+        "margin": 13.4853515625,
+        "model": "0.5b",
+        "naive_baseline_MiB": 2708.72998046875,
+        "naive_error_mib": 770.9130859375,
+        "observed": "vision_tower",
+        "observed_stage": "vision_tower",
+        "pct": 0.15579609081075196,
+        "predicted": 1940.8359375,
+        "predicted_peak_MiB": 1940.8359375,
+        "predicted_stage": "vision_tower",
+        "predicted_winning_stage": "vision_tower",
+        "reserved": 2188.0,
+        "sample": 16,
+        "signed_error_mib": 3.01904296875,
+        "stage_match": true,
+        "stages_MiB": {
+          "chunk_prefill": 1917.33740234375,
+          "compression": 1851.34423828125,
+          "projector_pool": 1826.51611328125,
+          "qa_decode": 1914.9629516601562,
+          "qa_prefill": 1890.8154220581055,
+          "vision_tower": 1940.8359375
+        },
+        "status": "ok",
+        "within_limits": true
+      },
+      {
+        "abs_error": 10.24896240234375,
+        "allocated": 2041.48388671875,
+        "arm": "all",
+        "attribution": "ok",
+        "budget": 6000,
+        "cell": "16-0.5b-f8-kv6000-all",
+        "error_mib": 10.24896240234375,
+        "error_pct": 0.5020349398307901,
+        "frames": 8,
+        "lead_mib": 34.06353759765625,
+        "margin": 10.8583984375,
+        "model": "0.5b",
+        "naive_baseline_MiB": 2743.88623046875,
+        "naive_error_mib": 702.40234375,
+        "observed": "qa_decode",
+        "observed_stage": "qa_decode",
+        "pct": 0.5020349398307901,
+        "predicted": 2031.2349243164062,
+        "predicted_peak_MiB": 2031.2349243164062,
+        "predicted_stage": "qa_decode",
+        "predicted_winning_stage": "qa_decode",
+        "reserved": 2184.0,
+        "sample": 16,
+        "signed_error_mib": -10.24896240234375,
+        "stage_match": true,
+        "stages_MiB": {
+          "chunk_prefill": 1997.17138671875,
+          "compression": 1935.57275390625,
+          "projector_pool": 1862.2216796875,
+          "qa_decode": 2031.2349243164062,
+          "qa_prefill": 1961.6772384643555,
+          "vision_tower": 1976.54150390625
+        },
+        "status": "ok",
+        "within_limits": true
+      },
+      {
+        "abs_error": 61.172332763671875,
+        "allocated": 16914.91162109375,
+        "arm": "all",
+        "attribution": "ok",
+        "budget": 7500,
+        "cell": "193-7b-f16-kv7500-all",
+        "error_mib": 61.172332763671875,
+        "error_pct": 0.36164736851114776,
+        "frames": 16,
+        "lead_mib": 99.52310180664062,
+        "margin": 128.72509765625,
+        "model": "7b",
+        "naive_baseline_MiB": 16697.28759765625,
+        "naive_error_mib": 217.6240234375,
+        "observed": "chunk_prefill",
+        "observed_stage": "chunk_prefill",
+        "pct": 0.36164736851114776,
+        "predicted": 16853.739288330078,
+        "predicted_peak_MiB": 16853.739288330078,
+        "predicted_stage": "chunk_prefill",
+        "predicted_winning_stage": "chunk_prefill",
+        "reserved": 17452.0,
+        "sample": 193,
+        "signed_error_mib": -61.172332763671875,
+        "stage_match": true,
+        "stages_MiB": {
+          "chunk_prefill": 16853.739288330078,
+          "compression": 16465.932739257812,
+          "projector_pool": 15983.984893798828,
+          "qa_decode": 16754.216186523438,
+          "qa_prefill": 16302.741607666016,
+          "vision_tower": 16067.336456298828
+        },
+        "status": "ok",
+        "within_limits": true
+      },
+      {
+        "abs_error": 30.3939208984375,
+        "allocated": 17318.4541015625,
+        "arm": "all",
+        "attribution": "ok",
+        "budget": 10500,
+        "cell": "193-7b-f16-kv10500-all",
+        "error_mib": 30.3939208984375,
+        "error_pct": 0.17550019603479106,
+        "frames": 16,
+        "lead_mib": 87.61068725585938,
+        "margin": 67.76904296875,
+        "model": "7b",
+        "naive_baseline_MiB": 16861.35009765625,
+        "naive_error_mib": 457.10400390625,
+        "observed": "qa_decode",
+        "observed_stage": "qa_decode",
+        "pct": 0.17550019603479106,
+        "predicted": 17288.060180664062,
+        "predicted_peak_MiB": 17288.060180664062,
+        "predicted_stage": "qa_decode",
+        "predicted_winning_stage": "qa_decode",
+        "reserved": 17922.0,
+        "sample": 193,
+        "signed_error_mib": -30.3939208984375,
+        "stage_match": true,
+        "stages_MiB": {
+          "chunk_prefill": 17200.449493408203,
+          "compression": 16834.707153320312,
+          "projector_pool": 16148.688262939453,
+          "qa_decode": 17288.060180664062,
+          "qa_prefill": 16672.900756835938,
+          "vision_tower": 16232.039825439453
+        },
+        "status": "ok",
+        "within_limits": true
+      },
+      {
+        "abs_error": 59.518035888671875,
+        "allocated": 16912.97021484375,
+        "arm": "all",
+        "attribution": "ok",
+        "budget": 7500,
+        "cell": "408-7b-f16-kv7500-all",
+        "error_mib": 59.518035888671875,
+        "error_pct": 0.3519076491746883,
+        "frames": 16,
+        "lead_mib": 62.23321533203125,
+        "margin": 85.2392578125,
+        "model": "7b",
+        "naive_baseline_MiB": 16697.28759765625,
+        "naive_error_mib": 215.6826171875,
+        "observed": "chunk_prefill",
+        "observed_stage": "chunk_prefill",
+        "pct": 0.3519076491746883,
+        "predicted": 16853.452178955078,
+        "predicted_peak_MiB": 16853.452178955078,
+        "predicted_stage": "chunk_prefill",
+        "predicted_winning_stage": "chunk_prefill",
+        "reserved": 17374.0,
+        "sample": 408,
+        "signed_error_mib": -59.518035888671875,
+        "stage_match": true,
+        "stages_MiB": {
+          "chunk_prefill": 16853.452178955078,
+          "compression": 16465.645629882812,
+          "projector_pool": 15983.697784423828,
+          "qa_decode": 16791.218963623047,
+          "qa_prefill": 16307.955558776855,
+          "vision_tower": 16067.049346923828
+        },
+        "status": "ok",
+        "within_limits": true
+      },
+      {
+        "abs_error": 32.559112548828125,
+        "allocated": 17357.6220703125,
+        "arm": "all",
+        "attribution": "ok",
+        "budget": 10500,
+        "cell": "408-7b-f16-kv10500-all",
+        "error_mib": 32.559112548828125,
+        "error_pct": 0.1875781856347443,
+        "frames": 16,
+        "lead_mib": 124.90057373046875,
+        "margin": 105.8154296875,
+        "model": "7b",
+        "naive_baseline_MiB": 16861.35009765625,
+        "naive_error_mib": 496.27197265625,
+        "observed": "qa_decode",
+        "observed_stage": "qa_decode",
+        "pct": 0.1875781856347443,
+        "predicted": 17325.062957763672,
+        "predicted_peak_MiB": 17325.062957763672,
+        "predicted_stage": "qa_decode",
+        "predicted_winning_stage": "qa_decode",
+        "reserved": 17944.0,
+        "sample": 408,
+        "signed_error_mib": -32.559112548828125,
+        "stage_match": true,
+        "stages_MiB": {
+          "chunk_prefill": 17200.162384033203,
+          "compression": 16834.420043945312,
+          "projector_pool": 16148.401153564453,
+          "qa_decode": 17325.062957763672,
+          "qa_prefill": 16678.417976379395,
+          "vision_tower": 16231.752716064453
+        },
+        "status": "ok",
+        "within_limits": true
+      },
+      {
+        "abs_error": 1.177490234375,
+        "allocated": 2320.7568359375,
+        "arm": "all",
+        "attribution": "ok",
+        "budget": 13000,
+        "cell": "228-0.5b-f16-kv13000-all",
+        "error_mib": 1.177490234375,
+        "error_pct": 0.050737337757289745,
+        "frames": 16,
+        "lead_mib": 21.21875,
+        "margin": 13.18017578125,
+        "model": "0.5b",
+        "naive_baseline_MiB": 2825.91748046875,
+        "naive_error_mib": 505.16064453125,
+        "observed": "chunk_prefill",
+        "observed_stage": "chunk_prefill",
+        "pct": 0.050737337757289745,
+        "predicted": 2321.934326171875,
+        "predicted_peak_MiB": 2321.934326171875,
+        "predicted_stage": "chunk_prefill",
+        "predicted_winning_stage": "chunk_prefill",
+        "reserved": 2704.0,
+        "sample": 228,
+        "signed_error_mib": 1.177490234375,
+        "stage_match": true,
+        "stages_MiB": {
+          "chunk_prefill": 2321.934326171875,
+          "compression": 2151.208740234375,
+          "projector_pool": 1985.186279296875,
+          "qa_decode": 2300.715576171875,
+          "qa_prefill": 2124.371368408203,
+          "vision_tower": 2188.139404296875
+        },
+        "status": "ok",
+        "within_limits": true
+      },
+      {
+        "abs_error": 6.372802734375,
+        "allocated": 2578.3896484375,
+        "arm": "all",
+        "attribution": "ok",
+        "budget": 20000,
+        "cell": "228-0.5b-f16-kv20000-all",
+        "error_mib": 6.372802734375,
+        "error_pct": 0.2471621284330283,
+        "frames": 16,
+        "lead_mib": 10.749755859375,
+        "margin": 48.080078125,
+        "model": "0.5b",
+        "naive_baseline_MiB": 2907.94873046875,
+        "naive_error_mib": 329.55908203125,
+        "observed": "qa_decode",
+        "observed_stage": "qa_decode",
+        "pct": 0.2471621284330283,
+        "predicted": 2572.016845703125,
+        "predicted_peak_MiB": 2572.016845703125,
+        "predicted_stage": "qa_decode",
+        "predicted_winning_stage": "qa_decode",
+        "reserved": 3232.0,
+        "sample": 228,
+        "signed_error_mib": -6.372802734375,
+        "stage_match": true,
+        "stages_MiB": {
+          "chunk_prefill": 2561.26708984375,
+          "compression": 2347.919677734375,
+          "projector_pool": 2068.677001953125,
+          "qa_decode": 2572.016845703125,
+          "qa_prefill": 2293.801788330078,
+          "vision_tower": 2271.630126953125
+        },
+        "status": "ok",
+        "within_limits": true
+      },
+      {
+        "abs_error": 2.96533203125,
+        "allocated": 2319.25048828125,
+        "arm": "all",
+        "attribution": "ok",
+        "budget": 13000,
+        "cell": "111-0.5b-f16-kv13000-all",
+        "error_mib": 2.96533203125,
+        "error_pct": 0.12785734211260416,
+        "frames": 16,
+        "lead_mib": 14.62322998046875,
+        "margin": 5.78173828125,
+        "model": "0.5b",
+        "naive_baseline_MiB": 2825.91748046875,
+        "naive_error_mib": 506.6669921875,
+        "observed": "chunk_prefill",
+        "observed_stage": "chunk_prefill",
+        "pct": 0.12785734211260416,
+        "predicted": 2322.2158203125,
+        "predicted_peak_MiB": 2322.2158203125,
+        "predicted_stage": "chunk_prefill",
+        "predicted_winning_stage": "chunk_prefill",
+        "reserved": 2692.0,
+        "sample": 111,
+        "signed_error_mib": 2.96533203125,
+        "stage_match": true,
+        "stages_MiB": {
+          "chunk_prefill": 2322.2158203125,
+          "compression": 2151.256591796875,
+          "projector_pool": 1985.234130859375,
+          "qa_decode": 2307.5925903320312,
+          "qa_prefill": 2134.2898483276367,
+          "vision_tower": 2188.187255859375
+        },
+        "status": "ok",
+        "within_limits": true
+      },
+      {
+        "abs_error": 7.40399169921875,
+        "allocated": 2586.4755859375,
+        "arm": "all",
+        "attribution": "ok",
+        "budget": 20000,
+        "cell": "111-0.5b-f16-kv20000-all",
+        "error_mib": 7.40399169921875,
+        "error_pct": 0.2862579387748244,
+        "frames": 16,
+        "lead_mib": 17.75665283203125,
+        "margin": 52.3759765625,
+        "model": "0.5b",
+        "naive_baseline_MiB": 2907.94873046875,
+        "naive_error_mib": 321.47314453125,
+        "observed": "qa_decode",
+        "observed_stage": "qa_decode",
+        "pct": 0.2862579387748244,
+        "predicted": 2579.0715942382812,
+        "predicted_peak_MiB": 2579.0715942382812,
+        "predicted_stage": "qa_decode",
+        "predicted_winning_stage": "qa_decode",
+        "reserved": 3492.0,
+        "sample": 111,
+        "signed_error_mib": -7.40399169921875,
+        "stage_match": true,
+        "stages_MiB": {
+          "chunk_prefill": 2561.31494140625,
+          "compression": 2347.967529296875,
+          "projector_pool": 2068.724853515625,
+          "qa_decode": 2579.0715942382812,
+          "qa_prefill": 2299.8118209838867,
+          "vision_tower": 2271.677978515625
+        },
+        "status": "ok",
+        "within_limits": true
+      },
+      {
+        "abs_error": 4.04595947265625,
+        "allocated": 2446.17919921875,
+        "arm": "all",
+        "attribution": "ok",
+        "budget": 16000,
+        "cell": "408-0.5b-f16-kv16000-all",
+        "error_mib": 4.04595947265625,
+        "error_pct": 0.1653991446721659,
+        "frames": 16,
+        "lead_mib": 20.35345458984375,
+        "margin": 14.84814453125,
+        "model": "0.5b",
+        "naive_baseline_MiB": 2861.07373046875,
+        "naive_error_mib": 414.89453125,
+        "observed": "qa_decode",
+        "observed_stage": "qa_decode",
+        "pct": 0.1653991446721659,
+        "predicted": 2442.1332397460938,
+        "predicted_peak_MiB": 2442.1332397460938,
+        "predicted_stage": "qa_decode",
+        "predicted_winning_stage": "qa_decode",
+        "reserved": 3076.0,
+        "sample": 408,
+        "signed_error_mib": -4.04595947265625,
+        "stage_match": true,
+        "stages_MiB": {
+          "chunk_prefill": 2421.77978515625,
+          "compression": 2235.547607421875,
+          "projector_pool": 2020.971923828125,
+          "qa_decode": 2442.1332397460938,
+          "qa_prefill": 2231.71524810791,
+          "vision_tower": 2223.925048828125
+        },
+        "status": "ok",
+        "within_limits": true
+      },
+      {
+        "abs_error": 9.136962890625,
+        "allocated": 2431.16162109375,
+        "arm": "all",
+        "attribution": "ok",
+        "budget": 16000,
+        "cell": "227-0.5b-f16-kv16000-all",
+        "error_mib": 9.136962890625,
+        "error_pct": 0.37582704544810935,
+        "frames": 16,
+        "lead_mib": 12.319580078125,
+        "margin": 18.81689453125,
+        "model": "0.5b",
+        "naive_baseline_MiB": 2861.07373046875,
+        "naive_error_mib": 429.912109375,
+        "observed": "chunk_prefill",
+        "observed_stage": "chunk_prefill",
+        "pct": 0.37582704544810935,
+        "predicted": 2422.024658203125,
+        "predicted_peak_MiB": 2422.024658203125,
+        "predicted_stage": "chunk_prefill",
+        "predicted_winning_stage": "chunk_prefill",
+        "reserved": 2838.0,
+        "sample": 227,
+        "signed_error_mib": -9.136962890625,
+        "stage_match": true,
+        "stages_MiB": {
+          "chunk_prefill": 2422.024658203125,
+          "compression": 2235.643310546875,
+          "projector_pool": 2021.097900390625,
+          "qa_decode": 2409.705078125,
+          "qa_prefill": 2184.6327514648438,
+          "vision_tower": 2224.051025390625
+        },
+        "status": "ok",
+        "within_limits": true
+      }
+    ],
+    "summary": {
+      "cells": 14,
+      "max_error_mib": 61.172332763671875,
+      "max_error_pct": 0.5020349398307901,
+      "median_error_mib": 8.270477294921875,
+      "naive_max_error_mib": 770.9130859375,
+      "naive_median_error_mib": 476.68798828125,
+      "stages_correct": 14
+    },
+    "workers": 76
+  },
   "sources": {
     "annotations": {
       "line_endings": "LF",
@@ -8216,6 +9125,23 @@
       "path": "docs/research_log.md",
       "section": 108,
       "sha256": "97bba13e9bb36442365a52f879351497e9779a35053c1ef0742f972143b533e4"
+    },
+    "session_a": {
+      "member_sha256": {
+        "manifest.json": "11f42b0c2a53c87e135ba5e97f851dbd84b379cd1f5277ed5ca2ba93665abe75",
+        "summary.json": "2b9709a26a1bdfed93170fbe94bb8e7b83f0498746c29c907ffa4fadfbcd9607"
+      },
+      "path": "evidence/archives/path-b-32g-2026-12-13/path_b_32g_run.zip",
+      "sha256": "1dee2f08bfb2ba783f6c571ecab01e5915f9b78fcd42ec39048a46212fd42956"
+    },
+    "session_a_receipt": {
+      "path": "evidence/archives/path-b-32g-2026-12-13/path_b_32g_run.json",
+      "sha256": "464e06e923241070c0477b9012adf5dbddd9bde4f8358567fc0600d8093cbb0d"
+    },
+    "session_protocol": {
+      "line_endings": "LF",
+      "path": "docs/reports/2026-12-13 Path B CPU preregistration.md",
+      "sha256": "0aab160067df2208b25bba71b6868d17cd86f1998d65fd6dae00259e5600c9d7"
     }
   },
   "streamingbench": {

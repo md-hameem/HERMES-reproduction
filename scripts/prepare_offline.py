@@ -9,6 +9,7 @@ BUNDLE = "hermes-manuscript-repro-bundle.zip"
 PARENT = "evidence/archives/streaming-memory-32g-2026-12-11/"
 CHILD = "evidence/archives/streaming-memory-completion-32g-2026-12-11/"
 PAYLOADS = [PARENT + n for n in ("run.zip", "archive.json", "prepared.json")] + [
+    "evidence/archives/path-b-32g-2026-12-13/path_b_32g_run.zip",
     CHILD + "completion_run.zip", CHILD + "completion_archive.json", "paper/numbers_lock.json"]
 
 

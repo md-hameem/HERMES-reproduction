@@ -444,7 +444,7 @@ Before aliasing, \texttt{share\_rope\_tables} requires matching rotary geometry,
 
 \subsection{Experimental setup and provenance}
 \label{sec:experimental-setup}
-The primary sweep ran on a \StudyValue{gpuClass}~GiB-class cloud instance reporting \StudyValue{gpuName}. The device reported 32,760~MiB through \texttt{nvidia-smi}, of which PyTorch saw \StudyValue{gpuVisible}~MiB. The capture and latency controls used a separate instance with the same GPU name and an operator-reported capacity of \StudyValue{capacitySmall}~GiB. Table~\ref{tab2} records PyTorch \StudyValue{torchVersion}, CUDA \StudyValue{cudaVersion}, and Transformers \StudyValue{transformersVersion}. We used pinned \StudyValue{calScale} and \StudyValue{largeScale} LLaVA-OneVision checkpoints in \StudyValue{studyDtype}. StreamingBench supplied the clips and time-indexed questions~\cite{streamingbench_dataset}. We calibrated on clip \StudyValue{calClip}, while clip \StudyValue{sweepClip} supplied all \StudyValue{sweepCellCount} held-out memory configurations and was also included in the separate \StudyValue{parityBudget} parity cohort of \StudyValue{parityClips} clips and \StudyValue{parityQuestions} distinct questions.
+The primary sweep ran on a \StudyValue{gpuClass}~GiB-class cloud instance reporting \StudyValue{gpuName}. The device reported 32,760~MiB through \texttt{nvidia-smi}, of which PyTorch saw \StudyValue{gpuVisible}~MiB. The capture and latency controls used a separate instance with the same GPU name and an operator-reported capacity of \StudyValue{capacitySmall}~GiB. Table~\ref{tab2} records PyTorch \StudyValue{torchVersion}, CUDA \StudyValue{cudaVersion}, and Transformers \StudyValue{transformersVersion}. We used pinned \StudyValue{calScale} and \StudyValue{largeScale} LLaVA-OneVision checkpoints in \StudyValue{studyDtype}. StreamingBench supplied the clips and time-indexed questions~\cite{streamingbench_dataset}. We calibrated on clip \StudyValue{calClip}, while clip \StudyValue{sweepClip} supplied the original \StudyValue{sweepCellCount} held-out memory configurations and was also included in the separate \StudyValue{parityBudget} parity cohort of \StudyValue{parityClips} clips and \StudyValue{parityQuestions} distinct questions.
 
 Each arm ran in an isolated subprocess with a warm-up covering visual ingestion, cache update, and question answering. The worker cleared the stream cache and reset the CUDA allocator peak counters before restarting from the initialization prompt. Lean replays supplied the allocated and reserved peaks, while separate attribution replays instrumented stage boundaries to identify the winning stage. The parity checks compared the saved greedy outputs, hash of the first full chunk's pre-normalization vision tensor, and the chunk-level KV lengths and RoPE positions.
 
@@ -453,6 +453,8 @@ The parent session (archive \texttt{\StudyValue{parentShortHash}}) completed the
 Both archives are indexed in the \href{https://github.com/md-hameem/HERMES-reproduction/tree/v1.0-experiments-frozen}{frozen release}~\cite{onevision_frozen_software}. The parent \texttt{run.zip} preserves its runtime in \texttt{session.json} and the offsets in \texttt{calibration.json}. Although the worker log records the failed load, the cause of the original guard rejection remains unresolved.
 
 The continuation manifest links the parent digest and copied calibration. Its calibration hash begins with \texttt{\StudyValue{calibrationShortHash}}. Its successful worker receipt and the sweep and parity manifests record the completed results.
+
+A later session used the same \StudyValue{gpuClass}~GiB tier (\StudyValue{gpuName}, driver \StudyValue{bDriver}, \StudyValue{bVisible}~MiB visible to PyTorch). PyTorch, CUDA, Transformers, and the calibration digest matched the original study. The archive records \StudyValue{bWorkers} isolated workers and \StudyValue{bRetries} retries at the \texttt{cos\_cached} guard. We fixed the additional schedules and latency contrasts before this replay.
 
 To verify the frozen predictions against archived observations on the CPU, check the archive digests in Data availability and run the following command from the manuscript checkout.
 \par\smallskip\noindent\hspace*{1em}\texttt{python -B scripts/lock\_paper\_numbers.py -{}-check}\par\smallskip
@@ -516,6 +518,33 @@ The capture latency audit used \StudyValue{latencyPairs} alternating-order pairs
 
 \input{tab5_capture_latency.tex}
 
+\subsection{Prospective crossovers across replay schedules}
+\label{sec:schedules}
+The original sweep varied configuration on clip \StudyValue{sweepClip}. To test sensitivity to the schedule, we selected \StudyValue{bClips} other clips from the parity cohort using frozen forecasts. These clips were held out from calibration but had contributed to earlier output comparisons. For each schedule we chose budgets on opposite sides of a predicted stage change. The observed winners switched in all \StudyValue{bBrackets} brackets (Table~\ref{tab6}). The endpoints test which stage leads on either side. They do not locate the crossover to a single slot.
+
+\input{tab6_schedules.tex}
+
+Holding the \StudyValue{calScale} full stack, $F=\StudyValue{flipF}$ and \StudyValue{flipKV} budget fixed tests whether the winner can change across clips. On clip \StudyValue{firstClip}, QA decode led by \StudyValue{firstMargin}~MiB at a peak of \StudyValue{firstPeak}~MiB. On clip \StudyValue{secondClip}, chunk prefill led by \StudyValue{secondMargin}~MiB at \StudyValue{secondPeak}~MiB. Both content and schedule vary between these clips. A forecast based on weights and cache budget alone gives the same answer for both. The smallest observed lead anywhere in the additional cohort was only \StudyValue{narrowMargin}~MiB on clip \StudyValue{narrowClip} at \StudyValue{narrowKV}. Even a small differential error between stages could reverse that ranking.
+
+The model matched \StudyValue{bHits}/\StudyValue{bCells} additional winners. Median absolute error was \StudyValue{bMedian}~MiB versus \StudyValue{bNaive}~MiB for the scalar estimate, with a maximum model error of \StudyValue{bMax}~MiB. Every additional \StudyValue{largeScale} forecast again underestimated allocation. The combined \StudyValue{jointHits}/\StudyValue{jointCells} stage count across \StudyValue{jointClips} clips describes coverage. We keep the error summaries separate because the additional configurations were selected for predicted transitions.
+
+\subsection{Full-stack latency and throughput by replay order}
+\label{sec:stack-time}
+We compared native and full-stack replay at \StudyValue{bKV} slots and $F=\StudyValue{bF}$ on clip \StudyValue{calClip}. After warm-up, synchronized streaming TTFT started before ingestion of the pending staged frames. QA-only TTFT started after ingestion. Both ended at the first greedy token. Answer latency ran from the streaming start through answer completion. Decode rate excludes the first token. Replay rates include ingestion and answers but exclude media staging and model loading.
+
+At each scale, \StudyValue{bPairs} alternating pairs repeated the same \StudyValue{bQ} questions. Greedy tokens and choices matched in \StudyValue{bExact}/\StudyValue{bExact} repeated comparisons. Every question advanced the visual cursor (cached-only $n=\StudyValue{bCached}$). For question metrics we took the median paired difference within each replay pair. For throughput we paired whole-replay rates. Within each order we resampled \StudyValue{bOrders} pairs with replacement \StudyValue{bDraws} times to form \StudyValue{bCI}\% percentile intervals for the median difference. The decision rule requires both intervals to exclude zero in the same direction.
+
+\input{tab7_stack.tex}
+
+\begin{figure}[pos=tbp]
+\centering
+\includegraphics[width=\linewidth]{Figure_5.pdf}
+\caption{Schedule and timing contrasts. (a) Measured allocated peak (MiB) and signed forecast error by clip, chunk cap $F$ and KV budget (thousands of slots). Symbols give the common predicted and measured winner. The final pair holds configuration fixed. (b) Full stack (S) minus native (N) paired median streaming TTFT by first arm. Bars show \StudyValue{bCI}\% bootstrap intervals. Only \StudyValue{largeScale} clears zero in both orders.}
+\label{fig:schedules}
+\end{figure}
+
+At \StudyValue{largeScale}, streaming TTFT and answer latency fell by about \StudyValue{bGain}~ms in both orders (Figure~\ref{fig:schedules}). The paired frame-rate increase was about \StudyValue{bRate}\% of the corresponding native median. QA-only TTFT and decode rate showed no detectable change (Table~\ref{tab7}). This pattern is consistent with a gain during ingestion, although the contrast cannot isolate an individual intervention. At \StudyValue{calScale}, the native-first interval for streaming TTFT includes zero. No metric at that scale met the two-order rule, and equivalence remains unestablished.
+
 \section{Discussion, Practical Implications, and Limitations}
 \label{sec:limitations}
 
@@ -529,17 +558,15 @@ For example, a planner considering the \StudyValue{largeScale}/\StudyValue{small
 Underestimating allocation calls for more conservative capacity screening, whereas misidentifying the bottleneck directs the engineer to the wrong part of the replay. Reporting stage labels alongside peak error separates these failure modes. In the measured sweep, the model underestimated several peaks while still identifying the stage to inspect.
 
 \subsection{Scope and limitations}
-The primary results cover a single model family, LLaVA-OneVision with Qwen2 and SigLIP, single-example \StudyValue{studyDtype} replays, and one \StudyValue{gpuClass}~GiB-class cloud GPU reporting \StudyValue{gpuName} (32,760~MiB total, \StudyValue{gpuVisible}~MiB visible to PyTorch). The capture and latency controls on a separate \StudyValue{capacitySmall}~GiB instance with the same reported name in Section~\ref{sec:capture-controls} cover selected interventions. Model-family and hardware transfer of the predictor remain unverified.
+Prediction tests cover one model family (LLaVA-OneVision with Qwen2 and SigLIP), single-example \StudyValue{studyDtype} inference and one \StudyValue{gpuClass}~GiB GPU tier. The separate \StudyValue{capacitySmall}~GiB controls in Section~\ref{sec:capture-controls} address selected interventions. We did not test physical out-of-memory behavior on a \StudyValue{capacityLarge}~GiB device or transfer to another architecture. The model estimates allocation and leaves allocator reservation unresolved.
 
-The \StudyValue{sweepCellCount}-cell memory sweep uses a single held-out clip, \StudyValue{sweepClip}. The dependence on tensor shape helps explain why the identical capture saving on \StudyValue{captureControlClips} clips is consistent with the same frame count and hidden-state geometry at peak. Prompt lengths and replay boundaries can vary with content and change which stage peaks. The separate multi-clip result measures greedy-token and answer-choice parity at \StudyValue{parityBudget}.
-
-The predictor estimates peak allocation, while reserved-memory fragmentation remains an empirical question. The latency audit neither establishes equivalence for capture nor covers the entire stack. The visual-only logits and sharing controls can change work or residency, but their combined effect on first-token latency and throughput was not measured by the latency audit. The captured tensor, cache trace, and greedy sequence checks address output equality under fixed execution conditions. Quantized weights, other model architectures, and a predictive account of reserved memory remain open extensions.
+The \StudyValue{jointClips} held-out memory schedules are long StreamingBench examples with final question times of \StudyValue{minTime}--\StudyValue{maxTime}~s. Neither short videos nor other benchmarks are represented. The additional brackets deliberately target forecast changes, so their frequency cannot estimate how often stages switch in deployment. Full-stack timing covers only clip \StudyValue{calClip} with new visual input at every question. Its intervals quantify repeat variability on that schedule and cannot establish performance for cached-only queries or other videos.
 
 \section{Conclusion}
 \label{sec:conclusion}
 A stage-wise accounting of tensor lifetimes predicted both the allocated peak and the winning stage in the registered streaming video-language model sweep. A calibration on one \StudyValue{calScale} clip transferred to \StudyValue{sweepCellCount} configurations across the two LLaVA-OneVision scales, matching every winning stage and yielding a median peak error of \StudyValue{allMedian}~MiB. The allocated and reserved counters straddled capacity reference lines, limiting what an allocated forecast alone can say about deployment.
 
-The activation-aware stack reduced the anchor peak from \StudyValue{nativeAllocated} to \StudyValue{stackAllocated}~MiB allocated. The stack limits visual logits, captures encoder outputs before normalization, and shares rotary tables. Greedy tokens and answer choices matched on all \StudyValue{parityPairs} held-out model-question pairs. These results characterize the pinned FIFO runtime and the evaluated hardware.
+The activation-aware stack reduced the anchor peak from \StudyValue{nativeAllocated} to \StudyValue{stackAllocated}~MiB allocated. The stack limits visual logits, captures encoder outputs before normalization, and shares rotary tables. Greedy tokens and answer choices matched on all \StudyValue{parityPairs} held-out model-question pairs. Across the original sweep and targeted schedule contrasts, all \StudyValue{jointCells} stage forecasts matched, including a change of winner at fixed configuration. Only the \StudyValue{largeScale} stack showed a detectable streaming latency reduction in both orders on the timed clip.
 
 \printcredits\par\smallskip
 \emph{[Confirm each author's roles before submission.]}
@@ -552,12 +579,15 @@ The authors declare that they have no known competing financial interests or per
 This research did not receive any specific grant from funding agencies in the public, commercial, or not-for-profit sectors.
 
 \section*{Data availability}
-The code, manifests, and study audit are available from the \href{https://github.com/md-hameem/HERMES-reproduction/tree/v1.0-experiments-frozen}{frozen GitHub tag \texttt{v1.0-experiments-frozen}}~\cite{onevision_frozen_software}. The archival deposit identifier is [INSERT ZENODO DOI BEFORE SUBMISSION]. StreamingBench inputs are referenced by public identifiers and media hashes~\cite{streamingbench_dataset}. The release does not redistribute benchmark videos. The evidence archive checksums are:
+The original study is archived under the \href{https://github.com/md-hameem/HERMES-reproduction/tree/v1.0-experiments-frozen}{frozen GitHub tag \texttt{v1.0-experiments-frozen}}~\cite{onevision_frozen_software}. The archival deposit identifier is [INSERT ZENODO DOI BEFORE SUBMISSION]. StreamingBench inputs are referenced by public identifiers and media hashes~\cite{streamingbench_dataset}. The release does not redistribute benchmark videos. The manuscript deposit also includes the additional schedule and timing evidence and its validation scripts. The evidence archive checksums are:
 
 \noindent\texttt{run.zip} (SHA-256)\par
 {\footnotesize\noindent\texttt{\StudyValue{parentHash}}\par}
 \noindent\texttt{completion\_run.zip} (SHA-256)\par
 {\footnotesize\noindent\texttt{\StudyValue{completionHash}}\par}
+
+\noindent\texttt{path\_b\_32g\_run.zip} (SHA-256)\par
+{\footnotesize\noindent\texttt{\StudyValue{bHash}}\par}
 
 \section*{Declaration of generative AI and AI-assisted technologies in the manuscript preparation process}
 During the preparation of this work, the author(s) used ChatGPT and Gemini to assist with code verification, LaTeX formatting, and language editing. After using this tool/service, the author(s) reviewed and edited the content as needed and take(s) full responsibility for the content of the published article.

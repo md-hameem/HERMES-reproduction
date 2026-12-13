@@ -28,11 +28,14 @@ def main():
     archives = {k: v for k, v in lock["sources"].items() if v["path"].endswith(".zip")}
     failed = False
     print("Archive SHA-256", flush=True)
-    for key in sorted(set(archives) | {"parent", "completion"}):
+    for key in sorted(set(archives) | {"parent", "completion", "session_a"}):
         record = archives.get(key)
         ok = record and (ROOT / record["path"]).is_file() and digest(ROOT / record["path"]) == record["sha256"]
         print(f"{key:25} {'PASS' if ok else 'FAIL (missing or changed)'}")
         failed |= not ok
+    sums = (ROOT / "paper/submission_package/SHA256SUMS.txt").read_text().splitlines()
+    session = archives["session_a"]
+    failed |= f"{session['sha256']}  {Path(session['path']).name}" not in sums
     for name in ("paper/numbers_lock.json", "paper/figures/fig1.png"):
         if name.endswith(".json"):
             expected, = [line.split()[0] for line in

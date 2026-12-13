@@ -158,7 +158,7 @@ def figures():
         fonts = run(["pdffonts", str(figure)]).splitlines()[2:]
         require(bool(fonts) and all(re.search(r"Arial\S*\s+(?:CID )?TrueType\s+\S+\s+yes\b", row)
                                    for row in fonts), f"{name} has missing or non-embedded Arial TrueType fonts")
-    return "4/4 standalone PDFs; embedded Arial TrueType; no overall title in frozen generator"
+    return "5/5 standalone PDFs; embedded Arial TrueType; no overall title in frozen generator"
 
 
 def author_declarations():
@@ -204,8 +204,18 @@ def frozen_runtime():
         return "Tagged code archive, runtime files and locked evidence digests verified"
     require(command("git", "rev-parse", tag + "^{}") == "9ddee8be4bb62327be79731d4977203f4d9dd68c",
             "Experiment tag points at a different commit")
-    return command("git", "diff", "--exit-code", tag, "--", "inference", "models",
-                   "evidence", "scripts/streaming_memory_model.py", ":(glob)**/calibration.json")
+    # Compare every historical evidence path. Permit only the two pinned new receipts.
+    lock = json.loads((PAPER / "numbers_lock.json").read_bytes())
+    from hashlib import sha256
+    additions = set()
+    for key in ("session_a", "session_a_receipt"):
+        record = lock["sources"][key]
+        require(sha256((ROOT / record["path"]).read_bytes()).hexdigest() == record["sha256"], key)
+        additions.add("A\t" + record["path"])
+    changes = run(["git", "diff", "--name-status", tag, "--", "inference", "models", "evidence",
+                   "scripts/streaming_memory_model.py", ":(glob)**/calibration.json"], cwd=ROOT)
+    require(set(changes.splitlines()) <= additions, "Frozen evidence or runtime drift")
+    return "Frozen paths unchanged, separate Session A digests verified"
 
 
 def run_checks():

@@ -30,9 +30,13 @@ The intervention stack limits visual logits, captures the pre-normalization visi
 
 The 16 cells share clip 245. They measure configuration coverage, not independent video replication. Allocation alone cannot certify fit. Reserved peaks crossed the 16 and 24 GiB reference lines in configurations whose allocated peaks stayed below them. The separate capture timing controls found no detectable latency effect at this noise level. Equivalence remains unestablished.
 
+**Prospective schedule test.** With the original offsets, 14/14 additional stage predictions matched on 6 forecast-selected clips (median absolute error 8.27 MiB). Across both cohorts the count is 30/30 on 7 clips. At fixed settings the winner changed from QA decode to chunk prefill across schedules. This tests endpoints, not the exact crossing slot.
+
+**Full-stack timing.** On clip 453, the 7B stack lowered streaming TTFT by about 200 ms and increased frame throughput by about 3% in both orders. No smaller-scale metric cleared both orders. The 120 exact comparisons repeat the same questions. Session A used driver 620.73.04 and 32,280.31 MiB visible memory on the same GPU tier. The 24 GiB lines are reference values only.
+
 ## Offline verification from the Zenodo files
 
-Put all eight payloads and `SHA256SUMS.txt` in a new directory. Use the CPU environment
+Put all nine payloads and `SHA256SUMS.txt` in a new directory. Use the CPU environment
 and complete offline TeX installation described below. The bundle includes the
 manuscript inputs and supporting study evidence. No Git checkout, GPU, model
 weights or benchmark videos are needed. Check the downloaded hashes against
@@ -45,7 +49,7 @@ python -B scripts/verify_artifact.py
 ~~~
 
 Preparation verifies the download list, installs copies of the original frozen
-Python sources and places the five study files and numbers lock at their
+Python sources and places the six study files and numbers lock at their
 repository paths. It refuses conflicting files. The offline flight check compares
 the runtime against the pinned Git archive and checks the evidence digests.
 In a checkout, the original Git tag comparison still applies. Original research
@@ -101,6 +105,9 @@ The model tests require a CPU PyTorch environment with the pinned Transformers s
 | Table 5 - sweep | sweep -> tab3_sweep.tex | parent + completion, run/sweep.json |
 | Table 6 - boundaries and parity | capacity -> tab4_capacity_parity.tex | parent + completion, run/parity.json |
 | Table 7 - controls | latency -> tab5_capture_latency.tex | gate0_logits, gate0_capture, latency_tower, latency_host |
+| Table 8 - schedules | schedules -> tab6_schedules.tex | session_a.rows |
+| Table 9 - timing | stack_latency -> tab7_stack.tex | session_a.latency |
+| Figure 5 - paired contrasts | schedule_figure -> fig5.pdf | session_a.rows and latency |
 | Figure 1 - lifetimes | pipeline -> fig1.pdf | Schematic of the [worker](scripts/streaming_memory_worker.py) and model |
 | Figure 2 - stage peaks | preflight -> fig2.pdf | parent, run/preflight.json and historical_50k_summary |
 | Figure 3 - anchor | anchor -> fig3.pdf | parent, sample 453 results |
@@ -112,6 +119,7 @@ The primary cloud instance reported NVIDIA GeForce RTX 4080 SUPER, 32,760 MiB to
 
 | Archive | SHA-256 |
 |---|---|
+| [session_a](evidence/archives/path-b-32g-2026-12-13/path_b_32g_run.zip) | `1dee2f08bfb2ba783f6c571ecab01e5915f9b78fcd42ec39048a46212fd42956` |
 | [completion](evidence/archives/streaming-memory-completion-32g-2026-12-11/completion_run.zip) | `09d3a14de672482281c404a57fe9c8ba9f23a66cccefb24fa49b08be2d1be0f5` |
 | [gate0_capture](evidence/archives/siglip-gate0-memory-r05m6y_v.zip) | `8aab37f45e23c655349ff0b39d2bf1f31d678afde78dad6e4c848fc70562aaa9` |
 | [gate0_logits](evidence/archives/fifo784-logits-control-5c50piec.zip) | `caf168ffba137dde2f134a82af61bd0ea231d49c86cd70ccc8bc512a6d3fee16` |

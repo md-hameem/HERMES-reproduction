@@ -1,20 +1,21 @@
 # Zenodo upload manifest
 
-**PENDING_ZENODO_DOI** — local deposit candidate only. Upload the eight files below plus `SHA256SUMS.txt` with their original basenames. The checksum file is external to avoid a self-referential digest.
+**PENDING_ZENODO_DOI** — local deposit candidate only. Upload the nine files below plus `SHA256SUMS.txt` with their original basenames. The checksum file is external to avoid a self-referential digest.
 
-The experiment code is the immutable `v1.0-experiments-frozen` export at `9ddee8be4bb62327be79731d4977203f4d9dd68c`. The separate manuscript bundle supplies the later verifier, lock and artwork generators, TeX build and flight checks, source and preview package, CPU dependency pins, supporting inputs and six non-video evidence ZIPs. The primary archives remain separate. The verifier uses only section 108 of the research log, included as an excerpt. The benchmark loader also needs the duration CSV. No model weights or benchmark videos belong in this deposit.
+The experiment code is the immutable `v1.0-experiments-frozen` export at `9ddee8be4bb62327be79731d4977203f4d9dd68c`. The separate manuscript bundle supplies the later verifier, lock and artwork generators, TeX build and flight checks, source and preview package, CPU dependency pins, supporting inputs and six non-video evidence ZIPs. The additional Session A ZIP is both a standalone payload and a byte-identical bundle member. Its receipt, preregistration, executed notebook and CPU validation scripts accompany it inside the bundle. The original parent and continuation archives remain separate. The verifier uses only section 108 of the research log, included as an excerpt. The benchmark loader also needs the duration CSV. No model weights or benchmark videos belong in this deposit.
 
 | Upload name | Bytes | SHA-256 | Local path |
 |---|---:|---|---|
 <!-- payloads -->
 | hermes-v1.0-experiments-frozen-code.zip | 597,794 | de76930205abb9c968d1b6a0c91715304d480953bbf148bc68d9b7af157ed841 | paper/submission_package/deposit/hermes-v1.0-experiments-frozen-code.zip |
+| path_b_32g_run.zip | 322,455 | 1dee2f08bfb2ba783f6c571ecab01e5915f9b78fcd42ec39048a46212fd42956 | evidence/archives/path-b-32g-2026-12-13/path_b_32g_run.zip |
 | run.zip | 466,321 | b456f90e26e19d0424e2df67b1bb9d5dd6f28301c208dd9034f2bb6791bc9f16 | evidence/archives/streaming-memory-32g-2026-12-11/run.zip |
 | completion_run.zip | 224,660 | 09d3a14de672482281c404a57fe9c8ba9f23a66cccefb24fa49b08be2d1be0f5 | evidence/archives/streaming-memory-completion-32g-2026-12-11/completion_run.zip |
 | prepared.json | 63,085 | 96bc2fae87b790b523fa7ad5dce000535d2a548b27f54a171e2ffd72c18593d8 | evidence/archives/streaming-memory-32g-2026-12-11/prepared.json |
 | archive.json | 137 | 25355befda47c8d018172edac78958028af9c35b2567a3bea6d6632493667979 | evidence/archives/streaming-memory-32g-2026-12-11/archive.json |
 | completion_archive.json | 237 | 28f07dc75f7c67ade88eddfc9ab84a090a0eecf82a61b74ace26005e3279368b | evidence/archives/streaming-memory-completion-32g-2026-12-11/completion_archive.json |
-| numbers_lock.json | 281,895 | 9e3873978674581fa3853da05ffad75ad8766148676998c93811a26b5aeb2fb9 | paper/numbers_lock.json |
-| hermes-manuscript-repro-bundle.zip | 11,370,986 | 02dc69fe9d8bff4ac92824f57d68a48f849ddd2ff0c56e2549edb28bc5d7af08 | paper/submission_package/deposit/hermes-manuscript-repro-bundle.zip |
+| numbers_lock.json | 310,937 | a6355dad980bb2e37f7a7d53ad61e618ed42774afa22b26ce53a85666c1f728e | paper/numbers_lock.json |
+| hermes-manuscript-repro-bundle.zip | 12,135,587 | 62fc60f22ee773ca1bf1ee8910067d37b8a1c8d896e7cb163ecda75331082401 | paper/submission_package/deposit/hermes-manuscript-repro-bundle.zip |
 <!-- payloads -->
 
 ## Offline verification

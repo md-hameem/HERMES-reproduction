@@ -12,8 +12,8 @@ PAPER = Path(__file__).resolve().parents[1]
 PACKAGE = PAPER / "submission_package"
 EM_SOURCE = PACKAGE / "em_source"
 EM_ZIP = PACKAGE / "neurocomputing_em_source.zip"
-FIGURES = tuple(f"Figure_{i}.pdf" for i in range(1, 5))
-TABLES = tuple(path.name for path in sorted((PAPER / "tables").glob("tab[1-5]_*.tex")))
+FIGURES = tuple(f"Figure_{i}.pdf" for i in range(1, 6))
+TABLES = tuple(path.name for path in sorted((PAPER / "tables").glob("tab[1-7]_*.tex")))
 SOURCE_NAMES = {"main.tex", "abstract.tex", "study_values.tex", "references.bib",
                 "cas-sc.cls", "cas-common.sty", "elsarticle-num.bst", *FIGURES, *TABLES}
 EM_NAMES = SOURCE_NAMES
@@ -43,8 +43,8 @@ def flat_main():
 
 
 def prepare_sources(target):
-    if len(TABLES) != 5:
-        raise ValueError("Expected all five empirical table inputs")
+    if len(TABLES) != 7:
+        raise ValueError("Expected all seven empirical table inputs")
     style = Path(run(["kpsewhich", "elsarticle-num.bst"]).strip())
     (target / "main.tex").write_text(flat_main(), encoding="utf-8", newline="\n")
     text_sources = [PAPER / name for name in ("abstract.tex", "study_values.tex", "references.bib")]
