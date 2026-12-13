@@ -2,7 +2,7 @@
 
 **Status** — PENDING_ZENODO_DOI. This is a verified local file inventory. The record has not been deposited.
 
-The experiment release is [v1.0-experiments-frozen](https://github.com/md-hameem/HERMES-reproduction/tree/v1.0-experiments-frozen) at 9ddee8be4bb62327be79731d4977203f4d9dd68c. The published numbers lock corresponds to manuscript revision 38735219edafe3254a6bea7244551f710e12fe8e. The frozen archive hashes below are exact. The code archive checksum is for the locally verified archive produced with this command. If a different Git implementation changes the packaging bytes, regenerate the code archive's checksum before upload and preserve the tagged content.
+The experiment release is [v1.0-experiments-frozen](https://github.com/md-hameem/HERMES-reproduction/tree/v1.0-experiments-frozen) at 9ddee8be4bb62327be79731d4977203f4d9dd68c. The current numbers lock includes the corrected CAS abstract. Its scientific fields match the earlier lock at revision 38735219edafe3254a6bea7244551f710e12fe8e (SHA-256 cf95fd3865a3421699cba35d88f9eca3efb112b531f4c2e2e6711ae5ac49a8c7). Use the current digest below for the deposit. The frozen archive hashes below are exact. The code archive checksum is for the locally verified archive produced with this command. If a different Git implementation changes the packaging bytes, regenerate the code archive's checksum before upload and preserve the tagged content.
 
 | Upload filename | Repository source | SHA-256 |
 |---|---|---|
@@ -12,7 +12,7 @@ The experiment release is [v1.0-experiments-frozen](https://github.com/md-hameem
 | `prepared.json` | `evidence/archives/streaming-memory-32g-2026-12-11/prepared.json` | `96bc2fae87b790b523fa7ad5dce000535d2a548b27f54a171e2ffd72c18593d8` |
 | `archive.json` | `evidence/archives/streaming-memory-32g-2026-12-11/archive.json` | `25355befda47c8d018172edac78958028af9c35b2567a3bea6d6632493667979` |
 | `completion_archive.json` | `evidence/archives/streaming-memory-completion-32g-2026-12-11/completion_archive.json` | `28f07dc75f7c67ade88eddfc9ab84a090a0eecf82a61b74ace26005e3279368b` |
-| `numbers_lock.json` | `paper/numbers_lock.json` | `cf95fd3865a3421699cba35d88f9eca3efb112b531f4c2e2e6711ae5ac49a8c7` |
+| `numbers_lock.json` | `paper/numbers_lock.json` | `c18eed2fc666ba0436cfcc7eb8eea9e8c3221f80fc5f8cb73fa8cc97b2fed4fb` |
 
 Also attach `SHA256SUMS.txt` with these seven checksums in standard hash-and-filename form. A sidecar must match the exact files uploaded.
 

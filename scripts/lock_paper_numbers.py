@@ -9,6 +9,7 @@ import re
 import io
 import json
 from collections import Counter
+from math import ceil
 from pathlib import Path
 from statistics import median
 from unittest.mock import patch
@@ -399,11 +400,11 @@ def abstract(numbers):
         "and its bottleneck stage before streaming video-language model replay. "
         f"On {b['questions']:,} StreamingBench questions, hierarchical cache management and first-in, first-out eviction "
         f"scored {b['hermes_pct']:.2f}% and {b['fifo_pct']:.2f}%, with an episodic-memory tie at {episodic['fifo_pct']:.2f}%. "
-        f"In an isolated {budgets[-1]:,}-token probe, scoring rose by {scoring_delta:,.2f} mebibytes (MiB). "
+        f"In an isolated {budgets[-1]:,}-token probe, peak memory during scoring increased by {scoring_delta:,.2f} mebibytes (MiB). "
         f"Retained dense scorer tensors grew by {payload_delta:,.2f} MiB. The key-value (KV) cache budget "
         f"implied a {m['probe']['historical_saturated_kv_delta_mib']:.2f} MiB payload increase. "
         f"Calibration at {scales[0]:g} billion parameters transferred to "
-        f"{scales[-1]:g} billion parameters without re-fitting. On a single held-out clip, "
+        f"{scales[-1]:g} billion parameters without refitting. On a single held-out clip, "
         f"{s['cells']} configurations span both scales, "
         f"{chunks[0]}- and {chunks[-1]}-frame chunks, and KV budgets from {budgets[0]:,} to {budgets[-1]:,} tokens. "
         f"The predictor identified {s['stages_correct']}/{s['cells']} winning stages. "
@@ -413,9 +414,11 @@ def abstract(numbers):
         "for weights plus KV and fixed overhead. The exact-parity stack reduced anchor peak allocation "
         f"from {a[0]['allocated_mib']:,.2f} to "
         f"{a[-1]['allocated_mib']:,.2f} MiB. Held-out replays preserved exact greedy tokens and answer choices "
-        f"for {p['greedy']}/{p['pairs']} model-question pairs. The study covers one model family and one GPU. "
+        f"for {p['greedy']}/{p['pairs']} model-question pairs. The primary study covers one model family and one "
+        f"{ceil(m['runtime']['total_MiB'] / 1024)}-gibibyte (GiB)-class GPU, with supporting controls on a separate "
+        f"{boundaries[0]} GiB GPU. "
         f"Allocated and reserved peaks straddled capacity reference lines at {boundaries[0]} and {boundaries[-1]} "
-        "gibibytes in separate configurations."
+        "GiB in separate configurations."
     )
 
 

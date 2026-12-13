@@ -3,3 +3,6 @@ em_source/** -text whitespace=cr-at-eol
 # The publisher's vendored bibliography style has its own whitespace.
 em_source/*.bst whitespace=-blank-at-eol,-blank-at-eof
 *.docx binary
+em_source/*.pdf binary
+em_source/cas-common.sty -whitespace
+em_source/cas-sc.cls -whitespace

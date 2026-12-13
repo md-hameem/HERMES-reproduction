@@ -1,35 +1,36 @@
 %% Generated from paper/numbers_lock.json.
-\begin{table}[tbp]
-\centering\small\setlength{\tabcolsep}{4pt}
+\begin{table}[pos=tbp]
+\centering\setlength{\tabcolsep}{3pt}
 \begin{minipage}{\linewidth}
-\centering
+\raggedright
 \caption{Capacity reference checks and exact held-out parity.}
 \label{tab4}
 \par\smallskip
-\fitpapergrid{%
-\begin{tabular}{l S r c c c c}
+\small\renewcommand{\arraystretch}{1.13}
+\noindent\textbf{(a) Capacity thresholds}\par\smallskip
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}l Z r c c c c@{}}
 \toprule
  &  &  & \multicolumn{2}{c}{Below 16 GiB} & \multicolumn{2}{c}{Below 24 GiB} \\
 \cmidrule(lr){4-5}\cmidrule(lr){6-7}
-\multicolumn{1}{c}{Cell} & \multicolumn{1}{c}{Alloc. MiB} & \multicolumn{1}{c}{Res. MiB} & \multicolumn{1}{c}{Alloc.} & \multicolumn{1}{c}{Res.} & \multicolumn{1}{c}{Alloc.} & \multicolumn{1}{c}{Res.} \\
+Cell & Alloc. MiB & Res. MiB & Alloc. & Res. & Alloc. & Res. \\
 \midrule
 7B / 784 / Native & 18906.53 & 20976 & No & No & Yes & Yes \\
 7B / 784 / Full stack & 16125.74 & 16744 & Yes & No & Yes & Yes \\
 7B / 50K / Full stack & 24353.28 & 27272 & No & No & Yes & No \\
 7B / 50K / Native & 25052.53 & 26292 & No & No & No & No \\
 \bottomrule
-\end{tabular}}
+\end{tabular*}
 \par\medskip
-\fitpapergrid{%
-\begin{tabular}{l c c}
+\noindent\textbf{(b) Exact parity}\par\smallskip
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}l c c@{}}
 \toprule
-\multicolumn{1}{c}{Backbone} & \multicolumn{1}{c}{Greedy tokens} & \multicolumn{1}{c}{Answer choices} \\
+Backbone & Greedy tokens & Answer choices \\
 \midrule
 0.5B & 50/50 & 50/50 \\
 7B & 50/50 & 50/50 \\
 Total & 100/100 & 100/100 \\
 \bottomrule
-\end{tabular}}
+\end{tabular*}
 \par\smallskip\raggedright\footnotesize Capacity comparisons use measured peaks on the study GPU. Parity covers 10 clips and 50 distinct questions.
 \end{minipage}
 \end{table}

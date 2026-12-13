@@ -3475,3 +3475,75 @@ The CPU test replayed all 25 sample 423 FIFO 784 chunks with the archived frame 
 **Open hypotheses and blockers [HYPOTHESIS]** — Author names, contact and affiliation, funding, acknowledgement choice, biographies, and the Zenodo version DOI still appear as examples. The placeholder, biography, and declarations/deposit checks remain open.
 
 **Next gate/action** — Supply the confirmed metadata and complete the flight check before the final submission commit and push.
+
+## 145. CAS single-column submission proof
+
+**Date** — 12 December 2026.
+
+**Trigger/objective** — Port the approved manuscript to the supplied Elsevier single-column class and audit its flat submission package.
+
+**Files and scripts** — Local backup commit `5fd2bfb23aef41baa3bd97e54c12107da253f214` preserves elsarticle. Added the supplied CAS class and style, adapted paper/main.tex, build_submission_package.py and flight_check.py, rebuilt the PDF and ZIP and synchronized project status.
+
+**Verified commands and results [VERIFIED]** — The flat packager and independent flight rebuild produced 17 pages, 35 citations in first-use order, 18 root files and zero final LaTeX or BibTeX warnings, errors, unresolved references or overfull horizontal boxes above 2 pt. Poppler page review and text bounds covered seven tables, four figures, equations 1–13 and Algorithm 1. All five typography checks passed. CAS required explicit abstract heading syntax to read the generated abstract, a zero-width keyword overlay, text email labels and explicit figure placement. The algorithm stays on page 8. The numbers-lock and asset checks passed and the freeze-tag diff was empty. Flight result 8/11.
+
+**Open hypotheses and blockers [HYPOTHESIS]** — Placeholder clearance, biographies and declarations/deposit remain open. Final metadata may change pagination.
+
+**Next gate/action** — Rebuild after author inputs and verify 11/11 before pushing.
+
+## 146. CAS layout and reference corrections
+
+**Date** — 12 December 2026.
+
+**Trigger/objective** — Address the visual audit of the first CAS proof while preserving the frozen results and equations.
+
+**Files and scripts** — Revised paper/main.tex, paper/references.bib and paper/scripts/build_assets.py. Regenerated the five empirical table inputs and the flat submission package. Updated project status.
+
+**Verified commands and results [VERIFIED]** — The package build and flight rebuild produced a 17-page proof with 35 references in first-use order, no LaTeX errors or warnings, no BibTeX warnings or unresolved references and no horizontal overflows above 2 pt. Poppler rendering covered every page. The Table 3 caption precedes the notation on page 6. Algorithm 1 fits on page 9. Table 5 has a 16.85 pt gap between the reserved and signed entries in the flagged row. Table 7 separates the clip count from the signed change. Font inspection found embedded STIX, Latin Modern Sans and Bera Sans Mono with no Type 3 fonts. Both BBL and PDF preserve xLM. Removed eight redundant conference HTML links with full venue, year and pagination. Compared all 13 equation environments, all 203 manuscript study-value calls and all citation calls with the preceding CAS source. Both lock_paper_numbers.py --check and build_assets.py --check passed. flight_check.py passed 8/11 including freeze-tag invariance.
+
+**Open hypotheses and blockers [HYPOTHESIS]** — Final author and deposit entries may affect pagination. Placeholder clearance, biographies and declarations/deposit remain open.
+
+**Next gate/action** — Keep the draft local pending the author-controlled inputs and repeat the submission checks after insertion.
+
+## 147. Editorial Manager source separation and CAS proof audit
+
+**Date** — 12 December 2026.
+
+**Trigger/objective** — Correct submission filename collisions, PDF metadata, screening control flow, references, hardware provenance and publication artwork. Preserve the numerical evidence.
+
+**Files and scripts** — Updated paper/main.tex, references.bib, OUTLINE.md, scripts/lock_paper_numbers.py, paper/scripts/build_assets.py, build_submission_package.py and flight_check.py. Regenerated abstract, figures, table inputs and submission package. Synchronized PROJECT_STATUS.md.
+
+**Verified commands and results [VERIFIED]** — python -B paper/scripts/build_submission_package.py built the 16-file flat ZIP and separate manuscript_preview.pdf. python -B paper/scripts/flight_check.py passed 8/11, including scripts/lock_paper_numbers.py --check, paper/scripts/build_assets.py --check and freeze-tag invariance. The rebuilt PDF has 18 pages and 35 ordered citations. No LaTeX or BibTeX warnings, errors, undefined references, Type 3 fonts or horizontal overflows above 2 pt. CRC and unique stems passed. PDF author matches the two placeholder names. Rendered all pages. Minimum finished Arial sizes on pages 2, 5, 12 and 13 were 7.58, 8.30, 7.58 and 7.58 pt. Only the abstract field changed in numbers_lock.json against HEAD. The study_values.tex hash stayed unchanged. Checked [ICASSP metadata](https://api.crossref.org/works/10.1109/ICASSP55912.2026.11463959) separately from the [dataset citation](https://huggingface.co/datasets/mjuicem/StreamingBench). Guide pages 16 and 17 informed the markers. The primary hardware audit records 32,760 MiB total and 32,230.8125 MiB visible. The SigLIP archives identify the GPU name but do not independently establish the operator-reported 16 GiB capacity.
+
+**Open hypotheses and blockers [HYPOTHESIS]** — Placeholders, biographies and final declarations/deposit remain open. Local compilation cannot guarantee portal behavior.
+
+**Next gate/action** — Hold locally until authors supply final metadata and all eleven checks pass.
+
+## 148. Final CAS unit and figure corrections
+
+**Date** — 13 December 2026.
+
+**Trigger/objective** — Correct the GPU capacity class, distinguish visual and total slot counts, and unify detail-axis formatting.
+
+**Files and scripts** — Updated scripts/lock_paper_numbers.py, paper/scripts/build_assets.py, paper/main.tex, OUTLINE.md, the abstract field in numbers_lock.json, abstract.tex, four new study_values.tex macros, Figure 4 exports, submission package and project status.
+
+**Verified commands and results [VERIFIED]** — python -B scripts/lock_paper_numbers.py --check and python -B paper/scripts/build_assets.py --check passed. python -B paper/scripts/build_submission_package.py produced an 18-page preview and 16 flat ZIP members with unique stems. python -B paper/scripts/flight_check.py passed 8/11 with 35 ordered citations, zero compiler errors or warnings, no undefined references or overfull hboxes above 2 pt and no freeze-tag differences. The abstract now uses the same ceiling convention as the body. PDF text on pages 1, 10, 14 and 15 agrees on 32 GiB. Page 5 shows 4,000/4,013 and 50,000/50,013 visual/total slots. Page 13 inspection confirmed comma formatting on both detail axes. All non-abstract lock fields were unchanged.
+
+**Open hypotheses and blockers [HYPOTHESIS]** — Placeholder clearance, biographies, and declarations/deposit await final human metadata.
+
+**Next gate/action** — Keep local pending final author information and Zenodo version DOI.
+
+## 149. Local reviewer artifact and archival integrity
+
+**Date** — 13 December 2026.
+
+**Trigger/objective** — Prepare a citable, CPU-verifiable research checkout while preserving the tagged runtime, evidence and calibrated predictions.
+
+**Files and scripts** — Replaced the landing README, copied Figure 1 to assets/overview.png, added CITATION.cff, THIRD_PARTY_NOTICES.md, requirements-cpu.txt, requirements-gpu.txt and scripts/verify_artifact.py. Updated ignore and line-ending rules, the operator notebook download instructions, paper/scripts/flight_check.py, the author checklist, deposit manifest, SHA256SUMS.txt and project status. Retained the existing MIT license. Included the preceding local CAS work in the local checkpoint.
+
+**Verified commands and results [VERIFIED]** — The initial numbers and asset checks passed. The three requested proof corrections were already present. python -B paper/scripts/build_submission_package.py rebuilt 16 flat files and the separate preview without compiler warnings, unresolved references or overfull horizontal boxes above 2 pt. python -B scripts/verify_artifact.py verified all eight lock ZIP digests, the overview copy and numbers lock, with 8/11 flight passes and three human holds. No Type 3 fonts or duplicate stems. The tag resolves to 9ddee8be4bb62327be79731d4977203f4d9dd68c. The current deposit inventory passed all seven digest checks including a temporary git archive of the tagged code. The old lock digest in the deposit list predated the abstract update. JSON comparison against 38735219 found only the abstract changed. The citation passed the official CFF 1.2.0 schema. A tracked-text search found one personal download path in the notebook and one in a frozen historical provenance JSON. Only the notebook was edited. Common credential pattern checks returned no matches.
+
+**Regression scope [VERIFIED]** — Unittest discovery on a single current LF export exposed ten historical hash mismatches. The 16 historical test modules are unchanged since 7b806a7c8219b3364ba9e8d2217d0561c3fc0c00 and passed 107/107 there. The four newer modules passed 21/21 on the LF export of 5fd2bfb with the pinned Transformers source, CPU PyTorch 2.14.0 and hash-checked 0.5B checkpoint. This includes the optional real model-load test. No test expectations were relaxed. See the README for revision-specific commands. The GPU requirements describe the archived installer, not the CPU test environment.
+
+**Open hypotheses and blockers [HYPOTHESIS]** — A different rendering environment may change the byte-exact artwork. The dataset card has no explicit license field. Keep benchmark media outside the deposit. Pending author fields, biographies and Zenodo version DOI still block submission.
+
+**Next gate/action** — Keep local. Update the Stage 5 sources listed in the author checklist, rebuild the companions and package, and require strict verification before publication.

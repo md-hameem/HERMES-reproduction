@@ -1,32 +1,33 @@
 %% Generated from paper/numbers_lock.json.
-\begin{table}[tbp]
-\centering\small\setlength{\tabcolsep}{4pt}
+\begin{table}[pos=tbp]
+\centering\setlength{\tabcolsep}{3pt}
 \begin{minipage}{\linewidth}
-\centering
+\raggedright
 \caption{Replay peaks for the logits and capture controls (upper panel) and paired capture timing by run order (lower panel).}
 \label{tab5}
 \par\smallskip
-\fitpapergrid{%
-\begin{tabular}{l r S r r}
+\small\renewcommand{\arraystretch}{1.13}
+\noindent\textbf{(a) Replay peaks}\par\smallskip
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}l r Z r r@{}}
 \toprule
-\multicolumn{1}{c}{Comparison} & \multicolumn{1}{c}{Clips} & \multicolumn{1}{c}{$\Delta$ alloc. MiB} & \multicolumn{1}{c}{$\Delta$ res. MiB} & \multicolumn{1}{c}{Parity clips} \\
+Comparison & Clips & $\Delta$ alloc. MiB & $\Delta$ res. MiB & Parity clips \\
 \midrule
-Logits vs. baseline & 5 & -1875.84 & -1818 & 5 \\
-Capture vs. logits & 6 & -615.09 & -620 & 6 \\
+Logits vs. baseline & 5 & $-1875.84$ & $-1818$ & 5 \\
+Capture vs. logits & 6 & $-615.09$ & $-620$ & 6 \\
 \bottomrule
-\end{tabular}}
+\end{tabular*}
 \par\medskip
-\fitpapergrid{%
-\begin{tabular}{l l r S c}
+\noindent\textbf{(b) Paired timing by run order}\par\smallskip
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}l l r Z c@{}}
 \toprule
-\multicolumn{1}{c}{Metric} & \multicolumn{1}{c}{Run order} & \multicolumn{1}{c}{Pairs} & \multicolumn{1}{c}{Median (ms)} & \multicolumn{1}{c}{95\% CI (ms)} \\
+Metric & Run order & Pairs & Median (ms) & 95\% CI (ms) \\
 \midrule
-CUDA tower & Baseline first & 3 & 0.47 & [-0.24, 2.93] \\
-Lean TTFT & Baseline first & 6 & 44.97 & [-425.48, 229.29] \\
-CUDA tower & Capture first & 3 & 0.07 & [-0.38, 0.10] \\
-Lean TTFT & Capture first & 6 & 52.29 & [-154.26, 120.78] \\
+CUDA tower & Baseline first & 3 & 0.47 & $[-0.24, 2.93]$ \\
+Lean TTFT & Baseline first & 6 & 44.97 & $[-425.48, 229.29]$ \\
+CUDA tower & Capture first & 3 & 0.07 & $[-0.38, 0.10]$ \\
+Lean TTFT & Capture first & 6 & 52.29 & $[-154.26, 120.78]$ \\
 \bottomrule
-\end{tabular}}
+\end{tabular*}
 \par\smallskip\raggedright\footnotesize Deltas are candidate minus baseline. The CUDA tower summary pools high-ingestion questions within a repeat. Lean TTFT is the headline latency metric.
 \end{minipage}
 \end{table}

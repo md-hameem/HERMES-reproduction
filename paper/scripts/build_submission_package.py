@@ -15,8 +15,10 @@ EM_ZIP = PACKAGE / "neurocomputing_em_source.zip"
 FIGURES = tuple(f"Figure_{i}.pdf" for i in range(1, 5))
 TABLES = tuple(path.name for path in sorted((PAPER / "tables").glob("tab[1-5]_*.tex")))
 SOURCE_NAMES = {"main.tex", "abstract.tex", "study_values.tex", "references.bib",
-                "elsarticle-num.bst", *FIGURES, *TABLES}
-EM_NAMES = SOURCE_NAMES | {"main.bbl", "main.pdf"}
+                "cas-sc.cls", "cas-common.sty", "elsarticle-num.bst", *FIGURES, *TABLES}
+EM_NAMES = SOURCE_NAMES
+PREVIEW = PACKAGE / "manuscript_preview.pdf"
+LEGACY = {"main.bbl", "main.pdf"}
 INPUT = re.compile(r"(\\input\{)([^{}]+)(\})")
 GRAPHIC = re.compile(r"(\\includegraphics(?:\[[^\]]*\])?\{)([^{}]+)(\})")
 
@@ -48,6 +50,8 @@ def prepare_sources(target):
     text_sources = [PAPER / name for name in ("abstract.tex", "study_values.tex", "references.bib")]
     for path in [*text_sources, style, *(PAPER / "tables" / name for name in TABLES)]:
         (target / path.name).write_text(path.read_text(encoding="utf-8"), encoding="utf-8", newline="\n")
+    for name in ("cas-sc.cls", "cas-common.sty"):
+        shutil.copyfile(PAPER / name, target / name)
     for name in FIGURES:
         shutil.copyfile(PAPER / "submission_figures" / name, target / name)
 
@@ -78,7 +82,7 @@ def compile_flat(target):
 def build():
     EM_SOURCE.mkdir(parents=True, exist_ok=True)
     unexpected = {path.name for path in EM_SOURCE.iterdir()
-                  if not path.is_file() or path.name not in EM_NAMES}
+                  if not path.is_file() or path.name not in (EM_NAMES | LEGACY)}
     if unexpected:
         raise ValueError(f"Move unexpected files out of em_source before rebuilding: {sorted(unexpected)}")
     with TemporaryDirectory(prefix="em-build-", dir=PACKAGE) as work:
@@ -90,6 +94,9 @@ def build():
                 zipped.writestr(ZipInfo(name), (target / name).read_bytes(), ZIP_DEFLATED)
         for name in sorted(EM_NAMES):
             (target / name).replace(EM_SOURCE / name)
+        (target / "main.pdf").replace(PREVIEW)
+        for name in LEGACY:
+            (EM_SOURCE / name).unlink(missing_ok=True)
         (target / EM_ZIP.name).replace(EM_ZIP)
     print(summary)
     print(f"{len(EM_NAMES)} flat files in {EM_ZIP}")

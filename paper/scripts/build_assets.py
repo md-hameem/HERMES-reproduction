@@ -68,11 +68,10 @@ def pipeline(merged):
                                    boxstyle="round,pad=.02,rounding_size=.05",
                                    ec="#AAAAAA", fc="#F4F4F4"))
         ax.text(index + .39, 3.89, name, ha="center", va="center",
-                fontsize=7.8, fontweight="bold")
+                fontsize=8.3, fontweight="bold")
         if index < len(stages) - 1:
             ax.annotate("", (index + 0.92, 3.89), (index + 0.79, 3.89),
                         arrowprops={"arrowstyle": "->", "color": BLACK, "lw": 0.75})
-    ax.text(0.03, 3.15, "Illustrative tensor lifetimes", ha="left", fontweight="bold")
     bands = [
         (2.66, 0, len(stages) - 0.20, "#D4EAF3", "Model weights, KV state and RoPE tables"),
         (1.87, 0, 1.66, "#C9E9E1", "Vision hidden states\nand projected features"),
@@ -81,7 +80,7 @@ def pipeline(merged):
     ]
     for y, x, length, color, label in bands:
         ax.barh(y, length, left=x, height=.56, color=color, edgecolor="none")
-        ax.text(x + .06, y, label, va="center", fontsize=8)
+        ax.text(x + .06, y, label, va="center", fontsize=8.3)
     edits = [
         (.34, 1.48, .20, "Capture the final pre-norm state\nRelease the hidden-state stack", GREEN),
         (2.44, 1.48, 2.28, "Keep the last\nvisual logit row", BLUE),
@@ -89,7 +88,7 @@ def pipeline(merged):
     ]
     for x, y, tx, label, color in edits:
         ax.annotate("", (x, y + .08), (x, .98), arrowprops={"arrowstyle": "->", "color": color})
-        ax.text(tx, .84, label, color=color, va="top", fontweight="bold", fontsize=8)
+        ax.text(tx, .84, label, color=color, va="top", fontweight="bold", fontsize=8.3)
     return fig
 
 
@@ -105,14 +104,14 @@ def preflight(merged):
                       [r["peak_allocated_MiB"] for r in rows], .34, color=color,
                       label=f"{budget_label(round(count, -3))} budget")
         scorer = rows[stages.index("hermes_scoring")]
-        ax.bar_label(bars, fmt=short_mib_value, padding=3, fontsize=7.4)
+        ax.bar_label(bars, fmt=short_mib_value, padding=3, fontsize=8.3)
         payload = scorer["retained_score_tensor_payload_mib"]
         ax.bar(stages.index("hermes_scoring") + delta, payload, .34, facecolor="none",
                edgecolor=BLACK, linewidth=.4, hatch="///")
         if count == slots[-1]:
             ax.annotate(f"Retained scorer\n{payload:,.1f} MiB",
                         (1 + delta, payload * .59), (1.72, payload * .78),
-                        ha="center", va="center", fontsize=7.4,
+                        ha="center", va="center", fontsize=8.3,
                         bbox={"boxstyle": "round,pad=.24", "fc": "white", "ec": "none"},
                         arrowprops={"arrowstyle": "-", "color": BLACK, "linewidth": .65})
     ax.set_xticks(range(len(stages)), ["Visual\nprefill", "HERMES\nscoring", "HERMES\npruning"])
@@ -120,11 +119,11 @@ def preflight(merged):
     ax.set_ylim(0, ax.get_ylim()[1]*1.15)
     delta_kv = merged["probe"]["historical_saturated_kv_delta_mib"]
     ax.text(.02, .89, f"KV payload increase\n{delta_kv:,.1f} MiB",
-            transform=ax.transAxes, va="top", fontsize=8)
+            transform=ax.transAxes, va="top", fontsize=8.3)
     handles, labels = ax.get_legend_handles_labels()
     ax.legend(handles + [Patch(facecolor="white", edgecolor=BLACK, hatch="///")],
               labels + ["Retained scorer payload"], loc="lower center", bbox_to_anchor=(.5, 1.03),
-              ncols=2, fontsize=7.5, columnspacing=1.0)
+              ncols=2, fontsize=8.3, columnspacing=1.0)
     return fig
 
 
@@ -133,13 +132,13 @@ def anchor(merged):
     fig, ax = plt.subplots(figsize=(7.1, 3.10), layout="constrained")
     x = range(len(rows))
     peak_labels = []
-    for delta, field, color, label in ((-.18, "allocated_mib", BLUE, "Allocated"),
-                                        (.18, "reserved_mib", GRAY, "Reserved")):
+    for delta, field, color, label in ((-.20, "allocated_mib", BLUE, "Allocated"),
+                                        (.20, "reserved_mib", GRAY, "Reserved")):
         bars = ax.bar([i + delta for i in x], [r[field] for r in rows], .33, color=color,
                       edgecolor=BLUE if field == "allocated_mib" else "#707070", linewidth=.55, label=label)
         peak_labels.extend(ax.bar_label(
             bars, fmt=short_mib_value if field == "allocated_mib" else "{:,.0f}",
-            padding=2, fontsize=7.6))
+            padding=2, fontsize=8.3))
     labels = [
         f"{ARMS[r['arm']]}\n{STAGES[r['stage']]}\n"
         f"{len(r['rope_rows'])} table {'pair' if len(r['rope_rows']) == 1 else 'pairs'}"
@@ -155,7 +154,7 @@ def anchor(merged):
     savings = ax.annotate(f"−{alloc:.1f}% allocated\n−{reserve:.1f}% reserved",
                           (rows.index(full), full["reserved_mib"]), xytext=(0, 43),
                           textcoords="offset points", ha="center", va="bottom",
-                          fontsize=7.8, fontweight="bold")
+                          fontsize=8.3, fontweight="bold")
     ax.legend(loc="upper right", ncols=2)
     fig.canvas.draw()
     renderer = fig.canvas.get_renderer()
@@ -171,9 +170,12 @@ def short_mib_value(value):
 
 def validation(merged, tolerance):
     rows = merged["sweep"]
-    fig = plt.figure(figsize=(7.1, 5.0), layout="constrained")
+    fig = plt.figure(figsize=(7.1, 5.85), layout="constrained")
     grid_spec = fig.add_gridspec(2, 2, height_ratios=[17, 2])
-    ax = fig.add_subplot(grid_spec[0, 0])
+    left = grid_spec[0, 0].subgridspec(2, 1, height_ratios=[3, 1.6])
+    ax = fig.add_subplot(left[0])
+    zoom = fig.add_subplot(left[1])
+    detail = zoom.inset_axes([.62, .07, .35, .46])
     errors = fig.add_subplot(grid_spec[0, 1])
     legend = fig.add_subplot(grid_spec[1, :])
     legend.set_axis_off()
@@ -197,7 +199,28 @@ def validation(merged, tolerance):
     ax.set_anchor("N")
     stages = [Line2D([0], [0], marker="s", color=c, linestyle="none", markersize=5, label=STAGES[k])
               for k, c in STAGE_COLORS.items()]
-    ax.legend(handles=stages, loc="upper left", fontsize=7.4)
+    ax.legend(handles=stages, loc="upper left", fontsize=8.3)
+    # Two nested views use identical coordinates, with no point displacement.
+    zoom.set_title(f"{scale(small)} detail (MiB)", loc="left", fontsize=8.4)
+    for view, low, high in ((zoom, 1500, 5200), (detail, 2020, 2130)):
+        view.plot([low, high], [low, high], "--", color="#777777", lw=.75)
+        for row in rows:
+            x, y = row["allocated_mib"], row["predicted_peak_MiB"]
+            if row["model"] == small and low <= min(x, y) and max(x, y) <= high:
+                view.scatter(x, y, s=16, facecolors="white", edgecolors=STAGE_COLORS[row["observed_stage"]])
+                if view is detail:
+                    view.annotate(budget_label(row["kv_budget"]), (x, y), xytext=(-3, 8),
+                                  textcoords="offset points", ha="right", fontsize=8.3,
+                                  bbox=dict(facecolor="white", edgecolor="none", pad=.3))
+        view.set(xlim=(low, high), ylim=(low, high))
+    zoom.set_xticks([2000, 3000, 4000, 5000])
+    zoom.set_yticks([2000, 3000, 4000, 5000])
+    zoom.xaxis.set_major_formatter(FuncFormatter(short_mib))
+    zoom.yaxis.set_major_formatter(FuncFormatter(short_mib))
+    detail.set(xticks=[], yticks=[])
+    for spine in detail.spines.values():
+        spine.set_visible(True)
+        spine.set_color("#888888")
     panel(errors, "b", "Error vs. naive baseline")
     errors.set_xscale("log")
     errors.xaxis.set_major_locator(LogLocator(base=100))
@@ -205,14 +228,14 @@ def validation(merged, tolerance):
     errors.set_xlabel("Absolute allocated-peak error (MiB)")
     errors.set_yticks(range(len(rows)), [
         f"{configuration(r)} / {'N' if r['arm'] == 'native' else 'S'}{'*' if not r['scored'] else ''}"
-        for r in rows], fontsize=7.4)
+        for r in rows], fontsize=8.3)
     errors.invert_yaxis()
     section_break = sum(r["model"] == small for r in rows) - .5
     errors.axhline(section_break, lw=.65, color="#BFBFBF", zorder=0)
     errors.axvline(tolerance, linestyle="--", color="#696969", lw=.75, zorder=0)
     errors.annotate(f"{tolerance:g} MiB", (tolerance, 1), xycoords=errors.get_xaxis_transform(),
                     xytext=(-4, -3), textcoords="offset points",
-                    ha="right", va="top", fontsize=7.1, color="#555555")
+                    ha="right", va="top", fontsize=8.3, color="#555555")
     symbols = [
         Line2D([], [], ls="none", marker="o", mfc="white", color=BLACK, label=scale(small)),
         Line2D([], [], ls="none", marker="^", color=BLACK, label=scale(large)),
@@ -222,7 +245,7 @@ def validation(merged, tolerance):
         Line2D([], [], ls="none", color="none", label="N = Native"),
         Line2D([], [], ls="none", color="none", label="S = Full stack"),
     ]
-    legend.legend(handles=symbols, loc="center", ncols=3, fontsize=7.3, handlelength=1.1,
+    legend.legend(handles=symbols, loc="center", ncols=3, fontsize=8.3, handlelength=1.1,
                   columnspacing=1.5, labelspacing=.42)
     return fig
 
@@ -243,7 +266,7 @@ def whole_mib(value):
 
 
 def interval(values):
-    return f"[{fmt(values[0])}, {fmt(values[1])}]"
+    return f"$[{fmt(values[0])}, {fmt(values[1])}]$"
 
 
 def ratio(numerator, denominator):
@@ -255,19 +278,32 @@ def row(values):
 
 
 def grid(columns, headers, rows, groups=""):
-    return "\n".join([r"\fitpapergrid{%", rf"\begin{{tabular}}{{{columns}}}", r"\toprule",
-                      *([groups] if groups else []),
-                      row([r"\multicolumn{1}{c}{" + h + "}" for h in headers]),
-                      r"\midrule", *rows, r"\bottomrule", r"\end{tabular}}"])
+    # A fixed width keeps the panel edges aligned even with different column counts.
+    spec = columns.replace(" S", " Z")
+    return "\n".join([rf"\begin{{tabular*}}{{\linewidth}}{{@{{\extracolsep{{\fill}}}}{spec}@{{}}}}",
+                      r"\toprule", *([groups] if groups else []),
+                      row(headers), r"\midrule", *rows, r"\bottomrule", r"\end{tabular*}"])
 
 
 def table(folder, name, caption, *grids, notes=""):
-    body = "\n\\par\\medskip\n".join(grids)
+    titles = {
+        TABLES[0]: ("Matched-budget accuracy", "Small-cache diagnostic"),
+        TABLES[1]: ("Runtime", "Frozen offsets", "Anchor ablation"),
+        TABLES[3]: ("Capacity thresholds", "Exact parity"),
+        TABLES[4]: ("Replay peaks", "Paired timing by run order"),
+    }
+    if name in titles:
+        panels = [rf"\noindent\textbf{{({letter}) {title}}}\par\smallskip" + "\n" + grid_text
+                  for letter, (title, grid_text) in zip("abc", zip(titles[name], grids, strict=True))]
+        body = "\n\\par\\medskip\n".join(panels)
+    else:
+        body, = grids
+    size = r"\footnotesize" if name == TABLES[2] else r"\small"
     content = ("%% Generated from paper/numbers_lock.json.\n"
-               "\\begin{table}[tbp]\n\\centering\\small\\setlength{\\tabcolsep}{4pt}\n"
-               "\\begin{minipage}{\\linewidth}\n\\centering\n"
+               "\\begin{table}[pos=tbp]\n\\centering\\setlength{\\tabcolsep}{3pt}\n"
+               "\\begin{minipage}{\\linewidth}\n\\raggedright\n"
                f"\\caption{{{caption}}}\n\\label{{{name.split('_')[0]}}}\n\\par\\smallskip\n"
-               f"{body}\n"
+               f"{size}\\renewcommand{{\\arraystretch}}{{1.13}}\n{body}\n"
                + (f"\\par\\smallskip\\raggedright\\footnotesize {notes}\n" if notes else "")
                + "\\end{minipage}\n\\end{table}\n")
     (folder / f"{name}.tex").write_text(content, encoding="utf-8", newline="\n")
@@ -283,7 +319,7 @@ def streamingbench(folder, lock):
     gate = lock["gate1"]
     gate_rows = [row([label.capitalize(), b["questions"], b["correct"]["fifo4k"],
                       b["correct"]["fifo784"], b["correct"]["hermes784"],
-                      fmt(b["comparisons"]["fifo784_minus_fifo4k"]["median_paired_peak_allocated_mib"])])
+                      "$" + fmt(b["comparisons"]["fifo784_minus_fifo4k"]["median_paired_peak_allocated_mib"]) + "$"])
                  for label, b in gate.items()]
     budgets = sorted({r["kv_budget"] for r in lock["merged"]["sweep"]})
     baseline = budget_label(budgets[1])
@@ -309,7 +345,7 @@ def calibration(folder, lock):
           f"Runtime, frozen offsets and sample {m['calibration_sample']} anchor ablation.",
           grid("l S l l l", ["GPU", "Visible MiB", "PyTorch", "CUDA", "Transformers"], [runtime]),
           grid("l S", ["Offset", "MiB"], offsets),
-          grid("l S r l r r", ["Arm", "Alloc.", "Reserved", "Peak stage", "Table pairs", "RoPE rows"], anchor_rows),
+          grid("l S r l r r", ["Arm", "Alloc. (MiB)", "Reserved (MiB)", "Peak stage", "Table pairs", "RoPE rows"], anchor_rows),
           notes=f"Anchor frames per chunk: {m['calibration_frames']}. KV budget: {m['calibration_budget']}.")
 
 
@@ -324,14 +360,14 @@ def sweep(folder, lock):
         rows.append(row([scale(r["model"]), r["frames"], budget_label(r["kv_budget"]),
                          ("N" if r["arm"] == "native" else "S")+flag,
                          fmt(r["predicted_peak_MiB"]), fmt(r["allocated_mib"]), whole_mib(r["reserved_mib"]),
-                         rf"\StudyValue{{sweepSigned{index}}}", fmt(r["error_pct"]), fmt(r["naive_error_mib"]),
+                         rf"$\StudyValue{{sweepSigned{index}}}$", fmt(r["error_pct"]), fmt(r["naive_error_mib"]),
                          rf"\StudyValue{{sweepRatio{index}}}", stage_codes[r["predicted_winning_stage"]],
                          stage_codes[r["observed_stage"]]]))
     s = m["all_summary"]
     table(folder, TABLES[2], "Held-out peak forecasts and measured bottleneck stages.",
           grid("l r r l S S r S S S S c c", ["Model", "$F$", "KV", "Arm", "Pred.", "Alloc.", "Res.",
                r"$\Delta$ signed", r"$|\Delta|$\%", "Naive err.", "Res./Alloc.", "Pred.", "Obs."], rows,
-               groups=r"\multicolumn{11}{c}{} & \multicolumn{2}{c}{Peak stage} \\" + "\n"
+               groups=" & " * 11 + r"\multicolumn{2}{c}{Peak stage} \\" + "\n"
                       + r"\cmidrule(lr){12-13}"),
           notes=(f"N = native; S = full stack. CP = chunk prefill; VT = vision tower; QD = question-answering decode. "
                  f"Memory is in MiB. Signed error is predicted minus allocated; naive error is absolute. "
@@ -375,6 +411,7 @@ def latency(folder, lock):
     reserved = median(r["candidate_minus_baseline_mib"]["replay_peak_reserved_mib"] for r in capture)
     mem.append(row(["Capture vs. logits", len(capture), fmt(allocated), whole_mib(reserved),
                     sum(r["exact_answer_and_cache_trace_parity"] for r in capture)]))
+    mem = [re.sub(r"(?<= & )(-[0-9.]+)(?= & )", r"$\1$", line) for line in mem]
     timing_rows = []
     tower = lock["latency_tower"]["timing_candidate_minus_baseline_ms"]["vision_tower"]["high_ingestion_q1_q4"]
     lean = lock["latency_host"]["headline_lean_ttft"]
@@ -435,6 +472,8 @@ def study_values_tex(lock):
         "scoreLong": f"{s_long:,.2f}", "scoreDelta": f"{s_long-s_short:,.2f}",
         "scorePayloadDelta": f"{payload_long-payload_short:,.2f}", "scorePayloadLong": f"{payload_long:,.2f}",
         "shortBudget": budget_label(int(budget_short)), "longBudget": budget_label(int(budget_long)),
+        "shortVisualSlots": f"{int(budget_short):,}", "longVisualSlots": f"{int(budget_long):,}",
+        "shortTotalSlots": f"{scorer[0]['slots']:,}", "longTotalSlots": f"{scorer[1]['slots']:,}",
         "smallBudget": m["calibration_budget"], "calClip": m["calibration_sample"],
         "calArms": len(m["anchors"]), "calScale": scale(method["calibration_model"]),
         "largeScale": scale(max(method["decoder_layer_counts"], key=lambda key: float(key.rstrip("b")))),
@@ -551,20 +590,23 @@ def study_values_tex(lock):
 def audit_table_layout(path, study_values):
     content = path.read_text(encoding="utf-8")
     if not (content.index(r"\caption{") < content.index(r"\toprule")
-            and content.rindex(r"\bottomrule") < content.index(r"\footnotesize")):
+            and content.rindex(r"\bottomrule") < content.rindex(r"\footnotesize")):
         raise ValueError(f"Caption or note order differs in {path.name}")
     if re.search(r"\\(?:hline|vline|cellcolor|rowcolor|columncolor)\b", content):
         raise ValueError(f"Unexpected grid rule or shading in {path.name}")
-    for spec, body in re.findall(r"\\begin\{tabular\}\{([^}]+)\}(.*?)\\end\{tabular\}", content, re.S):
+    panels = re.findall(r"\\begin\{tabular\*\}\{\\linewidth\}\{@\{\\extracolsep\{\\fill\}\}(.+?)@\{\}\}(.*?)\\end\{tabular\*\}", content, re.S)
+    if len(panels) != content.count(r"\toprule"):
+        raise ValueError(f"Unrecognized table layout in {path.name}")
+    for spec, body in panels:
         if "|" in spec:
             raise ValueError(f"Unexpected vertical rule in {path.name}")
         numeric_rows = [line.removesuffix(r"\\").strip().split(" & ")
                         for line in body.split(r"\midrule", 1)[1].splitlines()
                         if line.endswith(r"\\")]
         for position, field in enumerate(spec.split()):
-            if field == "S":
+            if field == "Z":
                 values = [re.sub(r"\\StudyValue\{([^}]+)\}",
-                                 lambda match: study_values[match[1]], row[position].strip())
+                                 lambda match: study_values[match[1]], row[position].strip().strip("$"))
                           for row in numeric_rows]
                 if (not all(re.fullmatch(r"-?\d+\.\d+", value) for value in values)
                         or len({len(value.split(".")[1]) for value in values}) != 1):

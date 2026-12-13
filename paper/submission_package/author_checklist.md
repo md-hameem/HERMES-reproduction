@@ -10,6 +10,10 @@
 
 The files in this directory are draft submission materials pending the confirmations above. The two Vitae slots are editable examples and do not establish the author count.
 
+## Stage 5 source checklist
+
+Update the title-page metadata, PDF author string, credit, funding, acknowledgments and deposit in `paper/main.tex`. Update the software record in `paper/references.bib`, the README badge and BibTeX entries, and the structured authors, message and version DOI in `CITATION.cff`. Replace the draft fields in `cover_letter.md`, `vitae.txt` and `zenodo_upload_manifest.md`. Check the same version DOI in all sources. The commands below rebuild the three Word documents, flat sources, ZIP and separate PDF. They do not invent or insert author information.
+
 ## Rebuild from the repository root
 
 ```powershell
@@ -21,4 +25,4 @@ python -B paper/scripts/build_submission_package.py
 python -B paper/scripts/flight_check.py
 ```
 
-The LaTeX commands require `pdflatex`, `bibtex`, and `kpsewhich` on PATH. The flight check also uses Poppler's `pdffonts` and `pdftotext`. The source ZIP is flat. Keep the Word companions and separate photographs outside it and select their corresponding Editorial Manager item types.
+The LaTeX commands require `pdflatex`, `bibtex`, and `kpsewhich` on PATH. The flight check also uses Poppler's `pdffonts` and `pdftotext` plus `pdfinfo`. The source ZIP is flat. Keep the Word companions and separate photographs outside it and select their corresponding Editorial Manager item types.

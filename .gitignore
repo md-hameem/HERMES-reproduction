@@ -5,3 +5,26 @@ models/
 .ipynb_checkpoints/
 evidence/local/
 data/**/videos/
+
+# Local tooling and scratch. Keep the submission preview and source archive visible.
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.env
+.env.local
+*.tmp
+*.swp
+.DS_Store
+Thumbs.db
+/paper/*.aux
+/paper/*.bbl
+/paper/*.blg
+/paper/*.log
+/paper/*.out
+/paper/*.spl
+/paper/*.fls
+/paper/*.fdb_latexmk
+/paper/*.synctex.gz
+/paper/main.pdf
+/paper/submission_package/em_source/main.pdf
+/paper/submission_package/em_source/main.bbl

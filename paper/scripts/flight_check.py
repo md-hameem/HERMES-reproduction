@@ -4,22 +4,32 @@ import ast
 import json
 import re
 import subprocess
+import sys
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from xml.etree import ElementTree
 from zipfile import ZipFile
 
 from build_submission_package import (EM_NAMES, EM_SOURCE, EM_ZIP, FIGURES, PAPER, PACKAGE,
-                                      SOURCE_NAMES, compile_flat, flat_main, prepare_sources, run)
+                                      PREVIEW, SOURCE_NAMES, compile_flat, flat_main, prepare_sources, run)
 
 ROOT = PAPER.parent
 PLACEHOLDERS = re.compile(
-    r"Author Name|example\.org|\bTODO\b|\bTBD\b|\?\?|cite_MISSING|\[INSERT|PENDING_ZENODO_DOI"
+    r"Author Name|Supervisor Name|\bInstitution\b|STAGE5_PENDING|example\.org|\bTODO\b|\bTBD\b|\?\?|cite_MISSING|\[INSERT|PENDING_ZENODO_DOI"
     r"|\[AUTHOR NAME(?:\(S\))?\]|\[Confirm|\[NAME OF TOOL / SERVICE\]|\[REASON\]"
     r"|\[Add acknowledgements|\[FULL BIOGRAPHY[^\]]*\]|\[HUMAN ACTION REQUIRED\]|PENDING AUTHOR",
     re.IGNORECASE,
 )
 WORD_NS = {"w": "http://schemas.openxmlformats.org/wordprocessingml/2006/main"}
+
+
+class MetadataPending(ValueError):
+    """Only author-supplied information is missing."""
+
+
+def require_metadata(condition, detail):
+    if not condition:
+        raise MetadataPending(detail)
 
 
 def require(condition, detail):
@@ -39,6 +49,10 @@ def flat_bundle():
     require({p.name for p in EM_SOURCE.iterdir() if p.is_file()} == EM_NAMES
             and not any(p.is_dir() for p in EM_SOURCE.iterdir()), "Unexpected folder layout")
     with ZipFile(EM_ZIP) as bundle:
+        names = [Path(name) for name in bundle.namelist()]
+        require(len({p.stem.casefold() for p in names}) == len(names), "Duplicate filename stems")
+        require(all(p.suffix.lower() not in {".pdf", ".bbl"} or p.name in FIGURES for p in names),
+                "Manuscript PDF or BBL in source bundle")
         require(len(bundle.namelist()) == len(EM_NAMES) and set(bundle.namelist()) == EM_NAMES
                 and bundle.testzip() is None, "Bundle contains unexpected paths or bad CRCs")
         require(all(bundle.read(name) == (EM_SOURCE / name).read_bytes() for name in EM_NAMES),
@@ -51,12 +65,22 @@ def flat_bundle():
         require(all((target / name).read_bytes() == (EM_SOURCE / name).read_bytes()
                     for name in SOURCE_NAMES), "Packaged source is stale")
         summary = compile_flat(target)
-        require((target / "main.bbl").read_bytes() == (EM_SOURCE / "main.bbl").read_bytes(),
-                "Rebuilt BibTeX output differs from the bundle")
+        author = re.search(r"^Author:\s*(.+)$", run(["pdfinfo", "-enc", "UTF-8", str(PREVIEW)]), re.M)
+        expected = re.search(r"\\maketitle\s*\\hypersetup\{pdfauthor=\{([^{}]+)\}\}", flat_main())
+        require(author and expected and author[1].strip() == expected[1]
+                and author[1].isprintable() and not re.search(r"[\u2c20\ufffd\ufeff]", author[1]),
+                "Missing, stale or corrupted PDF author metadata")
         rebuilt = run(["pdftotext", "-layout", str(target / "main.pdf"), "-"])
-        packaged = run(["pdftotext", "-layout", str(EM_SOURCE / "main.pdf"), "-"])
+        packaged = run(["pdftotext", "-layout", str(PREVIEW), "-"])
         require(rebuilt == packaged and "??" not in packaged, "Packaged PDF text differs or has broken refs")
-    return summary
+        require("An analytical tensor-lifetime model predicts" in packaged
+                and "abstract.tex" not in packaged, "CAS failed to render the abstract")
+        aux = (target / "main.aux").read_text(encoding="utf-8")
+        citations = re.findall(r"\\citation\{([^}]+)\}", aux)
+        ordered = list(dict.fromkeys(key for group in citations for key in group.split(",")))
+        keys = re.findall(r"\\bibcite\{([^}]+)\}", aux)
+        require(len(keys) == 35 and keys == ordered, "Expected 35 references in citation order")
+    return summary + ", unique stems, clean preview author, 35 citations in order"
 
 
 def placeholders():
@@ -64,9 +88,18 @@ def placeholders():
              for name in ("main.tex", "references.bib")}
     texts["cover_letter.md"] = (PACKAGE / "cover_letter.md").read_text(encoding="utf-8")
     texts["vitae.txt"] = (PACKAGE / "vitae.txt").read_text(encoding="utf-8")
+    for name in ("README.md", "CITATION.cff"):
+        texts[name] = (ROOT / name).read_text(encoding="utf-8")
     found = [f"{name}: {', '.join(sorted(set(PLACEHOLDERS.findall(text))))}"
              for name, text in texts.items() if PLACEHOLDERS.search(text)]
-    require(not found, "; ".join(found))
+    if not found:
+        for name in ("README.md", "CITATION.cff", "main.tex", "references.bib", "cover_letter.md"):
+            ids = set(re.findall(r"10\.5281/zenodo\.\d+\b", texts[name]))
+            require(len(ids) == 1, f"{name} needs the Zenodo version DOI")
+            if name == "README.md":
+                expected = ids
+            require(ids == expected, f"Zenodo DOI mismatch in {name}")
+    require_metadata(not found, "; ".join(found))
     return "No blocked tokens in submission text"
 
 
@@ -81,7 +114,7 @@ def abstract():
 
 def keywords():
     source = (EM_SOURCE / "main.tex").read_text(encoding="utf-8")
-    text, = re.findall(r"\\begin\{keyword\}(.*?)\\end\{keyword\}", source, re.S)
+    text, = re.findall(r"\\begin\{keywords\}(.*?)\\end\{keywords\}", source, re.S)
     words = [word.strip() for word in text.split(r"\sep") if word.strip()]
     require(1 <= len(words) <= 7 and not re.search(r"\b(?:and|of)\b", text, re.I),
             f"{len(words)} keywords or forbidden conjunction/preposition")
@@ -108,7 +141,7 @@ def vitae():
     require(docx_paragraphs(PACKAGE / "vitae.docx") == expected, "Vitae Word/text mismatch")
     counts = [len(" ".join(block[1:]).split()) for block in blocks]
     require(all(count <= 100 for count in counts), f"Bio word counts {counts} exceed 100")
-    require(not PLACEHOLDERS.search(text),
+    require_metadata(not PLACEHOLDERS.search(text),
             "No confirmed biographies supplied; editable slots are within the length limit")
     return f"{len(blocks)} bios, word counts {counts}"
 
@@ -117,6 +150,8 @@ def figures():
     generator = ast.parse((PAPER / "scripts/build_assets.py").read_text(encoding="utf-8"))
     require(not any(isinstance(node, ast.Attribute) and node.attr == "suptitle"
                     for node in ast.walk(generator)), "Figure generator has an overall title call")
+    require(not re.search(r"\bType\s+3\b", run(["pdffonts", str(PREVIEW)])),
+            "Type 3 font in manuscript preview")
     for name in FIGURES:
         figure = PAPER / "submission_figures" / name
         require(figure.read_bytes() == (EM_SOURCE / name).read_bytes(), f"{name} differs in the bundle")
@@ -133,7 +168,7 @@ def author_declarations():
     require(docx_paragraphs(PACKAGE / "cover_letter.docx") == expected, "Cover letter Word/text mismatch")
     digest = re.search(r"10\.5281/zenodo\.\d+\b",
                        (EM_SOURCE / "references.bib").read_text(encoding="utf-8"))
-    require(not PLACEHOLDERS.search(letter) and digest is not None,
+    require_metadata(not PLACEHOLDERS.search(letter) and digest is not None,
             "Author approvals, declarations and permanent artifact identifier await confirmation")
     return "Draft markers absent and Zenodo identifier present; confirm actual portal attachments"
 
@@ -142,7 +177,15 @@ def command(*args):
     return run(list(args), cwd=ROOT).strip() or "No differences"
 
 
-def main():
+def frozen_runtime():
+    tag = "v1.0-experiments-frozen"
+    require(command("git", "rev-parse", tag + "^{}") == "9ddee8be4bb62327be79731d4977203f4d9dd68c",
+            "Experiment tag points at a different commit")
+    return command("git", "diff", "--exit-code", tag, "--", "inference", "models",
+                   "evidence", "scripts/streaming_memory_model.py", ":(glob)**/calibration.json")
+
+
+def run_checks():
     checks = [
         ("Flat LaTeX/BibTeX and source ZIP", flat_bundle),
         ("Zero placeholder leaks", placeholders),
@@ -152,23 +195,29 @@ def main():
         ("Vitae length and completeness", vitae),
         ("Standalone figure fonts and titles", figures),
         ("Author declarations and deposit", author_declarations),
-        ("Locked numbers", lambda: command("python", "-B", "scripts/lock_paper_numbers.py", "--check")),
-        ("Reproducible assets", lambda: command("python", "-B", "paper/scripts/build_assets.py", "--check")),
-        ("Freeze-tag runtime and evidence", lambda: command(
-            "git", "diff", "--exit-code", "v1.0-experiments-frozen", "--", "inference", "models",
-            "evidence", "scripts/streaming_memory_model.py", ":(glob)**/calibration.json")),
+        ("Locked numbers", lambda: command(sys.executable, "-B", "scripts/lock_paper_numbers.py", "--check")),
+        ("Reproducible assets", lambda: command(sys.executable, "-B", "paper/scripts/build_assets.py", "--check")),
+        ("Freeze-tag runtime and evidence", frozen_runtime),
     ]
-    passed = True
-    print("| Check | Result | Detail |\n|---|---|---|")
+    results = {}
     for name, check in checks:
         try:
             result, detail = "PASS", check()
+        except MetadataPending as error:
+            result, detail = "HOLD", str(error)
         except (OSError, ValueError, subprocess.CalledProcessError) as error:
-            passed = False
             result, detail = "FAIL", str(error)
         detail = " ".join(detail.split()).replace("|", r"\|")
+        results[name] = (result, detail)
+    return results
+
+
+def main():
+    results = run_checks()
+    print("| Check | Result | Detail |\n|---|---|---|")
+    for name, (result, detail) in results.items():
         print(f"| {name} | {result} | {detail} |")
-    return 0 if passed else 1
+    return int(any(status != "PASS" for status, _ in results.values()))
 
 
 if __name__ == "__main__":

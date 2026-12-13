@@ -1,0 +1,24 @@
+cff-version: 1.2.0
+message: "Draft citation. Replace Stage 5 placeholders before citing the final deposit."
+type: software
+title: "Predicting Peak GPU Memory and Bottleneck Stages in Exact-Parity Streaming Video-Language Model Inference"
+authors:
+  - given-names: Author
+    family-names: Name
+    affiliation: Institution
+  - given-names: Supervisor
+    family-names: Name
+    affiliation: Institution
+version: v1.0-experiments-frozen
+commit: 9ddee8be4bb62327be79731d4977203f4d9dd68c
+repository-code: "https://github.com/md-hameem/HERMES-reproduction"
+license: MIT
+keywords:
+  - Streaming video understanding
+  - Vision-language models
+  - GPU memory
+  - Memory prediction
+  - KV cache
+  - Inference optimization
+# STAGE5_PENDING: replace both author records and activate the version DOI.
+# doi: PENDING_ZENODO_DOI

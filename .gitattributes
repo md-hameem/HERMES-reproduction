@@ -6,3 +6,9 @@ logs/** -text
 data/streamingbench_50_autodl.json -text
 data/twinpast/droid_*.json -text whitespace=cr-at-eol
 *.zip binary
+# The deposit sidecar hashes these exact LF bytes.
+paper/numbers_lock.json text eol=lf
+# Preserve Elsevier vendor bytes and upstream whitespace across checkouts.
+paper/cas-common.sty -text -whitespace
+paper/cas-sc.cls -text -whitespace
+paper/submission_package/manuscript_preview.pdf binary

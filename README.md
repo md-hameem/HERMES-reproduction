@@ -1,434 +1,140 @@
-<h1 align="center">
-  <img src="./asset/logo.png" width="40" alt="logo"> HERMES
-</h1>
-<p align="center">
-  <b>[ACL 2026] KV Cache as Hierarchical Memory for Efficient Streaming Video Understanding</b>
-</p>
+# Predicting Peak GPU Memory and Bottleneck Stages in Exact-Parity Streaming Video-Language Model Inference
 
-<div align="center">
+![Target](https://img.shields.io/badge/Target-Neurocomputing-23476b)
+![Python](https://img.shields.io/badge/Python-3.13_CPU_and_3.12_replay-306998)
+![PyTorch](https://img.shields.io/badge/PyTorch-2.10-ee4c2c)
+![CUDA](https://img.shields.io/badge/CUDA-12.8-547e1b)
+[![License](https://img.shields.io/badge/Code-MIT-23785c)](LICENSE)
+![PENDING_ZENODO_DOI](https://img.shields.io/badge/Zenodo-DOI_pending-lightgrey)
 
-[![Project Page](https://img.shields.io/badge/Project-Page-blue)](https://hermes-streaming.github.io/)
-[![Paper](https://img.shields.io/badge/Paper-Arxiv-red)](https://arxiv.org/abs/2601.14724)
-[![HF Paper](https://img.shields.io/badge/Dataset-HuggingFace-yellow)](https://huggingface.co/papers/2601.14724)
+**Research artifact - manuscript in preparation** | [Preview](paper/submission_package/manuscript_preview.pdf) - [Model specification](paper/MATH_SPEC.md) - [Locked evidence](paper/numbers_lock.json) - [Deposit inventory](paper/submission_package/zenodo_upload_manifest.md)
 
-</div>
+A streaming model can exceed device capacity even when its retained key-value (KV) cache is small.
+We estimate the peak allocated memory and the stage responsible before replay by tracking which tensors coexist.
+A single calibration clip at 0.5B supplies the offsets for a held-out comparison across two LLaVA-OneVision scales.
+The intervention stack limits visual logits, captures the pre-normalization vision state and shares identical rotary tables.
 
-## 🔥 News
-- **[2026.04.06]** HERMES is accepted to ACL 2026 Main 🎉
-- **[2026.03.23]** Full code released!
-- **[2025.01.23]** HERMES reached **#3 Paper of the day** on [Hugging Face Daily Papers](https://huggingface.co/papers/2601.14724)!
-- **[2025.01.21]** HERMES is available on [arXiv](https://arxiv.org/abs/2601.14724).
+![Streaming pipeline and tensor lifetimes, reproduced from Figure 1](assets/overview.png)
 
----
+## What the evidence supports
 
-## 📋 Reproduction Study
+| Measure | Observed result | Scope |
+|---|---:|---|
+| StreamingBench accuracy, HERMES vs FIFO | 62.32% vs 61.96% | 2,495 paired questions across 498 videos, paired 95% interval -0.48 to +1.16 pp |
+| Winning stage | 16/16 | One held-out clip, including the native 7B/50K capacity control |
+| Absolute allocated-peak error, median / maximum | 26.56 / 63.88 MiB | All 16 configurations, maximum relative error 1.16% |
+| Weights + KV + fixed offset, median / maximum | 959.11 / 6,031.02 MiB | Same configurations |
+| Registered numeric gate | 15/15 | Maximum 63.88 MiB and 1.16%, excluding the native capacity control |
+| Anchor allocated peak, native -> full stack | 4,750.68 -> 2,067.30 MiB | Clip 453, 0.5B, 16 frames, 784 visual slots |
+| Exact greedy tokens and choices | 100/100 for each | 10 clips, 50 questions answered by both models at 4K |
 
-This fork contains an independent **reproduction, validation, and control study** of HERMES on Kaggle Tesla T4 and AutoDL RTX 4080-family and RTX 4090 infrastructure.
+The 16 cells share clip 245. They measure configuration coverage, not independent video replication. Allocation alone cannot certify fit. Reserved peaks crossed the 16 and 24 GiB reference lines in configurations whose allocated peaks stayed below them. The separate capture timing controls found no detectable latency effect at this noise level. Equivalence remains unestablished.
 
-### Repository layout
+## Five-minute CPU verification
 
-```text
-HERMES/
-├── inference/             # HERMES model and KV-cache implementation
-├── video_qa/              # Video ingestion and question-answering entry points
-├── eval/                  # Benchmark evaluators
-├── scripts/               # Inference launchers and evidence validators
-├── data/                  # Annotations and smoke-test assets
-├── notebooks/             # AutoDL, Kaggle, executed and historical notebooks
-├── evidence/              # Dated evidence, original archives and local audits
-├── results/               # Published five-stage summaries and historical Kaggle results
-├── logs/                  # Historical Kaggle logs
-├── docs/                  # Research writing, figures and related papers
-├── paper/                 # Manuscript planning and claim/evidence tracking
-├── asset/                 # Project logo
-├── models/                # Local model snapshots, excluded from Git
-├── requirements_*.txt
-├── CHANGELOG.md
-├── LICENSE
-└── README.md
-```
+Allow additional time for first-time installation. Use a full Git checkout with tags and the tracked evidence archives. Run from the repository root in an activated Python 3.13 environment. The verification scripts need no model weights, video downloads or CUDA runtime.
 
-The original five-stage ZIP is stored once under `evidence/archives/`. Its full local extraction lives under `evidence/local/` and is excluded from Git. Reader-facing summaries and figures are published under `results/five_stage/`. Notebook workflows and evidence commands are indexed in their directories. [Notebooks](notebooks/README.md) · [Evidence](evidence/README.md)
+~~~sh
+python -m pip install -r requirements-cpu.txt
+python -B scripts/verify_artifact.py
+~~~
 
-### Overview
+The verifier computes SHA-256 for every ZIP in the lock, checks the deposit digest and overview, then runs the flight suite including both regeneration checks. Missing evidence fails verification. To inspect the two primary digests and rerun individual stages:
 
-| | |
+~~~sh
+python -c "from pathlib import Path; import hashlib; print(*(str(p)+'  '+hashlib.sha256(p.read_bytes()).hexdigest() for p in sorted(Path('evidence/archives').glob('streaming-memory-*32g*/*.zip'))), sep=chr(10))"
+python -B scripts/lock_paper_numbers.py --check
+python -B paper/scripts/build_assets.py --check
+python -B paper/scripts/flight_check.py
+~~~
+
+The numbers check uses the standard library. Byte-exact figures require the original Arial fonts, including bold, and matching rendering libraries. The full flight check needs Git, pdfLaTeX, BibTeX, kpsewhich, the Elsevier bibliography style, STIX, Latin Modern, Bera Mono and Poppler utilities (pdfinfo, pdftotext and pdffonts). Use a complete TeX installation. Local validation used MiKTeX on Windows. Different fonts or rendering builds may fail byte comparison.
+
+The standalone flight check exits nonzero on any outstanding item. The reviewer command reports author-only holds separately and fails on technical errors. Use `python -B scripts/verify_artifact.py --strict` for submission clearance.
+
+### Optional research regression tests
+
+The archive audit above is independent of the model test environment. Historical notebook tests compare embedded inference hashes with their original source. A single discovery run on the current source therefore reports ten historical hash failures. Use separate LF exports, with Git history available. The original 16 test files are unchanged across the two revisions.
+
+* At `7b806a7c8219b3364ba9e8d2217d0561c3fc0c00`, run `python -B -m unittest discover -s scripts` for the 107 historical cases.
+* At `v1.0-experiments-frozen`, run `python -B -m unittest discover -s scripts -p "test_streaming_memory*.py"` and the same command with `test_vision_capture_pre_norm.py` and `test_shared_rope_tables.py` for the 21 newer cases. Set `HERMES_ROPE_TEST_MODEL` to the local [0.5B checkpoint](https://huggingface.co/llava-hf/llava-onevision-qwen2-0.5b-ov-hf/tree/74dd0bf867a4cda7950c17663794267c60cf4b40) to include the real CPU model-load test. Without it that test skips.
+
+The model tests require a CPU PyTorch environment with the pinned Transformers source and model dependencies. The lightweight reviewer requirements exclude these packages.
+
+## Reproduce the paper
+
+[Lock builder](scripts/lock_paper_numbers.py) reads the raw archives and checks the linked continuation. [Asset builder](paper/scripts/build_assets.py) renders the empirical tables and figures from that lock. [Package builder](paper/scripts/build_submission_package.py) compiles the flat manuscript. Keys below link to exact paths and hashes in the [source index](paper/numbers_lock.json).
+
+| Item | Source or generator | Evidence keys or definitions |
+|---|---|---|
+| Table 1 - prior work | [Manuscript](paper/main.tex), tab:related-work | [Bibliography](paper/references.bib), qualitative comparison |
+| Table 2 - accuracy and budget | streamingbench -> tab1_streamingbench.tex | prediction_csvs, annotations, audited_cluster_interval, gate1 |
+| Table 3 - notation | [Manuscript](paper/main.tex), tab:notation | [Replay equations](scripts/streaming_memory_model.py) |
+| Table 4 - calibration | calibration -> tab2_calibration.tex | parent, prepared, frozen run/calibration.json |
+| Table 5 - sweep | sweep -> tab3_sweep.tex | parent + completion, run/sweep.json |
+| Table 6 - boundaries and parity | capacity -> tab4_capacity_parity.tex | parent + completion, run/parity.json |
+| Table 7 - controls | latency -> tab5_capture_latency.tex | gate0_logits, gate0_capture, latency_tower, latency_host |
+| Figure 1 - lifetimes | pipeline -> fig1.pdf | Schematic of the [worker](scripts/streaming_memory_worker.py) and model |
+| Figure 2 - stage peaks | preflight -> fig2.pdf | parent, run/preflight.json and historical_50k_summary |
+| Figure 3 - anchor | anchor -> fig3.pdf | parent, sample 453 results |
+| Figure 4 - transfer | validation -> fig4.pdf | parent + completion, measured peaks and frozen forecasts |
+
+## Hardware and provenance
+
+The primary cloud instance reported NVIDIA GeForce RTX 4080 SUPER, 32,760 MiB total and 32,230.81 MiB visible to PyTorch. The separate capture and latency instance reported the same GPU name. Its 16 GiB capacity is operator-reported. Driver 595.71.05, PyTorch 2.10.0+cu128, CUDA 12.8 and Transformers 4.45.0.dev0 describe the primary runtime.
+
+| Archive | SHA-256 |
 |---|---|
-| **Environments** | Kaggle Tesla T4; AutoDL RTX 4080 SUPER / RTX 4080 for October and RTX 4090 for the five-stage study |
-| **Model** | LLaVA-OneVision-Qwen2-0.5B |
-| **Benchmark** | Full StreamingBench real-time visual annotations, 498 videos / 2,495 questions per method |
-| **KV Budgets Tested** | 500, 1K, 2K, 4K, 6K, 50K |
-| **Canonical original 50-video workflow** | [`notebooks/autodl/hermes-v2-autodl.ipynb`](notebooks/autodl/hermes-v2-autodl.ipynb) |
-| **Final control workflow** | [`notebooks/autodl/hermes-final-autodl.ipynb`](notebooks/autodl/hermes-final-autodl.ipynb) |
-| **Five-stage workflow** | [`notebooks/autodl/hermes-five-stage-autodl-cache-fix.ipynb`](notebooks/autodl/hermes-five-stage-autodl-cache-fix.ipynb) |
-| **Executed work file** | [`2026-11-18_hermes-five-stage-autodl.ipynb`](notebooks/executed/2026-11-18_hermes-five-stage-autodl.ipynb) |
-| **Status** | All five stages completed and independently audited on 19 November 2026 |
-
-### Five-stage evidence verified on 19 November 2026
-
-The completed AutoDL study includes real-video attention validation, generalization on samples 251–300, four component ablations, 60 interleaved timing runs and the full 498-video real-time visual benchmark.
-
-| Primary full-benchmark comparison | Correct / questions | Accuracy |
-|---|---:|---:|
-| HERMES 4K | 1,555 / 2,495 | 62.3246% |
-| FIFO 4K | 1,546 / 2,495 | 61.9639% |
-
-The observed difference is +0.3607 percentage points with a 95% video-cluster interval of −0.4810 to +1.1628 points and an exploratory exact paired p = 0.43944. An accuracy advantage remains unestablished for this configuration. The generalization shard gives 59.2% for HERMES 4K and 58.0% for FIFO 4K. All four component-ablation intervals include zero.
-
-The real-video diagnostic changes retained-token sets, with mean current-versus-native Jaccard 0.6503 across 24 layers. The later selected 40-question corrected-scorer treatment below found no correctness gain over HERMES. In the interleaved study, median video wall time is 165.883 s for HERMES and 164.079 s for FIFO, and peak allocated memory is approximately 4.689 GiB for both. Whole-video and compression-path timings use different scopes.
-
-The archive audit checked 2,921 payload files, 25 new runs, 1,246 video checkpoints, raw timing events, full aggregation, paired statistics and attention selection sets. Full-benchmark accuracy reuses the October 201–250 evidence across sessions and hardware. The executed notebook required live validator and shard fixes. A fresh Run All replay of the maintained workflow remains unverified. The three older archival omissions have been recovered in a separate supplement with their original hashes.
-
-```bash
-python scripts/validate_five_stage_evidence.py
-```
-
-The current status page describes completed work, remaining research and the evidence layout. The original uploaded ZIP, published summaries and executed notebook are indexed there. [Project status](docs/PROJECT_STATUS.md) · [Local audit](evidence/audits/five_stage_local_audit.json) · [Archive report](results/five_stage/final_research_report.md)
-
-### Research extension in progress
-
-**Neurocomputing is the working publication target.** The [author-guide assessment](<docs/reports/Neurocomputing submission requirements and HERMES readiness.md>) records submission requirements; an original method with validated benefit remains pending. The [research gap map](<docs/reports/HERMES research gap map.md>) accounts for 51 local PDF files, with a [39-entry register](<docs/reports/HERMES gap register.csv>). Q1 is mandatory according to the user; the applicable institutional ranking/category/year and recognition rules remain to be checked before submission.
-
-**Input-control diagnostic:** The audit covers 200 case records. Question-only scored 14/40, recent-four 25/40, recent-20 21/40, and native prefix 10/14. All historical baselines also scored 10/14 on those native identities. [Analysis](<docs/reports/2026-11-20 input diagnostic analysis and next decision.md>) · [Results](results/input_diagnostic_2026-11-20/) · [Maintained notebook](notebooks/autodl/hermes-input-diagnostic.ipynb) · [Instructions](docs/INPUT_DIAGNOSTIC.md)
-
-**Context diagnostic completed:** [analysis](<docs/reports/2026-11-20 context diagnostic analysis and next decision.md>) verifies 84 case records/74 answers, all 26 comparable historical choices, and zero choice changes across 19 answered chunk-partition contrasts. Fixed-position opening-frame replacement recovers three full-prefix failures; another filler also causes a regression. Two analyst support probes answer correctly. Next: [stage attribution and an existing-method comparator](paper/neurocomputing/stage_attribution_protocol.md), with no original method or population gain established. [Results](results/context_diagnostic_2026-11-20/) · [Maintained notebook](notebooks/autodl/hermes-context-diagnostic.ipynb)
-
-**Stage attribution complete:** On 40 development questions, hiding direct history during readout with the same contextual cache improved 21/40 to 27/40 (seven recoveries, one loss). Compact recent-4 scored 25/40. [Analysis](<docs/reports/2026-11-21 stage attribution analysis and next decision.md>) · [Results](results/stage_attribution_2026-11-21/) · [Executed notebook](notebooks/executed/2026-11-21_hermes-stage-attribution.ipynb).
-
-**Matched-boundary control complete:** The construction effect survives after fixing the recent encoding groups, positions and older prefix. C matched scores 27/40 versus 25/40 for D, with two wins and zero losses. All 200 choices reproduce the stage-attribution run on the same questions. Next, test a physically short query cache against compact recent-four on source-separated footage. [Analysis and next decision](<docs/reports/2026-11-21 matched-boundary results and next decision.md>) · [Audited tables](results/matched_boundary_2026-11-21/).
-
-**Short query-cache run complete:** Physical history removal preserved all 40 masked answers and reduced median query K/V from 46.09 to 9.34 MiB. Net median saving versus masked readout was 4.45 ms after extraction. Compact recent-four used the same cache bytes, scored 25/40 versus 27/40, and was 2.99 ms faster after extraction. The next step is source-separated confirmation. [Analysis](<docs/reports/2026-11-21 short query-cache results and next decision.md>) · [Audited tables](results/short_query_2026-11-21/).
-
-**Construction history selection complete:** The greedy selector tied latest-two and attention mass at 26/40 and incurred extra cost versus latest-two. All-history short readout remains at 27/40. The selector is retired. [Analysis](<docs/reports/2026-11-21 construction selection results and next decision.md>) · [Audited tables](results/construction_selection_2026-11-21/).
-
-**Frozen confirmation complete:** Compact recent-four scored 74/150, latest-two 72/150, and all-history 70/150 at the same answer-cache size. The primary paired difference was −2.67 percentage points (95% video-bootstrap interval −7.33 to +1.33). Keep compact recent-four as the baseline and review the 12 discordant questions before proposing another intervention. [Analysis](<docs/reports/2026-11-21 short query confirmation analysis.md>) · [Tables](results/short_query_confirmation_2026-11-21/).
-
-**Visual review complete:** On the 12 selected disagreements, the contact sheets show recent evidence in nine cases. Original frames verify one older-only chart recovery and a benchmark score discrepancy. Excluding the discrepant case leaves all-history 2.01 points below compact recent-four. [Analysis](<docs/reports/2026-11-21 confirmation visual review analysis.md>).
-
-The causal-scorer pilot completed on 20 November 2026: **8 annotated videos, 40 distinct questions, 120 answers**. FIFO, HERMES and fresh causal HERMES each score **24/40**. Fresh causal scoring passes the native-attention preflight but changes one wrong choice and zero correctness outcomes. FIFO and HERMES match their historical predictions exactly on these 40 questions. This is selected development evidence, with no general accuracy-advantage or equivalence claim. [Audited analysis and publication decision](<docs/reports/2026-11-20 causal scorer pilot analysis and publication decision.md>) · [Results](results/causal_pilot_2026-11-20/README.md)
-
-**Target-binding experiment complete:** On 269 eligible questions, recent-only scored 156, averaging verifier scores scored 152, and using the weaker score scored 147. The primary paired estimate was −1.86 points (95% video-bootstrap interval −4.40 to +0.37). The method missed its advancement gate. [Analysis](<docs/reports/2026-11-22 target binding analysis.md>) · [Executed notebook](notebooks/executed/2026-11-22_hermes-target-binding.ipynb).
-
-**Current research direction.** On seven DROID event-relative clips, center-three scored 6/7 correct in both option orders versus 5/7 for annotated interior access. A subsequent matched screen found zero eligible natural pairs in 14 nominations. The next step is to film and review two controlled pilot pairs before expanding the cohort. [Matched-screen results](<docs/reports/2026-11-28 droid matched event results.md>) · [Filming protocol](<docs/reports/2026-11-28 controlled event pair protocol.md>)
-
-Run the standard-library evidence audit with `python scripts/validate_causal_pilot_evidence.py`. The original [ZIP](evidence/archives/HERMES_causal_scorer_pilot_evidence.zip) and [executed notebook](notebooks/executed/2026-11-20_hermes-causal-scorer-pilot.ipynb) retain their uploaded bytes. Full extraction is ignored under `evidence/local/causal_pilot_2026-11-20/`. The [maintained notebook](notebooks/autodl/hermes-causal-scorer-pilot.ipynb) includes later heartbeat/logging changes; the completed evidence comes from its pre-heartbeat runner version. Shared feature work and replay timing are separate; the measured post-model-load phase was 327.028 seconds, not total container rental time.
-
-### Original Validated AutoDL Run — 25 October 2026
-
-| Configuration | Correct | Accuracy | Total runtime |
-|---|---:|---:|---:|
-| **HERMES KV=4000** | **144/250** | **57.6%** | **28.17 min** |
-| **HERMES KV=6000** | **144/250** | **57.6%** | **28.26 min** |
-| HERMES KV=50000 (control) | 138/250 | 55.2% | 31.05 min |
-
-Each run completed all 50 videos and 250 questions. The executed notebook validated question order, choices, gold labels, source revision, and output structure. Runtime is total session time per configuration on an RTX 4080 SUPER; it is not directly comparable with Kaggle runtime.
-
-### AutoDL Efficiency Evidence
-
-The preserved logs were re-parsed with [`scripts/extract_efficiency.py`](scripts/extract_efficiency.py). All budgets processed the same 829 chunks / 11,434 frames and produced 250 TTFT measurements. Allocated memory is in GiB; outer elapsed time is coarse whole-second video-loop progress, while total runtime includes startup and other notebook subprocess overhead.
-
-| KV budget | Accuracy | Peak allocated GiB | Median TTFT (s) | P95 TTFT (s) | Max cache | Compression events | Outer elapsed | Total runtime |
-|---|---:|---:|---:|---:|---:|---:|---:|---:|
-| 4000 | 57.6% | **4.689** | **0.0408** | 0.0489 | **4,013** | 770 | 28.00 min | 28.17 min |
-| 6000 | 57.6% | 4.735 | 0.0406 | 0.0459 | 6,013 | 732 | 28.17 min | 28.26 min |
-| 50000 (control) | 55.2% | 11.836 | 0.0519 | 0.0882 | 50,013 | 79 | 30.95 min | 31.05 min |
-
-Relative to the 50K control, 4K has **60.4% lower peak allocated memory**, **21.4% lower median logged TTFT**, **9.5% lower outer elapsed time**, and **92.0% lower maximum answering-cache length**. These are derived from existing AutoDL logs, not new GPU measurements. Reserved memory and isolated encoding/compression durations were not logged; TTFT excludes ingestion and pseudo-query compression and is not end-to-end latency. The process-lifetime allocated-memory counter was not reset per video. The nearly identical 4K/6K TTFT values do not support a monotonic latency claim.
-
-Reproduce the tables with `python scripts/extract_efficiency.py`. Outputs are in [`evidence/autodl_2026-10-25/exports/efficiency/`](evidence/autodl_2026-10-25/exports/efficiency/): the [summary](evidence/autodl_2026-10-25/exports/efficiency/autodl_50_efficiency_summary.csv), [750 question rows](evidence/autodl_2026-10-25/exports/efficiency/autodl_50_question_metrics.csv), [150 video rows](evidence/autodl_2026-10-25/exports/efficiency/autodl_50_video_metrics.csv), and [hash-checked provenance](evidence/autodl_2026-10-25/exports/efficiency/autodl_50_efficiency_provenance.json).
-
-### Final AutoDL Controls — 28 October 2026
-
-`notebooks/autodl/hermes-final-autodl.ipynb` reused the hash-verified original predictions and added same-hardware HERMES repeats, a differential test of pseudo-query attention, and budget-matched FIFO eviction controls. All seven raw prediction files independently validated for row count, question identity, gold alignment, and parsed-choice agreement.
-
-| Method | Correct | Accuracy | Peak allocated GiB | Median TTFT (s) | Max cache | Elapsed |
-|---|---:|---:|---:|---:|---:|---:|
-| HERMES 4K, original | 144/250 | 57.6% | 4.689 | 0.0408 | 4,013 | 28.17 min |
-| HERMES 6K, original | 144/250 | 57.6% | 4.735 | 0.0406 | 6,013 | 28.26 min |
-| HERMES 50K control | 138/250 | 55.2% | 11.836 | 0.0519 | 50,013 | 31.05 min |
-| HERMES 4K repeat | 143/250 | 57.2% | 4.689 | 0.0506 | 4,013 | 31.44 min |
-| HERMES 6K repeat | 143/250 | 57.2% | 4.735 | 0.0493 | 6,013 | 31.35 min |
-| FIFO 4K | 144/250 | 57.6% | 4.689 | 0.0505 | 4,013 | 29.39 min |
-| FIFO 6K | 144/250 | 57.6% | 4.734 | 0.0486 | 6,013 | 29.30 min |
-
-Key control findings:
-
-- **Repeatability:** 4K changed four choices and three correctness outcomes; 6K changed five choices and three correctness outcomes. Same-environment run-to-run nondeterminism is therefore demonstrated, with both repeats scoring 143/250.
-- **FIFO parity:** FIFO 4K versus HERMES 4K had six wins each (exact paired p = 1.000); FIFO 6K versus HERMES 6K had five wins each (p = 1.000). HERMES is not shown to outperform simple newest-token FIFO retention on this shard.
-- **Versus 50K:** the +2.4-point HERMES/FIFO advantage is not statistically conclusive (exact paired p ≈ 0.210; video-cluster intervals include negative differences).
-- **Attention differential:** the manual pseudo-query path remains an approximation. Mean cosine similarity is 0.637 against native attention and 0.724 for the causal-masked frozen-hidden variant. The reported top-13 ranking overlap is uninformative because the test had only 13 past tokens.
-- **Efficiency stability:** budget-related peak allocated memory and maximum cache reductions are consistent. Session-to-session TTFT varies, so latency should not be overinterpreted from one process run.
-
-The extracted evidence directory is [`evidence/autodl_2026-10-28/`](evidence/autodl_2026-10-28/); its machine-readable summary is [`observed_research_summary.json`](evidence/autodl_2026-10-28/exports/final/observed_research_summary.json). Run the independent audit with:
-
-```bash
-python scripts/validate_final_evidence.py
-```
-
-The validator verifies 53 payload files against the final SHA-256 manifest, recomputes all seven accuracy and efficiency tables, reproduces paired statistics, checks attention artifacts, and inspects the executed notebook. It reports three archival warnings: the final bundle omits `evidence/autodl_2026-10-25/exports/figures/accuracy_50.png`, `evidence/autodl_2026-10-25/exports/figures/paired_differences_50.png`, and `evidence/autodl_2026-10-25/exports/hermes_50_by_task.csv` from the embedded historical manifest. The three omitted files are recovered with their original hashes in the supplemental archive. [Historical supplement](evidence/archives/historical_evidence_supplement.zip)
-
-### Earlier Kaggle Accuracy and Efficiency Reference
-
-These are the previously reported Tesla T4 measurements. The separate AutoDL logs permit a fresh AutoDL efficiency reanalysis, but they do not independently revalidate these Kaggle metrics. Treat this table as historical logged results, not AutoDL measurements.
-
-| Configuration | Accuracy | 95% Wilson CI | Max GPU Memory | Median TTFT | Max Cache Length |
-|---|---:|---:|---:|---:|---:|
-| **HERMES KV=4000** | **57.2%** | 51.00–63.18% | **4.73 GB** | **0.058 s** | 4,013 |
-| **HERMES KV=6000** | **57.2%** | 51.00–63.18% | 4.80 GB | 0.060 s | 6,013 |
-| HERMES KV=50000 (control) | 55.2% | 49.00–61.24% | 11.87 GB | 0.112 s | 50,013 |
-
-**Historical Kaggle result:** HERMES at KV=4000 achieved comparable accuracy to the near-uncompressed 50K control while reducing reported peak GPU memory by **~60%** and median TTFT by **~48%**. These metrics exclude important end-to-end costs and are not hardware-independent claims.
-
-### Kaggle–AutoDL Prediction Comparison
-
-All 750 AutoDL rows were aligned to Kaggle rows by `(video_id, qa_index)`, with question, options, answer, correct choice, and task checked for equality.
-
-| KV budget | Kaggle → AutoDL accuracy | Choice changes | Correctness changes | AutoDL-only correct | Kaggle-only correct |
-|---|---:|---:|---:|---:|---:|
-| 4000 | 57.2% → 57.6% | 3 | 3 | 2 | 1 |
-| 6000 | 57.2% → 57.6% | 10 | 9 | 5 | 4 |
-| 50000 | 55.2% → 55.2% | 0 | 0 | 0 | 0 |
-
-The net one-question gain at 4K and 6K is **not a single changed question**. The detailed 13-row choice-discordance export is [`evidence/autodl_2026-10-25/exports/kaggle_autodl_50_discordant_predictions.csv`](evidence/autodl_2026-10-25/exports/kaggle_autodl_50_discordant_predictions.csv), and aggregate counts are in [`evidence/autodl_2026-10-25/exports/kaggle_autodl_50_comparison_summary.csv`](evidence/autodl_2026-10-25/exports/kaggle_autodl_50_comparison_summary.csv). Cross-GPU numerical nondeterminism is plausible, but it is not proven without a repeated identical-environment run and a fully matched Kaggle model snapshot.
-
-### AutoDL Provenance and Evidence
-
-| Component | Preserved identity |
-|---|---|
-| GPU | NVIDIA GeForce RTX 4080 SUPER, 32,760 MiB; driver 595.71.05 |
-| Inference runtime | Python 3.12 · PyTorch 2.10.0+cu128 · Transformers 4.45.0.dev0 |
-| HERMES revision | `8d699b16a6bedb9086c1b39ec4253c6a1d1ce789` |
-| Transformers revision | `66bc4def9505fa7c7fe4aa7a248c34a026bb552b` |
-| Model snapshot | `74dd0bf867a4cda7950c17663794267c60cf4b40` |
-| Executed notebook SHA-256 | `8a2bd96900d2ecc6ab55a1674f69d9b1fd29fe7d0bfb23a8dd1646ac2e64d739` |
-| Original AutoDL archive SHA-256 | `ae13e9f66f2d9e8a7202d0ebb64bf761c173aa1d667cdce626dd2e72cfd01120` |
-| Locally repacked archive SHA-256 | `23ffbd2612c8424fcf2c295bbd3018f2a0b9560e102042235f9896c78f12e183` |
-
-The historical `HERMES_AutoDL_50_evidence.zip` was repacked from files that passed the original manifest checks. That ZIP is absent from the current checkout. Its payload is preserved within the later evidence packages and the historical supplement. The recorded original and repacked hashes describe different ZIP byte streams. [Historical manifest](evidence/autodl_2026-10-25/exports/manifest_sha256.csv) [`evidence/autodl_2026-10-25/exports/kaggle_autodl_50_comparison_provenance.json`](evidence/autodl_2026-10-25/exports/kaggle_autodl_50_comparison_provenance.json) records source-CSV hashes, comparison hashes, notebook identity, and both archive hashes.
-
-### Completed Work
-
-- Five-stage AutoDL study with full 498-video HERMES/FIFO 4K comparison
-- Real-video attention selection diagnostic, second-shard generalization, four component ablations and interleaved timing
-- Independent five-stage evidence audit and recovery of the three historical archival omissions
-- Full HERMES inference pipeline on Kaggle T4 and AutoDL RTX 4080-family GPUs
-- Transformers/Qwen2 RoPE compatibility fixes and pinned source checks
-- Custom-video smoke test with KV compression validation
-- 10-video six-budget ablation (KV=500 to KV=50K)
-- Two preserved 50-video result generations (KV=4K, 6K, 50K)
-- Same-hardware AutoDL 4K/6K repeat runs measuring prediction instability
-- Differential test of manual pseudo-query attention against native transformer attention
-- Budget-matched FIFO eviction controls at 4K and 6K
-- Independent final-evidence validator with hash, prediction, statistics, efficiency, control, and notebook checks
-- Task-level accuracy analysis and exploratory error taxonomy
-- Paired prediction exports, exact discordance sensitivity tests, and video-cluster bootstrap intervals
-- Kaggle–AutoDL positional prediction comparison and discordance case export
-- Reproducibility packaging with raw CSVs, logs, source/model revisions, and SHA-256 manifests
-- Reproducible AutoDL efficiency extraction with question/video tables and provenance hashes
-
-### Remaining research and writing
-
-1. Complete the thesis analysis around the audited full-benchmark and component results.
-2. Evaluate a corrected-attention QA variant if attributing answer-quality effects to the pseudo-query scorer.
-3. Establish a matched feasible native LLaVA control if making claims against the base model.
-4. Verify clean replay of the maintained workflow and decide the scope of any original extension with the advisor.
-
-The detailed status page records the current evidence limits and completed stages. [Project status](docs/PROJECT_STATUS.md)
-
-### Quick Start
-
-For the current five-stage workflow and its audit, start with [Project status](docs/PROJECT_STATUS.md). For the historical 50-video workflow, use [`notebooks/autodl/hermes-v2-autodl.ipynb`](notebooks/autodl/hermes-v2-autodl.ipynb) and run its cells in order on AutoDL.
-
-The legacy Kaggle pilot is:
-
-```bash
-git clone https://github.com/md-hameem/HERMES-reproduction.git
-cd HERMES-reproduction
-bash scripts/run_kaggle.sh
-```
-
-The legacy script requires local video-path and annotation-subset setup; it is not the canonical 50-video reproduction path.
-
-### Documentation
-
-| Document | Description |
-|---|---|
-| [`docs/PROJECT_STATUS.md`](docs/PROJECT_STATUS.md) | Current results, five completed stages, evidence index, limitations and remaining work |
-| [`docs/research_log.md`](docs/research_log.md) | Complete research log (32 sections) — development timeline, all experimental results, mechanistic analysis, audit findings, and phased research plan |
-| [`CHANGELOG.md`](CHANGELOG.md) | Dated project changelog for major reproduction, evidence, control, and documentation milestones |
-| [`docs/HERMES_Comprehensive_Technical_Research_Report.md`](docs/HERMES_Comprehensive_Technical_Research_Report.md) | Literature review, deep HERMES mechanistic analysis, cross-paper comparisons, field evolution roadmap, research gaps, EDMI proposal, and November five-stage update |
-| [`docs/HERMES_Reproduction_Audit_and_Next_Research_Plan_2026-10-09.md`](docs/HERMES_Reproduction_Audit_and_Next_Research_Plan_2026-10-09.md) | Independent reproduction audit with evidence grading (23 sections), risk assessment, AutoDL verification, efficiency evidence, final controls, and next experiments |
-
-### Interpretation Guidelines
-
-1. KV=50000 is a **near-uncompressed HERMES control**, not the original LLaVA baseline — it still executes through the HERMES pipeline and triggered 79 compression events on the Kaggle 50-video run.
-2. The 50-video subset is a **convenience shard** (samples 201–250), not a random or stratified sample of the full benchmark.
-3. Task distribution is heavily imbalanced (Causal + Prospective Reasoning = 80.4% of questions).
-4. Accuracy differences should be interpreted alongside their confidence intervals and clustering by video. Question counts vary across the full benchmark.
-5. Kaggle used a Tesla T4; AutoDL used an RTX 4080 SUPER for the original run, an RTX 4080 for October controls and an RTX 4090 for the new five-stage study. Do not directly compare their runtimes as hardware-independent results.
-6. Small cross-platform and same-platform prediction differences are now a quantified reproducibility limitation, not evidence of a semantic improvement.
-7. The 28 October FIFO controls match HERMES aggregate accuracy on this shard; do not claim HERMES-specific selection benefits without component-ablation support.
-8. The pseudo-query attention differential quantifies approximation error; it does not establish numerical equivalence to native transformer attention.
-9. TTFT and elapsed time are session-specific. Peak allocated memory and maximum cache size are the more stable cross-run efficiency measurements.
-
-### Experimental Plots
-
-All experimental figures are stored in the [`docs/figures/`](docs/figures/) directory and embedded in the research log. AutoDL accuracy and paired-difference figures are in [`evidence/autodl_2026-10-25/exports/figures/`](evidence/autodl_2026-10-25/exports/figures/).
-
----
-
-## 🛠️ Installation
-
-
-For **LLaVA** model inference:
-```bash
-conda create -n hermes-llava python=3.12 -y
-conda activate hermes-llava
-pip install -r requirements_llava.txt
-pip install flash-attn --no-build-isolation
-```
-
-For **Qwen2.5-VL** model inference:
-```bash
-conda create -n hermes-qwen python=3.12 -y
-conda activate hermes-qwen
-pip install -r requirements_qwen.txt
-pip install flash-attn --no-build-isolation
-```
-
-
-## 📦 Preparation
-
-### Model Preparation
-
-Create a `models` directory and download the model weights from HuggingFace:
-
-```bash
-mkdir models
-```
-
-We support the following models (choose one or more):
-
-| Model Family | Model | HuggingFace Link |
-|:---:|:---:|:---:|
-| LLaVA-OneVision | llava-onevision-qwen2-0.5b-ov-hf | [llava-hf/llava-onevision-qwen2-0.5b-ov-hf](https://huggingface.co/llava-hf/llava-onevision-qwen2-0.5b-ov-hf) |
-| LLaVA-OneVision | llava-onevision-qwen2-7b-ov-hf | [llava-hf/llava-onevision-qwen2-7b-ov-hf](https://huggingface.co/llava-hf/llava-onevision-qwen2-7b-ov-hf) |
-| LLaVA-OneVision | llava-onevision-qwen2-72b-ov-hf | [llava-hf/llava-onevision-qwen2-72b-ov-hf](https://huggingface.co/llava-hf/llava-onevision-qwen2-72b-ov-hf) |
-| Qwen2.5-VL | Qwen2.5-VL-3B-Instruct | [Qwen/Qwen2.5-VL-3B-Instruct](https://huggingface.co/Qwen/Qwen2.5-VL-3B-Instruct) |
-| Qwen2.5-VL | Qwen2.5-VL-7B-Instruct | [Qwen/Qwen2.5-VL-7B-Instruct](https://huggingface.co/Qwen/Qwen2.5-VL-7B-Instruct) |
-| Qwen2.5-VL | Qwen2.5-VL-32B-Instruct | [Qwen/Qwen2.5-VL-32B-Instruct](https://huggingface.co/Qwen/Qwen2.5-VL-32B-Instruct) |
-
-
-### Data Preparation
-
-Download the benchmark videos from their official sources and place them according to the paths specified in the annotation files:
-
-**Streaming Benchmarks:**
-
-| Benchmark | Video Path | Official Source |
-|:---:|:---:|:---:|
-| StreamingBench | `/data/streamingbench/videos/` | 🤗 [StreamingBench](https://huggingface.co/datasets/mjuicem/StreamingBench) |
-| OVO-Bench | `/data/ovobench/videos/` | 🤗 [OVO-Bench](https://huggingface.co/datasets/JoeLeelyf/OVO-Bench) |
-| RVS-Ego | `/data/rvs/ego/videos/` | 🤗 [RVS](https://huggingface.co/datasets/Becomebright/RVS) |
-| RVS-Movie | `/data/rvs/movie/videos/` | 🤗 [RVS](https://huggingface.co/datasets/Becomebright/RVS) |
-
-**Offline Benchmarks:**
-
-| Benchmark | Video Path | Official Source |
-|:---:|:---:|:---:|
-| VideoMME | `/data/videomme/videos/` | 🤗 [VideoMME](https://huggingface.co/datasets/lmms-lab/Video-MME) |
-| MVBench | `/data/mvbench/videos/` | 🤗 [MVBench](https://huggingface.co/datasets/OpenGVLab/MVBench) |
-| EgoSchema | `/data/egoschema/videos/` | 🤗 [EgoSchema](https://huggingface.co/datasets/lmms-lab/egoschema) |
-
-The annotation JSON files contain the same information as officially provided, with formatting adjustments to adapt to our codebase.
-
-The annotation paths describe the runtime video locations. Downloaded video directories and model snapshots are excluded from Git. The repository layout is listed above.
-
-## 🚀 Inference
-
-Simply run the inference script:
-
-```bash
-bash scripts/run_infer.sh
-```
-
-Here is the content of `scripts/run_infer.sh`:
-
-```bash
-export PYTHONPATH=$(cd "$(dirname "$0")/.." && pwd):$PYTHONPATH
-
-num_chunks=8
-model=llava_ov_7b
-dataset=streamingbench
-
-python video_qa/run_infer.py \
-    --num_chunks $num_chunks \
-    --model ${model} \
-    --dataset ${dataset} \
-    --sample_fps 0.5 \
-    --kv_size 6000
-```
-
-**Arguments:**
-
-| Argument | Description |
-|:---|:---|
-| `model` | Model to use. Options: `llava_ov_0.5b`, `llava_ov_7b`, `llava_ov_72b`, `qwen2.5_vl_3b`, `qwen2.5_vl_7b`, `qwen2.5_vl_32b` |
-| `dataset` | Benchmark dataset. Options: `videomme`, `mvbench`, `egoschema`, `rvs_ego`, `rvs_movie`, `ovobench`, `streamingbench` |
-| `num_chunks` | Number of parallel processes for evaluation, typically set to the number of GPUs |
-| `sample_fps` | Frame sampling rate (frames per second) from the video |
-| `kv_size` | Maximum KV cache size for HERMES hierarchical memory management |
-| `only_eval` | If set, skip inference and only run evaluation on existing results |
-
-
-## 📊 Evaluation
-
-The evaluation scripts compute metrics on the inference results:
-
-- **Multiple-choice benchmarks** (VideoMME, MVBench, EgoSchema, OVBench, StreamingBench) are evaluated by `eval/eval_multiple_choice.py`, which takes a subcommand as its first argument:
-
-| Subcommand | Description | Used by |
-|:---|:---|:---|
-| `general` | Compute overall accuracy, task-specific breakdown (auto-detects OVBench / StreamingBench), and prediction error analysis | MVBench, OVBench, StreamingBench, VideoMME |
-| `videomme` | Report accuracy broken down by video duration (short / medium / long) | VideoMME |
-| `egoschema` | Generate EgoSchema submission CSV file | EgoSchema |
-
-```bash
-python eval/eval_multiple_choice.py general --results_path results/llava_ov_7b/streamingbench/fps0.5-kv6000/results.csv
-```
-
-- **Open-ended benchmarks** (RVS-Ego, RVS-Movie) are evaluated by `eval/eval_open_ended.py`, which uses GPT for answer scoring:
-
-```bash
-python eval/eval_open_ended.py \
-    --pred_path results/llava_ov_7b/rvs_ego/fps0.5-kv6000/results.csv \
-    --output_dir results/llava_ov_7b/rvs_ego/fps0.5-kv6000/tmp \
-    --output_json results/llava_ov_7b/rvs_ego/fps0.5-kv6000/results.json
-```
-
-
-## 📧 Contact
-
-For any questions regarding the paper or the technical implementation, please feel free to contact haowei.zhang123@gmail.com
-
-
-## 🙏 Acknowledgements
-
-Our codebase is built upon [ReKV](https://github.com/Becomebright/ReKV). We gratefully acknowledge their contributions to the community.
-
-
-## 📝 Citation
-
-If you find our work useful for research, please cite our paper and give us a precious star 😄:
-
-```bibtex
-@misc{zhang2026hermeskvcachehierarchical,
-      title={HERMES: KV Cache as Hierarchical Memory for Efficient Streaming Video Understanding}, 
-      author={Haowei Zhang and Shudong Yang and Jinlan Fu and See-Kiong Ng and Xipeng Qiu},
-      year={2026},
-      eprint={2601.14724},
-      archivePrefix={arXiv},
-      primaryClass={cs.CV},
-      url={https://arxiv.org/abs/2601.14724}, 
+| [completion](evidence/archives/streaming-memory-completion-32g-2026-12-11/completion_run.zip) | `09d3a14de672482281c404a57fe9c8ba9f23a66cccefb24fa49b08be2d1be0f5` |
+| [gate0_capture](evidence/archives/siglip-gate0-memory-r05m6y_v.zip) | `8aab37f45e23c655349ff0b39d2bf1f31d678afde78dad6e4c848fc70562aaa9` |
+| [gate0_logits](evidence/archives/fifo784-logits-control-5c50piec.zip) | `caf168ffba137dde2f134a82af61bd0ea231d49c86cd70ccc8bc512a6d3fee16` |
+| [gate1](evidence/archives/streamingbench-gate1-4080-20261206T131226569754Z.zip) | `8f608801293aff25b6dfb1b600dadca5423224c17a23f73f2ffa1e949919b96a` |
+| [latency_host](evidence/archives/siglip-host-453-2rmfqlbt.zip) | `dfccc9654af663c1744e93ffd0b0e565e326897244e2194734336feb45cf9d6c` |
+| [latency_tower](evidence/archives/siglip-latency-453-ahz5re_0.zip) | `a8275fd80cd80e62c8c0c25d8388d28f96a4ff13c8e72aed54fe2dc5f834ee76` |
+| [parent](evidence/archives/streaming-memory-32g-2026-12-11/run.zip) | `b456f90e26e19d0424e2df67b1bb9d5dd6f28301c208dd9034f2bb6791bc9f16` |
+| [prediction_csvs](evidence/archives/HERMES_AutoDL_five_stage_evidence.zip) | `b8bc4cf8a3b28e6854b2e76b8c0239b12d3b5598ee1a07dafc03d0326a900518` |
+
+The original 7B/50K full-stack attribution load stopped at the rotary-table equality guard. The linked continuation retained the original lean measurement and byte-identical calibration. Its single attribution retry matched tokens, choices, tensor hash and cache traces. The native control and parity block completed in the continuation.
+
+## GPU replay reference
+
+Use a separate Linux x86_64 environment with Python 3.12.3. [GPU requirements](requirements-gpu.txt) transcribe the archived installer inputs with portable direct references. Install with `python -m pip install --no-deps -r requirements-gpu.txt` and check with `python -m pip check`. For the original two-stage install see the [environment runbook](<docs/reports/2026-11-28 gate0 autodl terminal runbook.md>). Transformers revision `66bc4def9505fa7c7fe4aa7a248c34a026bb552b` is required.
+
+1. Consult the [preparation manifest](evidence/archives/streaming-memory-32g-2026-12-11/prepared.json) and [study runbook](<docs/reports/2026-12-11 streaming memory 4090 runbook.md>). Use an LF checkout for byte-level runtime hashes. The historical runbook name reflects the planned rental. The measured hardware is recorded above.
+2. [Study driver](scripts/run_streaming_memory_study.py) accepts `--block fetch`, `--block prepare` and `--block plan` in order. It pins both checkpoints and checks the 11 required clips. Acquire [StreamingBench](https://huggingface.co/datasets/mjuicem/StreamingBench) under its source terms. Do not redistribute the benchmark MP4s.
+3. A fresh replay uses `--block all --session-start` with a Unix timestamp in a separate workspace. The [completion driver](scripts/run_streaming_memory_completion.py) is specific to the archived parent hash. See the [continuation protocol](<docs/reports/2026-12-11 streaming memory completion runbook.md>). Never replace the published measurements with replay output.
+
+## Repository guide
+
+~~~text
+inference/  video_qa/  eval/    Model integration, ingestion and evaluation
+scripts/                         Replay drivers, tests, audits and evidence lock
+assets/  asset/                  Paper overview and upstream artwork
+data/  notebooks/                Annotations, smoke-test inputs and operator notebooks
+evidence/archives/               Original evidence packages and receipts
+results/  logs/                  Supporting analyses and historical logs
+paper/                           Manuscript, numerical lock, figures and tables
+paper/submission_package/        Flat source ZIP, separate preview and draft companions
+docs/                            Research history and decision records
+~~~
+
+[Research log](docs/research_log.md) - [Current status](docs/PROJECT_STATUS.md) - [Evidence index](evidence/README.md) - [Upstream HERMES paper](https://arxiv.org/abs/2601.14724) - [Third-party notices](THIRD_PARTY_NOTICES.md)
+
+## Citation
+
+Stage 5 draft. Author and version DOI fields await confirmation. The frozen tag identifies the experimental runtime. The manuscript and verification tools live in the later artifact checkout.
+
+~~~bibtex
+@unpublished{streamingMemoryManuscript,
+  author = {Author Name and Supervisor Name},
+  title = {Predicting Peak GPU Memory and Bottleneck Stages in Exact-Parity Streaming Video-Language Model Inference},
+  note = {Manuscript in preparation}
 }
-```
+@software{streamingMemoryArtifact,
+  author = {Author Name and Supervisor Name},
+  title = {Predicting Peak GPU Memory and Bottleneck Stages in Exact-Parity Streaming Video-Language Model Inference},
+  version = {v1.0-experiments-frozen},
+  doi = {PENDING_ZENODO_DOI},
+  url = {https://github.com/md-hameem/HERMES-reproduction}
+}
+~~~
