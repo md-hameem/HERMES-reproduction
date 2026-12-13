@@ -30,6 +30,33 @@ The intervention stack limits visual logits, captures the pre-normalization visi
 
 The 16 cells share clip 245. They measure configuration coverage, not independent video replication. Allocation alone cannot certify fit. Reserved peaks crossed the 16 and 24 GiB reference lines in configurations whose allocated peaks stayed below them. The separate capture timing controls found no detectable latency effect at this noise level. Equivalence remains unestablished.
 
+## Offline verification from the Zenodo files
+
+Put all eight payloads and `SHA256SUMS.txt` in a new directory. Use the CPU environment
+and complete offline TeX installation described below. The bundle includes the
+manuscript inputs and supporting study evidence. No Git checkout, GPU, model
+weights or benchmark videos are needed. Check the downloaded hashes against
+the deposit before executing code. Run these commands from that directory.
+
+~~~sh
+python -B -m zipfile -e hermes-manuscript-repro-bundle.zip .
+python -B scripts/prepare_offline.py
+python -B scripts/verify_artifact.py
+~~~
+
+Preparation verifies the download list, installs copies of the original frozen
+Python sources and places the five study files and numbers lock at their
+repository paths. It refuses conflicting files. The offline flight check compares
+the runtime against the pinned Git archive and checks the evidence digests.
+In a checkout, the original Git tag comparison still applies. Original research
+notebook tests and GPU replay are outside this offline manuscript check.
+
+## Capacity decisions on CPU
+
+The [frozen experiment](scripts/streaming_memory_model.py) evaluates Eq. (12) with frozen offsets. The [companion screen](scripts/screen_streaming_config.py) implements Algorithm 1 over that forecast without fitting allocator headroom. Call `screen` with a frozen cell, schedule, prefix, offsets and usable capacity in MiB. Explicitly certify the runtime and schedule. Missing headroom or allowance prevents a projected-safe result. An above-capacity forecast takes priority. A safe label is conditional on the supplied margin.
+
+Run `python -B scripts/test_screen_streaming_config.py` after preparation. The artifact verifier includes these tests. The [derivation](paper/MATH_SPEC.md) distinguishes fixed-capacity slopes from the post hoc integer-budget scan in `numbers_lock.json` under `handoffs`. The latter forecasts intermediate budgets without adding measurements or refitting offsets.
+
 ## Five-minute CPU verification
 
 Allow additional time for first-time installation. Use a full Git checkout with tags and the tracked evidence archives. Run from the repository root in an activated Python 3.13 environment. The verification scripts need no model weights, video downloads or CUDA runtime.
@@ -48,7 +75,7 @@ python -B paper/scripts/build_assets.py --check
 python -B paper/scripts/flight_check.py
 ~~~
 
-The numbers check uses the standard library. Byte-exact figures require the original Arial fonts, including bold, and matching rendering libraries. The full flight check needs Git, pdfLaTeX, BibTeX, kpsewhich, the Elsevier bibliography style, STIX, Latin Modern, Bera Mono and Poppler utilities (pdfinfo, pdftotext and pdffonts). Use a complete TeX installation. Local validation used MiKTeX on Windows. Different fonts or rendering builds may fail byte comparison.
+The numbers check uses the standard library. Byte-exact figures require the original Arial fonts, including bold, and matching rendering libraries. The full flight check needs Git in a checkout only. Both modes require pdfLaTeX, BibTeX, kpsewhich, the Elsevier bibliography style, STIX, Latin Modern, Bera Mono and Poppler utilities (pdfinfo, pdftotext and pdffonts). Use a complete TeX installation. Local validation used MiKTeX on Windows. Different fonts or rendering builds may fail byte comparison.
 
 The standalone flight check exits nonzero on any outstanding item. The reviewer command reports author-only holds separately and fails on technical errors. Use `python -B scripts/verify_artifact.py --strict` for submission clearance.
 

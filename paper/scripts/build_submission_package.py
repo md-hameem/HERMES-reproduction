@@ -58,7 +58,8 @@ def prepare_sources(target):
 
 def compile_flat(target):
     # Derive PDF timestamps from the manuscript revision rather than the build clock.
-    stamp = run(["git", "log", "-1", "--format=%ct", "--", "paper/main.tex",
+    epoch = PAPER.parent / "deposit-epoch.txt"
+    stamp = epoch.read_text().strip() if epoch.is_file() else run(["git", "log", "-1", "--format=%ct", "--", "paper/main.tex",
                  "paper/references.bib"], cwd=PAPER.parent).strip()
     env = dict(os.environ, SOURCE_DATE_EPOCH=stamp, FORCE_SOURCE_DATE="1")
     latex = ["pdflatex", "-interaction=nonstopmode", "-halt-on-error", "main.tex"]

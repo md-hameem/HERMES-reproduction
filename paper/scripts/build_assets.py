@@ -319,6 +319,7 @@ def streamingbench(folder, lock):
     gate = lock["gate1"]
     gate_rows = [row([label.capitalize(), b["questions"], b["correct"]["fifo4k"],
                       b["correct"]["fifo784"], b["correct"]["hermes784"],
+                      rf"\StudyValue{{{label.split()[0]}BudgetP}}",
                       "$" + fmt(b["comparisons"]["fifo784_minus_fifo4k"]["median_paired_peak_allocated_mib"]) + "$"])
                  for label, b in gate.items()]
     budgets = sorted({r["kv_budget"] for r in lock["merged"]["sweep"]})
@@ -327,10 +328,10 @@ def streamingbench(folder, lock):
     table(folder, TABLES[0], "Matched-budget StreamingBench accuracy (upper panel) and a separate small-cache diagnostic (lower panel).",
           grid("l r S S S c S", ["Subset", "Questions", r"HERMES (\%)", r"FIFO (\%)", r"$\Delta$ pp",
                r"95\% CI (pp)", "$p$"], rows),
-          grid("l r r r r S", ["Diagnostic", "Questions", f"FIFO {baseline}", f"FIFO {small}",
-               f"HERMES {small}", r"$\Delta$ alloc. (MiB)"], gate_rows),
+          grid("l r r r r S S", ["Diagnostic", "Questions", f"FIFO {baseline}", f"FIFO {small}",
+               f"HERMES {small}", "$p$", r"$\Delta$ alloc. (MiB)"], gate_rows),
           notes=rf"The benchmark interval is video-clustered and $p$ is from the exact paired McNemar test. "
-                rf"The diagnostic reports correct counts and median paired FIFO {small} minus FIFO {baseline} allocated peaks.")
+                rf"Panel (b) gives correct counts. Its $p$ compares the FIFO budgets and $\Delta$ is the median paired peak change (FIFO {small} minus FIFO {baseline}).")
 
 
 def calibration(folder, lock):
@@ -401,12 +402,18 @@ def capacity(folder, lock):
           notes=f"Capacity comparisons use measured peaks on the study GPU. Parity covers {len(p['clips'])} clips and {p['distinct_questions']} distinct questions.")
 
 
+CONTROL_ROWS = (("splitBase", "split8", "baseline16"),
+                ("logitsBase", "logits16", "baseline16"),
+                ("logitsSplit", "logits16", "split8"))
+
+
 def latency(folder, lock):
     g = lock["gate0_logits"]
     capture = lock["gate0_capture"]["clips"]
-    comparison = g["comparisons"]["logits16_minus_baseline16"]["median_across_clips"]
-    mem = [row(["Logits vs. baseline", g["valid_clips"], fmt(comparison["peak_allocated_change_mib"]),
-                whole_mib(comparison["peak_reserved_change_mib"]), g["exact_parity_clips"]])]
+    mem = [row([rf"\StudyValue{{{left}Label}} vs. \StudyValue{{{right}Name}}",
+                r"\StudyValue{logitsControlClips}", rf"$\StudyValue{{{key}Alloc}}$",
+                rf"$\StudyValue{{{key}Res}}$", r"\StudyValue{controlParity}"])
+           for key, left, right in CONTROL_ROWS]
     allocated = median(r["candidate_minus_baseline_mib"]["replay_peak_allocated_mib"] for r in capture)
     reserved = median(r["candidate_minus_baseline_mib"]["replay_peak_reserved_mib"] for r in capture)
     mem.append(row(["Capture vs. logits", len(capture), fmt(allocated), whole_mib(reserved),
@@ -575,11 +582,50 @@ def study_values_tex(lock):
     for prefix, row in (("shortFull", short_full), ("longFull", long_full), ("longNative", long_native)):
         values[f"{prefix}Allocated"] = f"{row['allocated_mib']:,.2f}"
         values[f"{prefix}Reserved"] = f"{row['reserved_mib']:,.0f}"
+    focal = lock["gate1_focal"]
+    policy = gate["comparisons"]["hermes784_minus_fifo784"]
+    control = lock["gate0_logits"]
+    values.update(
+        evictionTime=f"{all_pairs['eviction_cutoff_s']:g}",
+        evictionCount=f"{all_pairs['post_eviction_questions']:,}",
+        evictionPct=fmt(all_pairs["post_eviction_pct"]),
+        agreementCount=f"{all_pairs['correctness_agreement']:,}",
+        agreementPct=fmt(all_pairs["correctness_agreement_pct"]),
+        episodicVideos=episodic["videos"], gateBaseline=f"{focal['baseline_mib']:,.2f}",
+        gateShare=fmt(focal["reduction_pct"]), gateSlower=focal["slower"],
+        gateTotal=focal["questions"], gateRecovered=focal["recovered"],
+        gatePolicyP=f"{policy['mcnemar_p']:.3f}", controlParity=control["exact_parity_clips"],
+        matchedChoices=control["matched_questions"], prefillReduction=fmt(control["prefill_reduction_pct"]))
+    for k, v in all_pairs["outcomes"].items():
+        values[k.replace("_", "")] = f"{v:,}"
+    for arm in ("hermes", "fifo"):
+        values[arm+"Episodic"] = episodic["outcomes"][arm+"_only"]
+    for ability, stats in lock["gate1"].items():
+        key = ability.split()[0]
+        comparisons = stats["comparisons"]
+        values[key+"BudgetP"] = f"{comparisons['fifo784_minus_fifo4k']['mcnemar_p']:.3f}"
+        values[key+"Cost"] = f"{comparisons['hermes784_minus_fifo784']['median_paired_ttft_ms']:+.2f}"
+    for key, left, right in CONTROL_ROWS:
+        comparison = control["comparisons"][left+"_minus_"+right]["median_across_clips"]
+        values[key+"Alloc"] = fmt(comparison["peak_allocated_change_mib"])
+        values[key+"Res"] = whole_mib(comparison["peak_reserved_change_mib"])
+        values[left+"Label"] = left.capitalize()
+        values[right+"Name"] = right
+    for arm, stats in control["profile"].items():
+        values[arm+"Seconds"] = f"{stats['seconds']:.3f}"
+        values[arm+"Forwards"] = stats["forwards"]
+    scans = lock["handoffs"]
+    for key, row in zip(("smallLow", "smallHigh", "largeLow", "largeHigh"), scans, strict=True):
+        values[key+"Cross"] = f"{row['sustained_decode']:,}"
+    values["scanLimit"] = f"{scans[0]['last_budget']:,}"
+    values["briefCross"] = f"{next(b for b, stage in scans[1]['transitions'] if stage == 'qa_decode'):,}"
     for prefix, summary in (("all", m["all_summary"]), ("scored", m["scored_summary"])):
         for name, key in (
             ("Median", "median_error_mib"), ("Max", "max_error_mib"), ("MaxPct", "max_error_pct"),
             ("NaiveMedian", "naive_median_error_mib"), ("NaiveMax", "naive_max_error_mib"),
         ):
+            if prefix == "scored" and name == "MaxPct":
+                continue
             values[prefix + name] = f"{summary[key]:,.2f}"
     return ("% Generated from paper/numbers_lock.json.\n"
             r"\newcommand{\StudyValue}[1]{\csname study@#1\endcsname}" "\n"

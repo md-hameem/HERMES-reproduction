@@ -1,28 +1,34 @@
 # Zenodo upload manifest
 
-**Status** — PENDING_ZENODO_DOI. This is a verified local file inventory. The record has not been deposited.
+**PENDING_ZENODO_DOI** — local deposit candidate only. Upload the eight files below plus `SHA256SUMS.txt` with their original basenames. The checksum file is external to avoid a self-referential digest.
 
-The experiment release is [v1.0-experiments-frozen](https://github.com/md-hameem/HERMES-reproduction/tree/v1.0-experiments-frozen) at 9ddee8be4bb62327be79731d4977203f4d9dd68c. The current numbers lock includes the corrected CAS abstract. Its scientific fields match the earlier lock at revision 38735219edafe3254a6bea7244551f710e12fe8e (SHA-256 cf95fd3865a3421699cba35d88f9eca3efb112b531f4c2e2e6711ae5ac49a8c7). Use the current digest below for the deposit. The frozen archive hashes below are exact. The code archive checksum is for the locally verified archive produced with this command. If a different Git implementation changes the packaging bytes, regenerate the code archive's checksum before upload and preserve the tagged content.
+The experiment code is the immutable `v1.0-experiments-frozen` export at `9ddee8be4bb62327be79731d4977203f4d9dd68c`. The separate manuscript bundle supplies the later verifier, lock and artwork generators, TeX build and flight checks, source and preview package, CPU dependency pins, supporting inputs and six non-video evidence ZIPs. The primary archives remain separate. The verifier uses only section 108 of the research log, included as an excerpt. The benchmark loader also needs the duration CSV. No model weights or benchmark videos belong in this deposit.
 
-| Upload filename | Repository source | SHA-256 |
-|---|---|---|
-| `hermes-v1.0-experiments-frozen-code.zip` | Generated from the frozen tag using the command below | `de76930205abb9c968d1b6a0c91715304d480953bbf148bc68d9b7af157ed841` |
-| `run.zip` | `evidence/archives/streaming-memory-32g-2026-12-11/run.zip` | `b456f90e26e19d0424e2df67b1bb9d5dd6f28301c208dd9034f2bb6791bc9f16` |
-| `completion_run.zip` | `evidence/archives/streaming-memory-completion-32g-2026-12-11/completion_run.zip` | `09d3a14de672482281c404a57fe9c8ba9f23a66cccefb24fa49b08be2d1be0f5` |
-| `prepared.json` | `evidence/archives/streaming-memory-32g-2026-12-11/prepared.json` | `96bc2fae87b790b523fa7ad5dce000535d2a548b27f54a171e2ffd72c18593d8` |
-| `archive.json` | `evidence/archives/streaming-memory-32g-2026-12-11/archive.json` | `25355befda47c8d018172edac78958028af9c35b2567a3bea6d6632493667979` |
-| `completion_archive.json` | `evidence/archives/streaming-memory-completion-32g-2026-12-11/completion_archive.json` | `28f07dc75f7c67ade88eddfc9ab84a090a0eecf82a61b74ace26005e3279368b` |
-| `numbers_lock.json` | `paper/numbers_lock.json` | `c18eed2fc666ba0436cfcc7eb8eea9e8c3221f80fc5f8cb73fa8cc97b2fed4fb` |
+| Upload name | Bytes | SHA-256 | Local path |
+|---|---:|---|---|
+<!-- payloads -->
+| hermes-v1.0-experiments-frozen-code.zip | 597,794 | de76930205abb9c968d1b6a0c91715304d480953bbf148bc68d9b7af157ed841 | paper/submission_package/deposit/hermes-v1.0-experiments-frozen-code.zip |
+| run.zip | 466,321 | b456f90e26e19d0424e2df67b1bb9d5dd6f28301c208dd9034f2bb6791bc9f16 | evidence/archives/streaming-memory-32g-2026-12-11/run.zip |
+| completion_run.zip | 224,660 | 09d3a14de672482281c404a57fe9c8ba9f23a66cccefb24fa49b08be2d1be0f5 | evidence/archives/streaming-memory-completion-32g-2026-12-11/completion_run.zip |
+| prepared.json | 63,085 | 96bc2fae87b790b523fa7ad5dce000535d2a548b27f54a171e2ffd72c18593d8 | evidence/archives/streaming-memory-32g-2026-12-11/prepared.json |
+| archive.json | 137 | 25355befda47c8d018172edac78958028af9c35b2567a3bea6d6632493667979 | evidence/archives/streaming-memory-32g-2026-12-11/archive.json |
+| completion_archive.json | 237 | 28f07dc75f7c67ade88eddfc9ab84a090a0eecf82a61b74ace26005e3279368b | evidence/archives/streaming-memory-completion-32g-2026-12-11/completion_archive.json |
+| numbers_lock.json | 281,895 | 9e3873978674581fa3853da05ffad75ad8766148676998c93811a26b5aeb2fb9 | paper/numbers_lock.json |
+| hermes-manuscript-repro-bundle.zip | 11,370,943 | 9de55fb9716d85462b81a88128ee821af804111617ca3e3a781adf5a4decb8d5 | paper/submission_package/deposit/hermes-manuscript-repro-bundle.zip |
+<!-- payloads -->
 
-Also attach `SHA256SUMS.txt` with these seven checksums in standard hash-and-filename form. A sidecar must match the exact files uploaded.
+## Offline verification
 
-## Prepare the code archive from the repository root
+Start with all downloads together in an empty directory. Verify their hashes against this list before execution. Use Python 3.13 with the packages in requirements-cpu.txt, Arial regular and bold, a complete local TeX installation including Elsevier styles, and Poppler as specified in README.md. These system dependencies are prerequisites and are not redistributed. No Git or remote dataset retrieval is needed.
 
-```powershell
-git archive --format=zip --output=hermes-v1.0-experiments-frozen-code.zip v1.0-experiments-frozen -- LICENSE README.md inference scripts video_qa eval requirements_cpu.txt requirements_kaggle.txt requirements_llava.txt requirements_qwen.txt
-Get-FileHash -Algorithm SHA256 hermes-v1.0-experiments-frozen-code.zip
-```
+~~~sh
+python -B -m zipfile -e hermes-manuscript-repro-bundle.zip .
+python -B scripts/prepare_offline.py
+python -B scripts/verify_artifact.py
+~~~
 
-The archival ZIPs were checked for CRC integrity and for video members. Exclude copyrighted StreamingBench MP4s and derivative stills, video bundles, downloaded checkpoints, and scratch files from this deposit. Use the benchmark's public source for obtaining media under its applicable terms. The archived preparation manifest provides the public identifiers and media hashes.
+The verifier checks the frozen code digest, runtime files, archived evidence, numbers, figures and submission package. Metadata holds are reported separately. Use --strict for submission clearance.
 
-The two run archives and receipts are the primary frozen sweep/parity evidence. The numbers-lock verifier at the manuscript revision also references auxiliary benchmark and diagnostic evidence listed under `sources` in `numbers_lock.json`. Those inputs can be located in the repository. The code ZIP is intentionally a code snapshot and the deposit is not a self-contained mirror of the full research repository.
+## Maintainer rebuild
+
+After changing any inputs, rebuild the submission package, then run `python -B paper/scripts/build_deposit.py` from the full checkout. This writes both ZIPs under deposit/, updates this inventory and regenerates SHA256SUMS.txt. Keep the full tagged export unchanged. Recheck the extracted download set before deposit.

@@ -3,6 +3,7 @@ import argparse
 import hashlib
 import json
 import os
+import subprocess
 import sys
 from pathlib import Path
 
@@ -43,6 +44,8 @@ def main():
         print(f"{name:25} {'PASS' if ok else 'FAIL'}")
         failed |= not ok
     # Run the flight suite once. It launches both --check commands with this interpreter.
+    subprocess.run([sys.executable, "-B", "scripts/test_screen_streaming_config.py"],
+                   cwd=ROOT, check=True)
     results = flight_check.run_checks()
     pending = 0
     for name, (status, detail) in results.items():

@@ -58,7 +58,7 @@ def add_source(sources, key, path, members=()):
     sources[key] = record
 
 
-def benchmark_numbers(sources):
+def benchmark_numbers(sources, geometry):
     archive = ARCHIVES / "HERMES_AutoDL_five_stage_evidence.zip"
     predictions = tuple(f"exports/full_{arm}_4000_predictions.csv" for arm in ("hermes", "fifo"))
     add_source(sources, "prediction_csvs", archive, predictions)
@@ -91,7 +91,64 @@ def benchmark_numbers(sources):
              "Audited cluster interval input does not match reconstructed paired rows")
     headline["video_cluster_ci95_pp"] = [float(saved[f"video_cluster_CI95_{side}_pp"])
                                          for side in ("low", "high")]
+    budget, = {cell.budget for cell in design.PARITY}
+    fps = 0.5  # Fixed sampling rate of the archived benchmark.
+    prefix = geometry["prefix_slots"]
+    cutoff = (budget // geometry["visual_tokens_per_frame"]) / fps
+    post = sum(float(r["query_time_s"]) > cutoff for r in rows)
+    agree = sum(headline["outcomes"][k] for k in ("both_correct", "both_wrong"))
+    headline.update(fps=fps, total_slots=budget + prefix, eviction_cutoff_s=cutoff,
+                    post_eviction_questions=post, no_eviction_questions=len(rows)-post,
+                    post_eviction_pct=100*post/len(rows), correctness_agreement=agree,
+                    correctness_agreement_pct=100*agree/len(rows))
     return summary
+
+
+def control_numbers(numbers, sources):
+    g = numbers["gate0_logits"]
+    clips = g["clips"]
+    checked(len(clips) == g["valid_clips"] == g["exact_parity_clips"] and all(
+        c["exact_choice_parity"] and c["same_cache_and_rope_schedule"] for c in clips),
+        "Control parity failed")
+    totals = {}
+    with ZipFile(ARCHIVES / SUMMARIES["gate0_logits"]) as z:
+        for arm in clips[0]["comparison_order"]:
+            winners = set()
+            for c in clips:
+                i = c["sample_id"]
+                path = f"{i}/{arm}/{i}/fifo784/stages.csv"
+                stages = csv.DictReader(io.StringIO(z.read(path).decode("utf-8-sig")))
+                winner = max(stages, key=lambda row: float(row["peak_allocated_mib"]))
+                winners.add(winner["stage"])
+            stage, = winners
+            checked(stage == ("vision_tower" if arm == "logits16" else "chunk_prefill"),
+                    "Control peak changed")
+            totals[arm] = dict(stage=stage, forwards=sum(c["measured_visual_forwards"][arm] for c in clips),
+                               seconds=sum(c["arms"][arm]["total_chunk_prefill_s"] for c in clips))
+    g["profile"] = totals
+    g["matched_questions"] = sum(c["question_count"] for c in clips)
+    g["prefill_reduction_pct"] = 100*(1-totals["logits16"]["seconds"]/totals["baseline16"]["seconds"])
+    with ZipFile(ARCHIVES / SUMMARIES["gate1"]) as z:
+        raw = z.read("focal_predictions.csv")
+    sources["gate1"]["member_sha256"]["focal_predictions.csv"] = sha(raw)
+    rows = list(csv.DictReader(io.StringIO(raw.decode("utf-8-sig"))))
+    checked(len({r["sample_id"] for r in rows}) == len(rows) == sum(
+        v["questions"] for v in numbers["gate1"].values()), "Unexpected focal cohort")
+    for ability, stats in numbers["gate1"].items():
+        group = [r for r in rows if r["required_ability"] == ability]
+        for key in ("fifo784_minus_fifo4k", "hermes784_minus_fifo784"):
+            a, b = key.split("_minus_")
+            pairs = Counter((int(r[a+"_correct"]), int(r[b+"_correct"])) for r in group)
+            comp = stats["comparisons"][key]
+            checked((pairs[1,0], pairs[0,1]) == (comp["wins"], comp["losses"]) and
+                    benchmark.exact_mcnemar(pairs[1,0], pairs[0,1]) == comp["mcnemar_p"],
+                    "Gate 1 discordance changed")
+    baseline = median(float(r["fifo4k_peak_allocated_mib"]) for r in rows)
+    delta = median(float(r["fifo784_peak_allocated_mib"])-float(r["fifo4k_peak_allocated_mib"]) for r in rows)
+    numbers["gate1_focal"] = dict(questions=len(rows), baseline_mib=baseline, reduction_pct=-100*delta/baseline,
+        slower=sum(float(r["hermes784_ttft_s"]) > float(r["fifo784_ttft_s"]) for r in rows),
+        recovered=sum(r["required_ability"] == "episodic memory" and
+            (r["fifo4k_correct"], r["fifo784_correct"], r["hermes784_correct"]) == ("1","0","1") for r in rows))
 
 
 def probe_numbers(parent, sources):
@@ -367,7 +424,7 @@ def intervention_evidence(numbers, sources):
     return dict(complete_eviction_cases=assessed.count("Yes"), reviewed_regressions=len(assessed),
                 vision_state_count=native["states_returned"], vision_gate_shape=native["shape"],
                 vision_dtype=native["dtype"], vision_tensor_gate=gate["status"],
-                visual_tokens_per_frame=tokens_per_frame, rope_initial_rows=initial_rows,
+                prefix_slots=chunks[0]["slots"][0] - widths[0], visual_tokens_per_frame=tokens_per_frame, rope_initial_rows=initial_rows,
                 rope_compaction_threshold=threshold, rope_trace_sample=trace["sample_id"],
                 rope_precompaction_rows=max(precompaction_lengths),
                 decoder_layer_counts={key: cfg.layers for key, cfg in design.MODELS.items()},
@@ -422,12 +479,56 @@ def abstract(numbers):
     )
 
 
+def handoff_scan(job):
+    """Enumerate every feasible integer visual budget, including mask-residue switches."""
+    model, frames, sample, spec, offsets, width = job
+    m = design.MODELS[model]
+    q = width * frames
+    slope = 3*m.kv + 8*m.layers + 4*m.hidden
+    margin = slope - (2*m.kv + 8*m.layers + max(4*m.hidden + 2*q, 4*q))
+    checked(margin == min(m.kv - 2*q, m.kv + 4*m.hidden - 4*q) and margin > 0,
+            "Decode slope condition failed")
+    schedule, prefix = spec["schedule"], spec["prefix"]
+    end = ceil(schedule[-1][0] / 2) * width
+    def forecast(budget, arm):
+        return design.prediction(design.Cell(sample, model, frames, budget, arm),
+                                 schedule, prefix, offsets)
+    runs = []
+    for budget in range(1, end + 1):
+        winner = forecast(budget, "all")["predicted_winning_stage"]
+        if not runs or runs[-1][1] != winner:
+            runs.append([budget, winner])
+    checked(runs[-1][1] == "qa_decode", "No sustained decode crossover")
+    short = {}
+    for budget in sorted({c.budget for c in design.SWEEP})[:2]:
+        short[budget] = {}
+        for arm in ("logits16", "all"):
+            pred = forecast(budget, arm)
+            stages = pred["stages_MiB"]
+            short[budget][arm] = dict(winner=pred["predicted_winning_stage"],
+                vision_minus_chunk_mib=stages["vision_tower"] - stages["chunk_prefill"])
+    return dict(model=model, frames=frames, sample=sample, q=q, slope_margin=margin,
+                last_budget=end, transitions=runs, sustained_decode=runs[-1][0], short=short)
+
+
+def handoff_numbers(numbers):
+    from concurrent.futures import ProcessPoolExecutor
+    specs = study.read_json(PARENT / "prepared.json")["models"]
+    sample, = {c.sample for c in design.SWEEP}
+    jobs = [(model, frames, sample, specs[model][str(sample)],
+             numbers["merged"]["calibration_offsets_mib"],
+             numbers["intervention_evidence"]["visual_tokens_per_frame"])
+            for model in design.MODELS for frames in sorted({c.frames for c in design.SWEEP})]
+    with ProcessPoolExecutor(max_workers=len(jobs)) as pool:
+        return list(pool.map(handoff_scan, jobs))
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--check", action="store_true", help="Verify the JSON and blueprint abstract without writing")
     args = parser.parse_args()
     sources = {}
-    numbers = dict(schema_version=1, sources=sources, streamingbench=benchmark_numbers(sources),
+    numbers = dict(schema_version=1, sources=sources,
                    merged=merged_numbers(sources))
     for key, filename in SUMMARIES.items():
         path = ARCHIVES / filename
@@ -437,6 +538,9 @@ def main():
     numbers["gate_limits"] = gate_limits()
     numbers["rope_preregistration"] = rope_preregistration(sources)
     numbers["intervention_evidence"] = intervention_evidence(numbers, sources)
+    numbers["streamingbench"] = benchmark_numbers(sources, numbers["intervention_evidence"])
+    control_numbers(numbers, sources)
+    numbers["handoffs"] = handoff_numbers(numbers)
     numbers["abstract"] = abstract(numbers)
     checked(len(numbers["abstract"].split()) <= 250, "Abstract exceeds 250 words")
     encoded = (json.dumps(numbers, indent=2, sort_keys=True, allow_nan=False) + "\n").encode()

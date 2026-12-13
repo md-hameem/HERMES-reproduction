@@ -12,7 +12,9 @@
 \toprule
 Comparison & Clips & $\Delta$ alloc. MiB & $\Delta$ res. MiB & Parity clips \\
 \midrule
-Logits vs. baseline & 5 & $-1875.84$ & $-1818$ & 5 \\
+\StudyValue{split8Label} vs. \StudyValue{baseline16Name} & \StudyValue{logitsControlClips} & $\StudyValue{splitBaseAlloc}$ & $\StudyValue{splitBaseRes}$ & \StudyValue{controlParity} \\
+\StudyValue{logits16Label} vs. \StudyValue{baseline16Name} & \StudyValue{logitsControlClips} & $\StudyValue{logitsBaseAlloc}$ & $\StudyValue{logitsBaseRes}$ & \StudyValue{controlParity} \\
+\StudyValue{logits16Label} vs. \StudyValue{split8Name} & \StudyValue{logitsControlClips} & $\StudyValue{logitsSplitAlloc}$ & $\StudyValue{logitsSplitRes}$ & \StudyValue{controlParity} \\
 Capture vs. logits & 6 & $-615.09$ & $-620$ & 6 \\
 \bottomrule
 \end{tabular*}

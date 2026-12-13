@@ -185,4 +185,36 @@ The envelope excludes the separate dense scoring probe. The approximations and f
 
 ## Prospective screening
 
-Algorithm 1 in the manuscript uses the same state recurrences and frozen offsets. It adds a decision layer over Eq. (12), with usable target capacity $C_{\mathrm{dev}}$ and a user-supplied safety allowance $m_{\mathrm{safe}}$, both in MiB. An unsupported runtime or schedule, or unknown usable capacity, abstains. A supported forecast above capacity is projected to exceed capacity. For remaining cases, unknown allocator headroom, an invalid margin, or an estimate plus allowance at or above usable capacity triggers abstention. A supported forecast strictly below capacity after the known allowance is labeled projected safe. The label is conditional and is not an OOM guarantee. The archived predictor and calibration routine do not implement or fit this decision layer.
+Algorithm 1 in the manuscript uses the same state recurrences and frozen offsets. It adds a decision layer over Eq. (12), with usable target capacity $C_{\mathrm{dev}}$ and a user-supplied safety allowance $m_{\mathrm{safe}}$, both in MiB. An unsupported runtime or schedule, or unknown usable capacity, abstains. A supported forecast above capacity is projected to exceed capacity. For remaining cases, unknown allocator headroom, an invalid margin, or an estimate plus allowance at or above usable capacity triggers abstention. A supported forecast strictly below capacity after the known allowance is labeled projected safe. The label is conditional and is not an OOM guarantee. The archived experiment evaluates Eq. (12) with frozen offsets. The companion `scripts/screen_streaming_config.py` implements Algorithm 1 without fitting a reserve margin. Its CPU tests in `scripts/test_screen_streaming_config.py` compare the forecast pair with every archived sweep prediction at each reference capacity and exercise both sides of each decision boundary. The caller certifies runtime support, schedule completeness and known headroom. An unsupported or incomplete input returns no forecast. Exceedance precedes an allowance check. Zero is a valid allowance only with known headroom and still requires strict slack.
+
+## Proposition 1 — derivation for allocated bytes
+
+**Domain.** Use Eqs. (1)–(10) with fixed flags, no table growth ($P'=P$), positive retained length $c$, visual $q=196f>1$, fixed $Q,i$ and fixed geometry. Compare visual input and QA stream states of the same length. The affine extension is a comparison of expressions, not a claim that a bounded rotary table or finite clip supports unbounded $c$.
+
+1. Set $k=c+q$ and $r=(-(k+1))\bmod 8$. Along a fixed residue, $\mu_0=2q(k+1)$ and $\mu_1=\mu_0+2qr$. Slopes below are differences over eight slots divided by eight. Across residues a mask copy can appear or disappear.
+2. The table and weight base is constant. Vision adds $\rho(c)+\kappa c$, giving $\kappa+8L$. Chunk prefill adds $\rho(c)+x+y+\kappa(c+k)$, giving $2\kappa+8L$ before the transient maximum. The attention branch adds $4d+2q$, the MLP $2q$, and the fixed logit projection zero. Mask coexistence adds $2q$ for $r=0$ and $4q$ otherwise.
+3. With $u=c+Q+i$, decode adds $\rho(u+1)+\kappa(c+2u+1)$ and terms independent of $c$. The single-token mask vanishes. Decode attention adds $4d$ per slot and eventually exceeds constant projection and MLP terms. Thus $D=3\kappa+8L+4d$. Relative to vision the gap is $2\kappa+4d$. Relative to chunk attention, unaligned coexistence, aligned coexistence or MLP, and projection the respective gaps are $\kappa-2q,\ \kappa+4d-4q,\ \kappa+4d-2q,\ \kappa+4d$. Symbolic differentiation of the expanded branches with SymPy gave these same differences.
+4. For positive geometry the smallest gap is positive iff $\kappa>\max(2q,4q-4d)$. Write each competing line as $s_{jr}c+b_{jr}$ and the decode attention line as $Dc+b_D$. Intercepts include $U\delta_s$ for calibrated comparisons. With saturated $c=p_0+B$, a sufficient integer onset is $\max(1,1+\lfloor\max_{jr}(b_{jr}-b_D)/(D-s_{jr})-p_0\rfloor)$. This is finite and conservative since the maximizing residue may be infeasible at that budget. Decode is at least its attention line. Equal slopes require intercept analysis. This result says nothing about reservation, other contenders or the availability of a saturated event.
+5. At one common visual event let $T$ be the transient maximum from Eq. (5). Subtract the common base, pixels, positions and stream KV. For one logit row vision wins strictly over chunk iff $T>y+\kappa(c+q)+\max(\alpha,\beta,6V,\mu_{\mathrm{co}})$. Add $U(\delta_{\rm vision}-\delta_{\rm chunk})$ to the left for a calibrated comparison of that event. Different maximizing events require the full recurrence. Capture reduces $T$ whereas increasing decoder width and KV cost raises the right side.
+
+### Post hoc numerical verification
+
+`handoff_scan` in `scripts/lock_paper_numbers.py` evaluates the unmodified predictor with the prepared schedule and frozen offsets. It tests every positive budget through the last sampled frame count times the visual width. Larger budgets cannot cause additional eviction. The ordered maximum includes all stages, compactions and table growth. These transitions are CPU forecasts, not interpolated observations or additional validation cells. The following rows transcribe the generated `handoffs` records. V denotes vision, C chunk prefill and D QA decode.
+
+| Scale | Frame cap | Visual q | Minimum slope gap (bytes/slot) | Full-stack winner from each budget |
+|---|---:|---:|---:|---|
+| 0.5b | 8 | 1568 | 9152 | 1 V, 3625 C, 4529 D |
+| 0.5b | 16 | 3136 | 3328 | 1 V, 5923 C, 16330 D, 16331 C, 16335 D |
+| 7b | 8 | 1568 | 54208 | 1 C, 3774 D |
+| 7b | 16 | 3136 | 51072 | 1 C, 8904 D |
+
+For the larger checkpoint at the larger frame cap, the sustained change falls between the two measured budgets in Table 5. At the smaller checkpoint the isolated D interval shows why binary search on a monotonic winner is unsafe. The smaller frame cap on the larger checkpoint is a forecast-only combination.
+
+| Scale at full chunk cap | Budget | Vision minus chunk, logits alone (MiB) | Vision minus chunk, stack (MiB) |
+|---|---:|---:|---:|
+| 0.5b | 784 | +731.683 | +90.960 |
+| 0.5b | 4000 | +674.759 | +34.037 |
+| 7b | 784 | +261.796 | -378.926 |
+| 7b | 4000 | +66.685 | -574.038 |
+
+The sign changes across scales only for the full stack. The logits-only comparison retains all tower states. Short-budget stage contrasts refer to the full chunk cap and cannot be generalized to every cap.

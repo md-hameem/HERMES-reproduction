@@ -2047,6 +2047,25 @@
       }
     },
     "exact_parity_clips": 5,
+    "matched_questions": 25,
+    "prefill_reduction_pct": 17.202040419838017,
+    "profile": {
+      "baseline16": {
+        "forwards": 128,
+        "seconds": 7.851662990287878,
+        "stage": "chunk_prefill"
+      },
+      "logits16": {
+        "forwards": 128,
+        "seconds": 6.501016749069095,
+        "stage": "vision_tower"
+      },
+      "split8": {
+        "forwards": 242,
+        "seconds": 8.360623683140147,
+        "stage": "chunk_prefill"
+      }
+    },
     "status": "EXACT_PARITY",
     "valid_clips": 5
   },
@@ -2160,10 +2179,199 @@
       "questions": 30
     }
   },
+  "gate1_focal": {
+    "baseline_mib": 2876.19970703125,
+    "questions": 60,
+    "recovered": 1,
+    "reduction_pct": 1.330694715197819,
+    "slower": 55
+  },
   "gate_limits": {
     "absolute_mib": 300,
     "relative_pct": 5.0
   },
+  "handoffs": [
+    {
+      "frames": 8,
+      "last_budget": 54488,
+      "model": "0.5b",
+      "q": 1568,
+      "sample": 245,
+      "short": {
+        "784": {
+          "all": {
+            "vision_minus_chunk_mib": 51.48291015625,
+            "winner": "vision_tower"
+          },
+          "logits16": {
+            "vision_minus_chunk_mib": 371.84423828125,
+            "winner": "vision_tower"
+          }
+        },
+        "4000": {
+          "all": {
+            "vision_minus_chunk_mib": -6.81494140625,
+            "winner": "chunk_prefill"
+          },
+          "logits16": {
+            "vision_minus_chunk_mib": 313.54638671875,
+            "winner": "vision_tower"
+          }
+        }
+      },
+      "slope_margin": 9152,
+      "sustained_decode": 4529,
+      "transitions": [
+        [
+          1,
+          "vision_tower"
+        ],
+        [
+          3625,
+          "chunk_prefill"
+        ],
+        [
+          4529,
+          "qa_decode"
+        ]
+      ]
+    },
+    {
+      "frames": 16,
+      "last_budget": 54488,
+      "model": "0.5b",
+      "q": 3136,
+      "sample": 245,
+      "short": {
+        "784": {
+          "all": {
+            "vision_minus_chunk_mib": 90.96044921875,
+            "winner": "vision_tower"
+          },
+          "logits16": {
+            "vision_minus_chunk_mib": 731.68310546875,
+            "winner": "vision_tower"
+          }
+        },
+        "4000": {
+          "all": {
+            "vision_minus_chunk_mib": 34.03662109375,
+            "winner": "vision_tower"
+          },
+          "logits16": {
+            "vision_minus_chunk_mib": 674.75927734375,
+            "winner": "vision_tower"
+          }
+        }
+      },
+      "slope_margin": 3328,
+      "sustained_decode": 16335,
+      "transitions": [
+        [
+          1,
+          "vision_tower"
+        ],
+        [
+          5923,
+          "chunk_prefill"
+        ],
+        [
+          16330,
+          "qa_decode"
+        ],
+        [
+          16331,
+          "chunk_prefill"
+        ],
+        [
+          16335,
+          "qa_decode"
+        ]
+      ]
+    },
+    {
+      "frames": 8,
+      "last_budget": 54488,
+      "model": "7b",
+      "q": 1568,
+      "sample": 245,
+      "short": {
+        "784": {
+          "all": {
+            "vision_minus_chunk_mib": -195.9716796875,
+            "winner": "chunk_prefill"
+          },
+          "logits16": {
+            "vision_minus_chunk_mib": 124.3896484375,
+            "winner": "vision_tower"
+          }
+        },
+        "4000": {
+          "all": {
+            "vision_minus_chunk_mib": -381.46484375,
+            "winner": "qa_decode"
+          },
+          "logits16": {
+            "vision_minus_chunk_mib": -61.103515625,
+            "winner": "qa_decode"
+          }
+        }
+      },
+      "slope_margin": 54208,
+      "sustained_decode": 3774,
+      "transitions": [
+        [
+          1,
+          "chunk_prefill"
+        ],
+        [
+          3774,
+          "qa_decode"
+        ]
+      ]
+    },
+    {
+      "frames": 16,
+      "last_budget": 54488,
+      "model": "7b",
+      "q": 3136,
+      "sample": 245,
+      "short": {
+        "784": {
+          "all": {
+            "vision_minus_chunk_mib": -378.92626953125,
+            "winner": "chunk_prefill"
+          },
+          "logits16": {
+            "vision_minus_chunk_mib": 261.79638671875,
+            "winner": "vision_tower"
+          }
+        },
+        "4000": {
+          "all": {
+            "vision_minus_chunk_mib": -574.03759765625,
+            "winner": "chunk_prefill"
+          },
+          "logits16": {
+            "vision_minus_chunk_mib": 66.68505859375,
+            "winner": "vision_tower"
+          }
+        }
+      },
+      "slope_margin": 51072,
+      "sustained_decode": 8904,
+      "transitions": [
+        [
+          1,
+          "chunk_prefill"
+        ],
+        [
+          8904,
+          "qa_decode"
+        ]
+      ]
+    }
+  ],
   "intervention_evidence": {
     "calibration_model": "0.5b",
     "complete_eviction_cases": 0,
@@ -2171,6 +2379,7 @@
       "0.5b": 24,
       "7b": 28
     },
+    "prefix_slots": 13,
     "reviewed_regressions": 4,
     "rope_compaction_threshold": 31744,
     "rope_initial_rows": 32768,
@@ -7955,6 +8164,7 @@
     "gate1": {
       "member_sha256": {
         "423/fifo784.json": "d91734c7fa4c82228cb8d91c0160d730964150b90f2bf8592233d66d00e2b911",
+        "focal_predictions.csv": "057c1d8d3d467a819febca683af657ece4fe081bad93510f9eff74b625e69ad1",
         "summary.json": "1555a5faa4af79f219a00683665855f49cce78be23483cf88f4d202f0d4f4fd9"
       },
       "path": "evidence/archives/streamingbench-gate1-4080-20261206T131226569754Z.zip",
@@ -8010,19 +8220,27 @@
   },
   "streamingbench": {
     "all": {
+      "correctness_agreement": 2388,
+      "correctness_agreement_pct": 95.71142284569139,
       "delta_pp": 0.36072144288577157,
+      "eviction_cutoff_s": 40.0,
       "fifo_correct": 1546,
       "fifo_pct": 61.963927855711425,
+      "fps": 0.5,
       "hermes_correct": 1555,
       "hermes_pct": 62.324649298597194,
       "mcnemar_p": 0.43944010177908277,
+      "no_eviction_questions": 509,
       "outcomes": {
         "both_correct": 1497,
         "both_wrong": 891,
         "fifo_only": 49,
         "hermes_only": 58
       },
+      "post_eviction_pct": 79.59919839679358,
+      "post_eviction_questions": 1986,
       "questions": 2495,
+      "total_slots": 4013,
       "video_cluster_ci95_pp": [
         -0.48096192384769537,
         1.1627906976744187

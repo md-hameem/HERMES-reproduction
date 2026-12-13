@@ -3547,3 +3547,31 @@ The CPU test replayed all 25 sample 423 FIFO 784 chunks with the archived frame 
 **Open hypotheses and blockers [HYPOTHESIS]** — A different rendering environment may change the byte-exact artwork. The dataset card has no explicit license field. Keep benchmark media outside the deposit. Pending author fields, biographies and Zenodo version DOI still block submission.
 
 **Next gate/action** — Keep local. Update the Stage 5 sources listed in the author checklist, rebuild the companions and package, and require strict verification before publication.
+
+## 150. Manuscript controls and offline deposit
+
+**Date** — 13 December 2026.
+
+**Trigger/objective** — Add the matched split8 comparison, physical eviction exposure, correctness discordance, Gate 1 costs and Algorithm 1 scope. Remove stale paper/main build outputs and verify from a standalone deposit.
+
+**Files and scripts** — scripts/lock_paper_numbers.py, scripts/prepare_offline.py, paper/scripts/{build_assets,build_submission_package,build_deposit,flight_check}.py, paper/main.tex, numbers_lock.json, study_values.tex, generated tables 1 and 5, flat submission sources, EM ZIP, preview, deposit ZIPs, manifest, SHA256SUMS.txt, README.md, docs/PROJECT_STATUS.md and this log.
+
+**Verified commands and results [VERIFIED]** — python -B scripts/lock_paper_numbers.py and python -B paper/scripts/build_assets.py regenerated the inputs and passed --check. The matched five-clip study recorded 128/242/128 visual forwards and 7.852/8.361/6.501 s profiled prefill for baseline16/split8/logits16. Exposure was 1986/2495 and correctness agreement 2388/2495. Gate 1 yielded 55/60 slower HERMES first tokens. The recovery count was 1/4, with p=1.000 for the full episodic policy comparison. All 214 numerical macros are used. python -B paper/scripts/build_submission_package.py produced 18 pages with 35 citations and 16 flat files. Tables 2 and 7 were visually inspected. python -B paper/scripts/flight_check.py returned 8/11 with only human holds and exit 1 as designed. python -B paper/scripts/build_deposit.py built eight payloads including both ZIP exports. A fresh temporary directory with the eight files and checksum sidecar passed scripts/prepare_offline.py and scripts/verify_artifact.py (exit 0) with Git removed from PATH, CUDA hidden and HTTP(S) proxies set to a closed local port. No external network isolation was enforced. The frozen runtime and evidence check passed.
+
+**Open hypotheses and blockers [HYPOTHESIS]** — Other font or TeX builds may render differently. Author metadata, biographies, declarations and permanent deposit DOI remain pending.
+
+**Next gate/action** — Keep local. After human inputs, regenerate the package and deposit and require strict verification before submission.
+
+## 151. Path A handoffs and capacity screen
+
+**Date** — 13 December 2026.
+
+**Trigger/objective** — Derive the fixed-capacity stage crossover, implement Algorithm 1 outside frozen code, tighten the comparison and controls, verify the draft deposit and rescore the manuscript on CPU.
+
+**Files and scripts** — README.md, scripts/{lock_paper_numbers,screen_streaming_config,test_screen_streaming_config,verify_artifact}.py, paper/{MATH_SPEC.md,main.tex,numbers_lock.json,study_values.tex}, paper/scripts/{build_assets,build_deposit}.py, rebuilt paper/submission_package/ including the deposit and checksums, [round 3](<reports/2026-12-13 neurocomputing mock peer review r3.md>), docs/PROJECT_STATUS.md and this log.
+
+**Verified commands and results [VERIFIED]** — SymPy differentiation confirms minimum gap min(κ−2q,κ+4d−4q). python -B scripts/lock_paper_numbers.py enumerated budgets 1 through 54,488 on clip 245. Sustained full-stack decode starts at 4,529 and 16,335 on 0.5B and 3,774 and 8,904 on 7B for caps 8 and 16 respectively. The small model at cap 16 briefly switches at 16,330. At cap 16 on 7B the logits-only forecast still selects vision at 784 and 4K. These are post hoc predictions. python -B scripts/test_screen_streaming_config.py passed four tests including 48 capacity cases. python -B paper/scripts/build_assets.py, build_submission_package.py and build_deposit.py rebuilt the package. python -B scripts/verify_artifact.py passed locally and from the final deposit with Git off PATH and HTTP proxies blocked, using installed dependencies. python -B paper/scripts/flight_check.py gave 8/11 (exit 1 for three holds), including lock and asset checks. No protected path differed from v1.0-experiments-frozen. The proof has 19 pages, 35 citations, no warnings, no Type 3 fonts and 220 used macros with none orphaned. Round 3 simulated consensus was 29/35. No GPU work.
+
+**Open hypotheses and blockers [HYPOTHESIS]** — Portability and real device fit remain unverified. Human metadata, vitae and deposit/declarations remain pending.
+
+**Next gate/action** — Keep local until confirmed metadata and DOI allow full submission clearance.

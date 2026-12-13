@@ -179,6 +179,29 @@ def command(*args):
 
 def frozen_runtime():
     tag = "v1.0-experiments-frozen"
+    if (ROOT / "deposit-epoch.txt").is_file() and not (ROOT / ".git").exists():
+        import hashlib
+        code = ROOT / "hermes-v1.0-experiments-frozen-code.zip"
+        require(hashlib.sha256(code.read_bytes()).hexdigest() ==
+                "de76930205abb9c968d1b6a0c91715304d480953bbf148bc68d9b7af157ed841",
+                "Frozen code archive mismatch")
+        with ZipFile(code) as bundle:
+            require(bundle.comment.decode() == "9ddee8be4bb62327be79731d4977203f4d9dd68c",
+                    "Frozen archive commit mismatch")
+            for name in bundle.namelist():
+                if name.endswith(".py"):
+                    require((ROOT / name).read_bytes() == bundle.read(name), f"Changed {name}")
+        lock = json.loads((PAPER / "numbers_lock.json").read_bytes())
+        for key, record in lock["sources"].items():
+            raw = (ROOT / record["path"]).read_bytes()
+            if record.get("line_endings") == "LF":
+                raw = raw.replace(b"\r\n", b"\n")
+            if key == "rope_preregistration":
+                entry = raw.decode().split("## 108.", 1)[1].split("\n## ", 1)[0]
+                line, = (l for l in entry.splitlines() if l.startswith("**Task A execution status"))
+                raw = line.encode()
+            require(hashlib.sha256(raw).hexdigest() == record["sha256"], f"Changed {key}")
+        return "Tagged code archive, runtime files and locked evidence digests verified"
     require(command("git", "rev-parse", tag + "^{}") == "9ddee8be4bb62327be79731d4977203f4d9dd68c",
             "Experiment tag points at a different commit")
     return command("git", "diff", "--exit-code", tag, "--", "inference", "models",
