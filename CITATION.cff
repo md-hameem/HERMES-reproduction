@@ -1,16 +1,19 @@
 cff-version: 1.2.0
-message: "Draft citation. Replace Stage 5 placeholders before citing the final deposit."
+message: "Cite the manuscript reproduction package using its Zenodo version DOI."
 type: software
 title: "Predicting Peak GPU Memory and Bottleneck Stages in Exact-Parity Streaming Video-Language Model Inference"
 authors:
-  - given-names: Author
-    family-names: Name
-    affiliation: Institution
-  - given-names: Supervisor
-    family-names: Name
-    affiliation: Institution
-version: v1.0-experiments-frozen
-commit: 9ddee8be4bb62327be79731d4977203f4d9dd68c
+  - given-names: Mohammad
+    family-names: Hamim
+    email: "3820261041@bit.edu.cn"
+    orcid: "https://orcid.org/0009-0000-9034-9027"
+    affiliation: "School of Computer Science and Technology, Beijing Institute of Technology, No. 5 South Zhongguancun Street, Haidian District, Beijing, 100081, China"
+  - given-names: Xiuxing
+    family-names: Li
+    orcid: "https://orcid.org/0000-0002-1178-7422"
+    affiliation: "School of Computer Science and Technology, Beijing Institute of Technology, No. 5 South Zhongguancun Street, Haidian District, Beijing, 100081, China"
+version: v2.0-paper-submission
+doi: "10.5281/zenodo.25161133"
 repository-code: "https://github.com/md-hameem/HERMES-reproduction"
 license: MIT
 keywords:
@@ -20,5 +23,3 @@ keywords:
   - Memory prediction
   - KV cache
   - Inference optimization
-# STAGE5_PENDING: replace both author records and activate the version DOI.
-# doi: PENDING_ZENODO_DOI

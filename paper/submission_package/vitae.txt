@@ -1,5 +1,5 @@
-[AUTHOR NAME] — manuscript author slot 1
-[FULL BIOGRAPHY: current role, department or institution, research interests, and relevant background. Maximum 100 words.]
+Mohammad Hamim
+Mohammad Hamim received the B.Sc. degree in Software Engineering from Zhengzhou University, Zhengzhou, China, in 2026. He is currently pursuing the M.S. degree in Computer Science and Technology with the School of Computer Science and Technology, Beijing Institute of Technology, Beijing, China. His research interests include multimodal large language models, streaming video understanding, and GPU memory optimization for deep learning inference.
 
-[AUTHOR NAME] — manuscript author slot 2
-[FULL BIOGRAPHY: current role, department or institution, research interests, and relevant background. Maximum 100 words.]
+Xiuxing Li
+Xiuxing Li received the Doctor of Engineering degree from the Department of Computer Science and Technology, Tsinghua University, Beijing, China. He is currently an Associate Research Fellow with the School of Computer Science and Technology, Beijing Institute of Technology, Beijing, China. His research interests include large language models, data mining, knowledge bases, information retrieval, and multimodal learning.

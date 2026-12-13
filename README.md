@@ -5,7 +5,13 @@
 ![PyTorch](https://img.shields.io/badge/PyTorch-2.10-ee4c2c)
 ![CUDA](https://img.shields.io/badge/CUDA-12.8-547e1b)
 [![License](https://img.shields.io/badge/Code-MIT-23785c)](LICENSE)
-![PENDING_ZENODO_DOI](https://img.shields.io/badge/Zenodo-DOI_pending-lightgrey)
+[![Zenodo DOI](https://img.shields.io/badge/Zenodo-10.5281%2Fzenodo.25161133-blue)](https://doi.org/10.5281/zenodo.25161133)
+
+[Mohammad Hamim](https://orcid.org/0009-0000-9034-9027) and [Xiuxing Li](https://orcid.org/0000-0002-1178-7422)
+
+School of Computer Science and Technology, Beijing Institute of Technology, No. 5 South Zhongguancun Street, Haidian District, Beijing, 100081, China
+
+Corresponding author: Mohammad Hamim (3820261041@bit.edu.cn)
 
 **Research artifact - manuscript in preparation** | [Preview](paper/submission_package/manuscript_preview.pdf) - [Model specification](paper/MATH_SPEC.md) - [Locked evidence](paper/numbers_lock.json) - [Deposit inventory](paper/submission_package/zenodo_upload_manifest.md)
 
@@ -149,7 +155,7 @@ data/  notebooks/                Annotations, smoke-test inputs and operator not
 evidence/archives/               Original evidence packages and receipts
 results/  logs/                  Supporting analyses and historical logs
 paper/                           Manuscript, numerical lock, figures and tables
-paper/submission_package/        Flat source ZIP, separate preview and draft companions
+paper/submission_package/        Flat source ZIP, separate preview and editable companions
 docs/                            Research history and decision records
 ~~~
 
@@ -157,19 +163,19 @@ docs/                            Research history and decision records
 
 ## Citation
 
-Stage 5 draft. Author and version DOI fields await confirmation. The frozen tag identifies the experimental runtime. The manuscript and verification tools live in the later artifact checkout.
+The Zenodo version DOI identifies the manuscript reproduction package. The frozen tag identifies the experimental runtime. The manuscript and verification tools live in the later artifact checkout.
 
 ~~~bibtex
 @unpublished{streamingMemoryManuscript,
-  author = {Author Name and Supervisor Name},
+  author = {Mohammad Hamim and Xiuxing Li},
   title = {Predicting Peak GPU Memory and Bottleneck Stages in Exact-Parity Streaming Video-Language Model Inference},
   note = {Manuscript in preparation}
 }
 @software{streamingMemoryArtifact,
-  author = {Author Name and Supervisor Name},
+  author = {Mohammad Hamim and Xiuxing Li},
   title = {Predicting Peak GPU Memory and Bottleneck Stages in Exact-Parity Streaming Video-Language Model Inference},
-  version = {v1.0-experiments-frozen},
-  doi = {PENDING_ZENODO_DOI},
+  version = {v2.0-paper-submission},
+  doi = {10.5281/zenodo.25161133},
   url = {https://github.com/md-hameem/HERMES-reproduction}
 }
 ~~~

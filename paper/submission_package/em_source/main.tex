@@ -33,15 +33,17 @@
 \newcolumntype{P}[1]{>{\raggedright\arraybackslash}p{#1}}
 \begin{document}
 \shorttitle{Predicting peak GPU memory and bottleneck stages}
-\shortauthors{Author Name and Supervisor Name}
+\shortauthors{Mohammad Hamim and Xiuxing Li}
 \title[mode=title]{Predicting Peak GPU Memory and Bottleneck Stages in Exact-Parity Streaming Video-Language Model Inference}
-\author[1]{Author Name}
+\author[1]{Mohammad Hamim}[orcid=0009-0000-9034-9027]
 \cormark[1]
-\ead{corresponding.author@example.org}
+\ead{3820261041@bit.edu.cn}
 \credit{Conceptualization, Methodology, Software, Validation, Formal analysis, Investigation, Data curation, Visualization, Writing -- original draft}
-\author[1]{Supervisor Name}
+\author[1]{Xiuxing Li}[orcid=0000-0002-1178-7422]
 \credit{Supervision, Writing -- review \& editing}
-\affiliation[1]{organization={Institution}, city={City}, country={Country}}
+\affiliation[1]{organization={School of Computer Science and Technology, Beijing Institute of Technology},
+  addressline={No. 5 South Zhongguancun Street, Haidian District},
+  city={Beijing}, postcode={100081}, country={China}}
 \cortext[cor1]{Corresponding author.}
 
 \begin{abstract}[Abstract]
@@ -57,7 +59,7 @@ Streaming video understanding \sep Vision-language models \sep GPU memory
 \box_set_wd:Nn \g_stm_key_box { 0pt }
 \ExplSyntaxOff
 \maketitle
-\hypersetup{pdfauthor={Author Name and Supervisor Name}}
+\hypersetup{pdfauthor={Mohammad Hamim and Xiuxing Li}}
 
 \section{Introduction}
 A streaming video-language model interleaves two workloads on one accelerator. It encodes and ingests new frames as the stream advances, then generates answers at question cutoffs. A key-value (KV) cache budget bounds the retained visual history. That bound leaves open how much storage is live during frame ingestion, cache updates, and question answering. Peak allocated memory depends on the point in the replay where the largest set of live tensors coexists.
@@ -520,7 +522,7 @@ The capture latency audit used \StudyValue{latencyPairs} alternating-order pairs
 
 \subsection{Prospective crossovers across replay schedules}
 \label{sec:schedules}
-The original sweep varied configuration on clip \StudyValue{sweepClip}. To test sensitivity to the schedule, we selected \StudyValue{bClips} other clips from the parity cohort using frozen forecasts. These clips were held out from calibration but had contributed to earlier output comparisons. For each schedule we chose budgets on opposite sides of a predicted stage change. The observed winners switched in all \StudyValue{bBrackets} brackets (Table~\ref{tab6}). The endpoints test which stage leads on either side. They do not locate the crossover to a single slot.
+The original sweep varied configuration on clip \StudyValue{sweepClip}. To test sensitivity to the schedule, we selected \StudyValue{bClips} other clips from the parity cohort using frozen forecasts. These clips were held out from calibration but had contributed to earlier output comparisons. For each schedule we chose budgets on opposite sides of a predicted stage change. The observed winners switched in all \StudyValue{bBrackets} brackets (Table~\ref{tab6}, Figure~\ref{fig:schedules}a). The endpoints test which stage leads on either side. They do not locate the crossover to a single slot.
 
 \input{tab6_schedules.tex}
 
@@ -543,7 +545,7 @@ At each scale, \StudyValue{bPairs} alternating pairs repeated the same \StudyVal
 \label{fig:schedules}
 \end{figure}
 
-At \StudyValue{largeScale}, streaming TTFT and answer latency fell by about \StudyValue{bGain}~ms in both orders (Figure~\ref{fig:schedules}). The paired frame-rate increase was about \StudyValue{bRate}\% of the corresponding native median. QA-only TTFT and decode rate showed no detectable change (Table~\ref{tab7}). This pattern is consistent with a gain during ingestion, although the contrast cannot isolate an individual intervention. At \StudyValue{calScale}, the native-first interval for streaming TTFT includes zero. No metric at that scale met the two-order rule, and equivalence remains unestablished.
+At \StudyValue{largeScale}, streaming TTFT and answer latency fell by about \StudyValue{bGain}~ms in both orders (Figure~\ref{fig:schedules}b). The paired frame-rate increase was about \StudyValue{bRate}\% of the corresponding native median. QA-only TTFT and decode rate showed no detectable change (Table~\ref{tab7}). This pattern is consistent with a gain during ingestion, although the contrast cannot isolate an individual intervention. At \StudyValue{calScale}, the native-first interval for streaming TTFT includes zero. No metric at that scale met the two-order rule, and equivalence remains unestablished.
 
 \section{Discussion, Practical Implications, and Limitations}
 \label{sec:limitations}
@@ -568,18 +570,16 @@ A stage-wise accounting of tensor lifetimes predicted both the allocated peak an
 
 The activation-aware stack reduced the anchor peak from \StudyValue{nativeAllocated} to \StudyValue{stackAllocated}~MiB allocated. The stack limits visual logits, captures encoder outputs before normalization, and shares rotary tables. Greedy tokens and answer choices matched on all \StudyValue{parityPairs} held-out model-question pairs. Across the original sweep and targeted schedule contrasts, all \StudyValue{jointCells} stage forecasts matched, including a change of winner at fixed configuration. Only the \StudyValue{largeScale} stack showed a detectable streaming latency reduction in both orders on the timed clip.
 
-\printcredits\par\smallskip
-\emph{[Confirm each author's roles before submission.]}
+\printcredits
 
 \section*{Declaration of competing interest}
 The authors declare that they have no known competing financial interests or personal relationships that could have appeared to influence the work reported in this paper.
 
 \section*{Funding}
-\emph{[Confirm funding and sponsor roles before submission.]}
 This research did not receive any specific grant from funding agencies in the public, commercial, or not-for-profit sectors.
 
 \section*{Data availability}
-The original study is archived under the \href{https://github.com/md-hameem/HERMES-reproduction/tree/v1.0-experiments-frozen}{frozen GitHub tag \texttt{v1.0-experiments-frozen}}~\cite{onevision_frozen_software}. The archival deposit identifier is [INSERT ZENODO DOI BEFORE SUBMISSION]. StreamingBench inputs are referenced by public identifiers and media hashes~\cite{streamingbench_dataset}. The release does not redistribute benchmark videos. The manuscript deposit also includes the additional schedule and timing evidence and its validation scripts. The evidence archive checksums are:
+The original study is archived under the \href{https://github.com/md-hameem/HERMES-reproduction/tree/v1.0-experiments-frozen}{frozen GitHub tag \texttt{v1.0-experiments-frozen}}~\cite{onevision_frozen_software}. The archival deposit identifier is \href{https://doi.org/10.5281/zenodo.25161133}{10.5281/zenodo.25161133}. StreamingBench inputs are referenced by public identifiers and media hashes~\cite{streamingbench_dataset}. The release does not redistribute benchmark videos. The manuscript deposit also includes the additional schedule and timing evidence and its validation scripts. The evidence archive checksums are:
 
 \noindent\texttt{run.zip} (SHA-256)\par
 {\footnotesize\noindent\texttt{\StudyValue{parentHash}}\par}
@@ -591,9 +591,6 @@ The original study is archived under the \href{https://github.com/md-hameem/HERM
 
 \section*{Declaration of generative AI and AI-assisted technologies in the manuscript preparation process}
 During the preparation of this work, the author(s) used ChatGPT and Gemini to assist with code verification, LaTeX formatting, and language editing. After using this tool/service, the author(s) reviewed and edited the content as needed and take(s) full responsibility for the content of the published article.
-
-\section*{Acknowledgments}
-[Add acknowledgements and confirm permission to name contributors before submission.]
 
 
 \bibliographystyle{elsarticle-num}

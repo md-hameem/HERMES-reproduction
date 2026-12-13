@@ -3631,3 +3631,17 @@ The CPU test replayed all 25 sample 423 FIFO 784 chunks with the archived frame 
 **Open hypotheses and blockers [HYPOTHESIS]** — The simulated review scores 30/35. Timing attribution to a specific intervention, generalization beyond the timed clip, and smaller-device fit are unresolved. Author placeholders, biographies, final declarations and DOI prevent submission.
 
 **Next gate/action** — Author visual inspection before any push or merge. No GPU work.
+
+## 156. Final submission package
+
+**Date** — 14 December 2026.
+
+**Trigger/objective** — Merge approved Path B into main, apply the confirmed correspondence, affiliation, CRediT, ORCIDs, biographies, unfunded statement and reserved version DOI. Add only the two Figure 5 panel references to the scientific body.
+
+**Files** — README.md, CITATION.cff, paper/main.tex, paper/references.bib, paper/submission_package including Word files and Zenodo companion, this log, PROJECT_STATUS.md and the [release audit](<reports/2026-12-14 submission package v2.md>).
+
+**Verified commands and results [VERIFIED]** — Git fast-forwarded to 42f28ca and incorporated origin/main f505a0b without changing the approved tree. build_submission_documents.cjs, build_submission_package.py and build_deposit.py regenerated the package. python -B paper/scripts/flight_check.py passed 11/11. python -B scripts/verify_artifact.py passed in the checkout and after prepare_offline.py in an isolated deposit directory. The 21-page proof contains both ORCIDs and a single corresponding author. The journal source ZIP has 19 unique flat files. No changes to locked results, figures, tables, inference or archived evidence.
+
+**Open hypotheses and blockers [HYPOTHESIS]** — External publication status and portal acceptance cannot be inferred from a local pass. The signed declarations tool output and separate author photos remain external submission items.
+
+**Next gate/action** — Publish the approved main and annotated v2.0-paper-submission tag. The authors control deposit publication and Editorial Manager submission.

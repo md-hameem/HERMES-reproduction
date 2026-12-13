@@ -1,8 +1,9 @@
 # Cover letter to the Editor-in-Chief of Neurocomputing
 
-[HUMAN ACTION REQUIRED] Draft pending corresponding-author details and the Zenodo version DOI.
-
 Dear Editor-in-Chief,
+
+Authors: Mohammad Hamim and Xiuxing Li
+School of Computer Science and Technology, Beijing Institute of Technology, No. 5 South Zhongguancun Street, Haidian District, Beijing, 100081, China
 
 We submit "Predicting Peak GPU Memory and Bottleneck Stages in Exact-Parity Streaming Video-Language Model Inference" for consideration as a **Type 1: Regular Article**.
 
@@ -12,8 +13,9 @@ The article addresses neural-network inference systems by modeling how tensor li
 - An isolated 50K-slot HERMES scorer probe traced its allocation spike to retained dense tensors. Separately measured allocator peaks showed why allocated memory alone can misclassify headroom at 16 and 24 GiB reference lines.
 - The exact-parity stack reduced the anchor's allocated peak from 4,750.68 to 2,067.30 MiB. Native and optimized replays matched greedy tokens and answer choices for 100/100 model-question pairs. On the calibration clip the 7B stack reduced streaming time to first token by about 200 ms in both replay orders.
 
-The work is original and unpublished. It is not under consideration elsewhere. All authors approve the manuscript and its submission. The authors declare no competing interests. The manuscript includes the generative-AI disclosure. The original study's code and provenance are indexed at the v1.0-experiments-frozen GitHub release. The final letter will cite the permanent artifact archive as PENDING_ZENODO_DOI.
+The work is original and unpublished. It is not under consideration elsewhere. All authors approve the manuscript and its submission. The authors declare no competing interests. The manuscript includes the generative-AI disclosure. The original study's code and provenance are indexed at the v1.0-experiments-frozen GitHub release. The reproduction package has the Zenodo version DOI 10.5281/zenodo.25161133.
 
 Sincerely,
 
-[AUTHOR NAME], corresponding author
+Mohammad Hamim, corresponding author
+3820261041@bit.edu.cn

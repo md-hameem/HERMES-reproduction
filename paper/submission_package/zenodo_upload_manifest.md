@@ -1,6 +1,6 @@
 # Zenodo upload manifest
 
-**PENDING_ZENODO_DOI** — local deposit candidate only. Upload the nine files below plus `SHA256SUMS.txt` with their original basenames. The checksum file is external to avoid a self-referential digest.
+**Zenodo draft [10.5281/zenodo.25161133](https://doi.org/10.5281/zenodo.25161133)** — Mohammad Hamim and Xiuxing Li. Upload the nine files below plus `SHA256SUMS.txt` with their original basenames. The checksum file is external to avoid a self-referential digest.
 
 The experiment code is the immutable `v1.0-experiments-frozen` export at `9ddee8be4bb62327be79731d4977203f4d9dd68c`. The separate manuscript bundle supplies the later verifier, lock and artwork generators, TeX build and flight checks, source and preview package, CPU dependency pins, supporting inputs and six non-video evidence ZIPs. The additional Session A ZIP is both a standalone payload and a byte-identical bundle member. Its receipt, preregistration, executed notebook and CPU validation scripts accompany it inside the bundle. The original parent and continuation archives remain separate. The verifier uses only section 108 of the research log, included as an excerpt. The benchmark loader also needs the duration CSV. No model weights or benchmark videos belong in this deposit.
 
@@ -15,7 +15,7 @@ The experiment code is the immutable `v1.0-experiments-frozen` export at `9ddee8
 | archive.json | 137 | 25355befda47c8d018172edac78958028af9c35b2567a3bea6d6632493667979 | evidence/archives/streaming-memory-32g-2026-12-11/archive.json |
 | completion_archive.json | 237 | 28f07dc75f7c67ade88eddfc9ab84a090a0eecf82a61b74ace26005e3279368b | evidence/archives/streaming-memory-completion-32g-2026-12-11/completion_archive.json |
 | numbers_lock.json | 310,937 | a6355dad980bb2e37f7a7d53ad61e618ed42774afa22b26ce53a85666c1f728e | paper/numbers_lock.json |
-| hermes-manuscript-repro-bundle.zip | 12,135,587 | 62fc60f22ee773ca1bf1ee8910067d37b8a1c8d896e7cb163ecda75331082401 | paper/submission_package/deposit/hermes-manuscript-repro-bundle.zip |
+| hermes-manuscript-repro-bundle.zip | 12,137,218 | 3b43f7d89a2b9f4b604290a28c9e65697f7d1e5e56cd75a3f933a9f346c1d773 | paper/submission_package/deposit/hermes-manuscript-repro-bundle.zip |
 <!-- payloads -->
 
 ## Offline verification
