@@ -3575,3 +3575,17 @@ The CPU test replayed all 25 sample 423 FIFO 784 chunks with the archived frame 
 **Open hypotheses and blockers [HYPOTHESIS]** — Portability and real device fit remain unverified. Human metadata, vitae and deposit/declarations remain pending.
 
 **Next gate/action** — Keep local until confirmed metadata and DOI allow full submission clearance.
+
+## 152. Path A checkpoint
+
+**Date** — 13 December 2026.
+
+**Trigger/objective** — Correct the Section 6.5 thousands separator and checkpoint Path A before isolating Path B.
+
+**Files** — paper/main.tex, paper/scripts/build_assets.py, paper/study_values.tex, corresponding flat sources, EM ZIP, preview, companion deposit, manifest, checksums and both status documents.
+
+**Verified commands and results [VERIFIED]** — python -B paper/scripts/build_assets.py, build_submission_package.py and build_deposit.py regenerated the local outputs. Page 14 shows −1,338.72 MiB. No warnings, Type 3 fonts or unused macros (221 used). python -B scripts/verify_artifact.py passed locally and from a new directory with Git unavailable and HTTP proxy access blocked. Flight 8/11. Both deposit ZIPs are tracked and under 50 MB. The tag comparison found no protected changes.
+
+**Open hypotheses and blockers [HYPOTHESIS]** — Submission still awaits final author metadata, biographies and declarations/deposit. No external validation claim.
+
+**Next gate/action** — Back up main and the annotated v1.0-path-a-paper-ready checkpoint. Restrict Path B to a read-only feasibility audit pending scope approval.

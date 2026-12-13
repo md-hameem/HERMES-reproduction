@@ -608,6 +608,8 @@ def study_values_tex(lock):
     for key, left, right in CONTROL_ROWS:
         comparison = control["comparisons"][left+"_minus_"+right]["median_across_clips"]
         values[key+"Alloc"] = fmt(comparison["peak_allocated_change_mib"])
+        if key == "splitBase":
+            values["splitBaseProse"] = short_mib_value(comparison["peak_allocated_change_mib"]).replace(",", "{,}")
         values[key+"Res"] = whole_mib(comparison["peak_reserved_change_mib"])
         values[left+"Label"] = left.capitalize()
         values[right+"Name"] = right
