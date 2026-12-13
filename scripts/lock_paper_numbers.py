@@ -533,6 +533,7 @@ def abstract(numbers):
     checked(episodic["hermes_pct"] == episodic["fifo_pct"], "Episodic scores are no longer tied")
     checked(p["greedy"] == p["choices"], "Greedy and answer parity totals differ")
     short, long = scorer
+    low, high = sorted(map(int, m['probe']['historical_peak_allocated_mib']))
     scoring_delta = long["peak_allocated_MiB"] - short["peak_allocated_MiB"]
     payload_delta = long["retained_score_tensor_payload_mib"] - short["retained_score_tensor_payload_mib"]
     session = numbers["session_a"]
@@ -542,8 +543,8 @@ def abstract(numbers):
         "and the limiting stage before streaming video-language inference. "
         f"On {b['questions']:,} StreamingBench questions, hierarchical cache management and first-in, first-out eviction "
         f"scored {b['hermes_pct']:.2f}% and {b['fifo_pct']:.2f}%. "
-        f"At {budgets[-1]:,} visual slots, retained dense scoring tensors accounted for "
-        f"{payload_delta:,.2f} mebibytes (MiB) of the {scoring_delta:,.2f} MiB increase in scoring peak. "
+        f"From {low:,} to {high:,} visual slots, retained dense scoring tensors accounted for "
+        f"{payload_delta:,.2f} mebibytes (MiB) of the {scoring_delta:,.2f} MiB scoring-peak increase. "
         f"Offsets calibrated on one clip at {scales[0]:g} billion parameters transferred to "
         f"{scales[-1]:g} billion without refitting. On one held-out clip, the model identified "
         f"{s['stages_correct']}/{s['cells']} peak stages across chunk sizes and cache budgets. "
@@ -553,7 +554,7 @@ def abstract(numbers):
         f"A prospective test on {len(session['clips'])} additional clips matched {new['stages_correct']}/{new['cells']} "
         f"stages (median absolute error {new['median_error_mib']:.2f} MiB), including a schedule-dependent switch "
         f"at fixed configuration, giving {session['combined_correct']}/{session['combined_cells']} across "
-        f"{len(session['last_questions'])} clips. Limiting logits, capturing encoder outputs and sharing rotary tables "
+        f"{len(session['last_questions'])} clips. Limiting logits, capturing encoder outputs, and sharing rotary tables "
         f"reduced anchor allocation from {a[0]['allocated_mib']:,.2f} to {a[-1]['allocated_mib']:,.2f} MiB "
         f"with exact greedy-token and answer parity on {p['greedy']}/{p['pairs']} held-out comparisons. "
         f"On the calibration clip at {scales[-1]:g} billion parameters, both run orders showed approximately "

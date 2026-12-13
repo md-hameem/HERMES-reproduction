@@ -3645,3 +3645,17 @@ The CPU test replayed all 25 sample 423 FIFO 784 chunks with the archived frame 
 **Open hypotheses and blockers [HYPOTHESIS]** — External publication status and portal acceptance cannot be inferred from a local pass. The signed declarations tool output and separate author photos remain external submission items.
 
 **Next gate/action** — Publish the approved main and annotated v2.0-paper-submission tag. The authors control deposit publication and Editorial Manager submission.
+
+## 157. Pre-submission text and table polish
+
+**Date** — 14 December 2026.
+
+**Trigger/objective** — Clarify the scoring baseline, stage tables, algorithm cost, schedule results and release citation while preserving all measurements and artwork.
+
+**Files** — scripts/lock_paper_numbers.py, paper/scripts/build_assets.py, paper manuscript, references, outline, abstract, lock text, study macros, generated tables, submission package, deposit checksums and companion, this log and PROJECT_STATUS.md.
+
+**Verified commands and results [VERIFIED]** — python -B runs of build_submission_package.py, build_deposit.py, build_assets.py --check, flight_check.py and scripts/verify_artifact.py passed. The clean offline deposit passed prepare_offline.py and verify_artifact.py (11/11). Only the abstract field changed in the JSON lock. All 262 study macros are used. The 21-page preview has no Type 3 fonts, unresolved references, LaTeX or BibTeX warnings or overfull boxes above 2 pt. Checked pages 1, 13, 15–17, 20 and 21 visually. The five embedded source ZIP figures match ccd7581 byte for byte. The ledger-matched CVPR paper confirms pages 18523–18533. On Windows Python 3.13, timeit.repeat on screen_streaming_config.screen (five batches of 50 calls per original configuration, excluding input loading) gave per-call medians of 0.261–0.666 ms with all 16 stage predictions reproduced.
+
+**Open hypotheses and blockers [HYPOTHESIS]** — CPU time depends on the host and schedule. External deposit contents have not been checked.
+
+**Next gate/action** — Use the refreshed manifest when assembling the deposit. Keep all tags fixed and defer figure changes.

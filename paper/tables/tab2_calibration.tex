@@ -3,7 +3,7 @@
 \centering\setlength{\tabcolsep}{3pt}
 \begin{minipage}{\linewidth}
 \raggedright
-\caption{Runtime, frozen offsets and sample 453 anchor ablation.}
+\caption{Runtime, frozen offsets, and sample 453 anchor ablation.}
 \label{tab2}
 \par\smallskip
 \small\renewcommand{\arraystretch}{1.13}
@@ -12,7 +12,7 @@
 \toprule
 GPU & Visible MiB & PyTorch & CUDA & Transformers \\
 \midrule
-NVIDIA GeForce RTX 4080 SUPER & 32230.81 & 2.10.0+cu128 & 12.8 & 4.45.0.dev0 \\
+NVIDIA GeForce RTX 4080 SUPER & 32,230.81 & 2.10.0+cu128 & 12.8 & 4.45.0.dev0 \\
 \bottomrule
 \end{tabular*}
 \par\medskip
@@ -36,11 +36,11 @@ Vision tower & 64.28 \\
 \toprule
 Arm & Alloc. (MiB) & Reserved (MiB) & Peak stage & Table pairs & RoPE rows \\
 \midrule
-Native & 4750.68 & 6016 & Chunk prefill & 24 & 34313 \\
-Logits & 2876.37 & 3326 & Vision tower & 24 & 34313 \\
-Logits + capture & 2262.83 & 2558 & Vision tower & 24 & 34313 \\
-Logits + shared RoPE & 2682.76 & 3148 & Vision tower & 1 & 34313 \\
-Full stack & 2067.30 & 2284 & Vision tower & 1 & 34313 \\
+Native & 4,750.68 & 6,016 & Chunk prefill & 24 & 34,313 \\
+Logits & 2,876.37 & 3,326 & Vision tower & 24 & 34,313 \\
+Logits + capture & 2,262.83 & 2,558 & Vision tower & 24 & 34,313 \\
+Logits + shared RoPE & 2,682.76 & 3,148 & Vision tower & 1 & 34,313 \\
+Full stack & 2,067.30 & 2,284 & Vision tower & 1 & 34,313 \\
 \bottomrule
 \end{tabular*}
 \par\smallskip\raggedright\footnotesize Anchor frames per chunk: 16. KV budget: 784.
