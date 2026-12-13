@@ -1,0 +1,409 @@
+{
+  "B1": [
+    {
+      "arm": "all",
+      "budget": 3000,
+      "cell": "227-0.5b-f8-kv3000-all",
+      "frames": 8,
+      "lead_mib": 23.49853515625,
+      "model": "0.5b",
+      "naive_baseline_MiB": 2708.72998046875,
+      "predicted_peak_MiB": 1940.8359375,
+      "predicted_winning_stage": "vision_tower",
+      "sample": 227,
+      "stages_MiB": {
+        "chunk_prefill": 1917.33740234375,
+        "compression": 1851.34423828125,
+        "projector_pool": 1826.51611328125,
+        "qa_decode": 1905.85986328125,
+        "qa_prefill": 1877.5648803710938,
+        "vision_tower": 1940.8359375
+      }
+    },
+    {
+      "arm": "all",
+      "budget": 6000,
+      "cell": "227-0.5b-f8-kv6000-all",
+      "frames": 8,
+      "lead_mib": 24.96044921875,
+      "model": "0.5b",
+      "naive_baseline_MiB": 2743.88623046875,
+      "predicted_peak_MiB": 2022.1318359375,
+      "predicted_winning_stage": "qa_decode",
+      "sample": 227,
+      "stages_MiB": {
+        "chunk_prefill": 1997.17138671875,
+        "compression": 1935.57275390625,
+        "projector_pool": 1862.2216796875,
+        "qa_decode": 2022.1318359375,
+        "qa_prefill": 1948.4266967773438,
+        "vision_tower": 1976.54150390625
+      }
+    },
+    {
+      "arm": "all",
+      "budget": 3000,
+      "cell": "16-0.5b-f8-kv3000-all",
+      "frames": 8,
+      "lead_mib": 23.49853515625,
+      "model": "0.5b",
+      "naive_baseline_MiB": 2708.72998046875,
+      "predicted_peak_MiB": 1940.8359375,
+      "predicted_winning_stage": "vision_tower",
+      "sample": 16,
+      "stages_MiB": {
+        "chunk_prefill": 1917.33740234375,
+        "compression": 1851.34423828125,
+        "projector_pool": 1826.51611328125,
+        "qa_decode": 1914.9629516601562,
+        "qa_prefill": 1890.8154220581055,
+        "vision_tower": 1940.8359375
+      }
+    },
+    {
+      "arm": "all",
+      "budget": 6000,
+      "cell": "16-0.5b-f8-kv6000-all",
+      "frames": 8,
+      "lead_mib": 34.06353759765625,
+      "model": "0.5b",
+      "naive_baseline_MiB": 2743.88623046875,
+      "predicted_peak_MiB": 2031.2349243164062,
+      "predicted_winning_stage": "qa_decode",
+      "sample": 16,
+      "stages_MiB": {
+        "chunk_prefill": 1997.17138671875,
+        "compression": 1935.57275390625,
+        "projector_pool": 1862.2216796875,
+        "qa_decode": 2031.2349243164062,
+        "qa_prefill": 1961.6772384643555,
+        "vision_tower": 1976.54150390625
+      }
+    },
+    {
+      "arm": "all",
+      "budget": 7500,
+      "cell": "193-7b-f16-kv7500-all",
+      "frames": 16,
+      "lead_mib": 99.52310180664062,
+      "model": "7b",
+      "naive_baseline_MiB": 16697.28759765625,
+      "predicted_peak_MiB": 16853.739288330078,
+      "predicted_winning_stage": "chunk_prefill",
+      "sample": 193,
+      "stages_MiB": {
+        "chunk_prefill": 16853.739288330078,
+        "compression": 16465.932739257812,
+        "projector_pool": 15983.984893798828,
+        "qa_decode": 16754.216186523438,
+        "qa_prefill": 16302.741607666016,
+        "vision_tower": 16067.336456298828
+      }
+    },
+    {
+      "arm": "all",
+      "budget": 10500,
+      "cell": "193-7b-f16-kv10500-all",
+      "frames": 16,
+      "lead_mib": 87.61068725585938,
+      "model": "7b",
+      "naive_baseline_MiB": 16861.35009765625,
+      "predicted_peak_MiB": 17288.060180664062,
+      "predicted_winning_stage": "qa_decode",
+      "sample": 193,
+      "stages_MiB": {
+        "chunk_prefill": 17200.449493408203,
+        "compression": 16834.707153320312,
+        "projector_pool": 16148.688262939453,
+        "qa_decode": 17288.060180664062,
+        "qa_prefill": 16672.900756835938,
+        "vision_tower": 16232.039825439453
+      }
+    },
+    {
+      "arm": "all",
+      "budget": 7500,
+      "cell": "408-7b-f16-kv7500-all",
+      "frames": 16,
+      "lead_mib": 62.23321533203125,
+      "model": "7b",
+      "naive_baseline_MiB": 16697.28759765625,
+      "predicted_peak_MiB": 16853.452178955078,
+      "predicted_winning_stage": "chunk_prefill",
+      "sample": 408,
+      "stages_MiB": {
+        "chunk_prefill": 16853.452178955078,
+        "compression": 16465.645629882812,
+        "projector_pool": 15983.697784423828,
+        "qa_decode": 16791.218963623047,
+        "qa_prefill": 16307.955558776855,
+        "vision_tower": 16067.049346923828
+      }
+    },
+    {
+      "arm": "all",
+      "budget": 10500,
+      "cell": "408-7b-f16-kv10500-all",
+      "frames": 16,
+      "lead_mib": 124.90057373046875,
+      "model": "7b",
+      "naive_baseline_MiB": 16861.35009765625,
+      "predicted_peak_MiB": 17325.062957763672,
+      "predicted_winning_stage": "qa_decode",
+      "sample": 408,
+      "stages_MiB": {
+        "chunk_prefill": 17200.162384033203,
+        "compression": 16834.420043945312,
+        "projector_pool": 16148.401153564453,
+        "qa_decode": 17325.062957763672,
+        "qa_prefill": 16678.417976379395,
+        "vision_tower": 16231.752716064453
+      }
+    },
+    {
+      "arm": "all",
+      "budget": 13000,
+      "cell": "228-0.5b-f16-kv13000-all",
+      "frames": 16,
+      "lead_mib": 21.21875,
+      "model": "0.5b",
+      "naive_baseline_MiB": 2825.91748046875,
+      "predicted_peak_MiB": 2321.934326171875,
+      "predicted_winning_stage": "chunk_prefill",
+      "sample": 228,
+      "stages_MiB": {
+        "chunk_prefill": 2321.934326171875,
+        "compression": 2151.208740234375,
+        "projector_pool": 1985.186279296875,
+        "qa_decode": 2300.715576171875,
+        "qa_prefill": 2124.371368408203,
+        "vision_tower": 2188.139404296875
+      }
+    },
+    {
+      "arm": "all",
+      "budget": 20000,
+      "cell": "228-0.5b-f16-kv20000-all",
+      "frames": 16,
+      "lead_mib": 10.749755859375,
+      "model": "0.5b",
+      "naive_baseline_MiB": 2907.94873046875,
+      "predicted_peak_MiB": 2572.016845703125,
+      "predicted_winning_stage": "qa_decode",
+      "sample": 228,
+      "stages_MiB": {
+        "chunk_prefill": 2561.26708984375,
+        "compression": 2347.919677734375,
+        "projector_pool": 2068.677001953125,
+        "qa_decode": 2572.016845703125,
+        "qa_prefill": 2293.801788330078,
+        "vision_tower": 2271.630126953125
+      }
+    },
+    {
+      "arm": "all",
+      "budget": 13000,
+      "cell": "111-0.5b-f16-kv13000-all",
+      "frames": 16,
+      "lead_mib": 14.62322998046875,
+      "model": "0.5b",
+      "naive_baseline_MiB": 2825.91748046875,
+      "predicted_peak_MiB": 2322.2158203125,
+      "predicted_winning_stage": "chunk_prefill",
+      "sample": 111,
+      "stages_MiB": {
+        "chunk_prefill": 2322.2158203125,
+        "compression": 2151.256591796875,
+        "projector_pool": 1985.234130859375,
+        "qa_decode": 2307.5925903320312,
+        "qa_prefill": 2134.2898483276367,
+        "vision_tower": 2188.187255859375
+      }
+    },
+    {
+      "arm": "all",
+      "budget": 20000,
+      "cell": "111-0.5b-f16-kv20000-all",
+      "frames": 16,
+      "lead_mib": 17.75665283203125,
+      "model": "0.5b",
+      "naive_baseline_MiB": 2907.94873046875,
+      "predicted_peak_MiB": 2579.0715942382812,
+      "predicted_winning_stage": "qa_decode",
+      "sample": 111,
+      "stages_MiB": {
+        "chunk_prefill": 2561.31494140625,
+        "compression": 2347.967529296875,
+        "projector_pool": 2068.724853515625,
+        "qa_decode": 2579.0715942382812,
+        "qa_prefill": 2299.8118209838867,
+        "vision_tower": 2271.677978515625
+      }
+    },
+    {
+      "arm": "all",
+      "budget": 16000,
+      "cell": "408-0.5b-f16-kv16000-all",
+      "frames": 16,
+      "lead_mib": 20.35345458984375,
+      "model": "0.5b",
+      "naive_baseline_MiB": 2861.07373046875,
+      "predicted_peak_MiB": 2442.1332397460938,
+      "predicted_winning_stage": "qa_decode",
+      "sample": 408,
+      "stages_MiB": {
+        "chunk_prefill": 2421.77978515625,
+        "compression": 2235.547607421875,
+        "projector_pool": 2020.971923828125,
+        "qa_decode": 2442.1332397460938,
+        "qa_prefill": 2231.71524810791,
+        "vision_tower": 2223.925048828125
+      }
+    },
+    {
+      "arm": "all",
+      "budget": 16000,
+      "cell": "227-0.5b-f16-kv16000-all",
+      "frames": 16,
+      "lead_mib": 12.319580078125,
+      "model": "0.5b",
+      "naive_baseline_MiB": 2861.07373046875,
+      "predicted_peak_MiB": 2422.024658203125,
+      "predicted_winning_stage": "chunk_prefill",
+      "sample": 227,
+      "stages_MiB": {
+        "chunk_prefill": 2422.024658203125,
+        "compression": 2235.643310546875,
+        "projector_pool": 2021.097900390625,
+        "qa_decode": 2409.705078125,
+        "qa_prefill": 2184.6327514648438,
+        "vision_tower": 2224.051025390625
+      }
+    }
+  ],
+  "B2a": {
+    "bootstrap_draws": 10000,
+    "budget": 4000,
+    "frames": 16,
+    "models": [
+      "0.5b",
+      "7b"
+    ],
+    "orders": [
+      [
+        "native",
+        "all"
+      ],
+      [
+        "all",
+        "native"
+      ],
+      [
+        "native",
+        "all"
+      ],
+      [
+        "all",
+        "native"
+      ],
+      [
+        "native",
+        "all"
+      ],
+      [
+        "all",
+        "native"
+      ],
+      [
+        "native",
+        "all"
+      ],
+      [
+        "all",
+        "native"
+      ],
+      [
+        "native",
+        "all"
+      ],
+      [
+        "all",
+        "native"
+      ],
+      [
+        "native",
+        "all"
+      ],
+      [
+        "all",
+        "native"
+      ]
+    ],
+    "pairs": 12,
+    "sample": 453,
+    "seed": 20261213
+  },
+  "B2b": [
+    {
+      "arm": "all",
+      "budget": 16000,
+      "cell": "245-7b-f16-kv16000-all",
+      "frames": 16,
+      "lead_mib": 437.40850830078125,
+      "model": "7b",
+      "naive_baseline_MiB": 17162.13134765625,
+      "predicted_peak_MiB": 18278.830780029297,
+      "predicted_winning_stage": "qa_decode",
+      "sample": 245,
+      "stages_MiB": {
+        "chunk_prefill": 17841.422271728516,
+        "compression": 17510.889282226562,
+        "projector_pool": 16450.740142822266,
+        "qa_decode": 18278.830780029297,
+        "qa_prefill": 17353.660758972168,
+        "vision_tower": 16534.091705322266
+      }
+    },
+    {
+      "arm": "all",
+      "budget": 50000,
+      "cell": "245-7b-f16-kv50000-all",
+      "frames": 16,
+      "lead_mib": 2032.64013671875,
+      "model": "7b",
+      "naive_baseline_MiB": 19021.50634765625,
+      "predicted_peak_MiB": 24322.685455322266,
+      "predicted_winning_stage": "qa_decode",
+      "sample": 245,
+      "stages_MiB": {
+        "chunk_prefill": 22290.045318603516,
+        "compression": 21699.434204101562,
+        "projector_pool": 18325.417388916016,
+        "qa_decode": 24322.685455322266,
+        "qa_prefill": 21554.93660736084,
+        "vision_tower": 18408.768951416016
+      }
+    },
+    {
+      "arm": "native",
+      "budget": 50000,
+      "cell": "245-7b-f16-kv50000-native",
+      "frames": 16,
+      "lead_mib": 518.947265625,
+      "model": "7b",
+      "naive_baseline_MiB": 19021.50634765625,
+      "predicted_peak_MiB": 25023.380279541016,
+      "predicted_winning_stage": "qa_decode",
+      "sample": 245,
+      "stages_MiB": {
+        "chunk_prefill": 24504.433013916016,
+        "compression": 22400.129028320312,
+        "projector_pool": 19689.405181884766,
+        "qa_decode": 25023.380279541016,
+        "qa_prefill": 22255.63143157959,
+        "vision_tower": 19721.498931884766
+      }
+    }
+  ],
+  "calibration_sha256": "3cd9b030e47adc735e05ee0dbb6ac81d3c276c09f9d3cb13da0bd43b42807952"
+}

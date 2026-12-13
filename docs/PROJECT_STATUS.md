@@ -1,6 +1,8 @@
 # HERMES project status
 
-Updated 13 December 2026. [Round 3](<reports/2026-12-13 neurocomputing mock peer review r3.md>) scores 29/35 in simulation. Proposition 1 and the [screen](../scripts/screen_streaming_config.py) clarify the conditional scope. The short-budget handoff at F=16 applies to the full stack, not logits alone. The offline bundle passed all four screen tests and the artifact check. Submission remains on hold. See [entry 151](research_log.md#151-path-a-handoffs-and-capacity-screen).
+Updated 13 December 2026. **Path B branch only.** [Preregistration](<reports/2026-12-13 Path B CPU preregistration.md>) and [unified AutoDL notebook](../notebooks/autodl/hermes-path-b-v2.ipynb) are ready for operator preflight. B1, B2a and B2b passed CPU rehearsal. No new GPU measurements. B3 remains on hold. See [entry 153](research_log.md#153-path-b-cpu-preregistration).
+
+**Path A checkpoint.** [Round 3](<reports/2026-12-13 neurocomputing mock peer review r3.md>) scores 29/35 in simulation. Proposition 1 and the [screen](../scripts/screen_streaming_config.py) clarify the conditional scope. The short-budget handoff at F=16 applies to the full stack, not logits alone. The offline bundle passed all four screen tests and the artifact check. Submission remains on hold. See [entry 151](research_log.md#151-path-a-handoffs-and-capacity-screen).
 
 The [reviewer guide](../README.md) and [offline verifier](../scripts/verify_artifact.py) are ready locally. Eight archive digests and eight deposit checksums match. The citation is a draft pending the final metadata. Version-specific CPU tests passed 107/107 on the historical snapshot and 21/21 on the current research runtime. Ten historical hash checks fail if run against the newer inference implementation. [Research log](research_log.md#149-local-reviewer-artifact-and-archival-integrity).
 

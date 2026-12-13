@@ -3589,3 +3589,17 @@ The CPU test replayed all 25 sample 423 FIFO 784 chunks with the archived frame 
 **Open hypotheses and blockers [HYPOTHESIS]** — Submission still awaits final author metadata, biographies and declarations/deposit. No external validation claim.
 
 **Next gate/action** — Back up main and the annotated v1.0-path-a-paper-ready checkpoint. Restrict Path B to a read-only feasibility audit pending scope approval.
+
+## 153. Path B CPU preregistration
+
+**Date** — 13 December 2026.
+
+**Trigger/objective** — Freeze B1 schedule brackets and flip, B2a paired latency and B2b physical capacity checks on exp/path-b-v2. Leave B3 on hold.
+
+**Files** — scripts/{path_b_common,path_b_worker,fetch_path_b_assets,run_path_b_study,validate_path_b_evidence,test_path_b_study}.py, scripts/path_b_matrix.json, notebooks/autodl/hermes-path-b-v2.ipynb, [dated specification](<reports/2026-12-13 Path B CPU preregistration.md>), docs/PROJECT_STATUS.md and this log.
+
+**Verified commands and results [VERIFIED]** — python -B scripts/test_path_b_study.py passed 10 tests including six historic worker records, guard retry, corruption and resume. python -B scripts/test_path_b_study.py --notebook ran all three code cells twice using mock workers in temporary directories. The 32g simulation yielded 76 workers and 120 exact pairs. The 24g simulation yielded five workers including a simulated native 50K lean OOM. Both archives passed revalidation, SHA-256 and CRC checks. The 14 B1 predictions all lead by over 10 MiB. The 16K same-config flip is decode on 408 versus chunk prefill on 227. Git diff against v1.0-experiments-frozen was empty for the protected paths. No GPU used or offsets fitted.
+
+**Open hypotheses and blockers [HYPOTHESIS]** — Real latency, capacity and handoffs remain unmeasured. The quick gate has a 4.9-second timeout. Full asset hashing is disk-bound and has no five-second guarantee. The prepared 453 schedule supplies no cached-only queries.
+
+**Next gate/action** — AutoDL CPU preparation and operator-run notebook in the two specified environments. Preserve all attempts and the two receipts. No Path A changes.
