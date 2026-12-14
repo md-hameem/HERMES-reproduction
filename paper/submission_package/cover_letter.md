@@ -2,8 +2,8 @@
 
 Dear Editor-in-Chief,
 
-Authors: Mohammad Hamim and Xiuxing Li
-School of Computer Science and Technology, Beijing Institute of Technology, No. 5 South Zhongguancun Street, Haidian District, Beijing, 100081, China
+Authors: Mohammad Hamim, Diwei Su, and Xiuxing Li
+School of Computer Science and Technology, Beijing Institute of Technology, No. 5 South Zhongguancun Street, Haidian District, Beijing, 100081, China; Beijing Normal University, Beijing, China
 
 We submit "Predicting Peak GPU Memory and Bottleneck Stages in Streaming Video-Language Model Inference" for consideration as a **Type 1: Regular Article**.
 
@@ -17,5 +17,5 @@ The work is original and unpublished. It is not under consideration elsewhere. A
 
 Sincerely,
 
-Mohammad Hamim, corresponding author
-3820261041@bit.edu.cn
+Xiuxing Li, corresponding author
+xxl@bit.edu.cn

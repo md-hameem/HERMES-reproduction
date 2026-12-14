@@ -1,5 +1,8 @@
 Mohammad Hamim
 Mohammad Hamim received the B.Sc. degree in Software Engineering from Zhengzhou University, Zhengzhou, China, in 2026. He is currently pursuing the M.S. degree in Computer Science and Technology with the School of Computer Science and Technology, Beijing Institute of Technology, Beijing, China. His research interests include multimodal large language models, streaming video understanding, and GPU memory optimization for deep learning inference.
 
+Diwei Su
+Diwei Su is a research assistant affiliated with Beijing Normal University, Beijing, China, collaborating on streaming video-language model inference (ORCID: 0000-0002-2503-4202; email: dvsu@mail.bnu.edu.cn).
+
 Xiuxing Li
 Xiuxing Li received the Doctor of Engineering degree from the Department of Computer Science and Technology, Tsinghua University, Beijing, China. He is currently an Associate Research Fellow with the School of Computer Science and Technology, Beijing Institute of Technology, Beijing, China. His research interests include large language models, data mining, knowledge bases, information retrieval, and multimodal learning.

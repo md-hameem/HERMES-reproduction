@@ -7,11 +7,12 @@
 [![License](https://img.shields.io/badge/Code-MIT-23785c)](LICENSE)
 [![Zenodo DOI](https://img.shields.io/badge/Zenodo-10.5281%2Fzenodo.25161133-blue)](https://doi.org/10.5281/zenodo.25161133)
 
-[Mohammad Hamim](https://orcid.org/0009-0000-9034-9027) and [Xiuxing Li](https://orcid.org/0000-0002-1178-7422)
+[Mohammad Hamim](https://orcid.org/0009-0000-9034-9027)<sup>a</sup>, [Diwei Su](https://orcid.org/0000-0002-2503-4202)<sup>b</sup>, and [Xiuxing Li](https://orcid.org/0000-0002-1178-7422)<sup>a,*</sup>
 
-School of Computer Science and Technology, Beijing Institute of Technology, No. 5 South Zhongguancun Street, Haidian District, Beijing, 100081, China
+<sup>a</sup> School of Computer Science and Technology, Beijing Institute of Technology, No. 5 South Zhongguancun Street, Haidian District, Beijing, 100081, China
+<sup>b</sup> Beijing Normal University, Beijing, China
 
-Corresponding author: Mohammad Hamim (3820261041@bit.edu.cn)
+Corresponding author: Xiuxing Li (xxl@bit.edu.cn)
 
 **Research artifact - manuscript in preparation** | [Preview](paper/submission_package/manuscript_preview.pdf) - [Model specification](paper/MATH_SPEC.md) - [Locked evidence](paper/numbers_lock.json) - [Deposit inventory](paper/submission_package/zenodo_upload_manifest.md)
 

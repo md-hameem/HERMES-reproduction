@@ -14,16 +14,6 @@
 % Use CAS text email labels so the flat package needs no icon assets.
 \ExplSyntaxOn
 \bool_gset_true:N \g_stm_nologo_bool
-% Use the class's conjunction separator for a two-author byline.
-\NewCommandCopy \paperAuthors \stmauthors
-\RenewDocumentCommand \stmauthors {} {
-  \group_begin:
-  \cs_set:Npn \seq_use:cnnn ##1##2##3##4 {
-    \seq_use:cn {##1} { ~and~ }
-  }
-  \paperAuthors
-  \group_end:
-}
 \ExplSyntaxOff
 \input{study_values}
 \newcounter{handoff}
@@ -33,17 +23,23 @@
 \newcolumntype{P}[1]{>{\raggedright\arraybackslash}p{#1}}
 \begin{document}
 \shorttitle{Predicting peak GPU memory and bottleneck stages}
-\shortauthors{Mohammad Hamim and Xiuxing Li}
+\shortauthors{Mohammad Hamim et al.}
 \title[mode=title]{Predicting Peak GPU Memory and Bottleneck Stages in Streaming Video-Language Model Inference}
 \author[1]{Mohammad Hamim}[orcid=0009-0000-9034-9027]
-\cormark[1]
 \ead{3820261041@bit.edu.cn}
 \credit{Conceptualization, Methodology, Software, Validation, Formal analysis, Investigation, Data curation, Visualization, Writing -- original draft}
+\author[2]{Diwei Su}[orcid=0000-0002-2503-4202]
+\ead{dvsu@mail.bnu.edu.cn}
+\credit{Validation, Writing -- review \& editing}
 \author[1]{Xiuxing Li}[orcid=0000-0002-1178-7422]
+\cormark[1]
+\ead{xxl@bit.edu.cn}
 \credit{Supervision, Writing -- review \& editing}
 \affiliation[1]{organization={School of Computer Science and Technology, Beijing Institute of Technology},
   addressline={No. 5 South Zhongguancun Street, Haidian District},
   city={Beijing}, postcode={100081}, country={China}}
+\affiliation[2]{organization={Beijing Normal University},
+  city={Beijing}, country={China}}
 \cortext[cor1]{Corresponding author.}
 
 \begin{abstract}[Abstract]
@@ -59,7 +55,7 @@ Streaming video understanding \sep Vision-language models \sep GPU memory
 \box_set_wd:Nn \g_stm_key_box { 0pt }
 \ExplSyntaxOff
 \maketitle
-\hypersetup{pdfauthor={Mohammad Hamim and Xiuxing Li}}
+\hypersetup{pdfauthor={Mohammad Hamim, Diwei Su, and Xiuxing Li}}
 
 \clubpenalty=10000
 \widowpenalty=10000

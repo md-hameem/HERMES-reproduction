@@ -3837,3 +3837,21 @@ The CPU test replayed all 25 sample 423 FIFO 784 chunks with the archived frame 
 **Open hypotheses and blockers [HYPOTHESIS]** — Advisor review of the 23-page local proof remains pending before any remote push or Zenodo/journal deposit decision.
 
 **Next gate/action** — Share the local proof for advisor review before pushing or uploading.
+
+## 170. Three-author manuscript byline, corresponding-author transfer, and companion sync
+
+**Date** — 2026-12-14
+
+**Trigger/objective** — Update manuscript authorship (`Mohammad Hamim`, `Diwei Su`, `Xiuxing Li`), transfer corresponding-author designation to `Xiuxing Li (xxl@bit.edu.cn)`, update running header and CRediT, and synchronize submission companions locally on `main` (CPU-only, no push).
+
+**Files** — `paper/main.tex`, `paper/submission_package/em_source/main.tex`, `paper/submission_package/cover_letter.md`, `paper/submission_package/cover_letter.docx`, `paper/submission_package/vitae.txt`, `paper/submission_package/vitae.docx`, `paper/submission_package/highlights.docx`, `paper/submission_package/author_checklist.md`, `paper/submission_package/manuscript_preview.pdf`, `paper/submission_package/neurocomputing_em_source.zip`, `paper/submission_package/deposit/hermes-manuscript-repro-bundle.zip`, `paper/submission_package/SHA256SUMS.txt`, `paper/submission_package/zenodo_upload_manifest.md`, `README.md`, this log, and `docs/PROJECT_STATUS.md`.
+
+**Verified commands and results [VERIFIED]** —
+- Updated `paper/main.tex`: removed two-author `\stmauthors` override so CAS formats `Mohammad Hamimᵃ, Diwei Suᵇ and Xiuxing Liᵃ,*`; set `\shortauthors{Mohammad Hamim et al.}` and `\hypersetup{pdfauthor={Mohammad Hamim, Diwei Su, and Xiuxing Li}}`; moved `\cormark[1]` to `Xiuxing Li` (`xxl@bit.edu.cn`); added `Diwei Su` (`Beijing Normal University, Beijing, China`, ORCID `0000-0002-2503-4202`, `dvsu@mail.bnu.edu.cn`); updated CRediT (`Mohammad Hamim`: Conceptualization, Methodology, Software, Validation, Formal analysis, Investigation, Data curation, Visualization, Writing -- original draft; `Diwei Su`: Validation, Writing -- review \& editing; `Xiuxing Li`: Supervision, Writing -- review \& editing).
+- Updated `cover_letter.md`/`cover_letter.docx`, `vitae.txt`/`vitae.docx` (`3 bios, word counts [61, 23, 57]` using only verified user-provided facts for Diwei Su), `author_checklist.md`, and `README.md` manuscript header while keeping `CITATION.cff` and Reference `[35]` (`10.5281/zenodo.25161133`) unchanged.
+- `node paper/scripts/build_submission_documents.cjs`, `python -B paper/scripts/build_submission_package.py` (`0` LaTeX/BibTeX warnings, `0` undefined refs, `0` overfull > 2 pt), `build_deposit.py`, `flight_check.py` (11/11 PASS), `scripts/verify_artifact.py` (PASS), and fresh standalone offline verification without Git or Draw.io on PATH (PASS) all succeeded.
+- Visually inspected Page 1, Page 2, Page 21 (CRediT), and Page 23 (Ref. `[35]`) of `paper/submission_package/manuscript_preview.pdf`. Protected tags, `calibration.json`, `evidence/`, and `paper/numbers_lock.json` remain untouched.
+
+**Open hypotheses and blockers [HYPOTHESIS]** — Diwei Su's full biography and author photo remain pending from him prior to Editorial Manager upload. Advisor review of the 23-page local proof remains pending before any remote push or deposit decision.
+
+**Next gate/action** — Email `paper/submission_package/manuscript_preview.pdf` to Prof. Xiuxing Li for review; collect Diwei Su's full bio/photo before portal submission.

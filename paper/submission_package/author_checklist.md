@@ -1,10 +1,10 @@
 # Neurocomputing submission handoff
 
-- [x] Mohammad Hamim (sole corresponding author, 3820261041@bit.edu.cn) and Xiuxing Li, both at Beijing Institute of Technology. Both ORCIDs and the postal address are in the manuscript.
+- [x] Mohammad Hamim (Beijing Institute of Technology), Diwei Su (Beijing Normal University), and Xiuxing Li (corresponding author, xxl@bit.edu.cn, Beijing Institute of Technology). All three ORCIDs, emails, and affiliations are in the manuscript. Note: Diwei Su's full biography and author photo await his input before Editorial Manager upload.
 - [x] CRediT, no-specific-grant statement, no acknowledgments, competing interests and AI disclosure included as confirmed.
 - [x] Cover letter, highlights and biographies prepared as editable DOCX files.
 - [ ] Complete the Elsevier Declarations Tool and attach its editable output separately.
-- [ ] Supply separate passport-style author photographs in byline order (Author1_photo.jpg and Author2_photo.jpg).
+- [ ] Supply separate passport-style author photographs in byline order (Author1_photo.jpg, Author2_photo.jpg, and Author3_photo.jpg).
 - [ ] Upload the [deposit inventory](zenodo_upload_manifest.md) to the reserved [Zenodo record](https://doi.org/10.5281/zenodo.25161133) and verify its public state before claiming availability.
 - [ ] Inspect the portal-generated proof, byline and correspondence fields before submitting. The local preview is separate from the flat source ZIP.
 
