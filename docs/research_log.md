@@ -3659,3 +3659,101 @@ The CPU test replayed all 25 sample 423 FIFO 784 chunks with the archived frame 
 **Open hypotheses and blockers [HYPOTHESIS]** — CPU time depends on the host and schedule. External deposit contents have not been checked.
 
 **Next gate/action** — Use the refreshed manifest when assembling the deposit. Keep all tags fixed and defer figure changes.
+
+## 158. Figure candidates for review
+
+**Date** — 14 December 2026.
+
+**Trigger/objective** — Align intervention colors and math italics in Figure 1 and compare the probe peaks and KV payload in Figure 2 without replacing submission art.
+
+**Files** — paper/figure_sources/Figure_1.drawio and Figure_2.svg, both PDFs and 300 dpi previews in paper/figure_candidates, this log and PROJECT_STATUS.md.
+
+**Verified commands and results [VERIFIED]** — draw.io --export --format pdf --crop --border 4 and CPU Matplotlib exports passed PyMuPDF inspection. Minimum print sizes were 7.52 pt at 190 mm and 8.70 pt at 152.4 mm. Both PDFs contain embedded Arial, no Type 3 fonts or raster images, and no out-of-bounds text. Checked both previews and matched all Figure 2 data labels against merged.probe in the unchanged numbers lock. The scoring peak increase was 16.7 times the saturated KV payload increase.
+
+**Open hypotheses and blockers [HYPOTHESIS]** — Final sizing in the compiled manuscript remains untested.
+
+**Next gate/action** — Await visual approval before integration.
+
+## 159. Stage envelopes and schedule handoff candidate
+
+**Date** — 14 December 2026.
+
+**Trigger/objective** — Figures 1 and 2 approved. Stage Figure 3 with frozen forecasts and measured overlays.
+
+**Files** — paper/figure_sources/Figure_3.svg, paper/figure_candidates/Figure_3.pdf and Figure_3_preview.png, this log and PROJECT_STATUS.md.
+
+**Verified commands and results [VERIFIED]** — CPU python -B with path_b_common.frozen() and streaming_memory_model.prediction checked every integer budget in 784–50,000 for clip 245 and 10,000–21,000 for clips 408 and 227. Sustained decode starts at 8,904, 12,453 and 18,908 respectively. Temporary wins begin at 12,449 and 16,642 for the latter two. The plotted grids use 40 and 100 slots plus the exact sustained thresholds and test points. All six predictions match the lock. Raw Session A attribution confirms QD minus CP of +14.85 and −18.82 MiB at 16K. PyMuPDF verified 190 mm width, minimum 8.12 pt, embedded Arial, zero out-of-bounds text, no Type 3 fonts or raster images. Reviewed the 300 dpi render.
+
+**Open hypotheses and blockers [HYPOTHESIS]** — The exact crossover budgets are predictions. The measured overlays test discrete budgets only.
+
+**Next gate/action** — Await Figure 3 approval before integration.
+
+## 160. Exact-parity stack illustration
+
+**Date** — 14 December 2026.
+
+**Trigger/objective** — Figure 3 approved. Stage the Section 5 comparison of visual logits, pre-normalization capture and rotary sharing.
+
+**Files** — paper/figure_sources/Figure_4.drawio, paper/figure_candidates/Figure_4.pdf and Figure_4_preview.png, this log and PROJECT_STATUS.md.
+
+**Verified commands and results [VERIFIED]** — CPU Python read the unchanged numbers lock. The Table 7 median peak changes are −1,875.84 MiB against baseline16 and −615.09 MiB against logits. Table 4 gives −193.61 MiB for logits plus sharing versus logits on the anchor. These are separate comparisons. Draw.io Desktop --export --format pdf --crop --border 4 and PyMuPDF produced a visually checked 300 dpi render. All 72 nonempty spans are in bounds, with a 7.52 pt minimum at 190 mm. Four embedded Arial variants, zero Type 3 fonts and zero raster images.
+
+**Open hypotheses and blockers [HYPOTHESIS]** — Final manuscript pagination remains untested.
+
+**Next gate/action** — Await Figure 4 approval before integration.
+
+## 161. Anchor ablation candidate
+
+**Date** — 14 December 2026.
+
+**Trigger/objective** — Figure 4 approved. Stage the five-arm anchor chart as Figure 5 for visual review.
+
+**Files** — paper/figure_sources/Figure_5.svg, paper/figure_candidates/Figure_5.pdf and Figure_5_preview.png, this log and PROJECT_STATUS.md.
+
+**Verified commands and results [VERIFIED]** — CPU python -B with Matplotlib and PyMuPDF matched the five locked anchor rows to Table 4(c), including the chunk-prefill to vision-tower handoff. Full stack versus native reduced peak allocated memory by 56.5% and peak reserved memory by 62.0% on clip 453. Both percentages were checked against unrounded peaks. The SVG and PDF agree on all 37 text elements. The 189.48 mm PDF has embedded Arial, 8.7 pt minimum text, no Type 3 fonts, raster images or out-of-bounds text. Visually inspected the 300 dpi PDF render.
+
+**Open hypotheses and blockers [HYPOTHESIS]** — Final manuscript placement remains untested.
+
+**Next gate/action** — Await Figure 5 approval before integration.
+
+## 162. Held-out sweep candidate
+
+**Date** — 14 December 2026.
+
+**Trigger/objective** — Figure 5 approved. Stage Figure 6 with stage-colored forecasts, a small-model inset and paired log-scale errors.
+
+**Files** — paper/figure_sources/Figure_6.svg, paper/figure_candidates/Figure_6.pdf and Figure_6_preview.png, this log and PROJECT_STATUS.md.
+
+**Verified commands and results [VERIFIED]** — CPU python -B with Matplotlib and PyMuPDF checked all 16 merged sweep rows against Table 5 and its signed-error macros. The 300 MiB line comes from gate_limits.absolute_mib. The open triangle marks the unscored capacity control. The sole naive win was 7B / 16 / 4K / S (3.92 versus 52.65 MiB). All SVG and PDF text matched. The 190 mm PDF uses embedded Arial with 8.1 pt minimum lettering and no Type 3 fonts, raster images or out-of-bounds text. Checked the 300 dpi rendering visually. Close points retain their true coordinates and the detail panel separates the small-model cluster.
+
+**Open hypotheses and blockers [HYPOTHESIS]** — Final placement in the manuscript remains untested.
+
+**Next gate/action** — Await Figure 6 approval before integration.
+
+## 163. Schedule contrasts and streaming TTFT candidate
+
+**Date** — 14 December 2026.
+
+**Trigger/objective** — Figure 6 approved. Stage Figure 7 for review with the schedule and alternating-order measurements.
+
+**Files** — paper/figure_sources/Figure_7.svg, paper/figure_candidates/Figure_7.pdf and Figure_7_preview.png, this log and PROJECT_STATUS.md.
+
+**Verified commands and results [VERIFIED]** — CPU python -B using Matplotlib and PyMuPDF checked the 14 locked rows against Table 8 and four streaming paired medians and percentile intervals against Table 9. Both 7B intervals lie below zero. The 0.5B native-first interval includes zero. The SVG and PDF agree on 104 text spans. The 190 mm vector PDF has 8.2 pt minimum type, embedded Arial only, zero Type 3 fonts, raster images or out-of-bounds spans. Visually checked the 300 dpi render.
+
+**Open hypotheses and blockers [HYPOTHESIS]** — Final manuscript placement remains untested.
+
+**Next gate/action** — Await Figure 7 approval before integration.
+
+## 164. Seven-figure integration
+
+**Date** — 14 December 2026
+
+**Trigger/objective** — Integrate approved artwork, resolve transient schedule wins, repair the scatter orientation and clarify the fixed pair and latency labels. Keep the revision local.
+
+**Files** — paper/main.tex, study_values.tex, OUTLINE.md, figure_sources, figures, submission_figures, submission_package, the asset, submission, deposit and flight scripts, scripts/verify_artifact.py, requirements-cpu.txt, .gitattributes, assets/overview.png, README.md, this log, PROJECT_STATUS.md and the [audit report](<reports/2026-12-14 seven-figure integration.md>). Removed temporary candidates and obsolete chart PNGs.
+
+**Verified commands and results [VERIFIED]** — CPU python -B paper/scripts/build_assets.py --check, build_submission_package.py, build_deposit.py, flight_check.py and python -B scripts/verify_artifact.py passed. Checkout and fresh offline verification each passed 11/11. The 22-page PDF has seven vector figures with minimum finished lettering above 7.28 pt. For clip 227 the predicted decode margin briefly turns positive at 16,642 slots and stays positive from 18,908 through 21,000. No refit, evidence change or tag movement.
+
+**Open hypotheses and blockers [HYPOTHESIS]** — Portal rendering and final author preference remain unconfirmed.
+
+**Next gate/action** — Review the local proof and decide on Zenodo versioning before any push or upload.

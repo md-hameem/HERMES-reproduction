@@ -15,7 +15,7 @@ The experiment code is the immutable `v1.0-experiments-frozen` export at `9ddee8
 | archive.json | 137 | 25355befda47c8d018172edac78958028af9c35b2567a3bea6d6632493667979 | evidence/archives/streaming-memory-32g-2026-12-11/archive.json |
 | completion_archive.json | 237 | 28f07dc75f7c67ade88eddfc9ab84a090a0eecf82a61b74ace26005e3279368b | evidence/archives/streaming-memory-completion-32g-2026-12-11/completion_archive.json |
 | numbers_lock.json | 310,946 | 8492677d65fed21bec98b6419fbb28dc7961bd83fbe0816cd45f10ad018e3a55 | paper/numbers_lock.json |
-| hermes-manuscript-repro-bundle.zip | 12,139,100 | 7513ba62ba44063a4ac910f50a0717f96a4c96164094ee8d72886405255aa350 | paper/submission_package/deposit/hermes-manuscript-repro-bundle.zip |
+| hermes-manuscript-repro-bundle.zip | 14,311,261 | aa80cfcc77a702ca7099d78e67e1867b8031b94bde65ca28665dec3458c068c9 | paper/submission_package/deposit/hermes-manuscript-repro-bundle.zip |
 <!-- payloads -->
 
 ## Offline verification

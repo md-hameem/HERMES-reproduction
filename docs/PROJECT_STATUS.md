@@ -1,5 +1,7 @@
 # HERMES project status
 
+[VERIFIED] 14 December 2026 — The [seven-figure local proof](../paper/submission_package/manuscript_preview.pdf) spans 22 pages. The checkout and fresh offline bundle passed 11/11. See the [artwork audit](<reports/2026-12-14 seven-figure integration.md>) and [research log](research_log.md#164-seven-figure-integration). The review copy on main supersedes candidate staging. No push or DOI change. Await author visual approval before deciding on deposit versioning.
+
 [VERIFIED] 14 December 2026 — The [polished proof](../paper/submission_package/manuscript_preview.pdf) on main passed 11/11 in the checkout and standalone deposit. This revision follows the unchanged v2.0-paper-submission tag. Only abstract text changed in the numbers lock. All five figures and all scientific measurements are unchanged. Use the [refreshed manifest](../paper/submission_package/zenodo_upload_manifest.md) for the lock and companion checksums. [Verification record](research_log.md#157-pre-submission-text-and-table-polish).
 
 Updated 14 December 2026. **Path B merged into main. Submission package v2.0-paper-submission passed 11/11.** The operator closed the scope at B1 and B2a. B2b was skipped, so the 24 GiB comparisons remain reference lines. B3 remains on hold. The [preregistration](<reports/2026-12-13 Path B CPU preregistration.md>) preserves the original plan. See the [Session A audit](<reports/2026-12-13 Path B 32g execution audit.md>) and [executed notebook](../notebooks/executed/2026-12-13_hermes-path-b-v2-32g.ipynb).
