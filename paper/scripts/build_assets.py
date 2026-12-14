@@ -452,8 +452,10 @@ def handoff(lock, derived):
     b.axhspan(0, 61, color=warm, zorder=0)
     b.axhspan(-61, 0, color=cool, zorder=0)
     b.axhline(0, **DASH)
-    b.axvline(fixed / 1000, ymin=.11, ymax=.89, **DASH)
-    b.text(fixed / 1000 + 0.17, -42, f"Fixed config B = {budget_label(fixed)}", color=MUTED, size=8.3)
+    # Leave the callout box clear of the fixed-budget reference stroke.
+    for low, high in ((0.11, 0.21), (0.32, 0.89)):
+        b.axvline(fixed / 1000, ymin=low, ymax=high, **DASH)
+    b.text(fixed / 1000 + 0.30, -46.5, f"Fixed config B = {budget_label(fixed)}", color=MUTED, size=8.3)
     for y, s in [(53, QD), (-56, CP)]:
         b.text(20.8, y, f"{STAGES[s]} ({CODES[s]}) dominates", size=8.3, ha="right", color=MUTED)
     lines = []
@@ -468,12 +470,32 @@ def handoff(lock, derived):
         print(r["sample"], len(x), first, y[first - x[0] - 1 : first - x[0] + 2], sustained)
         if i:
             derived.update(flipClip=str(r["sample"]), flipFirst=f"{first:,}", flipStable=f"{sustained:,}")
-        # One vertex per integer. Disable path simplification in both vector backends.
-        lines.extend(b.plot(x / 1000, y, color=col, lw=1.15))
-        b.plot(sustained / 1000, 0, "o", ms=4, color=col)
+        # Partition by the saturated full chunk. A different chunk can set
+        # the stage maximum, so retain the original schedule-wide y in both paths.
+        geometry = lock["intervention_evidence"]
+        k = x + geometry["prefix_slots"] + r["frames"] * geometry["visual_tokens_per_frame"]
+        aligned = (k + 1) % 8 == 0
+        regular = ~aligned
+        if i and not (aligned[first - x[0]] and y[first - x[0] + 1] < 0):
+            raise ValueError("Expected an isolated aligned win on the second schedule")
+        # Only the polygon needs a common abscissa. Trace the straight edges
+        # between adjacent vertices of each polyline over their shared domain.
+        domain = x[(x >= x[aligned][0]) & (x <= x[aligned][-1])]
+        b.fill_between(
+            domain / 1000,
+            np.interp(domain, x[regular], y[regular]),
+            np.interp(domain, x[aligned], y[aligned]),
+            color=col, alpha=0.12, lw=0, zorder=2,
+        )
+        b.plot(x[aligned] / 1000, y[aligned], color=col, lw=0.9, alpha=0.75,
+               ls=(0, (3, 2)), zorder=3, gid=f"aligned-{r['sample']}")
+        lines.extend(b.plot(x[regular] / 1000, y[regular], color=col, lw=1.8,
+                            zorder=4, gid=f"unaligned-{r['sample']}"))
+        b.plot(sustained / 1000, 0, "o", ms=4, color=col, zorder=5)
         b.annotate(
             f"B* = {sustained:,}",
             (sustained / 1000, 0),
+            zorder=6,
             xytext=(0, -15 if i else 11),
             textcoords="offset points",
             ha="center",
@@ -497,6 +519,10 @@ def handoff(lock, derived):
             arrowprops=dict(arrowstyle="-", color=MUTED, lw=0.7, shrinkB=4),
             zorder=5,
         )
+    branch_key = (Patch(fc=SLATE, alpha=0.12), Line2D([], [], color=SLATE, lw=0.9, ls=(0, (3, 2))))
+    fig.legend([branch_key], ["8-aligned mask envelope"], loc="center",
+               bbox_to_anchor=((314 + 108) / WIDTH, 0.034), frameon=False, fontsize=8.3,
+               handler_map={tuple: HandlerTuple(ndivide=1)}, handlelength=2, handletextpad=0.55)
     b.legend(
         [*lines, tuple(points)],
         [f"Clip {r['sample']}" for r in pair] + ["Measured (Table 8b)"],

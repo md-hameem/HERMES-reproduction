@@ -3757,3 +3757,21 @@ The CPU test replayed all 25 sample 423 FIFO 784 chunks with the archived frame 
 **Open hypotheses and blockers [HYPOTHESIS]** — Portal rendering and final author preference remain unconfirmed.
 
 **Next gate/action** — Review the local proof and decide on Zenodo versioning before any push or upload.
+
+## 165. Figure 3b mask alignment
+
+**Date** — 14 December 2026
+
+**Trigger/objective** — Separate aligned-mask excursions from the majority branch without losing integer forecasts or obscuring clip 408.
+
+**Files** — paper/scripts/build_assets.py, paper/figure_sources/Figure_3.svg, paper/figures/fig3.pdf, paper/submission_figures/Figure_3.pdf, the Figure 3 caption in paper/main.tex, corresponding flat files and local package outputs, checksums, this log and PROJECT_STATUS.md.
+
+**Verified commands and results [VERIFIED]** — CPU python -B paper/scripts/build_assets.py and --check, build_submission_package.py, build_deposit.py, flight_check.py and python -B scripts/verify_artifact.py passed. A fresh standalone extraction with prepare_offline.py and verify_artifact.py passed without Git or Draw.io on PATH. Both flight suites passed 11/11.
+
+[VERIFIED] Each SVG curve pair contains 9,626 unaligned and 1,375 aligned budgets. Both lines retain the original stage maxima. Only the ribbon fill uses a common plotting grid. Alignment describes the full chunk at capacity. Other chunks sometimes determine the maximum. Read-only profiling found aligned peak-setting chunks at 1,368 budgets for clip 408 and 1,236 for clip 227. Clip 227 first wins at 16,642 (+13.5376 MiB) and stays ahead from 18,908 through 21,000. Clip 408 stays ahead from 12,453.
+
+[VERIFIED] Page 10 of 22, 190 × 91.95 mm standalone, 172 mm placed, 7.33 pt minimum placed lettering. Embedded Arial only, no Type 3 fonts, raster images or clipped spans. Panel (b) passed collision inspection. The separate nature-figure checker still flags two background gridlines behind the CP-dominant label in panel (a), also present before this change. Panel (a) matched the previous 300 dpi render pixel for pixel and remained legible. No other figure or table changed.
+
+**Open hypotheses and blockers [HYPOTHESIS]** — Advisor feedback is pending.
+
+**Next gate/action** — Share the local proof for review before any push or change to the deposit.

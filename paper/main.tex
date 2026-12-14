@@ -395,7 +395,7 @@ A post hoc CPU scan of the full stack on clip \StudyValue{sweepClip} evaluated e
 \begin{figure}[pos=tbp]
 \centering
 \makebox[\linewidth][c]{\includegraphics[width=172mm]{figures/fig3.pdf}}
-\caption{Full-stack forecasts and measured points. (a) Stage envelopes on clip \StudyValue{sweepClip}. (b) QA decode minus chunk prefill at every integer budget shown. Dense spikes reflect mask alignment. $B^*$ marks the lowest budget from which decode stays ahead through the end of the scan. On clip \StudyValue{flipClip}, the first isolated win at \StudyValue{flipFirst} slots precedes the sustained crossover at \StudyValue{flipStable}. Markers in (b) show measured margins at \StudyValue{flipKV}.}
+\caption{Full-stack peak forecasts and measurements on clip \StudyValue{sweepClip} (a) and QA decode minus chunk prefill margins with measurements at \StudyValue{flipKV} (b). In (b), solid curves show unaligned masks and dashed ribbon edges show eight-slot alignment of the full-chunk mask at capacity (one budget in eight), including clip \StudyValue{flipClip}'s first isolated decode win at \StudyValue{flipFirst} slots before the sustained crossover $B^*$ at \StudyValue{flipStable}.}
 \label{fig:envelopes}
 \end{figure}
 

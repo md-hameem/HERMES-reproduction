@@ -1,5 +1,7 @@
 # HERMES project status
 
+[VERIFIED] 14 December 2026 — The local [advisor proof](../paper/submission_package/manuscript_preview.pdf) now separates aligned-mask excursions in Figure 3(b) on page 10. The checkout and fresh offline deposit passed 11/11. See the [audit and scope note](research_log.md#165-figure-3b-mask-alignment). Await Prof. Xiuxing Li’s review before any remote update or deposit decision.
+
 [VERIFIED] 14 December 2026 — The [seven-figure local proof](../paper/submission_package/manuscript_preview.pdf) spans 22 pages. The checkout and fresh offline bundle passed 11/11. See the [artwork audit](<reports/2026-12-14 seven-figure integration.md>) and [research log](research_log.md#164-seven-figure-integration). The review copy on main supersedes candidate staging. No push or DOI change. Await author visual approval before deciding on deposit versioning.
 
 [VERIFIED] 14 December 2026 — The [polished proof](../paper/submission_package/manuscript_preview.pdf) on main passed 11/11 in the checkout and standalone deposit. This revision follows the unchanged v2.0-paper-submission tag. Only abstract text changed in the numbers lock. All five figures and all scientific measurements are unchanged. Use the [refreshed manifest](../paper/submission_package/zenodo_upload_manifest.md) for the lock and companion checksums. [Verification record](research_log.md#157-pre-submission-text-and-table-polish).
