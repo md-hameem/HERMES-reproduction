@@ -3855,3 +3855,21 @@ The CPU test replayed all 25 sample 423 FIFO 784 chunks with the archived frame 
 **Open hypotheses and blockers [HYPOTHESIS]** — Diwei Su's full biography and author photo remain pending from him prior to Editorial Manager upload. Advisor review of the 23-page local proof remains pending before any remote push or deposit decision.
 
 **Next gate/action** — Email `paper/submission_package/manuscript_preview.pdf` to Prof. Xiuxing Li for review; collect Diwei Su's full bio/photo before portal submission.
+
+## 171. Figure 6(b) bottom y-axis padding fix
+
+**Date** — 2026-12-14
+
+**Trigger/objective** — Eliminate bottom-spine collision on the `7B / 16 / 50K / N*` row in Figure 6(b) locally on `main` (CPU-only, no push).
+
+**Files** — `paper/scripts/build_assets.py` (line 630 `ylim`), regenerated `Figure_6.svg` and `Figure_6.pdf` (`paper/figure_sources/`, `paper/figures/`, `paper/submission_figures/`, `paper/submission_package/em_source/`), `paper/submission_package/manuscript_preview.pdf`, `paper/submission_package/neurocomputing_em_source.zip`, `paper/submission_package/deposit/hermes-manuscript-repro-bundle.zip`, `paper/submission_package/SHA256SUMS.txt`, `paper/submission_package/zenodo_upload_manifest.md`, this log, and `docs/PROJECT_STATUS.md`.
+
+**Verified commands and results [VERIFIED]** —
+- Updated Figure 6(b) `ylim` in `paper/scripts/build_assets.py` from `(len(rows) - 0.5, -0.5)` to `(len(rows) - 0.25, -0.75)` for symmetric `±0.75`-row clearance above the x-axis spine and below the top edge.
+- `python -B paper/scripts/build_assets.py`, `build_assets.py --check`, `build_submission_package.py` (`0` LaTeX/BibTeX warnings, `0` undefined refs, `0` overfull > 2 pt), `build_deposit.py`, `flight_check.py` (11/11 PASS), `scripts/verify_artifact.py` (PASS), and fresh standalone offline verification without Git or Draw.io on PATH (PASS) all succeeded.
+- Visually inspected `Figure_6.pdf` (`190.00 × 149.58 mm`, `8.100 pt` standalone, `0` Type 3 fonts, embedded Arial TrueType only) and Page 16 of `paper/submission_package/manuscript_preview.pdf` (`7.3327 pt` min placed Arial, all spans in bounds): `7B / 16 / 50K / N*` open amber triangle, connector, and naive `×` clear the bottom x-axis spine cleanly, and ticks, axis title, and `7B / 16 / 4K / S` note remain unobstructed.
+- Figures 1–5 and 7, all tables, all manuscript text, `numbers_lock.json`, `calibration.json`, `evidence/`, and protected tags remain untouched.
+
+**Open hypotheses and blockers [HYPOTHESIS]** — Advisor and co-author review pending (`manuscript_preview.pdf` ready to send to Diwei Su; Diwei Su's full bio/photo pending before portal upload).
+
+**Next gate/action** — Share `paper/submission_package/manuscript_preview.pdf` with Diwei Su and Prof. Xiuxing Li for review before any remote push or upload.

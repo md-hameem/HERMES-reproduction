@@ -627,7 +627,7 @@ def validation(lock):
         )
 
     z.set_xscale("log")
-    z.set(xlim=(0.001, 15000), ylim=(len(rows) - 0.5, -0.5), xlabel="Absolute allocated-peak error (MiB)")
+    z.set(xlim=(0.001, 15000), ylim=(len(rows) - 0.25, -0.75), xlabel="Absolute allocated-peak error (MiB)")
     z.set_xticks(10.0 ** np.arange(-3, 5), ["0.001", "0.01", "0.1", "1", "10", "100", "1,000", "10,000"])
     z.set_yticks(range(len(rows)), [code(r) for r in rows])
     z.tick_params(axis="y", length=0, pad=6)
