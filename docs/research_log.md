@@ -3789,3 +3789,32 @@ The CPU test replayed all 25 sample 423 FIFO 784 chunks with the archived frame 
 **Open hypotheses and blockers [HYPOTHESIS]** — Allocation alone cannot certify fit. No causal attribution for the visible-memory difference between sessions. Advisor review pending.
 
 **Next gate/action** — Share the local proof with Prof. Xiuxing Li for review before any remote update.
+
+
+## 167. Antigravity workspace migration and Codex transcript archive
+
+**Date** — 2026-12-14
+
+**Trigger/objective** — Migrate the active HERMES research workflow from OpenAI Codex to Google Antigravity (CPU-only), archive matching Codex session transcripts locally, and establish native Antigravity invariant rules.
+
+**Files** — `.gitignore`, `.agents/rules/hermes-invariants.md`, gitignored `docs/codex_archive/*.md` (6 transcripts), this log and `docs/PROJECT_STATUS.md`.
+
+**Verified commands and results [VERIFIED]** — Initial checkout state confirmed on `main` at `178d202` (4 commits ahead of `origin/main`, clean working tree) with protected tags `v1.0-experiments-frozen`, `v1.0-path-a-paper-ready`, and `v2.0-paper-submission`. A streaming Python converter processed all 5 `cwd=E:\Masters\Proj\Harmes\HERMES` Codex JSONL sessions plus the Dec 12 `-els` session (`rollout-2026-12-12T23-25-25-01a26adb-e5e4-7b40-b68b-35752274bb2d.jsonl`, matched via first user prompt referencing the HERMES Neurocomputing editorial package), exporting 6 Markdown transcripts (`163.91 KB`, `1.06 KB`, `1.09 KB`, `1.20 KB`, `447.04 KB`, and `28.25 KB`) with zero `data:image/`, `<environment_context>`, or `</INSTRUCTIONS>` leaks. `git check-ignore -v docs/codex_archive/` confirmed gitignore rule `.gitignore:10`. No GPU jobs run; `paper/`, `calibration.json`, `evidence/`, and Git tags untouched; no commit or push executed.
+
+**Open hypotheses and blockers [HYPOTHESIS]** — Advisor review of the 23-page local proof remains pending before any remote push or Zenodo/journal deposit decision.
+
+**Next gate/action** — Await user instruction on next research or submission step (or commit of `.gitignore`, `.agents/rules/hermes-invariants.md`, and docs sync).
+
+## 168. Submission bundle exclusion check and migration commit
+
+**Date** — 2026-12-14
+
+**Trigger/objective** — Verify `docs/codex_archive/` exclusion from submission/deposit bundles and commit the local Antigravity migration scaffolding on `main`.
+
+**Files** — `.gitignore`, `.agents/rules/hermes-invariants.md`, `docs/PROJECT_STATUS.md`, and `docs/research_log.md` (read-only inspection of `paper/scripts/build_submission_package.py` and `paper/scripts/build_deposit.py`).
+
+**Verified commands and results [VERIFIED]** — `paper/scripts/build_submission_package.py` packages only explicit `SOURCE_NAMES` under `paper/` into `neurocomputing_em_source.zip`, and `paper/scripts/build_deposit.py` builds `hermes-manuscript-repro-bundle.zip` from an explicit allowlist (`paper/numbers_lock.json` sources, explicit root/scripts/notebooks, and `paper/` globs) rather than walking `docs/`, so `docs/codex_archive/` is excluded without modifying `paper/`. Staged and committed `.gitignore`, `.agents/rules/hermes-invariants.md`, `docs/PROJECT_STATUS.md`, and `docs/research_log.md` locally on `main` (no push, no GPU jobs, `paper/`, `calibration.json`, `evidence/`, and protected tags untouched).
+
+**Open hypotheses and blockers [HYPOTHESIS]** — Advisor review of the 23-page local proof remains pending before any remote push or Zenodo/journal deposit decision.
+
+**Next gate/action** — Await advisor review feedback before any remote push or submission/deposit action.

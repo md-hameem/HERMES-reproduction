@@ -1,5 +1,7 @@
 # HERMES project status
 
+[VERIFIED] 14 December 2026 — Workspace migrated locally from OpenAI Codex to Google Antigravity on `main`: `.agents/rules/hermes-invariants.md` (`trigger: always_on`) added, six matching Codex transcripts archived under gitignored `docs/codex_archive/`, allowlist exclusion verified in [build_submission_package.py](../paper/scripts/build_submission_package.py) and [build_deposit.py](../paper/scripts/build_deposit.py), and `paper/`, `calibration.json`, `evidence/`, and frozen tags left untouched (see [entries 167–168](research_log.md#167-antigravity-workspace-migration-and-codex-transcript-archive)).
+
 [VERIFIED] 14 December 2026 — The latest [advisor proof](../paper/submission_package/manuscript_preview.pdf) has 23 pages, a 237-word abstract, revised Figures 1–2, runner-up margins and dedicated setup and ablation tables. [CPU audit](<reports/2026-12-14 analytical prediction and calibration audit.md>) and [log](research_log.md#166-analytical-prediction-and-calibration-audit) separate raw from calibrated results. Checkout and fresh offline verification passed 11/11. Experiments and DOI unchanged. Local only pending advisor review.
 
 [VERIFIED] 14 December 2026 — The local [advisor proof](../paper/submission_package/manuscript_preview.pdf) now separates aligned-mask excursions in Figure 3(b) on page 10. The checkout and fresh offline deposit passed 11/11. See the [audit and scope note](research_log.md#165-figure-3b-mask-alignment). Await Prof. Xiuxing Li’s review before any remote update or deposit decision.
