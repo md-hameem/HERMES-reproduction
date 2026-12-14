@@ -18,14 +18,14 @@ Episodic memory & 997 & 58.07 & 58.07 & 0.00 & --- & 1.000 \\
 \end{tabular*}
 \par\medskip
 \noindent\textbf{(b) Small-cache diagnostic}\par\smallskip
-\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}l r r r r Z Z@{}}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}l r r r r Z@{}}
 \toprule
-Diagnostic & Questions & FIFO 4K & FIFO 784 & HERMES 784 & $p$ & $\Delta$ alloc. (MiB) \\
+Diagnostic & Questions & FIFO 4K & FIFO 784 & HERMES 784 & $p$ \\
 \midrule
-Episodic memory & 30 & 21 & 17 & 18 & \StudyValue{episodicBudgetP} & $-38.27$ \\
-Working memory & 30 & 19 & 21 & 21 & \StudyValue{workingBudgetP} & $-38.27$ \\
+Episodic memory & 30 & 21 & 17 & 18 & \StudyValue{episodicBudgetP} \\
+Working memory & 30 & 19 & 21 & 21 & \StudyValue{workingBudgetP} \\
 \bottomrule
 \end{tabular*}
-\par\smallskip\raggedright\footnotesize The benchmark interval is video-clustered and $p$ is from the exact paired McNemar test. Panel (b) gives correct counts. Its $p$ compares the FIFO budgets and $\Delta$ is the median paired peak change (FIFO 784 minus FIFO 4K).
+\par\smallskip\raggedright\footnotesize Exact paired McNemar tests compare HERMES with FIFO at 4K in (a) and FIFO 784 with FIFO 4K in (b). The interval clusters by video. Panel (b) reports correct counts.
 \end{minipage}
 \end{table}

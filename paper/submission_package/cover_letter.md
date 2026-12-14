@@ -5,7 +5,7 @@ Dear Editor-in-Chief,
 Authors: Mohammad Hamim and Xiuxing Li
 School of Computer Science and Technology, Beijing Institute of Technology, No. 5 South Zhongguancun Street, Haidian District, Beijing, 100081, China
 
-We submit "Predicting Peak GPU Memory and Bottleneck Stages in Exact-Parity Streaming Video-Language Model Inference" for consideration as a **Type 1: Regular Article**.
+We submit "Predicting Peak GPU Memory and Bottleneck Stages in Streaming Video-Language Model Inference" for consideration as a **Type 1: Regular Article**.
 
 The article addresses neural-network inference systems by modeling how tensor lifetimes, cache eviction, and rotary-table growth determine peak GPU memory during a streaming replay. The analytical contribution predicts both the peak and its bottleneck stage. The existing runtime controls serve as interventions that test the predicted stage changes.
 

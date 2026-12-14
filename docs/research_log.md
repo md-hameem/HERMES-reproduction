@@ -3775,3 +3775,17 @@ The CPU test replayed all 25 sample 423 FIFO 784 chunks with the archived frame 
 **Open hypotheses and blockers [HYPOTHESIS]** — Advisor feedback is pending.
 
 **Next gate/action** — Share the local proof for review before any push or change to the deposit.
+
+## 166. Analytical prediction and calibration audit
+
+**Date** — 2026-12-14
+
+**Trigger/objective** — Address advisor and audit feedback on contributions, calibration dependence, slope conditions, scope and reproducibility in a local CPU-only revision.
+
+**Files** — README.md, CITATION.cff, assets/overview.png, scripts/lock_paper_numbers.py, paper/main.tex, MATH_SPEC.md, OUTLINE.md, numbers_lock.json, abstract.tex, study_values.tex, build_assets.py, build_deposit.py, flight_check.py, Figures 1–2, Table 2 and 5 assets, cover letter, flat sources, submission and deposit outputs, this log, PROJECT_STATUS.md and the [audit](<reports/2026-12-14 analytical prediction and calibration audit.md>).
+
+**Verified commands and results [VERIFIED]** — CPU python -B runs of paper/scripts/build_assets.py --rebuild-drawio, build_assets.py --check, build_submission_package.py, build_deposit.py, flight_check.py and scripts/verify_artifact.py passed. Fresh extraction with prepare_offline.py and verify_artifact.py passed without Git or Draw.io on PATH. Both environments passed 11/11. The 237-word abstract and 23-page proof separate raw winners (16/16 and 13/14) from frozen winners (16/16 and 14/14). Only diagnostics and abstract differ in the lock. All seven figures meet the print floor. No Type 3 fonts, LaTeX/BibTeX warnings, unresolved references or overfull boxes above 2 pt. No GPU work or remote update.
+
+**Open hypotheses and blockers [HYPOTHESIS]** — Allocation alone cannot certify fit. No causal attribution for the visible-memory difference between sessions. Advisor review pending.
+
+**Next gate/action** — Share the local proof with Prof. Xiuxing Li for review before any remote update.

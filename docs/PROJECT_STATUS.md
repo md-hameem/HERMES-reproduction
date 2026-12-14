@@ -1,5 +1,7 @@
 # HERMES project status
 
+[VERIFIED] 14 December 2026 — The latest [advisor proof](../paper/submission_package/manuscript_preview.pdf) has 23 pages, a 237-word abstract, revised Figures 1–2, runner-up margins and dedicated setup and ablation tables. [CPU audit](<reports/2026-12-14 analytical prediction and calibration audit.md>) and [log](research_log.md#166-analytical-prediction-and-calibration-audit) separate raw from calibrated results. Checkout and fresh offline verification passed 11/11. Experiments and DOI unchanged. Local only pending advisor review.
+
 [VERIFIED] 14 December 2026 — The local [advisor proof](../paper/submission_package/manuscript_preview.pdf) now separates aligned-mask excursions in Figure 3(b) on page 10. The checkout and fresh offline deposit passed 11/11. See the [audit and scope note](research_log.md#165-figure-3b-mask-alignment). Await Prof. Xiuxing Li’s review before any remote update or deposit decision.
 
 [VERIFIED] 14 December 2026 — The [seven-figure local proof](../paper/submission_package/manuscript_preview.pdf) spans 22 pages. The checkout and fresh offline bundle passed 11/11. See the [artwork audit](<reports/2026-12-14 seven-figure integration.md>) and [research log](research_log.md#164-seven-figure-integration). The review copy on main supersedes candidate staging. No push or DOI change. Await author visual approval before deciding on deposit versioning.

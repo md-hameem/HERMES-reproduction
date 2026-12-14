@@ -205,8 +205,7 @@ def preflight(lock):
         labelcolor=INK,
         fontsize=9.3,
     )
-    at = card(ax, 0.025, 0.70, 0.368, 0.282, 0.014)
-    at(0.042, 0.93, f"HERMES vs. KV: {delta[1]/kv:.1f}×", weight="bold", fontsize=10.5, color="#005783")
+    at = card(ax, 0.025, 0.70, 0.368, 0.20, 0.014)
     for y, label, v in [(0.845, "KV payload Δ", kv), (0.754, "Scoring peak Δ", delta[1])]:
         at(0.042, y, label, fontsize=8.7, color="#425569")
         at(0.378, y, f"{v:+,.1f} MiB", ha="right", fontsize=8.7, weight="bold", color=INK)
@@ -864,6 +863,8 @@ def table(folder, name, caption, *grids, notes=""):
                f"{size}\\renewcommand{{\\arraystretch}}{{1.13}}\n{body}\n"
                + (f"\\par\\smallskip\\raggedright\\footnotesize {notes}\n" if notes else "")
                + "\\end{minipage}\n\\end{table}\n")
+    if name == TABLES[2]:
+        content = content.replace("{3pt}", "{2pt}").replace(r"\footnotesize\renewcommand", r"\scriptsize\renewcommand")
     (folder / f"{name}.tex").write_text(content, encoding="utf-8", newline="\n")
 
 
@@ -877,8 +878,7 @@ def streamingbench(folder, lock):
     gate = lock["gate1"]
     gate_rows = [row([label.capitalize(), b["questions"], b["correct"]["fifo4k"],
                       b["correct"]["fifo784"], b["correct"]["hermes784"],
-                      rf"\StudyValue{{{label.split()[0]}BudgetP}}",
-                      "$" + fmt(b["comparisons"]["fifo784_minus_fifo4k"]["median_paired_peak_allocated_mib"]) + "$"])
+                      rf"\StudyValue{{{label.split()[0]}BudgetP}}"])
                  for label, b in gate.items()]
     budgets = sorted({r["kv_budget"] for r in lock["merged"]["sweep"]})
     baseline = budget_label(budgets[1])
@@ -886,10 +886,10 @@ def streamingbench(folder, lock):
     table(folder, TABLES[0], "Matched-budget StreamingBench accuracy (upper panel) and a separate small-cache diagnostic (lower panel).",
           grid("l r S S S c S", ["Subset", "Questions", r"HERMES (\%)", r"FIFO (\%)", r"$\Delta$ pp",
                r"95\% CI (pp)", "$p$"], rows),
-          grid("l r r r r S S", ["Diagnostic", "Questions", f"FIFO {baseline}", f"FIFO {small}",
-               f"HERMES {small}", "$p$", r"$\Delta$ alloc. (MiB)"], gate_rows),
-          notes=rf"The benchmark interval is video-clustered and $p$ is from the exact paired McNemar test. "
-                rf"Panel (b) gives correct counts. Its $p$ compares the FIFO budgets and $\Delta$ is the median paired peak change (FIFO {small} minus FIFO {baseline}).")
+          grid("l r r r r S", ["Diagnostic", "Questions", f"FIFO {baseline}", f"FIFO {small}",
+               f"HERMES {small}", "$p$"], gate_rows),
+          notes=rf"Exact paired McNemar tests compare HERMES with FIFO at {baseline} in (a) and FIFO {small} with FIFO {baseline} in (b). "
+                "The interval clusters by video. Panel (b) reports correct counts.")
 
 
 def calibration(folder, lock):
@@ -923,16 +923,16 @@ def sweep(folder, lock):
                          ("N" if r["arm"] == "native" else "S")+flag,
                          fmt(r["predicted_peak_MiB"]), fmt(r["allocated_mib"]), whole_mib(r["reserved_mib"]),
                          rf"$\StudyValue{{sweepSigned{index}}}$", fmt(r["error_pct"]), fmt(r["naive_error_mib"]),
-                         rf"\StudyValue{{sweepRatio{index}}}", STAGE_CODES[r["predicted_winning_stage"]],
-                         STAGE_CODES[r["observed_stage"]]]))
+                         rf"\StudyValue{{sweepRatio{index}}}", STAGE_CODES[r["observed_stage"]],
+                         STAGE_CODES[lock["diagnostics"]["margins"][r["cell"]]["runner"]],
+                         fmt(lock["diagnostics"]["margins"][r["cell"]]["mib"])]))
     s = m["all_summary"]
     table(folder, TABLES[2], "Held-out peak forecasts and measured bottleneck stages.",
-          grid("l r r l S S r S S S S c c", ["Model", "$F$", "KV", "Arm", "Pred.", "Alloc.", "Res.",
-               *ERROR_HEADERS, "Naive err.", "Res./Alloc.", "Pred.", "Obs."], rows,
-               groups=" & " * 11 + r"\multicolumn{2}{c}{Peak stage} \\" + "\n"
-                      + r"\cmidrule(lr){12-13}"),
-          notes=(r"$N = \text{native}$; $S = \text{full stack}$. CP = chunk prefill, VT = vision tower, and QD = QA decode. "
-                 f"Memory is in MiB. Signed error is predicted minus allocated; naive error is absolute. "
+          grid("l r r l S S r S S S S c c r", ["Scale", "$F$", "KV", "Arm", "Pred.", "Alloc.", "Res.",
+               *ERROR_HEADERS, "Naive", "R/A", "Win", "Next", "Margin"], rows),
+          notes=(r"$\mathrm{N}$ = native, $\mathrm{S}$ = full stack. CP = chunk prefill, VT = vision tower, QD = QA decode. "
+                 "Memory in MiB. R/A is reserved over allocated. Signed error is predicted minus allocated. "
+                 "Naive error is absolute. Win is both predicted and observed. Margin is the measured gap to the runner-up (Next). "
                  f"The numeric gate covers {m['scored_summary']['cells']} "
                  f"of the {s['cells']} cells. "
                  r"\textsuperscript{*}Capacity control outside the numeric gate. "
@@ -1228,6 +1228,35 @@ def study_values_tex(lock, derived):
         values[key+"Cross"] = f"{row['sustained_decode']:,}"
     values["scanLimit"] = f"{scans[0]['last_budget']:,}"
     values.update(derived)
+    audit = lock["diagnostics"]
+    flip, = audit["flips"]
+    values.update(
+        cpuLow=audit["cpu_ms"][0], cpuHigh=audit["cpu_ms"][1],
+        prefixSlots=method["prefix_slots"], decodeCap=audit["decode_cap"],
+        resetSlack=f'{method["rope_initial_rows"]-method["rope_compaction_threshold"]:,}',
+        mainDriver=m["runtime"]["driver"][0], logitOffset=fmt(audit["logit_offset_mib"]),
+        ruleBudget=budget_label(audit["rule_cutoff"]), flipRaw=fmt(flip["gap"]),
+        flipMeasured=fmt(flip["measured_margin"]), rawClip=flip["cell"].split("-")[0],
+        rawFrames=flip["cell"].split("-")[2][1:], rawBudget=f'{int(flip["cell"].split("-")[3][2:]):,}',
+        missingIDs=" and ".join(map(str, audit["missing"])),
+        composition="+".join(rf"{n}\times {k}" for k, n in sorted(audit["multiplicity"].items())),
+        capturePerOrder=values["latencyPairs"]//2)
+    tower = lock["latency_tower"]["timing_candidate_minus_baseline_ms"]["vision_tower"]["high_ingestion_q1_q4"]
+    values["towerPerOrder"], = {len(order["pairs"]) for order in tower.values()}
+    for kind, gate_row in lock["gate1"].items():
+        for arm in ("fifo4k", "fifo784"):
+            values[kind.split()[0]+arm] = gate_row["correct"][arm]
+    for size, model in zip(("small", "large"), sorted(audit["models"]), strict=True):
+        values[size+"HF"], values[size+"Rev"] = audit["models"][model]
+        for k, v in audit["slopes"][model].items():
+            values[size+k.replace("_", "")] = f"{v:,}"
+    for group in ("sweep", "extra"):
+        res = audit[group]
+        for key, count in res["hits"].items():
+            values[group+key+"Hits"] = f"{count}/{res['n']}"
+        for key, pair in res["errors"].items():
+            for idx, label in enumerate(("Med", "Max")):
+                values[group+key+label] = f"{pair[idx]:,.2f}"
     values["briefCross"] = f"{next(b for b, stage in scans[1]['transitions'] if stage == 'qa_decode'):,}"
     for prefix, summary in (("all", m["all_summary"]), ("scored", m["scored_summary"])):
         for name, key in (
@@ -1248,7 +1277,6 @@ def study_values_tex(lock, derived):
                   bMedian=fmt(s["median_error_mib"]), bMax=fmt(s["max_error_mib"]),
                   bNaive=fmt(s["naive_median_error_mib"]), bNaiveMax=fmt(s["naive_max_error_mib"]),
                   bMaxPct=f'{s["max_error_pct"]:.3f}', bBrackets=b["brackets"],
-                  jointHits=b["combined_correct"], jointCells=b["combined_cells"],
                   jointClips=len(times), minTime=f"{min(times):,.0f}", maxTime=f"{max(times):,.0f}",
                   narrowClip=narrow["sample"], narrowKV=budget_label(narrow["budget"]),
                   narrowMargin=fmt(narrow["margin"]), flipKV=budget_label(b["rows"][-1]["budget"]),

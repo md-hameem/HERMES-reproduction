@@ -1,4 +1,4 @@
-# Predicting Peak GPU Memory and Bottleneck Stages in Exact-Parity Streaming Video-Language Model Inference
+# Predicting Peak GPU Memory and Bottleneck Stages in Streaming Video-Language Model Inference
 
 ![Target](https://img.shields.io/badge/Target-Neurocomputing-23476b)
 ![Python](https://img.shields.io/badge/Python-3.13_CPU_and_3.12_replay-306998)
@@ -170,12 +170,12 @@ The Zenodo version DOI identifies the manuscript reproduction package. The froze
 ~~~bibtex
 @unpublished{streamingMemoryManuscript,
   author = {Mohammad Hamim and Xiuxing Li},
-  title = {Predicting Peak GPU Memory and Bottleneck Stages in Exact-Parity Streaming Video-Language Model Inference},
+  title = {Predicting Peak GPU Memory and Bottleneck Stages in Streaming Video-Language Model Inference},
   note = {Manuscript in preparation}
 }
 @software{streamingMemoryArtifact,
   author = {Mohammad Hamim and Xiuxing Li},
-  title = {Predicting Peak GPU Memory and Bottleneck Stages in Exact-Parity Streaming Video-Language Model Inference},
+  title = {Predicting Peak GPU Memory and Bottleneck Stages in Streaming Video-Language Model Inference},
   version = {v2.0-paper-submission},
   doi = {10.5281/zenodo.25161133},
   url = {https://github.com/md-hameem/HERMES-reproduction}

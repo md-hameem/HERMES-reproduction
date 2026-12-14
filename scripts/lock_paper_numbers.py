@@ -514,54 +514,121 @@ def session_a(numbers, sources):
                     combined_cells=len(rows+old))
 
 
+def diagnostics(numbers):
+    """Retrospective comparisons. Never update the frozen forecast or fit on test cells."""
+    merged = numbers["merged"]
+    src = numbers["sources"]
+    prep = json.loads((ROOT / src["prepared"]["path"]).read_bytes())["models"]
+    geometry = numbers["intervention_evidence"]
+    tokens = geometry["visual_tokens_per_frame"]
+    cutoff = numbers["session_a"]["rows"][-1]["budget"]  # fixed-configuration test budget
+    small = geometry["calibration_model"]
+
+    def scalar(cell):
+        model = design.MODELS[cell.model]
+        r = tokens * cell.frames if cell.arm == "native" else 1
+        return (model.weights + model.kv * (geometry["prefix_slots"] + cell.budget)
+                + 6 * model.vocab * r) / design.MIB
+
+    anchor = {r["arm"]: r["allocated_mib"] for r in merged["anchors"]}
+    intercept = median(anchor[c.arm] - scalar(c) for c in design.ANCHOR)
+    out = dict(logit_offset_mib=intercept, rule_cutoff=cutoff, margins={}, flips=[], slopes={})
+    for name, rows in (("sweep", merged["sweep"]), ("extra", numbers["session_a"]["rows"])):
+        errors = {k: [] for k in ("naive", "logits", "adjusted", "raw", "frozen")}
+        hits = Counter()
+        for row in rows:
+            key = row["cell"]
+            cell = design.Cell(int(key.split("-")[0]), row["model"], row["frames"],
+                               row.get("kv_budget", row.get("budget")), row["arm"])
+            spec = prep[cell.model][str(cell.sample)]
+            checked(cell.key == key and spec["prefix"] == geometry["prefix_slots"], key)
+            inputs = cell, spec["schedule"], spec["prefix"]
+            raw = design.prediction(*inputs, design.ZERO)
+            frozen = design.prediction(*inputs, merged["calibration_offsets_mib"])
+            checked(frozen["stages_MiB"] == row["stages_MiB"], "Replay drift " + key)
+            peak = row.get("allocated_mib", row.get("allocated"))
+            errors["naive"].append(row["naive_error_mib"])
+            errors["logits"].append(abs(scalar(cell) - peak))
+            errors["adjusted"].append(abs(scalar(cell) + intercept - peak))
+            errors["raw"].append(abs(raw["predicted_peak_MiB"] - peak))
+            errors["frozen"].append(row["error_mib"])
+            rule = ("chunk_prefill" if cell.arm == "native" else "qa_decode" if cell.budget >= cutoff
+                    else "vision_tower" if cell.model == small else "chunk_prefill")
+            winner = row["observed_stage"]
+            hits["rule"] += rule == winner
+            for label, result in (("raw", raw), ("frozen", frozen)):
+                hits[label] += result["predicted_winning_stage"] == winner
+            if name == "sweep":
+                stages = row["observed_stages_mib"]
+                first, second = sorted(stages, key=stages.get, reverse=True)[:2]
+                checked(first == winner, key)
+                out["margins"][key] = dict(runner=second, mib=stages[first] - stages[second])
+            if raw["predicted_winning_stage"] != winner:
+                stages = raw["stages_MiB"]
+                first, second = sorted(stages, key=stages.get, reverse=True)[:2]
+                out["flips"].append(dict(cell=key, winner=first, runner=second,
+                                         gap=stages[first]-stages[second], observed=winner,
+                                         measured_margin=row["margin"]))
+        out[name] = dict(n=len(rows), hits=dict(hits),
+                         errors={k: [median(v), max(v)] for k, v in errors.items()})
+
+    for name, model in design.MODELS.items():
+        q = max(n for _, n in prep[name][str(design.HOLDOUT[0])]["schedule"])
+        k, d, l = model.kv, model.hidden, model.layers
+        qp = 2*k + 8*l + max(4*d + 2*q, 4*q)
+        reset = 2*k + 32*l + 2*(d + 12*model.dim + 3*model.kv_heads*model.dim)
+        decode = 3*k + 8*l + 4*d
+        checked(decode > max(qp, reset, k + 8*l), "Dominance condition failed")
+        out["slopes"][name] = dict(Q=q, projector=k+8*l, reset=reset, qa_bound=qp, decode=decode)
+
+    records = json.loads((ROOT / src["annotations"]["path"]).read_bytes())
+    ids = {int(re.search(r"sample_(\d+)", r["video_path"])[1]) for r in records}
+    out["missing"] = sorted(set(range(min(ids), max(ids)+1)) - ids)
+    out["multiplicity"] = dict(Counter(str(len(r["conversations"])) for r in records))
+    out["models"] = {name: [study.REPO.format(name), study.REVISIONS[name]] for name in design.MODELS}
+    worker = (ROOT / "scripts/streaming_memory_worker.py").read_text(encoding="utf8")
+    out["decode_cap"] = int(re.search(r"max_new_tokens=(\d+)", worker)[1])
+    log = (ROOT / "docs/research_log.md").read_text(encoding="utf8")
+    out["cpu_ms"] = list(map(float, re.search(r"per-call medians of ([\d.]+)–([\d.]+) ms", log).groups()))
+    return out
+
+
 def abstract(numbers):
-    m = numbers["merged"]
-    b = numbers["streamingbench"]["all"]
-    episodic = numbers["streamingbench"]["episodic_memory"]
-    s = m["all_summary"]
-    p = m["parity"]["total"]
-    a = m["anchors"]
-    rows = m["sweep"]
-    scales = sorted({float(row["model"].removesuffix("b")) for row in rows})
-    chunks = sorted({row["frames"] for row in rows})
-    budgets = sorted({row["kv_budget"] for row in rows})
-    scorer = sorted((row for row in m["probe"]["stages"] if row["stage"] == "hermes_scoring"),
-                    key=lambda row: row["slots"])
-    full_stack = [row for row in m["capacity_boundaries"] if row["cell"].endswith("-all")]
-    boundaries = sorted({bound["mib"] // 1024 for row in full_stack for bound in row["thresholds"]
-                         if bound["allocated_below"] and not bound["reserved_below"]})
-    checked(episodic["hermes_pct"] == episodic["fifo_pct"], "Episodic scores are no longer tied")
-    checked(p["greedy"] == p["choices"], "Greedy and answer parity totals differ")
-    short, long = scorer
-    low, high = sorted(map(int, m['probe']['historical_peak_allocated_mib']))
-    scoring_delta = long["peak_allocated_MiB"] - short["peak_allocated_MiB"]
-    payload_delta = long["retained_score_tensor_payload_mib"] - short["retained_score_tensor_payload_mib"]
-    session = numbers["session_a"]
-    new, lat = session["summary"], session["latency"]
+    m, session, diag = numbers["merged"], numbers["session_a"], numbers["diagnostics"]
+    a, b = diag["sweep"], diag["extra"]
+    parity, anchor = m["parity"], m["anchors"]
+    fixed = session["rows"][-2:]
+    small, large = [k.upper() for k in sorted(diag["models"])]
+    frames, = {r["frames"] for r in m["sweep"] if r["model"].upper() == large}
+    tier = ceil(m["runtime"]["total_MiB"]/1024)
+
+    def errors(group, key):
+        return " and ".join(f"{v:,.2f}" for v in group["errors"][key])
+
     return (
-        "An analytical tensor-lifetime model predicts peak allocated graphics processing unit (GPU) memory "
-        "and the limiting stage before streaming video-language inference. "
-        f"On {b['questions']:,} StreamingBench questions, hierarchical cache management and first-in, first-out eviction "
-        f"scored {b['hermes_pct']:.2f}% and {b['fifo_pct']:.2f}%. "
-        f"From {low:,} to {high:,} visual slots, retained dense scoring tensors accounted for "
-        f"{payload_delta:,.2f} mebibytes (MiB) of the {scoring_delta:,.2f} MiB scoring-peak increase. "
-        f"Offsets calibrated on one clip at {scales[0]:g} billion parameters transferred to "
-        f"{scales[-1]:g} billion without refitting. On one held-out clip, the model identified "
-        f"{s['stages_correct']}/{s['cells']} peak stages across chunk sizes and cache budgets. "
-        f"Median and maximum absolute errors were {s['median_error_mib']:.2f} and {s['max_error_mib']:.2f} MiB, "
-        f"versus {s['naive_median_error_mib']:,.2f} and {s['naive_max_error_mib']:,.2f} MiB "
-        "for weights plus cache and fixed overhead. "
-        f"A prospective test on {len(session['clips'])} additional clips matched {new['stages_correct']}/{new['cells']} "
-        f"stages (median absolute error {new['median_error_mib']:.2f} MiB), including a schedule-dependent switch "
-        f"at fixed configuration, giving {session['combined_correct']}/{session['combined_cells']} across "
-        f"{len(session['last_questions'])} clips. Limiting logits, capturing encoder outputs, and sharing rotary tables "
-        f"reduced anchor allocation from {a[0]['allocated_mib']:,.2f} to {a[-1]['allocated_mib']:,.2f} MiB "
-        f"with exact greedy-token and answer parity on {p['greedy']}/{p['pairs']} held-out comparisons. "
-        f"On the calibration clip at {scales[-1]:g} billion parameters, both run orders showed approximately "
-        f"{lat['approx_ms']:.0f} ms lower streaming time to first token and {median(lat['fps_pct']):.0f}% higher frame throughput. "
-        f"Greedy tokens and choices matched in {lat['exact_pairs']}/{lat['exact_pairs']} repeated comparisons. "
-        f"Prediction tests cover one model family on a {ceil(m['runtime']['total_MiB']/1024)}-gibibyte (GiB) GPU tier. "
-        f"Allocated and reserved peaks straddled {boundaries[0]} and {boundaries[-1]} GiB reference lines in separate configurations."
+        "Cache budgets alone cannot locate memory bottlenecks in streaming "
+        "video-language inference. Our schedule-aware tensor-lifetime model predicts peak "
+        "allocated GPU memory and the limiting stage before replay, directing optimization to that stage. "
+        "Median CPU prediction time was under one millisecond per configuration. "
+        f"We evaluated LLaVA-OneVision {small} and {large} on a {tier}-gibibyte (GiB) GPU tier. "
+        f"On {a['n']} selected configurations of held-out clip {design.HOLDOUT[0]} "
+        f"({large} at {frames} frames per chunk only), the equations without offsets identified "
+        f"{a['hits']['raw']}/{a['n']} stages with median and maximum absolute errors of {errors(a,'raw')} mebibytes (MiB). "
+        f"Freezing offsets from one {small} clip preserved all winners and reduced these errors to "
+        f"{errors(a,'frozen')} MiB. Weights plus cache and an offset gave {errors(a,'naive')} MiB, "
+        f"compared with {errors(a,'adjusted')} MiB after including visual logits and recalibrating the scalar offset. "
+        f"Across {b['n']} transition-targeted configurations on {len(session['clips'])} additional schedules, "
+        f"stage accuracy rose from {b['hits']['raw']}/{b['n']} without offsets to {b['hits']['frozen']}/{b['n']} "
+        f"with frozen offsets ({errors(b,'frozen')} MiB median and maximum), versus {b['hits']['rule']}/{b['n']} "
+        f"for a retrospective heuristic. The model captured a stage switch between clips {fixed[0]['sample']} "
+        f"and {fixed[1]['sample']} at fixed settings. Three guarded controls on the pinned runtime reduced peak "
+        f"allocation from {anchor[0]['allocated_mib']:,.2f} to {anchor[-1]['allocated_mib']:,.2f} MiB "
+        f"on the calibration clip ({small}, {m['calibration_budget']} slots). In a separate "
+        f"{parity['budget']//1000}K-slot test across {len(parity['clips'])} clips "
+        f"({parity['distinct_questions']} questions per backbone), greedy tokens and answer choices matched in "
+        f"{parity['total']['greedy']}/{parity['total']['pairs']} model-question comparisons. "
+        "Within this family and tier, reserved memory crossed capacity thresholds "
+        "that allocated peaks did not."
     )
 
 
@@ -628,6 +695,7 @@ def main():
     control_numbers(numbers, sources)
     numbers["handoffs"] = handoff_numbers(numbers)
     numbers["session_a"] = session_a(numbers, sources)
+    numbers["diagnostics"] = diagnostics(numbers)
     numbers["abstract"] = abstract(numbers)
     checked(len(numbers["abstract"].split()) <= 250, "Abstract exceeds 250 words")
     encoded = (json.dumps(numbers, indent=2, sort_keys=True, allow_nan=False) + "\n").encode()

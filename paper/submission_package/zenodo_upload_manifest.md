@@ -14,8 +14,8 @@ The experiment code is the immutable `v1.0-experiments-frozen` export at `9ddee8
 | prepared.json | 63,085 | 96bc2fae87b790b523fa7ad5dce000535d2a548b27f54a171e2ffd72c18593d8 | evidence/archives/streaming-memory-32g-2026-12-11/prepared.json |
 | archive.json | 137 | 25355befda47c8d018172edac78958028af9c35b2567a3bea6d6632493667979 | evidence/archives/streaming-memory-32g-2026-12-11/archive.json |
 | completion_archive.json | 237 | 28f07dc75f7c67ade88eddfc9ab84a090a0eecf82a61b74ace26005e3279368b | evidence/archives/streaming-memory-completion-32g-2026-12-11/completion_archive.json |
-| numbers_lock.json | 310,946 | 8492677d65fed21bec98b6419fbb28dc7961bd83fbe0816cd45f10ad018e3a55 | paper/numbers_lock.json |
-| hermes-manuscript-repro-bundle.zip | 16,296,872 | 1c9a57e1846cc734a170296915da903a3a44efd4ea9f4a04f721dac7592e6af9 | paper/submission_package/deposit/hermes-manuscript-repro-bundle.zip |
+| numbers_lock.json | 315,015 | 10dead8e2788edb88b0cfd034dc7b17c0ebca65a2e7f98f83f423fcafdcf3d27 | paper/numbers_lock.json |
+| hermes-manuscript-repro-bundle.zip | 16,296,190 | 8c9fa2cd45bc89ac28d61b56dcd631bcc74fca1f176de46bb8d467cd5237dcb1 | paper/submission_package/deposit/hermes-manuscript-repro-bundle.zip |
 <!-- payloads -->
 
 ## Offline verification

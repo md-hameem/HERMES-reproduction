@@ -29,7 +29,7 @@
         <mxCell id="9" parent="1" value="" style="html=1;fontFamily=Arial;shape=rectangle;rounded=1;absoluteArcSize=1;arcSize=14;fillColor=#F4F1FA;strokeColor=#6D28D9;strokeWidth=0.9;dashed=1;dashPattern=5 4;strokeWidth=1;absoluteArcSize=1;arcSize=20;" vertex="1">
           <mxGeometry x="0" y="311" width="740" height="136" as="geometry" />
         </mxCell>
-        <mxCell id="10" parent="1" value="3. Prospective Pre-Replay Predictor &amp;amp; Algorithm 1 Screen (CPU, &amp;lt;1 ms, Zero GPU Trials)" style="html=1;fontFamily=Arial;text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacing=0;whiteSpace=nowrap;fontSize=11;fontColor=#542199;fontStyle=1;" vertex="1">
+        <mxCell id="10" parent="1" value="3. Prospective Pre-Replay Predictor &amp;amp; Algorithm 1 Screen (CPU, &amp;lt;1 ms, No Target-Config GPU Trial)" style="html=1;fontFamily=Arial;text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacing=0;whiteSpace=nowrap;fontSize=11;fontColor=#542199;fontStyle=1;" vertex="1">
           <mxGeometry x="87" y="319" width="640" height="16" as="geometry" />
         </mxCell>
         <mxCell id="11" parent="1" value="" style="html=1;fontFamily=Arial;shape=rectangle;rounded=1;absoluteArcSize=1;arcSize=14;fillColor=#E0EAF2;strokeColor=#52687C;strokeWidth=0.9;arcSize=5;" vertex="1">

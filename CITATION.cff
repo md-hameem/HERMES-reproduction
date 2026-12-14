@@ -1,7 +1,7 @@
 cff-version: 1.2.0
 message: "Cite the manuscript reproduction package using its Zenodo version DOI."
 type: software
-title: "Predicting Peak GPU Memory and Bottleneck Stages in Exact-Parity Streaming Video-Language Model Inference"
+title: "Predicting Peak GPU Memory and Bottleneck Stages in Streaming Video-Language Model Inference"
 authors:
   - given-names: Mohammad
     family-names: Hamim

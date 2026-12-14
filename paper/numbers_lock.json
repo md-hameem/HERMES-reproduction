@@ -1,5 +1,184 @@
 {
-  "abstract": "An analytical tensor-lifetime model predicts peak allocated graphics processing unit (GPU) memory and the limiting stage before streaming video-language inference. On 2,495 StreamingBench questions, hierarchical cache management and first-in, first-out eviction scored 62.32% and 61.96%. From 4,000 to 50,000 visual slots, retained dense scoring tensors accounted for 7,546.88 mebibytes (MiB) of the 8,998.85 MiB scoring-peak increase. Offsets calibrated on one clip at 0.5 billion parameters transferred to 7 billion without refitting. On one held-out clip, the model identified 16/16 peak stages across chunk sizes and cache budgets. Median and maximum absolute errors were 26.56 and 63.88 MiB, versus 959.11 and 6,031.02 MiB for weights plus cache and fixed overhead. A prospective test on 6 additional clips matched 14/14 stages (median absolute error 8.27 MiB), including a schedule-dependent switch at fixed configuration, giving 30/30 across 7 clips. Limiting logits, capturing encoder outputs, and sharing rotary tables reduced anchor allocation from 4,750.68 to 2,067.30 MiB with exact greedy-token and answer parity on 100/100 held-out comparisons. On the calibration clip at 7 billion parameters, both run orders showed approximately 200 ms lower streaming time to first token and 3% higher frame throughput. Greedy tokens and choices matched in 120/120 repeated comparisons. Prediction tests cover one model family on a 32-gibibyte (GiB) GPU tier. Allocated and reserved peaks straddled 16 and 24 GiB reference lines in separate configurations.",
+  "abstract": "Cache budgets alone cannot locate memory bottlenecks in streaming video-language inference. Our schedule-aware tensor-lifetime model predicts peak allocated GPU memory and the limiting stage before replay, directing optimization to that stage. Median CPU prediction time was under one millisecond per configuration. We evaluated LLaVA-OneVision 0.5B and 7B on a 32-gibibyte (GiB) GPU tier. On 16 selected configurations of held-out clip 245 (7B at 16 frames per chunk only), the equations without offsets identified 16/16 stages with median and maximum absolute errors of 66.86 and 106.98 mebibytes (MiB). Freezing offsets from one 0.5B clip preserved all winners and reduced these errors to 26.56 and 63.88 MiB. Weights plus cache and an offset gave 959.11 and 6,031.02 MiB, compared with 314.52 and 5,751.70 MiB after including visual logits and recalibrating the scalar offset. Across 14 transition-targeted configurations on 6 additional schedules, stage accuracy rose from 13/14 without offsets to 14/14 with frozen offsets (8.27 and 61.17 MiB median and maximum), versus 7/14 for a retrospective heuristic. The model captured a stage switch between clips 408 and 227 at fixed settings. Three guarded controls on the pinned runtime reduced peak allocation from 4,750.68 to 2,067.30 MiB on the calibration clip (0.5B, 784 slots). In a separate 4K-slot test across 10 clips (50 questions per backbone), greedy tokens and answer choices matched in 100/100 model-question comparisons. Within this family and tier, reserved memory crossed capacity thresholds that allocated peaks did not.",
+  "diagnostics": {
+    "cpu_ms": [
+      0.261,
+      0.666
+    ],
+    "decode_cap": 16,
+    "extra": {
+      "errors": {
+        "adjusted": [
+          287.12060546875,
+          916.197509765625
+        ],
+        "frozen": [
+          8.270477294921875,
+          61.172332763671875
+        ],
+        "logits": [
+          545.5974731445312,
+          1464.2720336914062
+        ],
+        "naive": [
+          476.68798828125,
+          770.9130859375
+        ],
+        "raw": [
+          49.4658088684082,
+          104.2673568725586
+        ]
+      },
+      "hits": {
+        "frozen": 14,
+        "raw": 13,
+        "rule": 7
+      },
+      "n": 14
+    },
+    "flips": [
+      {
+        "cell": "16-0.5b-f8-kv3000-all",
+        "gap": 1.9613113403320312,
+        "measured_margin": 13.4853515625,
+        "observed": "vision_tower",
+        "runner": "vision_tower",
+        "winner": "qa_decode"
+      }
+    ],
+    "logit_offset_mib": 548.0745239257812,
+    "margins": {
+      "245-0.5b-f16-kv4000-all": {
+        "mib": 54.80517578125,
+        "runner": "chunk_prefill"
+      },
+      "245-0.5b-f16-kv4000-native": {
+        "mib": 1923.9931640625,
+        "runner": "vision_tower"
+      },
+      "245-0.5b-f16-kv50000-all": {
+        "mib": 208.40966796875,
+        "runner": "chunk_prefill"
+      },
+      "245-0.5b-f16-kv784-all": {
+        "mib": 116.6435546875,
+        "runner": "chunk_prefill"
+      },
+      "245-0.5b-f16-kv784-native": {
+        "mib": 1875.84326171875,
+        "runner": "vision_tower"
+      },
+      "245-0.5b-f8-kv16000-all": {
+        "mib": 137.1884765625,
+        "runner": "chunk_prefill"
+      },
+      "245-0.5b-f8-kv784-all": {
+        "mib": 57.7412109375,
+        "runner": "chunk_prefill"
+      },
+      "245-0.5b-f8-kv784-native": {
+        "mib": 943.4267578125,
+        "runner": "vision_tower"
+      },
+      "245-7b-f16-kv16000-all": {
+        "mib": 424.4404296875,
+        "runner": "chunk_prefill"
+      },
+      "245-7b-f16-kv16000-native": {
+        "mib": 1805.26513671875,
+        "runner": "qa_decode"
+      },
+      "245-7b-f16-kv4000-all": {
+        "mib": 328.31298828125,
+        "runner": "qa_decode"
+      },
+      "245-7b-f16-kv4000-native": {
+        "mib": 2255.36083984375,
+        "runner": "vision_tower"
+      },
+      "245-7b-f16-kv50000-all": {
+        "mib": 2103.6494140625,
+        "runner": "chunk_prefill"
+      },
+      "245-7b-f16-kv50000-native": {
+        "mib": 504.83935546875,
+        "runner": "chunk_prefill"
+      },
+      "245-7b-f16-kv784-all": {
+        "mib": 375.59521484375,
+        "runner": "vision_tower"
+      },
+      "245-7b-f16-kv784-native": {
+        "mib": 2086.81103515625,
+        "runner": "vision_tower"
+      }
+    },
+    "missing": [
+      316,
+      332
+    ],
+    "models": {
+      "0.5b": [
+        "llava-hf/llava-onevision-qwen2-0.5b-ov-hf",
+        "74dd0bf867a4cda7950c17663794267c60cf4b40"
+      ],
+      "7b": [
+        "llava-hf/llava-onevision-qwen2-7b-ov-hf",
+        "0d50680527681998e456c7b78950205bedd8a068"
+      ]
+    },
+    "multiplicity": {
+      "5": 493,
+      "6": 5
+    },
+    "rule_cutoff": 16000,
+    "slopes": {
+      "0.5b": {
+        "Q": 93,
+        "decode": 40640,
+        "projector": 12480,
+        "qa_bound": 28538,
+        "reset": 29440
+      },
+      "7b": {
+        "Q": 93,
+        "decode": 186592,
+        "projector": 57568,
+        "qa_bound": 129434,
+        "reset": 128896
+      }
+    },
+    "sweep": {
+      "errors": {
+        "adjusted": [
+          314.51605224609375,
+          5751.700927734375
+        ],
+        "frozen": [
+          26.563400268554688,
+          63.883880615234375
+        ],
+        "logits": [
+          789.64306640625,
+          6299.775451660156
+        ],
+        "naive": [
+          959.1123046875,
+          6031.02490234375
+        ],
+        "raw": [
+          66.85563659667969,
+          106.9789047241211
+        ]
+      },
+      "hits": {
+        "frozen": 16,
+        "raw": 16,
+        "rule": 15
+      },
+      "n": 16
+    }
+  },
   "gate0_capture": {
     "clips": [
       {

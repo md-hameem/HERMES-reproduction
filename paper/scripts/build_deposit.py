@@ -62,7 +62,8 @@ def main():
             content = (ROOT / name).read_bytes()
             if name == "docs/research_log.md":
                 section = content.decode().split("## 108.", 1)[1].split("\n## ", 1)[0]
-                content = ("## 108." + section).encode()
+                timing = next(line for line in content.decode().splitlines() if "per-call medians of" in line)
+                content = ("## 108." + section + "\n## 157. CPU timing\n" + timing + "\n").encode()
             z.writestr(ZipInfo(name), content, ZIP_DEFLATED)
     paths = [OUT / CODE, ROOT / sources["session_a"]["path"], *(ROOT / sources[k]["path"] for k in PRIMARY), lock, OUT / BUNDLE]
     rows, sums = [], []

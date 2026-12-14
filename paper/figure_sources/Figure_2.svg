@@ -293,10 +293,10 @@ z
     <path d="M 69.666048 92.555101
 L 199.960704 92.555101
 Q 205.1136 92.555101 205.1136 89.842211
-L 205.1136 37.909728
-Q 205.1136 35.196837 199.960704 35.196837
-L 69.666048 35.196837
-Q 64.513152 35.196837 64.513152 37.909728
+L 205.1136 53.799517
+Q 205.1136 51.086627 199.960704 51.086627
+L 69.666048 51.086627
+Q 64.513152 51.086627 64.513152 53.799517
 L 64.513152 89.842211
 Q 64.513152 92.555101 69.666048 92.555101
 z
@@ -325,18 +325,15 @@ z
     <text style="font-size: 8.8px; font-family: 'Arial'; fill: #1e293b" transform="translate(86.654336 119.548681)">8,574.7 MiB (+7,546.9 MiB)</text>
    </g>
    <g id="text_23">
-    <text style="font-weight: 700; font-size: 10.5px; font-family: 'Arial'; text-anchor: start; fill: #005783" x="73.346688" y="49.351531" transform="rotate(-0 73.346688 49.351531)">HERMES vs. KV: 16.7×</text>
-   </g>
-   <g id="text_24">
     <text style="font-size: 8.7px; font-family: 'Arial'; text-anchor: start; fill: #425569" x="73.346688" y="65.298967" transform="rotate(-0 73.346688 65.298967)">KV payload Δ</text>
    </g>
-   <g id="text_25">
+   <g id="text_24">
     <text style="font-weight: 700; font-size: 8.7px; font-family: 'Arial'; text-anchor: end; fill: #1e293b" x="197.016192" y="65.356061" transform="rotate(-0 197.016192 65.356061)">+539.1 MiB</text>
    </g>
-   <g id="text_26">
+   <g id="text_25">
     <text style="font-size: 8.7px; font-family: 'Arial'; text-anchor: start; fill: #425569" x="73.346688" y="82.985773" transform="rotate(-0 73.346688 82.985773)">Scoring peak Δ</text>
    </g>
-   <g id="text_27">
+   <g id="text_26">
     <text style="font-weight: 700; font-size: 8.7px; font-family: 'Arial'; text-anchor: end; fill: #1e293b" x="197.016192" y="82.989851" transform="rotate(-0 197.016192 82.989851)">+8,998.9 MiB</text>
    </g>
   </g>
@@ -349,7 +346,7 @@ L 69.926789 11.70216
 z
 " style="fill: #0072b2; stroke: #1e293b; stroke-width: 0.7; stroke-linejoin: miter"/>
    </g>
-   <g id="text_28">
+   <g id="text_27">
     <text style="font-size: 9.3px; font-family: 'Arial'; text-anchor: start; fill: #1e293b" x="91.316789" y="19.04916" transform="rotate(-0 91.316789 19.04916)">4K budget</text>
    </g>
    <g id="patch_20">
@@ -360,7 +357,7 @@ L 152.317523 11.70216
 z
 " style="fill: #e69f00; stroke: #1e293b; stroke-width: 0.7; stroke-linejoin: miter"/>
    </g>
-   <g id="text_29">
+   <g id="text_28">
     <text style="font-size: 9.3px; font-family: 'Arial'; text-anchor: start; fill: #1e293b" x="173.707523" y="19.04916" transform="rotate(-0 173.707523 19.04916)">50K budget</text>
    </g>
    <g id="patch_21">
@@ -371,7 +368,7 @@ L 239.87993 11.70216
 z
 " style="fill: url(#h06157ad599); stroke: #1e293b; stroke-width: 0.7; stroke-linejoin: miter"/>
    </g>
-   <g id="text_30">
+   <g id="text_29">
     <text style="font-size: 9.3px; font-family: 'Arial'; text-anchor: start; fill: #1e293b" x="261.26993" y="19.04916" transform="rotate(-0 261.26993 19.04916)">Retained scorer payload</text>
    </g>
   </g>

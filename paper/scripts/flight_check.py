@@ -74,7 +74,7 @@ def flat_bundle():
         rebuilt = run(["pdftotext", "-layout", str(target / "main.pdf"), "-"])
         packaged = run(["pdftotext", "-layout", str(PREVIEW), "-"])
         require(rebuilt == packaged and "??" not in packaged, "Packaged PDF text differs or has broken refs")
-        require("An analytical tensor-lifetime model predicts" in packaged
+        require("Cache budgets alone cannot locate memory bottlenecks" in packaged
                 and "abstract.tex" not in packaged, "CAS failed to render the abstract")
         aux = (target / "main.aux").read_text(encoding="utf-8")
         citations = re.findall(r"\\citation\{([^}]+)\}", aux)
