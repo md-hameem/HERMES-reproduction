@@ -27,9 +27,6 @@
 \ExplSyntaxOff
 \input{study_values.tex}
 \newcounter{handoff}
-\newcounter{detailtable}
-\renewcommand{\thedetailtable}{\Alph{detailtable}}
-\newcommand{\detailheading}[2]{\refstepcounter{detailtable}\label{#1}\textbf{Table \thedetailtable}\par #2\par\smallskip}
 \newcounter{screeningalgorithm}
 % Right-aligned fixed-precision columns checked by build_assets.py.
 \newcolumntype{Z}{r}
@@ -78,7 +75,7 @@ We ask which tensors coexist at the peak and whether a change in the replay sche
 
 \begin{enumerate}
 \item A tensor-lifetime model tracks physical cache length and logical rotary capacity across six stages. It identifies a switch from chunk prefill to question-answering (QA) decode at fixed settings on different clips. Section~\ref{sec:model} derives the slope conditions (Proposition~\ref{prop:handoff}) and gives a conservative screen (Algorithm~\ref{alg:screen}).
-\item We separate the contribution of schedule-aware liveness from calibration. Without offsets the model identified \StudyValue{sweeprawHits} and \StudyValue{extrarawHits} stages in two sweeps. Frozen offsets resolved the remaining error and reduced median peak error below both scalar baselines (Sections~\ref{sec:anchor}--\ref{sec:heldout-sweep} and~\ref{sec:schedules}, Tables~\ref{tab3}, \ref{tab6} and~\ref{diag:ablation}).
+\item We separate the contribution of schedule-aware liveness from calibration. Without offsets the model identified \StudyValue{sweeprawHits} and \StudyValue{extrarawHits} stages in two sweeps. Frozen offsets resolved the remaining error and reduced median peak error below both scalar baselines (Sections~\ref{sec:anchor}--\ref{sec:heldout-sweep} and~\ref{sec:schedules}, Tables~\ref{tab3}, \ref{diag:ablation} and~\ref{tab6}).
 \item Three guarded controls (\texttt{logits16}, pre-norm capture and pinned-runtime RoPE sharing) exposed the predicted handoff from chunk prefill to vision processing. Greedy tokens and answer choices matched in \StudyValue{parityPairs}/\StudyValue{parityPairs} held-out comparisons (Sections~\ref{sec:stack} and~\ref{sec:capacity-parity}--\ref{sec:capture-controls}, Tables~\ref{tab2}, \ref{tab4} and~\ref{tab5}).
 \end{enumerate}
 
@@ -481,10 +478,13 @@ Before aliasing, \texttt{share\_rope\_tables} requires matching rotary geometry,
 StreamingBench supplied time-indexed questions~\cite{streamingbench_dataset}. We calibrated on clip \StudyValue{calClip} and varied the configuration on held-out clip \StudyValue{sweepClip}. The latter also appears in the separate parity test. Table~\ref{diag:setup} defines the arms. Table~\ref{tab2} records the shared runtime (PyTorch \StudyValue{torchVersion}, CUDA \StudyValue{cudaVersion}, Transformers \StudyValue{transformersVersion}). Supporting controls used a separate \StudyValue{capacitySmall}~GiB instance.
 
 \begin{table}[pos=tbp]
+\centering
 \begin{minipage}{\linewidth}
-\raggedright\footnotesize
-\detailheading{diag:setup}{Replay setup and experimental controls. Each checkpoint is followed by its exact revision.}
-\renewcommand{\arraystretch}{1.13}
+\raggedright
+\caption{Replay setup and experimental controls. Each checkpoint is followed by its exact revision.}
+\label{diag:setup}
+\par\smallskip
+\footnotesize\renewcommand{\arraystretch}{1.13}
 \begin{tabular}{@{}P{.24\linewidth}P{.71\linewidth}@{}}
 \toprule
 LLaVA-OneVision & Hugging Face checkpoint and revision\\
@@ -553,10 +553,13 @@ The smallest absolute error is \StudyValue{minAbsolute}~MiB. The largest errors 
 Table~\ref{diag:ablation} separates the raw equations from the frozen corrections. The equations alone recovered every winner on clip \StudyValue{sweepClip}. Calibration reduced both median and worst absolute error. A simpler estimate adds $6VR$ bytes to weights and $\kappa(p_0+B)$, with $R=196F$ for native and $R=1$ for the stack. Adding the median measured-minus-estimated residual across the same anchor arms (\StudyValue{logitOffset}~MiB) improves its median but misses the cost of overlapping caches. With $W,B,F$ constant on the anchor, their columns are collinear with the intercept. Ridge regularization can select coefficients but cannot identify those slopes from these data.
 
 \begin{table}[pos=tbp]
+\centering
 \begin{minipage}{\linewidth}
-\raggedright\footnotesize
-\detailheading{diag:ablation}{Retrospective ablations on the original sweep (including the capacity control) and additional schedules. Errors are absolute allocated-peak errors in MiB.}
-\renewcommand{\arraystretch}{1.15}
+\raggedright
+\caption{Retrospective ablations on the original sweep (including the capacity control) and additional schedules. Errors are absolute allocated-peak errors in MiB.}
+\label{diag:ablation}
+\par\smallskip
+\footnotesize\renewcommand{\arraystretch}{1.15}
 \begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrrrr@{}}
 \toprule
  & \multicolumn{3}{c}{Clip \StudyValue{sweepClip} (Table~\ref{tab3})} & \multicolumn{3}{c}{Additional schedules (Table~\ref{tab6})}\\

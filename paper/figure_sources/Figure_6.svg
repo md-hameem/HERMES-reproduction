@@ -1530,7 +1530,7 @@ L 525 345
 " style="fill: none; stroke: #64748b; stroke-width: 0.7; stroke-linejoin: miter; stroke-linecap: square"/>
    </g>
    <g id="text_56">
-    <text style="font-weight: 700; font-size: 8.25px; font-family: 'Arial'; text-anchor: middle; fill: #475569" x="478.832924" y="40" transform="rotate(-0 478.832924 40)">Registered limit: 300 MiB</text>
+    <text style="font-weight: 700; font-size: 8.25px; font-family: 'Arial'; text-anchor: middle; fill: #475569" x="478.832924" y="40" transform="rotate(-0 478.832924 40)">Pre-replay limit: 300 MiB</text>
    </g>
    <g id="line2d_193">
     <g clip-path="url(#p78dc86529d)">

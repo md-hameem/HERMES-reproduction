@@ -142,7 +142,7 @@ m_{\mathrm{dec},i}
 \tag{10}
 $$
 
-For each stage set $b_s=\max(\{0\}\cup\{m_{s,\tau}:\tau\in\mathcal E_s\})$, including every event from the replay. The seven residual offsets use only the five arms on the calibration clip and zero-offset forecasts. The calibrated values are rendered from the lock in [Table 2](tables/tab2_calibration.tex), keyed by `merged.calibration_offsets_mib`. The calibration identifier and model scope are stored alongside the offsets.
+For each stage set $b_s=\max(\{0\}\cup\{m_{s,\tau}:\tau\in\mathcal E_s\})$, including every event from the replay. The seven residual offsets use only the five arms on the calibration clip and zero-offset forecasts. The calibrated values are rendered from the lock in [Table 5](tables/tab2_calibration.tex), keyed by `merged.calibration_offsets_mib`. The calibration identifier and model scope are stored alongside the offsets.
 
 $$
 \delta_s=\operatorname{median}_{e\in\mathcal I}\bigl(A_{s,e}-b_{s,e}/U\bigr),
@@ -210,7 +210,7 @@ Algorithm 1 in the manuscript uses the same state recurrences and frozen offsets
 | 7b | 8 | 1568 | 54208 | 1 C, 3774 D |
 | 7b | 16 | 3136 | 51072 | 1 C, 8904 D |
 
-For the larger checkpoint at the larger frame cap, the sustained change falls between the two measured budgets in Table 5. At the smaller checkpoint the isolated D interval shows why binary search on a monotonic winner is unsafe. The smaller frame cap on the larger checkpoint is a forecast-only combination.
+For the larger checkpoint at the larger frame cap, the sustained change falls between the two measured budgets in Table 6. At the smaller checkpoint the isolated D interval shows why binary search on a monotonic winner is unsafe. The smaller frame cap on the larger checkpoint is a forecast-only combination.
 
 | Scale at full chunk cap | Budget | Vision minus chunk, logits alone (MiB) | Vision minus chunk, stack (MiB) |
 |---|---:|---:|---:|

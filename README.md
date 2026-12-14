@@ -107,16 +107,18 @@ The model tests require a CPU PyTorch environment with the pinned Transformers s
 | Table 1 - prior work | [Manuscript](paper/main.tex), tab:related-work | [Bibliography](paper/references.bib), qualitative comparison |
 | Table 2 - accuracy and budget | streamingbench -> tab1_streamingbench.tex | prediction_csvs, annotations, audited_cluster_interval, gate1 |
 | Table 3 - notation | [Manuscript](paper/main.tex), tab:notation | [Replay equations](scripts/streaming_memory_model.py) |
-| Table 4 - calibration | calibration -> tab2_calibration.tex | parent, prepared, frozen run/calibration.json |
-| Table 5 - sweep | sweep -> tab3_sweep.tex | parent + completion, run/sweep.json |
-| Table 6 - boundaries and parity | capacity -> tab4_capacity_parity.tex | parent + completion, run/parity.json |
-| Table 7 - controls | latency -> tab5_capture_latency.tex | gate0_logits, gate0_capture, latency_tower, latency_host |
-| Table 8 - schedules | schedules -> tab6_schedules.tex | session_a.rows |
-| Table 9 - timing | stack_latency -> tab7_stack.tex | session_a.latency |
+| Table 4 - setup and controls | [Manuscript](paper/main.tex), diag:setup | Checkpoint revisions, runtime flags, arm definitions |
+| Table 5 - calibration | calibration -> tab2_calibration.tex | parent, prepared, frozen run/calibration.json |
+| Table 6 - sweep | sweep -> tab3_sweep.tex | parent + completion, run/sweep.json |
+| Table 7 - retrospective ablations | [Manuscript](paper/main.tex), diag:ablation | `diagnostics`, raw vs. frozen predictors and scalar baselines |
+| Table 8 - boundaries and parity | capacity -> tab4_capacity_parity.tex | parent + completion, run/parity.json |
+| Table 9 - controls | latency -> tab5_capture_latency.tex | gate0_logits, gate0_capture, latency_tower, latency_host |
+| Table 10 - schedules | schedules -> tab6_schedules.tex | session_a.rows |
+| Table 11 - timing | stack_latency -> tab7_stack.tex | session_a.latency |
 | Figure 1 - lifetimes and screening | Figure_1.drawio -> Figure_1.pdf | Worker, model and Algorithm 1 |
 | Figure 2 - stage peaks | preflight -> Figure_2.pdf | parent probe and historical KV change |
 | Figure 3 - stage envelopes and schedule flip | handoff -> Figure_3.pdf | prepared, parent calibration, handoffs, merged.sweep and session_a.rows |
-| Figure 4 - activation-aware stack | Figure_4.drawio -> Figure_4.pdf | Intervention guards and Tables 4 and 7 |
+| Figure 4 - activation-aware stack | Figure_4.drawio -> Figure_4.pdf | Intervention guards and Tables 5 and 9 |
 | Figure 5 - anchor | anchor -> Figure_5.pdf | parent, sample 453 results |
 | Figure 6 - transfer | validation -> Figure_6.pdf | parent + completion, measured peaks and frozen forecasts |
 | Figure 7 - paired contrasts | schedule_figure -> Figure_7.pdf | session_a.rows and latency |

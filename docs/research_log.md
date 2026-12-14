@@ -3818,3 +3818,22 @@ The CPU test replayed all 25 sample 423 FIFO 784 chunks with the archived frame 
 **Open hypotheses and blockers [HYPOTHESIS]** — Advisor review of the 23-page local proof remains pending before any remote push or Zenodo/journal deposit decision.
 
 **Next gate/action** — Await advisor review feedback before any remote push or submission/deposit action.
+
+## 169. Sequential table numbering (Tables 1–11) and Figure 3/4/6 label sync
+
+**Date** — 2026-12-14
+
+**Trigger/objective** — Replace custom lettered `Table A`/`Table B` numbering with sequential `Table 1`–`Table 11` numbering and synchronize embedded figure labels in Figures 3, 4, and 6 (CPU-only, local `main` only).
+
+**Files** — `paper/main.tex`, `paper/scripts/build_assets.py`, `paper/figure_sources/Figure_4.drawio`, `paper/figure_sources/drawio_sha256.json`, regenerated `Figure_3`/`Figure_4`/`Figure_6` SVGs and PDFs (`paper/figure_sources/`, `paper/figures/`, `paper/submission_figures/`, `paper/submission_package/em_source/`), `paper/submission_package/manuscript_preview.pdf`, `paper/submission_package/neurocomputing_em_source.zip`, `paper/submission_package/deposit/hermes-manuscript-repro-bundle.zip`, `paper/submission_package/SHA256SUMS.txt`, `paper/submission_package/zenodo_upload_manifest.md`, `README.md`, `paper/OUTLINE.md`, `paper/MATH_SPEC.md`, this log, and `docs/PROJECT_STATUS.md`.
+
+**Verified commands and results [VERIFIED]** —
+- Removed `detailtable`/`\detailheading` in `paper/main.tex` and converted `diag:setup` (Table 4) and `diag:ablation` (Table 7) to standard `\caption`/`\label` tables, yielding sequential `Table 1`–`Table 11` (`Table A`→`4`, old `4`→`5`, old `5`→`6`, `Table B`→`7`, old `6`→`8`, old `7`→`9`, old `8`→`10`, old `9`→`11`) with zero remaining `Table A`/`Table B` references across `paper/main.tex`, `README.md`, `paper/OUTLINE.md`, `paper/MATH_SPEC.md`, and the 23-page PDF.
+- Updated `Figure 3(a)` (`Measured peak (Table 6)`), `Figure 3(b)` (`Measured (Table 10b)`), `Figure 6(b)` (`Pre-replay limit: 300 MiB`), and `Figure 4` chips (`Table 9 · 5 clips · vs. baseline16`, `Table 9 · 6 clips · vs. logits`, `Table 5 · anchor · vs. logits`).
+- `python -B paper/scripts/build_assets.py --rebuild-drawio`, `build_assets.py --check`, `build_submission_package.py`, `build_deposit.py`, `flight_check.py` (11/11 PASS), `scripts/verify_artifact.py` (PASS), and fresh standalone offline verification without Git or Draw.io on PATH (PASS) all succeeded with 0 LaTeX/BibTeX warnings, 0 undefined references, 0 overfull hboxes > 2 pt, 0 Type 3 fonts, embedded Arial TrueType only, and minimum placed figure font sizes of `7.3327 pt` (Figure 3, `190.00 × 91.95 mm`, `8.100 pt` standalone), `7.2848 pt` (Figure 4, `188.38 × 99.14 mm`, `7.458 pt` standalone), and `7.3327 pt` (Figure 6, `190.00 × 149.58 mm`, `8.100 pt` standalone).
+- Visually inspected all pages of `paper/submission_package/manuscript_preview.pdf` containing Figures 3, 4, and 6 and Tables 1–11 (including Table 6's `N = native` footnote and all 12 rows of Table 10(a)).
+- Protected tags (`v1.0-experiments-frozen`, `v1.0-path-a-paper-ready`, `v2.0-paper-submission`), `calibration.json`, `evidence/`, and `paper/numbers_lock.json` remain untouched.
+
+**Open hypotheses and blockers [HYPOTHESIS]** — Advisor review of the 23-page local proof remains pending before any remote push or Zenodo/journal deposit decision.
+
+**Next gate/action** — Share the local proof for advisor review before pushing or uploading.

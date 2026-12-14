@@ -441,7 +441,7 @@ def handoff(lock, derived):
     )
     a.legend(
         [*lines, tuple(markers.values())],
-        [STAGES[s] + " (" + CODES[s] + ")" for s in (CP, QD, VT)] + ["Measured peak (Table 5)"],
+        [STAGES[s] + " (" + CODES[s] + ")" for s in (CP, QD, VT)] + ["Measured peak (Table 6)"],
         ncol=2,
         handlelength=2,
         **leg,
@@ -524,7 +524,7 @@ def handoff(lock, derived):
                handler_map={tuple: HandlerTuple(ndivide=1)}, handlelength=2, handletextpad=0.55)
     b.legend(
         [*lines, tuple(points)],
-        [f"Clip {r['sample']}" for r in pair] + ["Measured (Table 8b)"],
+        [f"Clip {r['sample']}" for r in pair] + ["Measured (Table 10b)"],
         ncol=3,
         handlelength=1.5,
         **leg,
@@ -635,7 +635,7 @@ def validation(lock):
     z.axhline(sum(r["model"] == small for r in rows) - 0.5, color="#B6C5D6", lw=0.8)
     z.axvline(limit, **DASH)
     z.annotate(
-        f"Registered limit: {limit:g} MiB",
+        f"Pre-replay limit: {limit:g} MiB",
         (limit, 1),
         xycoords=("data", "axes fraction"),
         xytext=(0, 9),

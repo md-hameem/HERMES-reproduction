@@ -4070,7 +4070,7 @@ L 164.012094 238.237141
      </g>
     </g>
     <g id="text_22">
-     <text style="font-size: 8.3px; font-family: 'Arial'; text-anchor: start; fill: #1e293b" x="168.577094" y="253.496172" transform="rotate(-0 168.577094 253.496172)">Measured peak (Table 5)</text>
+     <text style="font-size: 8.3px; font-family: 'Arial'; text-anchor: start; fill: #1e293b" x="168.577094" y="253.496172" transform="rotate(-0 168.577094 253.496172)">Measured peak (Table 6)</text>
     </g>
    </g>
   </g>
@@ -70511,35 +70511,35 @@ z
    </g>
    <g id="legend_2">
     <g id="line2d_57">
-     <path d="M 318.840727 238.237141
-L 325.065727 238.237141
-L 331.290727 238.237141
+     <path d="M 316.532938 238.237141
+L 322.757938 238.237141
+L 328.982937 238.237141
 " style="fill: none; stroke: #d55e00; stroke-width: 1.8; stroke-linecap: square"/>
     </g>
     <g id="text_45">
-     <text style="font-size: 8.3px; font-family: 'Arial'; text-anchor: start; fill: #1e293b" x="335.855727" y="241.142141" transform="rotate(-0 335.855727 241.142141)">Clip 408</text>
+     <text style="font-size: 8.3px; font-family: 'Arial'; text-anchor: start; fill: #1e293b" x="333.547937" y="241.142141" transform="rotate(-0 333.547937 241.142141)">Clip 408</text>
     </g>
     <g id="line2d_58">
-     <path d="M 375.436352 238.237141
-L 381.661352 238.237141
-L 387.886352 238.237141
+     <path d="M 373.128562 238.237141
+L 379.353563 238.237141
+L 385.578562 238.237141
 " style="fill: none; stroke: #6d28d9; stroke-width: 1.8; stroke-linecap: square"/>
     </g>
     <g id="text_46">
-     <text style="font-size: 8.3px; font-family: 'Arial'; text-anchor: start; fill: #1e293b" x="392.451352" y="241.142141" transform="rotate(-0 392.451352 241.142141)">Clip 227</text>
+     <text style="font-size: 8.3px; font-family: 'Arial'; text-anchor: start; fill: #1e293b" x="390.143562" y="241.142141" transform="rotate(-0 390.143562 241.142141)">Clip 227</text>
     </g>
     <g id="line2d_59">
      <g>
-      <use xlink:href="#m2b387fb35c" x="434.314477" y="238.237141" style="fill: #ffffff; stroke: #d55e00; stroke-width: 1.6"/>
+      <use xlink:href="#m2b387fb35c" x="432.006688" y="238.237141" style="fill: #ffffff; stroke: #d55e00; stroke-width: 1.6"/>
      </g>
     </g>
     <g id="line2d_60">
      <g>
-      <use xlink:href="#me9faeda6d8" x="442.199477" y="238.237141" style="fill: #ffffff; stroke: #6d28d9; stroke-width: 1.6"/>
+      <use xlink:href="#me9faeda6d8" x="439.891688" y="238.237141" style="fill: #ffffff; stroke: #6d28d9; stroke-width: 1.6"/>
      </g>
     </g>
     <g id="text_47">
-     <text style="font-size: 8.3px; font-family: 'Arial'; text-anchor: start; fill: #1e293b" x="449.046977" y="241.142141" transform="rotate(-0 449.046977 241.142141)">Measured (Table 8b)</text>
+     <text style="font-size: 8.3px; font-family: 'Arial'; text-anchor: start; fill: #1e293b" x="446.739188" y="241.142141" transform="rotate(-0 446.739188 241.142141)">Measured (Table 10b)</text>
     </g>
    </g>
    <g id="text_48">

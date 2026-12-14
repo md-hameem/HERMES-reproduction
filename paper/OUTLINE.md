@@ -37,7 +37,7 @@ Cache budgets alone cannot locate memory bottlenecks in streaming video-language
 
 ## Figure and table plan
 
-The paths below resolve in [the generated numbers lock](numbers_lock.json). The abstract and empirical tables and figures in [the manuscript](main.tex) build from that lock. The Related Work matrix and notation table use cited literature and model definitions. Tables A and B add setup and retrospective comparisons without changing the numbered sequence. Their inputs are Section 6.1 runtime records and the Section 6.3 diagnostics in `numbers_lock.json`. T1–T5 below are stable asset IDs. With the new tables inserted, they render as Tables 2, 4, 5, 6, and 7.
+The paths below resolve in [the generated numbers lock](numbers_lock.json). The abstract and empirical tables and figures in [the manuscript](main.tex) build from that lock. The Related Work matrix, notation table, setup table, and retrospective-ablation table are defined inline in [the manuscript](main.tex) so all 11 tables are numbered sequentially (`Table 1`–`Table 11`). Setup and retrospective ablation inputs come from Section 6.1 runtime records and Section 6.3 `diagnostics` in `numbers_lock.json`. T1–T5 below are stable generated-asset IDs rendering as Tables 2, 5, 6, 8, and 9 (with `tab6_schedules` and `tab7_stack` rendering as Tables 10 and 11).
 
 From the repository root, run `python -B scripts/lock_paper_numbers.py --check` to verify the source metrics and the abstract above. Run `python -B paper/scripts/build_assets.py` to rebuild the typesetting assets, then add `--check` to verify them by regeneration. The recorded figure environment uses Matplotlib 3.10.9. Table verification checks decimal precision within each numeric column, caption and note order, and the absence of vertical rules or shading. The sweep and capacity tables distinguish scored cells, the capacity control, allocated memory and reserved memory. Use the vector PDFs in `submission_figures/` and inspect the compiled manuscript for print sizing.
 
@@ -46,7 +46,7 @@ From the repository root, run `python -B scripts/lock_paper_numbers.py --check` 
 | F1 | Tensor lifetimes and prospective screening | Worker and Algorithm 1 |
 | F2 | Probe peaks, retained scorer tensors and KV change | `merged.probe` |
 | F3 | Stage envelopes and schedule-dependent margins | Frozen model, prepared schedules, parent calibration, `merged.sweep` and `session_a.rows` |
-| F4 | Guarded stack and measured savings | Intervention paths, Tables 4 and 7 |
+| F4 | Guarded stack and measured savings | Intervention paths, Tables 5 and 9 |
 | F5 | Anchor peaks, winning stages and rotary table pairs | `merged.anchors` |
 | F6 | Held-out peaks and paired absolute errors | `merged.sweep` |
 | F7 | Schedule contrasts and order-specific TTFT | `session_a.rows` and `session_a.latency` |
@@ -65,7 +65,7 @@ The [bibliography](references.bib) cites the Qwen2 Technical Report by its arXiv
 
 **Allocated and reserved GPU memory [VERIFIED].** Peak forecasts target the PyTorch allocated counter. We separately report the allocator's reserved peak. In the full-stack 7B tests, allocated and reserved peaks straddled the 16 GiB line at 784 slots and the 24 GiB line at 50K slots. These are capacity reference comparisons measured on the study device. Execution feasibility on other devices remains untested. [Merged audit](<../docs/reports/2026-12-11 streaming memory final merged audit.md>)
 
-**Model and hardware scope [VERIFIED].** The study covers two scales in one LLaVA-OneVision/Qwen2 family on a 32 GiB-class RTX 4080 SUPER tier. The original sweep uses one clip. Figure 7 and Tables 8–9 distinguish the later prospective schedule contrasts and the full-stack timing audit from the original sweep and capture-only control. The exact-parity assessment uses a separate clip cohort and includes the sweep clip. The results support claims within the evaluated family, precision, runtime and hardware scope. [Merged audit](<../docs/reports/2026-12-11 streaming memory final merged audit.md>)
+**Model and hardware scope [VERIFIED].** The study covers two scales in one LLaVA-OneVision/Qwen2 family on a 32 GiB-class RTX 4080 SUPER tier. The original sweep uses one clip. Figure 7 and Tables 10–11 distinguish the later prospective schedule contrasts and the full-stack timing audit from the original sweep and capture-only control. The exact-parity assessment uses a separate clip cohort and includes the sweep clip. The results support claims within the evaluated family, precision, runtime and hardware scope. [Merged audit](<../docs/reports/2026-12-11 streaming memory final merged audit.md>)
 
 **Linked continuation [VERIFIED].** The parent retained the failed shared-RoPE equality guard in the full-stack 7B/50K attribution worker. A linked continuation checked the parent digest, preserved the pinned runtime and copied the frozen calibration byte-for-byte. It retried attribution under the original guard, matched the archived lean result and finished the remaining work. The manifest preserves both attempts and the original lean peak used for scoring. [Merged audit](<../docs/reports/2026-12-11 streaming memory final merged audit.md>)
 
