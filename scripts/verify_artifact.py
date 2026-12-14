@@ -46,6 +46,13 @@ def main():
         ok = digest(ROOT / name) == expected
         print(f"{name:25} {'PASS' if ok else 'FAIL'}")
         failed |= not ok
+    for i in range(1, 8):
+        suffix = "drawio" if i in (1, 4) else "svg"
+        source = ROOT / f"paper/figure_sources/Figure_{i}.{suffix}"
+        pdf = ROOT / f"paper/submission_figures/Figure_{i}.pdf"
+        ok = source.is_file() and pdf.is_file() and digest(pdf) == digest(ROOT / f"paper/figures/fig{i}.pdf")
+        print(f"{source.name:25} {'PASS' if ok else 'FAIL'}")
+        failed |= not ok
     # Run the flight suite once. It launches both --check commands with this interpreter.
     subprocess.run([sys.executable, "-B", "scripts/test_screen_streaming_config.py"],
                    cwd=ROOT, check=True)

@@ -1,6 +1,7 @@
 """Check the flat manuscript and its companions before Editorial Manager submission."""
 
 import ast
+import pymupdf
 import json
 import re
 import subprocess
@@ -158,7 +159,25 @@ def figures():
         fonts = run(["pdffonts", str(figure)]).splitlines()[2:]
         require(bool(fonts) and all(re.search(r"Arial\S*\s+(?:CID )?TrueType\s+\S+\s+yes\b", row)
                                    for row in fonts), f"{name} has missing or non-embedded Arial TrueType fonts")
-    return "5/5 standalone PDFs; embedded Arial TrueType; no overall title in frozen generator"
+    # Inspect the actual LaTeX scaling, including the Draw.io subscripts.
+    pages = []
+    with pymupdf.open(PREVIEW) as pdf:
+        for page in pdf:
+            spans = [s for block in page.get_text("dict", clip=pymupdf.INFINITE_RECT())["blocks"]
+                     for line in block.get("lines", []) for s in line["spans"]
+                     if "Arial" in s["font"] and s["text"].strip()]
+            if not spans:
+                continue
+            require(min(s["size"] for s in spans) >= 7.2 and
+                    all(page.rect.contains(s["bbox"]) for s in spans),
+                    f"Figure text too small or out of bounds on page {page.number + 1}")
+            pages.extend(re.findall(r"Figure (\d+):", page.get_text()))
+    require(pages == [str(i) for i in range(1, len(FIGURES) + 1)], "Figure captions out of sequence")
+    definitions = set(re.findall(r"study@(\w+)\\endcsname", (EM_SOURCE / "study_values.tex").read_text(encoding="utf8")))
+    uses = set(re.findall(r"\\StudyValue\{(\w+)\}", "\n".join(
+        p.read_text(encoding="utf8") for p in EM_SOURCE.glob("*.tex") if p.name != "study_values.tex")))
+    require(definitions == uses, f"Unused or missing study macros: {sorted(definitions ^ uses)}")
+    return "7/7 embedded Arial, finished type >= 7.2 pt, ordered captions, zero unused study macros"
 
 
 def author_declarations():

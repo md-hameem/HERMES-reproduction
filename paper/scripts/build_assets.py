@@ -1,6 +1,16 @@
 """Build the manuscript figures, tables and abstract from the verified numbers lock."""
 
 import argparse
+import hashlib
+import os
+import shutil
+import subprocess
+import sys
+from zipfile import ZipFile
+import numpy as np
+import pymupdf
+from matplotlib.legend_handler import HandlerTuple
+from matplotlib.patches import Rectangle
 import json
 import re
 from itertools import combinations
@@ -17,10 +27,10 @@ from matplotlib import pyplot as plt
 from matplotlib.lines import Line2D
 from matplotlib.patches import FancyBboxPatch, Patch
 from matplotlib.text import Text
-from matplotlib.ticker import FuncFormatter, LogLocator
+from matplotlib.ticker import MaxNLocator, StrMethodFormatter
 
 PAPER = Path(__file__).resolve().parents[1]
-FIGURES = ("fig1", "fig2", "fig3", "fig4", "fig5")
+
 TABLES = ("tab1_streamingbench", "tab2_calibration", "tab3_sweep", "tab4_capacity_parity",
           "tab5_capture_latency", "tab6_schedules", "tab7_stack")
 BLUE, ORANGE, GREEN, GRAY, BLACK = "#0072B2", "#E69F00", "#009E73", "#E5E5E5", "#232323"
@@ -32,7 +42,7 @@ STAGES = {
 STAGE_COLORS = {"chunk_prefill": BLUE, "vision_tower": GREEN, "qa_decode": ORANGE}
 ARMS = {"native": "Native", "logits16": "Logits", "capture": "Logits + capture",
         "share_rope": "Logits + shared RoPE", "all": "Full stack"}
-DPI = 400
+
 
 
 def budget_label(budget):
@@ -47,120 +57,257 @@ def configuration(row):
     return f"{scale(row['model'])} / {row['frames']} / {budget_label(row['kv_budget'])}"
 
 
-def short_mib(value, _position):
-    return f"{value:,.0f}"
+INK = "#1E293B"
+MUTED = "#475569"
+SLATE = "#64748B"
+GRID = "#E2E8F0"
+TEAL = "#007972"
+WIDTH = 190 * 72 / 25.4
+CP, QD, VT = "chunk_prefill", "qa_decode", "vision_tower"
+CODES = {CP: "CP", QD: "QD", VT: "VT"}
+DASH = dict(color="#586779", lw=1, ls=(0, (4, 3)), zorder=1.7)
 
 
-def panel(ax, label, title):
-    ax.set_title(f"{label}  {title}", loc="left", fontweight="bold")
+def canvas(height):
+    return plt.figure(figsize=(WIDTH / 72, height / 72))
 
 
-def pipeline(merged):
-    stages = tuple(key for key in STAGES if key != "naive")
-    assert set(stages) == set(merged["sweep"][0]["observed_stages_mib"])
-    fig, ax = plt.subplots(figsize=(7.1, 2.55), layout="constrained")
-    ax.set_axis_off()
-    ax.set_xlim(-0.15, len(stages))
-    ax.set_ylim(0, 4.5)
-    for index, key in enumerate(stages):
-        name = STAGES[key].replace(" / ", " /\n").replace(" ", "\n", 1) if key != "projector_pool" else "Projector /\npool"
-        ax.add_patch(FancyBboxPatch((index + .01, 3.55), .76, .68,
-                                   boxstyle="round,pad=.02,rounding_size=.05",
-                                   ec="#AAAAAA", fc="#F4F4F4"))
-        ax.text(index + .39, 3.89, name, ha="center", va="center",
-                fontsize=8.3, fontweight="bold")
-        if index < len(stages) - 1:
-            ax.annotate("", (index + 0.92, 3.89), (index + 0.79, 3.89),
-                        arrowprops={"arrowstyle": "->", "color": BLACK, "lw": 0.75})
-    bands = [
-        (2.66, 0, len(stages) - 0.20, "#D4EAF3", "Model weights, KV state and RoPE tables"),
-        (1.87, 0, 1.66, "#C9E9E1", "Vision hidden states\nand projected features"),
-        (1.87, 2, .84, "#F8E5B4", "Visual logits"),
-        (1.87, 4.36, 1.43, "#F8E5B4", "Live stream KV +\nQA K/V expansion"),
+def axes(fig, x, y, w, h):
+    height = fig.get_figheight() * 72
+    ax = fig.add_axes([x / WIDTH, 1 - (y + h) / height, w / WIDTH, h / height])
+    ax.set_axisbelow(True)
+    ax.spines[["bottom", "left"]].set(color=SLATE, lw=0.7)
+    ax.tick_params(length=2.6, width=0.65, pad=3, colors=INK, labelsize=8.1)
+    return ax
+
+
+def note(fig, x, y, v, sz=8.5, b=False, co=INK, ha="left"):
+    fig.text(
+        x / WIDTH,
+        1 - y / (fig.get_figheight() * 72),
+        v,
+        va="center",
+        ha=ha,
+        size=sz,
+        weight="bold" if b else "normal",
+        color=co,
+    )
+
+
+def rule(fig, x, y, w, col=GRID, lw=0.7):
+    h = fig.get_figheight() * 72
+    fig.add_artist(
+        Line2D(
+            [x / WIDTH, (x + w) / WIDTH],
+            [1 - y / h] * 2,
+            transform=fig.transFigure,
+            color=col,
+            lw=lw,
+            zorder=1,
+        )
+    )
+
+
+def bar_canvas(width, height, bottom, top, left, right):
+    fig, ax = plt.subplots(figsize=(width, height))
+    fig.subplots_adjust(left=left, right=right, bottom=bottom, top=top)
+    ax.set_axisbelow(True)
+    ax.grid(axis="y", color=GRID, lw=0.65, zorder=0)
+    ax.spines[["left", "bottom"]].set(color=SLATE, lw=0.7)
+    ax.tick_params(length=0, pad=5, colors=INK)
+    ax.yaxis.set_major_formatter(StrMethodFormatter("{x:,.0f}"))
+    return fig, ax
+
+
+def card(ax, x, y, w, h, radius):
+    ax.add_patch(
+        FancyBboxPatch(
+            (x, y),
+            w,
+            h,
+            boxstyle=f"round,pad=0.007,rounding_size={radius}",
+            transform=ax.transAxes,
+            facecolor="#F6F9FC",
+            edgecolor="#B9CBD9",
+            lw=0.7,
+            zorder=4,
+        )
+    )
+
+    def at(x, y, text, **kwargs):
+        ax.text(x, y, text, transform=ax.transAxes, va="center", zorder=6, **kwargs)
+
+    return at
+
+
+def preflight(lock):
+    probe = lock["merged"]["probe"]
+    budgets = sorted(map(int, probe["historical_peak_allocated_mib"]))
+    slots = sorted(set(x["slots"] for x in probe["stages"]))
+    if any(
+        s - b != lock["intervention_evidence"]["prefix_slots"] for s, b in zip(slots, budgets, strict=True)
+    ):
+        raise ValueError("Unexpected probe prefix")
+    stages = ["visual_prefill", "hermes_scoring", "hermes_pruning"]
+    rows = [
+        [next(r for r in probe["stages"] if r["stage"] == st and r["slots"] == slot) for st in stages]
+        for slot in slots
     ]
-    for y, x, length, color, label in bands:
-        ax.barh(y, length, left=x, height=.56, color=color, edgecolor="none")
-        ax.text(x + .06, y, label, va="center", fontsize=8.3)
-    edits = [
-        (.34, 1.48, .20, "Capture the final pre-norm state\nRelease the hidden-state stack", GREEN),
-        (2.44, 1.48, 2.28, "Keep the last\nvisual logit row", BLUE),
-        (3.83, 2.29, 3.52, "Share RoPE tables\nacross layers", BLACK),
+    peaks = np.array([[r["peak_allocated_MiB"] for r in rr] for rr in rows])
+    a, b = [rr[1]["retained_score_tensor_payload_mib"] for rr in rows]
+    delta = peaks[1] - peaks[0]
+    kv = probe["historical_saturated_kv_delta_mib"]
+    fig, ax = bar_canvas(6, 3.56, 0.115, 0.871, 0.134, 0.986)
+    ax.tick_params(pad=6)
+    ax.set_ylabel("Peak allocated memory (MiB)", color=INK, labelpad=6, fontsize=9.5)
+    ax.set_xticks(
+        range(len(stages)),
+        [x.replace("_", " ").capitalize().replace("Hermes", "HERMES") for x in stages],
+        fontsize=9.5,
+    )
+    ax.set_xlim(-0.5, 2.5)
+    ax.set_ylim(0, peaks.max() * 1.22)
+    ax.yaxis.set_major_locator(MaxNLocator(nbins=8, steps=[1, 2, 5, 10]))
+    off = 0.193
+    bw = 0.318
+    for j, (dx, col) in enumerate(zip([-off, off], [BLUE, ORANGE])):
+        bars = ax.bar(np.arange(len(stages)) + dx, peaks[j], bw, color=col, ec=INK, lw=0.7, zorder=2)
+        ax.bar(1 + dx, [a, b][j], bw, facecolor="none", edgecolor=INK, lw=0.7, hatch="////", zorder=3)
+        ax.bar_label(bars, labels=[f"{v:,.2f}" for v in peaks[j]], color=INK, fontsize=9, padding=3)
+    for k, dy in enumerate(delta):
+        ax.annotate(
+            f"{dy:+,.1f} MiB",
+            (k, max(peaks[:, k])),
+            xytext=(0, 22),
+            textcoords="offset points",
+            ha="center",
+            va="center",
+            color="#425569",
+            fontsize=8.8,
+            weight="bold",
+            bbox=dict(boxstyle="round,pad=.29,rounding_size=.6", fc="#EFF3F7", ec="#CBD5E1", lw=0.55),
+        )
+    handles = [
+        Patch(fc=col, ec=INK, lw=0.7, label=budget_label(v) + " budget")
+        for col, v in zip([BLUE, ORANGE], budgets)
     ]
-    for x, y, tx, label, color in edits:
-        ax.annotate("", (x, y + .08), (x, .98), arrowprops={"arrowstyle": "->", "color": color})
-        ax.text(tx, .84, label, color=color, va="top", fontweight="bold", fontsize=8.3)
+    handles.append(Patch(facecolor="white", ec=INK, lw=0.7, hatch="////", label="Retained scorer payload"))
+    fig.legend(
+        handles=handles,
+        loc="upper center",
+        bbox_to_anchor=(0.5, 0.987),
+        ncol=3,
+        frameon=False,
+        handlelength=1.7,
+        handleheight=1,
+        columnspacing=2,
+        handletextpad=0.6,
+        labelcolor=INK,
+        fontsize=9.3,
+    )
+    at = card(ax, 0.025, 0.70, 0.368, 0.282, 0.014)
+    at(0.042, 0.93, f"HERMES vs. KV: {delta[1]/kv:.1f}×", weight="bold", fontsize=10.5, color="#005783")
+    for y, label, v in [(0.845, "KV payload Δ", kv), (0.754, "Scoring peak Δ", delta[1])]:
+        at(0.042, y, label, fontsize=8.7, color="#425569")
+        at(0.378, y, f"{v:+,.1f} MiB", ha="right", fontsize=8.7, weight="bold", color=INK)
+    ax.annotate(
+        f"Retained scorer at {budget_label(budgets[-1])}\n{b:,.1f} MiB ({b-a:+,.1f} MiB)",
+        xy=(1 + off - bw * 0.44, b * 0.955),
+        xytext=(0.224, 0.592),
+        textcoords="axes fraction",
+        ha="center",
+        va="center",
+        fontsize=8.8,
+        color=INK,
+        linespacing=1.35,
+        bbox=dict(fc="white", ec="none", pad=1.7),
+        arrowprops=dict(arrowstyle="-|>", color=INK, linewidth=0.85, shrinkA=3, shrinkB=0),
+        zorder=5,
+    )
     return fig
 
 
-def preflight(merged):
-    probe = merged["probe"]["stages"]
-    slots = sorted({r["slots"] for r in probe})
-    stages = ("visual_prefill", "hermes_scoring", "hermes_pruning")
-    fig, ax = plt.subplots(figsize=(5.1, 3.15), layout="constrained")
-    for delta, count, color in zip((-.19, .19), slots, (BLUE, ORANGE), strict=True):
-        rows = [next(r for r in probe if r["slots"] == count and r["stage"] == stage)
-                for stage in stages]
-        bars = ax.bar([i + delta for i in range(len(rows))],
-                      [r["peak_allocated_MiB"] for r in rows], .34, color=color,
-                      label=f"{budget_label(round(count, -3))} budget")
-        scorer = rows[stages.index("hermes_scoring")]
-        ax.bar_label(bars, fmt=short_mib_value, padding=3, fontsize=8.3)
-        payload = scorer["retained_score_tensor_payload_mib"]
-        ax.bar(stages.index("hermes_scoring") + delta, payload, .34, facecolor="none",
-               edgecolor=BLACK, linewidth=.4, hatch="///")
-        if count == slots[-1]:
-            ax.annotate(f"Retained scorer\n{payload:,.1f} MiB",
-                        (1 + delta, payload * .59), (1.72, payload * .78),
-                        ha="center", va="center", fontsize=8.3,
-                        bbox={"boxstyle": "round,pad=.24", "fc": "white", "ec": "none"},
-                        arrowprops={"arrowstyle": "-", "color": BLACK, "linewidth": .65})
-    ax.set_xticks(range(len(stages)), ["Visual\nprefill", "HERMES\nscoring", "HERMES\npruning"])
-    ax.set_ylabel("Peak allocated (MiB)")
-    ax.set_ylim(0, ax.get_ylim()[1]*1.15)
-    delta_kv = merged["probe"]["historical_saturated_kv_delta_mib"]
-    ax.text(.02, .89, f"KV payload increase\n{delta_kv:,.1f} MiB",
-            transform=ax.transAxes, va="top", fontsize=8.3)
-    handles, labels = ax.get_legend_handles_labels()
-    ax.legend(handles + [Patch(facecolor="white", edgecolor=BLACK, hatch="///")],
-              labels + ["Retained scorer payload"], loc="lower center", bbox_to_anchor=(.5, 1.03),
-              ncols=2, fontsize=8.3, columnspacing=1.0)
-    return fig
-
-
-def anchor(merged):
-    rows = merged["anchors"]
-    fig, ax = plt.subplots(figsize=(7.1, 3.10), layout="constrained")
-    x = range(len(rows))
-    peak_labels = []
-    for delta, field, color, label in ((-.20, "allocated_mib", BLUE, "Allocated"),
-                                        (.20, "reserved_mib", GRAY, "Reserved")):
-        bars = ax.bar([i + delta for i in x], [r[field] for r in rows], .33, color=color,
-                      edgecolor=BLUE if field == "allocated_mib" else "#707070", linewidth=.55, label=label)
-        peak_labels.extend(ax.bar_label(
-            bars, fmt=short_mib_value if field == "allocated_mib" else "{:,.0f}",
-            padding=2, fontsize=8.3))
-    labels = [
-        f"{ARMS[r['arm']]}\n{STAGES[r['stage']]}\n"
-        f"{len(r['rope_rows'])} table {'pair' if len(r['rope_rows']) == 1 else 'pairs'}"
-        for r in rows
-    ]
-    ax.set_xticks(list(x), labels)
-    ax.set_ylabel("Peak GPU memory (MiB)")
-    ax.set_ylim(0, ax.get_ylim()[1]*1.14)
-    full = next(r for r in rows if r["arm"] == "all")
-    native = next(r for r in rows if r["arm"] == "native")
-    alloc = 100 * (1 - full["allocated_mib"] / native["allocated_mib"])
-    reserve = 100 * (1 - full["reserved_mib"] / native["reserved_mib"])
-    savings = ax.annotate(f"−{alloc:.1f}% allocated\n−{reserve:.1f}% reserved",
-                          (rows.index(full), full["reserved_mib"]), xytext=(0, 43),
-                          textcoords="offset points", ha="center", va="bottom",
-                          fontsize=8.3, fontweight="bold")
-    ax.legend(loc="upper right", ncols=2)
-    fig.canvas.draw()
-    renderer = fig.canvas.get_renderer()
-    if any(savings.get_window_extent(renderer).overlaps(label.get_window_extent(renderer))
-           for label in peak_labels):
-        raise ValueError("Anchor savings label overlaps a peak label")
+def anchor(lock):
+    rows = lock["merged"]["anchors"]
+    a, b = rows[0], rows[-1]
+    labels = [ARMS[r["arm"]] for r in rows]
+    counts = [len(r["rope_rows"]) for r in rows]
+    fig, ax = bar_canvas(7.46, 3.4, 0.17, 0.86, 0.105, 0.985)
+    ax.set_ylabel("Peak GPU memory (MiB)", fontsize=9.5, labelpad=6)
+    ax.set_ylim(0, 7200)
+    ax.set_yticks(np.arange(0, 7000, 1000))
+    x = np.arange(len(rows))
+    ax.set_xlim(-0.5, x[-1] + 0.5)
+    ax.set_xticks([])
+    at = card(ax, 0.625, 0.565, 0.346, 0.326, 0.024)
+    for j, (key, label, fc, prec) in enumerate(
+        [("allocated_mib", "Allocated", BLUE, 2), ("reserved_mib", "Reserved", "#DCE3EA", 0)]
+    ):
+        vals = [r[key] for r in rows]
+        bars = ax.bar(
+            x + (0.205 if j else -0.205), vals, width=0.34, ec=INK, fc=fc, lw=0.7, zorder=2, label=label
+        )
+        ax.bar_label(
+            bars,
+            labels=[f"{v:,.{prec}f}" for v in vals],
+            fontsize=9.1,
+            padding=3,
+            color=INK,
+            bbox=dict(fc="white", ec="none", pad=0.35),
+        )
+        delta = b[key] - a[key]
+        pct = delta / a[key] * 100 if j else -b["allocated_reduction_pct"]
+        display = f"{pct:.1f}% ({delta:,.{1-j}f} MiB)".replace("-", "−")
+        at(0.646, 0.726 - j * 0.098, label + ":", color=MUTED, size=9)
+        at(0.951, 0.726 - j * 0.098, display, ha="right", weight="bold", size=9)
+    for k, (name, count) in enumerate(zip(labels, counts)):
+        ax.text(
+            k,
+            -0.084,
+            name,
+            transform=ax.get_xaxis_transform(),
+            ha="center",
+            va="center",
+            size=9,
+            weight="bold" if name == labels[-1] else "normal",
+        )
+        ax.text(
+            k,
+            -0.168,
+            f"{count} RoPE pair" + ("s" if count != 1 else ""),
+            transform=ax.get_xaxis_transform(),
+            ha="center",
+            va="center",
+            color=TEAL if count == 1 else MUTED,
+            weight="bold" if count == 1 else "normal",
+            size=8.7,
+        )
+    ax.axvline(0.5, ls=(0, (4, 3)), lw=0.95, color="#8597AB", zorder=1)
+    for u, v, stage in [(0, 1 / len(rows), a["stage"]), (1 / len(rows), 1, b["stage"])]:
+        at(
+            (u + v) / 2,
+            0.96,
+            STAGES[stage] + " peak",
+            ha="center",
+            weight="bold",
+            size=9.1,
+            color=MUTED,
+            bbox=dict(fc="white", ec="none", pad=1.8),
+        )
+    ax.plot([0.23, 0.97], [0.96, 0.96], transform=ax.transAxes, lw=0.75, color="#ADBBC9", zorder=3)
+    at(0.646, 0.828, labels[-1] + " vs. " + labels[0], color="#005783", size=10.5, weight="bold")
+    fig.legend(
+        loc="upper center",
+        bbox_to_anchor=(0.5, 0.988),
+        ncol=2,
+        frameon=False,
+        handlelength=1.7,
+        handleheight=1,
+        columnspacing=2,
+        handletextpad=0.6,
+        labelcolor=INK,
+        fontsize=9.5,
+    )
     return fig
 
 
@@ -168,85 +315,469 @@ def short_mib_value(value):
     return f"{value:,.2f}"
 
 
-def validation(merged, tolerance):
-    rows = merged["sweep"]
-    fig = plt.figure(figsize=(7.1, 5.85), layout="constrained")
-    grid_spec = fig.add_gridspec(2, 2, height_ratios=[17, 2])
-    left = grid_spec[0, 0].subgridspec(2, 1, height_ratios=[3, 1.6])
-    ax = fig.add_subplot(left[0])
-    zoom = fig.add_subplot(left[1])
-    detail = zoom.inset_axes([.62, .07, .35, .46])
-    errors = fig.add_subplot(grid_spec[0, 1])
-    legend = fig.add_subplot(grid_spec[1, :])
-    legend.set_axis_off()
-    peak_max = max(max(r["allocated_mib"], r["predicted_peak_MiB"]) for r in rows)
-    small, large = sorted({r["model"] for r in rows}, key=lambda model: float(model.rstrip("b")))
-    ax.plot([0, peak_max*1.08], [0, peak_max*1.08], "--", color="#777777", lw=.8, zorder=0)
-    for i, r in enumerate(rows):
-        color = STAGE_COLORS[r["observed_stage"]]
-        marker = "o" if r["model"] == small else "^"
-        control = not r["scored"]
-        face = "white" if control or r["model"] == small else color
-        ax.scatter(r["allocated_mib"], r["predicted_peak_MiB"], marker=marker,
-                   facecolors=face, edgecolors=color, s=30, linewidth=1.05)
-        errors.hlines(i, r["error_mib"], r["naive_error_mib"], color="#909090", lw=.75)
-        errors.scatter(r["error_mib"], i, marker=marker, s=20, edgecolors=color,
-                       facecolors=face, linewidth=1.05)
-        errors.scatter(r["naive_error_mib"], i, marker="x", color="#707070", s=19, linewidth=.85)
-    panel(ax, "a", "Predicted vs. measured")
-    ax.set(xlabel="Measured allocated peak (MiB)", ylabel="Predicted allocated peak (MiB)",
-           xlim=(0, peak_max*1.08), ylim=(0, peak_max*1.08), aspect="equal")
-    ax.set_anchor("N")
-    stages = [Line2D([0], [0], marker="s", color=c, linestyle="none", markersize=5, label=STAGES[k])
-              for k, c in STAGE_COLORS.items()]
-    ax.legend(handles=stages, loc="upper left", fontsize=8.3)
-    # Two nested views use identical coordinates, with no point displacement.
-    zoom.set_title(f"{scale(small)} detail (MiB)", loc="left", fontsize=8.4)
-    for view, low, high in ((zoom, 1500, 5200), (detail, 2020, 2130)):
-        view.plot([low, high], [low, high], "--", color="#777777", lw=.75)
-        for row in rows:
-            x, y = row["allocated_mib"], row["predicted_peak_MiB"]
-            if row["model"] == small and low <= min(x, y) and max(x, y) <= high:
-                view.scatter(x, y, s=16, facecolors="white", edgecolors=STAGE_COLORS[row["observed_stage"]])
-                if view is detail:
-                    view.annotate(budget_label(row["kv_budget"]), (x, y), xytext=(-3, 8),
-                                  textcoords="offset points", ha="right", fontsize=8.3,
-                                  bbox=dict(facecolor="white", edgecolor="none", pad=.3))
-        view.set(xlim=(low, high), ylim=(low, high))
-    zoom.set_xticks([2000, 3000, 4000, 5000])
-    zoom.set_yticks([2000, 3000, 4000, 5000])
-    zoom.xaxis.set_major_formatter(FuncFormatter(short_mib))
-    zoom.yaxis.set_major_formatter(FuncFormatter(short_mib))
-    detail.set(xticks=[], yticks=[])
-    for spine in detail.spines.values():
-        spine.set_visible(True)
-        spine.set_color("#888888")
-    panel(errors, "b", "Error vs. naive baseline")
-    errors.set_xscale("log")
-    errors.xaxis.set_major_locator(LogLocator(base=100))
-    errors.xaxis.set_major_formatter(FuncFormatter(lambda value, _: f"{value:,g}"))
-    errors.set_xlabel("Absolute allocated-peak error (MiB)")
-    errors.set_yticks(range(len(rows)), [
-        f"{configuration(r)} / {'N' if r['arm'] == 'native' else 'S'}{'*' if not r['scored'] else ''}"
-        for r in rows], fontsize=8.3)
-    errors.invert_yaxis()
-    section_break = sum(r["model"] == small for r in rows) - .5
-    errors.axhline(section_break, lw=.65, color="#BFBFBF", zorder=0)
-    errors.axvline(tolerance, linestyle="--", color="#696969", lw=.75, zorder=0)
-    errors.annotate(f"{tolerance:g} MiB", (tolerance, 1), xycoords=errors.get_xaxis_transform(),
-                    xytext=(-4, -3), textcoords="offset points",
-                    ha="right", va="top", fontsize=8.3, color="#555555")
-    symbols = [
-        Line2D([], [], ls="none", marker="o", mfc="white", color=BLACK, label=scale(small)),
-        Line2D([], [], ls="none", marker="^", color=BLACK, label=scale(large)),
-        Line2D([], [], ls="none", marker="^", mfc="white", color=BLACK,
-               label=f"{scale(large)} capacity control (N*)"),
-        Line2D([], [], ls="none", marker="x", color="#707070", label="Naive baseline"),
-        Line2D([], [], ls="none", color="none", label="N = Native"),
-        Line2D([], [], ls="none", color="none", label="S = Full stack"),
+def verified_input(record):
+    path = PAPER.parent / record["path"]
+    if hashlib.sha256(path.read_bytes()).hexdigest() != record["sha256"]:
+        raise ValueError(f"Unverified figure input {path}")
+    return path
+
+
+def forecasts(lock):
+    # Read only the archived inputs. No estimation or recalibration.
+    sys.path.insert(0, str(PAPER.parent / "scripts"))
+    try:
+        import streaming_memory_model as model
+    finally:
+        sys.path.pop(0)
+
+    with ZipFile(verified_input(lock["sources"]["parent"])) as z:
+        raw = z.read("run/calibration.json")
+    offsets = json.loads(raw)["offsets_MiB"]
+    if (
+        hashlib.sha256(raw).hexdigest() != lock["merged"]["calibration_sha256"]
+        or offsets != lock["merged"]["calibration_offsets_mib"]
+    ):
+        raise ValueError("Frozen calibration mismatch")
+    specs = json.loads(verified_input(lock["sources"]["prepared"]).read_bytes())["models"]
+
+    def predict(row, budget):
+        sample, name = row["sample"], row["model"]
+        spec = specs[name][str(sample)]
+        return model.prediction(
+            model.Cell(sample, name, row["frames"], int(budget), "all"),
+            spec["schedule"],
+            spec["prefix"],
+            offsets,
+        )["stages_MiB"]
+
+    return predict
+
+
+def handoff(lock, derived):
+    predict = forecasts(lock)
+    h = next(
+        r
+        for r in lock["handoffs"]
+        if r["model"] == lock["merged"]["sweep"][-1]["model"]
+        and r["frames"] == lock["merged"]["sweep"][-1]["frames"]
+    )
+    rows = [
+        r
+        for r in lock["merged"]["sweep"]
+        if r["model"] == h["model"] and r["frames"] == h["frames"] and r["arm"] == "all"
     ]
-    legend.legend(handles=symbols, loc="center", ncols=3, fontsize=8.3, handlelength=1.1,
-                  columnspacing=1.5, labelspacing=.42)
+    cross = h["sustained_decode"]
+    budgets = [r["kv_budget"] for r in rows]
+    grid = sorted(set(range(min(budgets), max(budgets) + 1, 40)) | {cross, *budgets})
+    curves = [predict(h, i) for i in grid]
+    for r in rows:
+        assert curves[grid.index(r["kv_budget"])] == r["stages_MiB"]
+    session = lock["session_a"]
+    pair = session["rows"][session["brackets"] * 2 :]
+    fixed = pair[0]["budget"]
+    fig = canvas(260.64)
+    a, b = [axes(fig, x, 39, 216, 153) for x in (48, 314)]
+    for ax, title, sub in [
+        (
+            a,
+            "(a)  Scale-regime stage handoff",
+            f"{scale(h['model'])}   ·   F = {h['frames']}   ·   Clip {h['sample']}   ·   Full stack",
+        ),
+        (
+            b,
+            "(b)  Schedule-dependent flip",
+            f"{scale(pair[0]['model'])}   ·   F = {pair[0]['frames']}   ·   Full stack   ·   B* = sustained flip",
+        ),
+    ]:
+        ax.text(0, 1.137, title, transform=ax.transAxes, va="bottom", weight="bold", size=10.2)
+        ax.text(0, 1.047, sub, transform=ax.transAxes, va="bottom", color=MUTED, size=8.8)
+        ax.grid(axis="y", color=GRID, lw=0.6)
+        ax.set_xlabel("Visual KV budget $B$ (thousands of slots)", labelpad=5)
+    a.set(
+        xlim=(0, 52),
+        ylim=(15000, 25500),
+        xticks=range(0, 51, 10),
+        yticks=range(16000, 25500, 2000),
+        ylabel="Peak allocated memory (MiB)",
+    )
+    a.yaxis.set_major_formatter(StrMethodFormatter("{x:,.0f}"))
+    cool, warm = "#EFF7FD", "#FFFAED"
+    a.axvspan(0, cross / 1000, color=cool, zorder=0)
+    a.axvspan(cross / 1000, 52, color=warm, zorder=0)
+    a.axvline(cross / 1000, **DASH)
+    a.text(10, 24500, f"Crossover B* = {cross:,}", size=8.6, weight="bold")
+    a.text(cross / 2000, 21700, "CP-dominant", rotation=90, ha="center", va="center", color=MUTED)
+    a.text(12, 22150, "QD-dominant", color=MUTED)
+    lines = []
+    for stage in (CP, QD, VT):
+        lines.extend(
+            a.plot(
+                np.array(grid) / 1000,
+                [x[stage] for x in curves],
+                color=STAGE_COLORS[stage],
+                lw=1.4 if stage == VT else 1.8,
+                ls="--" if stage == VT else "-",
+            )
+        )
+
+    def observed(ax, x, y, color, marker="o"):
+        return ax.plot(x, y, marker, mfc="white", mec=color, mew=1.6, ms=6, zorder=4)[0]
+
+    markers = {}
+    for r in rows:
+        stage = r["observed_stage"]
+        markers[stage] = observed(
+            a, r["kv_budget"] / 1000, r["allocated_mib"], STAGE_COLORS[stage], "^" if stage == CP else "o"
+        )
+    leg = dict(
+        loc="upper center",
+        bbox_to_anchor=(0.5, -0.26),
+        frameon=False,
+        fontsize=8.3,
+        handletextpad=0.55,
+        columnspacing=1.1,
+        labelspacing=0.55,
+        borderaxespad=0,
+        handler_map={tuple: HandlerTuple(ndivide=None)},
+    )
+    a.legend(
+        [*lines, tuple(markers.values())],
+        [STAGES[s] + " (" + CODES[s] + ")" for s in (CP, QD, VT)] + ["Measured peak (Table 5)"],
+        ncol=2,
+        handlelength=2,
+        **leg,
+    )
+    b.set(xlim=(10, 21), ylim=(-61, 61), xticks=range(10, 21, 2), yticks=range(-60, 61, 20))
+    b.set_ylabel(r"Stage margin $M_{\mathrm{QD}} - M_{\mathrm{CP}}$ (MiB)", fontsize=11.6)
+    b.axhspan(0, 61, color=warm, zorder=0)
+    b.axhspan(-61, 0, color=cool, zorder=0)
+    b.axhline(0, **DASH)
+    b.axvline(fixed / 1000, ymin=.11, ymax=.89, **DASH)
+    b.text(fixed / 1000 + 0.17, -42, f"Fixed config B = {budget_label(fixed)}", color=MUTED, size=8.3)
+    for y, s in [(53, QD), (-56, CP)]:
+        b.text(20.8, y, f"{STAGES[s]} ({CODES[s]}) dominates", size=8.3, ha="right", color=MUTED)
+    lines = []
+    points = []
+    x = np.arange(10000, 21001)
+    for i, (r, col) in enumerate(zip(pair, ["#D55E00", "#6D28D9"], strict=True)):
+        stages = [predict(r, k) for k in x]
+        assert r["budget"] == fixed and stages[fixed - x[0]] == r["stages_MiB"]
+        y = np.array([m[QD] - m[CP] for m in stages])
+        first = x[y > 0][0]
+        sustained = x[y <= 0][-1] + 1
+        print(r["sample"], len(x), first, y[first - x[0] - 1 : first - x[0] + 2], sustained)
+        if i:
+            derived.update(flipClip=str(r["sample"]), flipFirst=f"{first:,}", flipStable=f"{sustained:,}")
+        # One vertex per integer. Disable path simplification in both vector backends.
+        lines.extend(b.plot(x / 1000, y, color=col, lw=1.15))
+        b.plot(sustained / 1000, 0, "o", ms=4, color=col)
+        b.annotate(
+            f"B* = {sustained:,}",
+            (sustained / 1000, 0),
+            xytext=(0, -15 if i else 11),
+            textcoords="offset points",
+            ha="center",
+            color=col,
+            weight="bold",
+            size=8.3,
+            bbox=dict(fc="white", ec="none", pad=1),
+        )
+        win = r["observed_stage"]
+        v = r["margin"] * (1 if win == QD else -1)
+        points.append(observed(b, fixed / 1000, v, col))
+        b.annotate(
+            f"Clip {r['sample']}: {v:+.2f} MiB ({CODES[win]})".replace("-", "−"),
+            (fixed / 1000, v),
+            xytext=(20.79, -30) if i else (10.27, 34),
+            ha="right" if i else "left",
+            size=8.4,
+            weight="bold",
+            color=INK,
+            bbox=dict(boxstyle="round,pad=.25", fc="white", ec=col, lw=0.7),
+            arrowprops=dict(arrowstyle="-", color=MUTED, lw=0.7, shrinkB=4),
+            zorder=5,
+        )
+    b.legend(
+        [*lines, tuple(points)],
+        [f"Clip {r['sample']}" for r in pair] + ["Measured (Table 8b)"],
+        ncol=3,
+        handlelength=1.5,
+        **leg,
+    )
+    return fig
+
+
+def validation(lock):
+    rows = lock["merged"]["sweep"]
+    limit = lock["gate_limits"]["absolute_mib"]
+    small, large = rows[0]["model"], rows[-1]["model"]
+    fig = canvas(424)
+    a = axes(fig, 52, 36, 180, 132)
+    d = axes(fig, 52, 238, 180, 126)
+    z = axes(fig, 330, 49, 195, 296)
+    note(fig, 12, 14, "(a) Predicted vs. measured", 10.5, True)
+    note(fig, 251, 14, "(b) Error vs. naive baseline", 10.5, True)
+    note(fig, 52, 220, scale(small) + " detail (MiB)", 9.5, True)
+
+    def mark(ax, r, x, y):
+        c = STAGE_COLORS[r["observed_stage"]]
+        little = r["model"] == small
+        ax.plot(
+            x,
+            y,
+            "o" if little else "^",
+            ms=5.4 if little else 6.4,
+            mfc="white" if little or not r["scored"] else c,
+            mec=c,
+            mew=1.35,
+            zorder=4,
+        )
+
+    def point(ax, r):
+        mark(ax, r, r["allocated_mib"], r["predicted_peak_MiB"])
+
+    for ax, lo, hi, step in [(a, 0, 26500, 5000), (d, 1600, 5200, 1000)]:
+        ticks = range(ceil(lo / step) * step, hi + 1, step)
+        ax.set(
+            xlim=(lo, hi),
+            ylim=(lo, hi),
+            xticks=ticks,
+            yticks=ticks,
+            xlabel="Measured allocated peak (MiB)",
+            ylabel="Predicted allocated peak (MiB)",
+        )
+        for axis in (ax.xaxis, ax.yaxis):
+            axis.set_major_formatter(StrMethodFormatter("{x:,.0f}"))
+        ax.grid(color=GRID, lw=0.6)
+        ax.plot([lo, hi], [lo, hi], **DASH)
+        for r in rows:
+            if ax == a or r["model"] == small:
+                point(ax, r)
+    a.legend(
+        handles=[Patch(fc=STAGE_COLORS[s], label=f"{STAGES[s]} ({CODES[s]})") for s in (CP, VT, QD)],
+        loc="upper left",
+        fontsize=8.1,
+        handlelength=1.15,
+        framealpha=1,
+        edgecolor="none",
+    )
+    pair = [
+        r
+        for r in rows
+        if r["model"] == small
+        and r["arm"] == "all"
+        and r["frames"] == rows[-1]["frames"]
+        and r["observed_stage"] == VT
+    ]
+    assert len(pair) == 2
+    inset = d.inset_axes([0.04, 0.555, 0.436, 0.404])
+    inset.set(facecolor="#F7FAFC", xticks=[], yticks=[], xlim=(2038, 2134), ylim=(2015, 2170))
+    inset.spines[:].set(visible=True, lw=0.7, color=SLATE)
+    inset.plot([2038, 2134], [2038, 2134], **DASH)
+    inset.text(
+        0.05,
+        0.87,
+        f"F = {pair[0]['frames']} · Full stack",
+        transform=inset.transAxes,
+        va="center",
+        size=8.2,
+        weight="bold",
+        bbox=dict(fc="#F7FAFC", ec="none", pad=0.5),
+    )
+    for r in pair:
+        point(inset, r)
+        inset.annotate(
+            budget_label(r["kv_budget"]),
+            (r["allocated_mib"], r["predicted_peak_MiB"]),
+            xytext=(6, -3),
+            textcoords="offset points",
+            size=8.1,
+        )
+    d.add_patch(Rectangle((1970, 1900), 230, 315, fill=False, ec=SLATE, lw=0.7))
+    d.plot([2085, 2085], [2215, 3610], color=SLATE, ls=":", lw=0.8)
+
+    def code(r):
+        return (
+            configuration(r) + " / " + ("N" if r["arm"] == "native" else "S") + ("" if r["scored"] else "*")
+        )
+
+    z.set_xscale("log")
+    z.set(xlim=(0.001, 15000), ylim=(len(rows) - 0.5, -0.5), xlabel="Absolute allocated-peak error (MiB)")
+    z.set_xticks(10.0 ** np.arange(-3, 5), ["0.001", "0.01", "0.1", "1", "10", "100", "1,000", "10,000"])
+    z.set_yticks(range(len(rows)), [code(r) for r in rows])
+    z.tick_params(axis="y", length=0, pad=6)
+    z.grid(axis="x", color=GRID, lw=0.6)
+    z.axhline(sum(r["model"] == small for r in rows) - 0.5, color="#B6C5D6", lw=0.8)
+    z.axvline(limit, **DASH)
+    z.annotate(
+        f"Registered limit: {limit:g} MiB",
+        (limit, 1),
+        xycoords=("data", "axes fraction"),
+        xytext=(0, 9),
+        textcoords="offset points",
+        ha="center",
+        weight="bold",
+        size=8.25,
+        color=MUTED,
+    )
+    note(fig, 323, 35, "Model / F / KV / Arm", 8.1, True, MUTED, "right")
+    for j, r in enumerate(rows):
+        v, w = r["error_mib"], r["naive_error_mib"]
+        z.plot([v, w], [j, j], color="#A9B9C9", lw=1.2)
+        mark(z, r, v, j)
+        z.plot(w, j, "x", ms=6, mew=1.5, color=SLATE)
+    (rev,) = [r for r in rows if r["error_mib"] > r["naive_error_mib"]]
+    note(
+        fig,
+        422,
+        388,
+        f"{code(rev)}: naive {rev['naive_error_mib']:.2f} vs. model {rev['error_mib']:.2f} MiB",
+        8.3,
+        False,
+        MUTED,
+        "center",
+    )
+    rule(fig, 10, 400, 518)
+    fig.legend(
+        handles=[
+            Line2D(
+                [], [], marker=m, color=SLATE if m == "x" else INK, mfc=fc, ls="", ms=6, mew=1.25, label=label
+            )
+            for m, fc, label in [
+                ("o", "white", scale(small)),
+                ("^", INK, scale(large)),
+                ("^", "white", scale(large) + " capacity control (N*)"),
+                ("x", INK, "Naive baseline"),
+            ]
+        ],
+        ncol=4,
+        loc="center",
+        bbox_to_anchor=(0.34, 0.03),
+        fontsize=8.45,
+        columnspacing=1.6,
+        handlelength=1,
+        handletextpad=0.45,
+        frameon=False,
+    )
+    note(fig, 435, 411, "N = Native       S = Full stack", 8.45, False, INK, "center")
+    return fig
+
+
+def schedule_figure(lock):
+    session = lock["session_a"]
+    rows = session["rows"]
+    fig = canvas(312)
+    note(fig, 9, 13, "(a) Peak error by schedule", 10.5, True)
+    note(fig, 312, 13, "(b) Streaming TTFT", 10.5, True)
+    cols = [9, 34, 65, 82, 116]
+    for x, s in zip(cols, ["Clip", "Scale", "F", "KV (K)", "Peak (MiB)"]):
+        note(fig, x, 33, s, 8.25, True)
+    a, b = axes(fig, 165, 44, 132, 205), axes(fig, 377, 44, 150, 205)
+    for ax, lo, hi, ticks, label in [
+        (a, -70, 15, [-60, -30, 0], "Predicted − measured (MiB)"),
+        (b, -500, 50, range(-500, 1, 100), "Stack − native (ms)"),
+    ]:
+        ax.set(xlim=(lo, hi), xticks=ticks, ylim=(249, 44), yticks=[], xlabel=label)
+        ax.spines["left"].set_visible(False)
+        ax.patch.set_visible(False)
+        ax.grid(axis="x", color=GRID, lw=0.65)
+        ax.axvline(0, **DASH)
+
+    def band(x, y, w, col):
+        fig.add_artist(
+            Rectangle(
+                (x / WIDTH, 1 - 249 / 312),
+                w / WIDTH,
+                (249 - y) / 312,
+                transform=fig.transFigure,
+                fc=col,
+                zorder=-2,
+            )
+        )
+        rule(fig, x, y, w, "#B6C5D6")
+        rule(fig, x, 44, w)
+
+    pitch = 205 / len(rows)
+    split = 44 + session["brackets"] * 2 * pitch
+    band(6, split, 291, "#EEF5FC")
+    band(309, 146.5, 218, "#EBF8F5")
+    shapes = {VT: "s", QD: "o", CP: "^"}
+    for j, r in enumerate(rows):
+        y = 44 + (j + 0.5) * pitch
+        for x, s in zip(
+            cols,
+            [r["sample"], scale(r["model"]), r["frames"], f"{r['budget']/1000:g}", f"{r['allocated']:,.2f}"],
+        ):
+            note(fig, x, y, s, 8.35)
+        stage = r["observed_stage"]
+        v = r["signed_error_mib"]
+        a.plot([0, v], [y, y], color=STAGE_COLORS[stage], lw=1.25)
+        a.plot(v, y, shapes[stage], ms=6, color=STAGE_COLORS[stage], zorder=4)
+    note(fig, 170, split + pitch * 0.65, "Fixed config", 8.2, True, MUTED)
+    note(
+        fig,
+        170,
+        split + pitch * 1.38,
+        f"{scale(r['model'])} · F = {r['frames']} · {budget_label(r['budget'])}",
+        8.2,
+        False,
+        MUTED,
+    )
+    orders = session["latency"]["orders"]
+    models = sorted({r["model"] for r in rows})
+    for i, model in enumerate(models):
+        meds = []
+        for j, arm in enumerate(["native", "all"]):
+            v, lo, hi = orders[f"{model}/{arm}-first/visual"]["stream_ttft_ms"]["delta_ci"]
+            y = 44 + 205 * [0.16, 0.39, 0.627, 0.824][2 * i + j]
+            note(fig, 312, y, scale(model) + " · " + ("S" if j else "N") + " first", 8.4)
+            b.errorbar(
+                v,
+                y,
+                xerr=[[v - lo], [hi - v]],
+                fmt="s" if j else "o",
+                color=INK if j else BLUE,
+                capsize=4,
+                lw=1.6,
+                mew=1.6,
+                ms=5.2,
+                zorder=4,
+            )
+            b.text(
+                -227 if i else -188,
+                y - 14,
+                f"{v:.2f} [{lo:.2f}, {hi:.2f}]".replace("-", "−"),
+                ha="center",
+                size=8.45,
+                bbox=dict(fc="#EBF8F5" if i else "white", ec="none", pad=1),
+            )
+            if hi < 0:
+                meds.append(f"{v:.0f}".replace("-", "−"))
+        if len(meds) == 2 and i:
+            b.text(
+                -260,
+                238,
+                "Both orders < 0 (" + " / ".join(meds) + " ms)",
+                ha="center",
+                size=8.4,
+                color=TEAL,
+                weight="bold",
+            )
+    fig.legend(
+        handles=[
+            Line2D([], [], ls="", marker=m, ms=6, color=STAGE_COLORS[s], label=f"{STAGES[s]} ({CODES[s]})")
+            for s, m in shapes.items()
+        ],
+        loc="center",
+        bbox_to_anchor=(152 / WIDTH, 1 - 296 / 312),
+        ncol=3,
+        frameon=False,
+        handlelength=1,
+        handletextpad=0.45,
+        columnspacing=1.3,
+        fontsize=8.3,
+    )
+    note(fig, 418, 296, "N = Native       S = Full stack", 8.4, False, MUTED, "center")
     return fig
 
 
@@ -486,60 +1017,11 @@ def stack_latency(folder, lock):
                 r"of the marginal medians. Replay rates share the same elapsed time.")
 
 
-def schedule_figure(session):
-    fig = plt.figure(figsize=(6.75, 4.1))
-    left = fig.add_axes([.355, .17, .16, .72])
-    right = fig.add_axes([.68, .31, .29, .53])
-    rows = session["rows"]
-    left.set_ylim(len(rows)-.5, -1.5)
-    left.set_xlim(-75, 18)
-    left.axvline(0, color=BLACK, lw=.8, ls="--")
-    left.grid(axis="x", color=GRAY)
-    left.set_xticks([-60, -30, 0])
-    left.set_yticks([])
-    left.set_xlabel("Predicted − measured (MiB)")
-    trans = left.get_yaxis_transform()
-    cols = [-2.02, -1.61, -1.19, -.85, -.08]
-    for pos, name in zip(cols, ["Clip", "Scale", "F", "KV", "Peak"]):
-        left.text(pos, -1, name, transform=trans, ha="right" if name == "Peak" else "center",
-                  va="center", fontweight="bold")
-    symbols = {"vision_tower": "s", "qa_decode": "o", "chunk_prefill": "^"}
-    for i, r in enumerate(rows):
-        if i % 2 == 0:
-            left.plot([-2.2, 1], [i-.5]*2, transform=trans, clip_on=False,
-                      color=BLACK if i == len(rows)-2 else GRAY, lw=.8)
-        for pos, value in zip(cols, [r["sample"], scale(r["model"]), r["frames"], f'{r["budget"]/1000:g}']):
-            left.text(pos, i, str(value), transform=trans, ha="center", va="center")
-        left.text(cols[-1], i, f'{r["allocated"]:,.0f}', transform=trans, ha="right", va="center")
-        left.plot([0, r["signed_error_mib"]], [i]*2, color="#777777", lw=1)
-        stage = r["observed"]
-        left.plot(r["signed_error_mib"], i, marker=symbols[stage], color=STAGE_COLORS[stage], ms=5)
-    fig.text(.015, .948, "(a)   Peak error by schedule", weight="bold")
-    fig.text(.56, .948, "(b)   Streaming TTFT", weight="bold")
-    fig.legend([Line2D([], [], marker=symbols[k], color=STAGE_COLORS[k], ls="") for k in symbols],
-               [STAGES[k] for k in symbols], loc="lower left", ncol=3, handletextpad=.2,
-               columnspacing=.8, bbox_to_anchor=(0, 0))
-    right.axvline(0, ls="--", lw=.9, color=BLACK)
-    right.axhline(1.5, color=GRAY, lw=1)
-    labels = []
-    for model in session["latency"]["plan"]["models"]:
-        for order, marker, color in (("native", "o", BLUE), ("all", "s", BLACK)):
-            d, lo, hi = session["latency"]["orders"][f"{model}/{order}-first/visual"]["stream_ttft_ms"]["delta_ci"]
-            right.errorbar(d, len(labels), xerr=[[d-lo], [hi-d]], fmt=marker, color=color, capsize=3, ms=5)
-            labels.append(scale(model) + "\n" + ("N first" if order == "native" else "S first"))
-    right.set_yticks(range(len(labels)), labels)
-    right.set_ylim(len(labels)-.5, -.5)
-    right.set_xlabel("Stack − native (ms)")
-    right.set_xlim(-500, 85)
-    right.set_xticks([-400, -200, 0])
-    return fig
-
-
 def abstract_tex(text):
     return "% Generated from paper/numbers_lock.json.\n" + tex(text) + "\n"
 
 
-def study_values_tex(lock):
+def study_values_tex(lock, derived):
     all_pairs = lock["streamingbench"]["all"]
     episodic = lock["streamingbench"]["episodic_memory"]
     gate = lock["gate1"]["episodic memory"]
@@ -719,6 +1201,7 @@ def study_values_tex(lock):
     for key, row in zip(("smallLow", "smallHigh", "largeLow", "largeHigh"), scans, strict=True):
         values[key+"Cross"] = f"{row['sustained_decode']:,}"
     values["scanLimit"] = f"{scans[0]['last_budget']:,}"
+    values.update(derived)
     values["briefCross"] = f"{next(b for b, stage in scans[1]['transitions'] if stage == 'qa_decode'):,}"
     for prefix, summary in (("all", m["all_summary"]), ("scored", m["scored_summary"])):
         for name, key in (
@@ -786,7 +1269,7 @@ def audit_table_layout(path, study_values):
 def audit_figure_labels(fig, name):
     fig.canvas.draw()
     renderer = fig.canvas.get_renderer()
-    labels = []
+    labels = list(fig.texts)
     for ax in fig.axes:
         labels.extend([*ax.texts, ax.title, ax._left_title, ax._right_title])
         if ax.axison:
@@ -806,40 +1289,163 @@ def audit_figure_labels(fig, name):
             raise ValueError(f"{name}: overlapping labels {left!r} and {right!r}")
 
 
+DRAWIO = (1, 4)
+CHARTS = {2: preflight, 3: handoff, 5: anchor, 6: validation, 7: schedule_figure}
+
+
+def audit_pdf(path):
+    with pymupdf.open(path) as doc:
+        if len(doc) != 1:
+            raise ValueError(path)
+        page = doc[0]
+        fonts = page.get_fonts()
+        if (
+            page.get_image_info()
+            or not fonts
+            or not all(
+                f[3].split("+")[-1] in {"ArialMT", "Arial-BoldMT", "Arial-ItalicMT", "Arial-BoldItalicMT"}
+                and f[2] != "Type3"
+                and doc.extract_font(f[0])[3]
+                for f in fonts
+            )
+        ):
+            raise ValueError(f"{path}: expected embedded Arial and vector artwork")
+        spans = [
+            s
+            for b in page.get_text("dict", clip=pymupdf.INFINITE_RECT())["blocks"]
+            for l in b.get("lines", [])
+            for s in l["spans"]
+            if s["text"].strip()
+        ]
+        size = min(s["size"] for s in spans)
+        if size < 7.2 or any(not page.rect.contains(s["bbox"]) for s in spans):
+            raise ValueError(f"{path}: small or out-of-bounds text")
+        print(
+            f"{path.name} {page.rect.width*25.4/72:.2f} x {page.rect.height*25.4/72:.2f} mm, {size:.3f} pt, vector Arial"
+        )
+
+
+def diagrams(rebuild):
+    manifest = PAPER / "figure_sources/drawio_sha256.json"
+    recorded = json.loads(manifest.read_bytes())
+    actual = {}
+    for i in DRAWIO:
+        source = PAPER / f"figure_sources/Figure_{i}.drawio"
+        pdf = PAPER / f"submission_figures/Figure_{i}.pdf"
+        if rebuild:
+            exe = (
+                shutil.which("draw.io")
+                or shutil.which("drawio")
+                or next(
+                    (
+                        p
+                        for p in (
+                            Path(os.getenv("LOCALAPPDATA", "")) / "Programs/draw.io/draw.io.exe",
+                            Path(os.getenv("ProgramFiles", "")) / "draw.io/draw.io.exe",
+                        )
+                        if p.is_file()
+                    ),
+                    None,
+                )
+            )
+            if not exe:
+                raise RuntimeError("Add draw.io Desktop to PATH for --rebuild-drawio")
+            with TemporaryDirectory() as tmp:
+                new = Path(tmp) / pdf.name
+                subprocess.run(
+                    [
+                        exe,
+                        "--disable-gpu",
+                        "--export",
+                        "--format",
+                        "pdf",
+                        "--crop",
+                        "--border",
+                        "4",
+                        "--output",
+                        new,
+                        source,
+                    ],
+                    check=True,
+                    timeout=120,
+                )
+                audit_pdf(new)
+
+                # Electron timestamps change even for identical exports.
+                def pixels(path):
+                    with pymupdf.open(path) as doc:
+                        return doc[0].get_pixmap(dpi=300).digest
+
+                if not pdf.exists() or pixels(pdf) != pixels(new):
+                    copyfile(new, pdf)
+        for f in (source, pdf):
+            actual[f.name] = hashlib.sha256(f.read_bytes()).hexdigest()
+    if rebuild:
+        manifest.write_text(
+            json.dumps(actual, indent=2, sort_keys=True) + "\n", encoding="utf8", newline="\n"
+        )
+    elif actual != recorded:
+        raise ValueError("Draw.io source/export integrity mismatch")
+
+
 def build(root, lock):
     figures = root / "figures"
     submission = root / "submission_figures"
     tables = root / "tables"
-    for folder in (figures, submission, tables):
+    sources = root / "figure_sources"
+    for folder in (figures, submission, tables, sources):
         folder.mkdir(parents=True, exist_ok=True)
-    plt.rcParams.update({
-        "font.family": "sans-serif", "font.sans-serif": ["Arial", "Helvetica", "DejaVu Sans"],
-        "mathtext.fontset": "dejavusans", "axes.unicode_minus": True,
-        "font.size": 8.4, "axes.spines.top": False,
-        "axes.spines.right": False, "axes.axisbelow": True, "axes.linewidth": .65, "pdf.fonttype": 42,
-        "xtick.major.width": .6, "ytick.major.width": .6, "legend.frameon": False,
-        "savefig.facecolor": "white",
-    })
+    plt.rcParams.update(
+        {
+            "font.family": "Arial",
+            "font.size": 9,
+            "axes.spines.top": False,
+            "axes.spines.right": False,
+            "axes.labelcolor": INK,
+            "text.color": INK,
+            "svg.fonttype": "none",
+            "svg.hashsalt": "hermes",
+            "pdf.fonttype": 42,
+            "path.simplify": False,
+            "mathtext.fontset": "custom",
+            "mathtext.rm": "Arial",
+            "mathtext.it": "Arial:italic",
+            "mathtext.bf": "Arial:bold",
+            "mathtext.cal": "Arial",
+            "mathtext.sf": "Arial",
+            "mathtext.tt": "Arial",
+        }
+    )
     paths = []
-    for number, (stem, chart) in enumerate(zip(FIGURES, (pipeline, preflight, anchor, validation, schedule_figure), strict=True), 1):
-        merged = lock["merged"]
-        fig = validation(merged, lock["gate_limits"]["absolute_mib"]) if chart is validation else chart(lock["session_a"] if chart is schedule_figure else merged)
-        if chart in (preflight, anchor):
-            fig.axes[0].yaxis.set_major_formatter(FuncFormatter(short_mib))
-        if chart == validation:
-            fig.axes[0].xaxis.set_major_formatter(FuncFormatter(short_mib))
-            fig.axes[0].yaxis.set_major_formatter(FuncFormatter(short_mib))
-        audit_figure_labels(fig, stem)
-        for extension in ("pdf", "png"):
-            path = figures / f"{stem}.{extension}"
-            info = {"CreationDate": None, "ModDate": None} if extension == "pdf" else {}
-            fig.savefig(path, dpi=DPI, metadata=info)
-            paths.append(path.relative_to(root))
-        exported = submission / f"Figure_{number}.pdf"
-        copyfile(figures / f"{stem}.pdf", exported)
-        paths.append(exported.relative_to(root))
-        plt.close(fig)
-    study_text = study_values_tex(lock)
+    derived = {}
+    for i in sorted((*DRAWIO, *CHARTS)):
+        pdf = submission / f"Figure_{i}.pdf"
+        if i in DRAWIO:
+            if root != PAPER:
+                copyfile(PAPER / "submission_figures" / pdf.name, pdf)
+        else:
+            fig = handoff(lock, derived) if i == 3 else CHARTS[i](lock)
+            audit_figure_labels(fig, pdf.name)
+            svg = sources / f"Figure_{i}.svg"
+            fig.savefig(pdf, metadata={"CreationDate": None})
+            fig.savefig(svg, metadata={"Date": None})
+            # Matplotlib emits trailing spaces on path coordinates.
+            svg.write_text(re.sub(r"[ \t]+$", "", svg.read_text(encoding="utf8"), flags=re.M),
+                           encoding="utf8", newline="\n")
+            paths.append(svg.relative_to(root))
+            plt.close(fig)
+        audit_pdf(pdf)
+        mirror = figures / f"fig{i}.pdf"
+        copyfile(pdf, mirror)
+        paths.extend(f.relative_to(root) for f in (pdf, mirror))
+        if i == 1:  # The README overview is the only permanent bitmap.
+            png = mirror.with_suffix(".png")
+            with pymupdf.open(pdf) as doc:
+                doc[0].get_pixmap(dpi=300).save(png)
+            paths.append(png.relative_to(root))
+    if root == PAPER:
+        copyfile(figures / "fig1.png", PAPER.parent / "assets/overview.png")
+    study_text = study_values_tex(lock, derived)
     study_values = dict(re.findall(r"study@(\w+)\\endcsname\{(.+)\}", study_text))
     for name, render in zip(TABLES, (streamingbench, calibration, sweep, capacity, latency, schedules, stack_latency), strict=True):
         render(tables, lock)
@@ -854,16 +1460,20 @@ def build(root, lock):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--check", action="store_true", help="Rebuild in a temporary directory and compare")
+    parser.add_argument("--rebuild-drawio", action="store_true", help="Refresh diagrams and integrity manifest with draw.io Desktop")
     args = parser.parse_args()
+    if args.check and args.rebuild_drawio:
+        parser.error("--check is read-only")
+    diagrams(args.rebuild_drawio)
     lock = json.loads((PAPER / "numbers_lock.json").read_bytes())
     if args.check:
         with TemporaryDirectory() as temp:
             root = Path(temp)
             for path in build(root, lock):
-                read = (lambda file: file.read_text(encoding="utf-8")) if path.suffix == ".tex" else Path.read_bytes
+                read = (lambda file: file.read_text(encoding="utf-8")) if path.suffix in (".tex", ".svg") else Path.read_bytes
                 if read(root / path) != read(PAPER / path):
                     raise SystemExit(f"Stale generated asset: {path}")
-            print("Verified five PDF/PNG pairs, five submission PDFs, seven generated tables and both TeX includes")
+            print("Verified seven vector figures and README overview, five editable SVGs, two Draw.io pairs and seven submission PDFs, seven generated tables and both TeX includes")
     else:
         build(PAPER, lock)
 

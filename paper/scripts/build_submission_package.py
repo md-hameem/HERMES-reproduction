@@ -12,7 +12,7 @@ PAPER = Path(__file__).resolve().parents[1]
 PACKAGE = PAPER / "submission_package"
 EM_SOURCE = PACKAGE / "em_source"
 EM_ZIP = PACKAGE / "neurocomputing_em_source.zip"
-FIGURES = tuple(f"Figure_{i}.pdf" for i in range(1, 6))
+FIGURES = tuple(f"Figure_{i}.pdf" for i in range(1, 8))
 TABLES = tuple(path.name for path in sorted((PAPER / "tables").glob("tab[1-7]_*.tex")))
 SOURCE_NAMES = {"main.tex", "abstract.tex", "study_values.tex", "references.bib",
                 "cas-sc.cls", "cas-common.sty", "elsarticle-num.bst", *FIGURES, *TABLES}

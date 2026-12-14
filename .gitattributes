@@ -12,3 +12,4 @@ paper/numbers_lock.json text eol=lf
 paper/cas-common.sty -text -whitespace
 paper/cas-sc.cls -text -whitespace
 paper/submission_package/manuscript_preview.pdf binary
+paper/figure_sources/* -text whitespace=cr-at-eol

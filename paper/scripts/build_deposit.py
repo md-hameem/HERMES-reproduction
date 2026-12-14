@@ -48,7 +48,7 @@ def main():
                     "scripts/prepare_offline.py", "scripts/lock_paper_numbers.py", "scripts/verify_artifact.py"])
     members.update("paper/" + f for f in ("main.tex", "abstract.tex", "study_values.tex", "references.bib",
                    "cas-sc.cls", "cas-common.sty", "OUTLINE.md", "MATH_SPEC.md"))
-    for pattern in ("paper/figures/*.*", "paper/submission_figures/*.pdf", "paper/tables/*.tex",
+    for pattern in ("paper/figure_sources/*.*", "paper/figures/*.pdf", "paper/figures/fig1.png", "paper/submission_figures/*.pdf", "paper/tables/*.tex",
                     "paper/scripts/*.py", "paper/submission_package/em_source/*.*",
                     "paper/submission_package/*.docx", "paper/submission_package/manuscript_preview.pdf",
                     "paper/submission_package/neurocomputing_em_source.zip", "paper/submission_package/cover_letter.md",

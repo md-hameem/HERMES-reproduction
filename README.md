@@ -85,7 +85,7 @@ python -B paper/scripts/build_assets.py --check
 python -B paper/scripts/flight_check.py
 ~~~
 
-The numbers check uses the standard library. Byte-exact figures require the original Arial fonts, including bold, and matching rendering libraries. The full flight check needs Git in a checkout only. Both modes require pdfLaTeX, BibTeX, kpsewhich, the Elsevier bibliography style, STIX, Latin Modern, Bera Mono and Poppler utilities (pdfinfo, pdftotext and pdffonts). Use a complete TeX installation. Local validation used MiKTeX on Windows. Different fonts or rendering builds may fail byte comparison.
+The numbers check uses the standard library. Byte-exact charts require the original Arial family (regular, bold and italic), PyMuPDF and matching rendering libraries. The five plotted figures are generated as PDFs and editable SVGs. Figure 3 reads the frozen predictor, prepared schedules and archived calibration. Its schedule contrast evaluates every integer from 10,000 through 21,000. The two [Draw.io sources](paper/figure_sources/) and their approved PDF exports are SHA-256 pinned. The ordinary build and `--check` use the saved exports offline. Only an intentional diagram revision needs `python -B paper/scripts/build_assets.py --rebuild-drawio` with Draw.io Desktop installed. Review the exports and manifest together before accepting a change. The full flight check needs Git in a checkout only. Both modes require pdfLaTeX, BibTeX, kpsewhich, the Elsevier bibliography style, STIX, Latin Modern, Bera Mono and Poppler utilities (pdfinfo, pdftotext and pdffonts). Use a complete TeX installation. Local validation used MiKTeX on Windows. Different fonts or rendering builds may fail byte comparison.
 
 The standalone flight check exits nonzero on any outstanding item. The reviewer command reports author-only holds separately and fails on technical errors. Use `python -B scripts/verify_artifact.py --strict` for submission clearance.
 
@@ -113,11 +113,13 @@ The model tests require a CPU PyTorch environment with the pinned Transformers s
 | Table 7 - controls | latency -> tab5_capture_latency.tex | gate0_logits, gate0_capture, latency_tower, latency_host |
 | Table 8 - schedules | schedules -> tab6_schedules.tex | session_a.rows |
 | Table 9 - timing | stack_latency -> tab7_stack.tex | session_a.latency |
-| Figure 5 - paired contrasts | schedule_figure -> fig5.pdf | session_a.rows and latency |
-| Figure 1 - lifetimes | pipeline -> fig1.pdf | Schematic of the [worker](scripts/streaming_memory_worker.py) and model |
-| Figure 2 - stage peaks | preflight -> fig2.pdf | parent, run/preflight.json and historical_50k_summary |
-| Figure 3 - anchor | anchor -> fig3.pdf | parent, sample 453 results |
-| Figure 4 - transfer | validation -> fig4.pdf | parent + completion, measured peaks and frozen forecasts |
+| Figure 1 - lifetimes and screening | Figure_1.drawio -> Figure_1.pdf | Worker, model and Algorithm 1 |
+| Figure 2 - stage peaks | preflight -> Figure_2.pdf | parent probe and historical KV change |
+| Figure 3 - stage envelopes and schedule flip | handoff -> Figure_3.pdf | prepared, parent calibration, handoffs, merged.sweep and session_a.rows |
+| Figure 4 - activation-aware stack | Figure_4.drawio -> Figure_4.pdf | Intervention guards and Tables 4 and 7 |
+| Figure 5 - anchor | anchor -> Figure_5.pdf | parent, sample 453 results |
+| Figure 6 - transfer | validation -> Figure_6.pdf | parent + completion, measured peaks and frozen forecasts |
+| Figure 7 - paired contrasts | schedule_figure -> Figure_7.pdf | session_a.rows and latency |
 
 ## Hardware and provenance
 

@@ -61,6 +61,9 @@ Streaming video understanding \sep Vision-language models \sep GPU memory
 \maketitle
 \hypersetup{pdfauthor={Mohammad Hamim and Xiuxing Li}}
 
+\clubpenalty=10000
+\widowpenalty=10000
+\displaywidowpenalty=10000
 \section{Introduction}
 A streaming video-language model interleaves two workloads on one accelerator. It encodes and ingests new frames as the stream advances, then generates answers at question cutoffs. A key-value (KV) cache budget bounds the retained visual history. That bound leaves open how much storage is live during frame ingestion, cache updates, and question answering. Peak allocated memory depends on the point in the replay where the largest set of live tensors coexists.
 
@@ -74,8 +77,8 @@ Figure~\ref{fig:pipeline} shows where the three interventions change allocation.
 
 \begin{figure}[pos=tbp]
 \centering
-\includegraphics[width=\linewidth]{figures/fig1.pdf}
-\caption{Streaming stages and illustrative tensor lifetimes for visual ingestion and question answering (QA). Arrows identify the allocations changed by limiting visual logits, capturing the required vision state, and sharing rotary tables.}
+\makebox[\linewidth][c]{\includegraphics[width=184mm]{figures/fig1.pdf}}
+\caption{Streaming stages and illustrative tensor lifetimes for visual ingestion and question answering (QA). The capacity screen in Algorithm~\ref{alg:screen} uses the predicted peak for the selected interventions before replay.}
 \label{fig:pipeline}
 \end{figure}
 
@@ -387,7 +390,14 @@ m_{\mathrm{vision}}>m_{\mathrm{chunk}}
 \]
 The tower geometry stays fixed across scales, whereas decoder width, feed-forward width and KV storage increase the right side. At $F=\StudyValue{calFrames}$ and budgets \StudyValue{smallBudget} and \StudyValue{shortBudget}, the full stack predicts a tower peak at \StudyValue{calScale} and chunk prefill at \StudyValue{largeScale}. Limiting logits alone still predicts a tower peak at both scales because encoder states remain live.
 
-A post hoc CPU scan of the full stack on clip \StudyValue{sweepClip} evaluated every positive integer budget through \StudyValue{scanLimit} visual slots with schedule updates, rotary growth and all stages. Both checkpoints satisfy the slope condition. For $F\in\{\StudyValue{sweepFrames}\}$ in that order, decode first wins persistently at \StudyValue{smallLowCross} and \StudyValue{smallHighCross} slots for \StudyValue{calScale}, and \StudyValue{largeLowCross} and \StudyValue{largeHighCross} for \StudyValue{largeScale}. At \StudyValue{calScale} and $F=\StudyValue{calFrames}$, an isolated decode win at \StudyValue{briefCross} precedes the sustained crossover. These are model thresholds. Table~\ref{tab3} tests discrete configurations, including the \StudyValue{largeScale} transition from \StudyValue{shortBudget} to \StudyValue{handoffBudget}.
+A post hoc CPU scan of the full stack on clip \StudyValue{sweepClip} evaluated every positive integer budget through \StudyValue{scanLimit} visual slots with schedule updates, rotary growth and all stages. Both checkpoints satisfy the slope condition. For $F\in\{\StudyValue{sweepFrames}\}$ in that order, decode first wins persistently at \StudyValue{smallLowCross} and \StudyValue{smallHighCross} slots for \StudyValue{calScale}, and \StudyValue{largeLowCross} and \StudyValue{largeHighCross} for \StudyValue{largeScale}. At \StudyValue{calScale} and $F=\StudyValue{calFrames}$, an isolated decode win at \StudyValue{briefCross} precedes the sustained crossover. These are model thresholds. Table~\ref{tab3} tests discrete configurations, including the \StudyValue{largeScale} transition from \StudyValue{shortBudget} to \StudyValue{handoffBudget} (Figure~\ref{fig:envelopes}a). Changing only the replay schedule can reverse the stage ordering at a fixed budget (Figure~\ref{fig:envelopes}b).
+
+\begin{figure}[pos=tbp]
+\centering
+\makebox[\linewidth][c]{\includegraphics[width=172mm]{figures/fig3.pdf}}
+\caption{Full-stack forecasts and measured points. (a) Stage envelopes on clip \StudyValue{sweepClip}. (b) QA decode minus chunk prefill at every integer budget shown. Dense spikes reflect mask alignment. $B^*$ marks the lowest budget from which decode stays ahead through the end of the scan. On clip \StudyValue{flipClip}, the first isolated win at \StudyValue{flipFirst} slots precedes the sustained crossover at \StudyValue{flipStable}. Markers in (b) show measured margins at \StudyValue{flipKV}.}
+\label{fig:envelopes}
+\end{figure}
 
 \subsection{Prospective capacity screening}
 \label{sec:screening}
@@ -428,20 +438,27 @@ The label \textsc{PROJECTED SAFE} is conditional on the supplied margin and runt
 \label{sec:stack}
 The interventions in Figure~\ref{fig:pipeline} vary visual logit storage, vision-state retention, and rotary-table duplication at fixed inputs and FIFO policy. That design lets the ablations test whether the bottleneck moves as predicted by Eq.~\eqref{eq:predictions}. Byte-equality guards protect the eligible tensor paths, and the held-out comparison verifies end-to-end greedy tokens and answer choices in Section~\ref{sec:validation}.
 
+\begin{figure}[pos=tbp]
+\centering
+\makebox[\linewidth][c]{\includegraphics[width=184mm]{figures/fig4.pdf}}
+\caption{Native and guarded allocation paths for (a) visual logits, (b) pre-normalization vision states and (c) rotary tables. The allocated-peak changes come from separate comparisons in Tables~\ref{tab5} and~\ref{tab2} and cannot be added.}
+\label{fig:stack}
+\end{figure}
+
 \subsection{Last-row visual-prefill logits}
-Without the \texttt{logits16} control, a full visual chunk projects a tensor of shape $[1,F\times\StudyValue{visualTokens},V]$. The wrapper passes the pinned Qwen2 model a last-row request only during visual ingestion~\cite{transformers2024qwen2implementation}. It keeps a single full-vocabulary row in the causal-model output. The ingestion loop commits the returned KV state. Question prefill and decode follow their existing logit paths. This intervention changes the projection term in Eq.~\eqref{eq:transients} through the row count in Eq.~\eqref{eq:chunk}.
+Without the \texttt{logits16} control, a full visual chunk projects a tensor of shape $[1,F\times\StudyValue{visualTokens},V]$. The wrapper passes the pinned Qwen2 model a last-row request only during visual ingestion~\cite{transformers2024qwen2implementation}. It keeps a single full-vocabulary row in the causal-model output (Figure~\ref{fig:stack}a). The ingestion loop commits the returned KV state. Question prefill and decode follow their existing logit paths. This intervention changes the projection term in Eq.~\eqref{eq:transients} through the row count in Eq.~\eqref{eq:chunk}.
 
 \subsection{Pre-normalization vision-encoder capture}
 The native SigLIP path requests the full hidden-state tuple and takes the final encoder state~\cite{zhai2023siglip}. In the pinned tower this retains \StudyValue{visionStateCount} half-precision tensors of shape $[F,\StudyValue{visionPatches},\StudyValue{visionWidth}]$. The tower's public \texttt{last\_hidden\_state} has passed through post-LayerNorm. The projector expects the encoder state before that normalization.
 
-The \texttt{vision\_capture\_pre\_norm} path disables hidden-state collection and uses a forward hook on the encoder to capture its output. A \texttt{finally} block always removes the hook. An untimed guard compares both paths on one real \StudyValue{guardFrames}-frame chunk and checks the bytes before normalization, after projection, and after pooling. Once validated, the replay uses the captured state and leaves the hidden-state tuple unallocated. This changes Eqs.~\eqref{eq:vision} and \eqref{eq:projector}.
+The \texttt{vision\_capture\_pre\_norm} path disables hidden-state collection and uses a forward hook on the encoder to capture its output. A \texttt{finally} block always removes the hook. An untimed guard compares both paths on one real \StudyValue{guardFrames}-frame chunk and checks the bytes before normalization, after projection, and after pooling. Once validated, the replay uses the captured state and leaves the hidden-state tuple unallocated (Figure~\ref{fig:stack}b). This changes Eqs.~\eqref{eq:vision} and \eqref{eq:projector}.
 
 Capture changes which encoder outputs the wrapper holds. It keeps the attention backend and the tensor supplied to the projector fixed. Its memory benefit depends on frame count, patch count, hidden width, dtype, and retained layer count. Comparing actual tensor bytes is stronger evidence at this interface than comparing parsed choices alone. The held-out sequence comparisons separately test the complete stack.
 
 \subsection{Cross-layer shared rotary tables}
 The pinned \StudyValue{calScale} and \StudyValue{largeScale} Qwen2 backbones create \StudyValue{smallLayers} and \StudyValue{largeLayers} rotary modules, respectively. Each module initially stores its own \texttt{cos\_cached} and \texttt{sin\_cached} buffers for \StudyValue{ropeStartRows} positions~\cite{transformers2024qwen2implementation}. Logical positions can outgrow this capacity between compaction events. In the small-cache diagnostic, clip \StudyValue{ropeWitness} required \StudyValue{ropeExpandedRows} rows before compaction.
 
-Before aliasing, \texttt{share\_rope\_tables} requires matching rotary geometry, device, dtype, and buffer shape, then compares contiguous \texttt{uint8} views of the buffer contents. Compatible layers reference one rotary module. A single growth operation replaces that module's buffers, and all layers see the updated capacity. The forward path retains the device and dtype check. This intervention sets the table multiplicity $J$ in Eqs.~\eqref{eq:base} and \eqref{eq:forward}.
+Before aliasing, \texttt{share\_rope\_tables} requires matching rotary geometry, device, dtype, and buffer shape, then compares contiguous \texttt{uint8} views of the buffer contents. Compatible layers reference one rotary module (Figure~\ref{fig:stack}c). A single growth operation replaces that module's buffers, and all layers see the updated capacity. The forward path retains the device and dtype check. This intervention sets the table multiplicity $J$ in Eqs.~\eqref{eq:base} and \eqref{eq:forward}.
 
 \section{Experimental Validation}
 \label{sec:validation}
@@ -475,18 +492,18 @@ The logits-only arm changes chunk-prefill projection and exposes the vision peak
 \input{tables/tab2_calibration}
 \begin{figure}[pos=tbp]
 \centering
-\includegraphics[width=\linewidth]{figures/fig3.pdf}
+\includegraphics[width=\linewidth]{figures/fig5.pdf}
 \caption{Anchor allocated and reserved peaks, winning stages and counts of unique RoPE table pairs.}
 \label{fig:anchor}
 \end{figure}
 
 \subsection{Blind held-out cross-scale and regime sweep}
 \label{sec:heldout-sweep}
-The registered sweep transferred calibration to \StudyValue{sweepCellCount} selected configurations on clip \StudyValue{sweepClip}, spanning \StudyValue{calScale} and \StudyValue{largeScale} checkpoints, chunk sizes $F\in\{\StudyValue{sweepFrames}\}$, and KV budgets of \StudyValue{sweepBudgets} slots. Table~\ref{tab3} lists the native and full-stack cells. The prediction for each cell was recorded before replay. Winning-stage accuracy was \StudyValue{stageMatches}/\StudyValue{sweepCellCount}, covering chunk prefill, the vision tower, and QA decode (Figure~\ref{fig:validation}). All \StudyValue{scoredPass}/\StudyValue{scoredCount} scored cells met both registered error limits of \StudyValue{absoluteLimit}~MiB and \StudyValue{relativeLimit}\%.
+The registered sweep transferred calibration to \StudyValue{sweepCellCount} selected configurations on clip \StudyValue{sweepClip}, spanning \StudyValue{calScale} and \StudyValue{largeScale} checkpoints, chunk sizes $F\in\{\StudyValue{sweepFrames}\}$, and KV budgets of \StudyValue{sweepBudgets} slots. Table~\ref{tab3} lists the native and full-stack cells. The prediction for each cell was recorded before replay. Winning-stage accuracy was \StudyValue{stageMatches}/\StudyValue{sweepCellCount}, covering chunk prefill, the vision tower, and QA decode (Figure~\ref{fig:validation}a). All \StudyValue{scoredPass}/\StudyValue{scoredCount} scored cells met both registered error limits of \StudyValue{absoluteLimit}~MiB and \StudyValue{relativeLimit}\%.
 
 Median and maximum allocated-peak errors were \StudyValue{scoredMedian} and \StudyValue{scoredMax}~MiB on the scored cells, compared with \StudyValue{scoredNaiveMedian} and \StudyValue{scoredNaiveMax}~MiB for the naive comparator. Across the full sweep, they were \StudyValue{allMedian} and \StudyValue{allMax}~MiB, compared with \StudyValue{allNaiveMedian} and \StudyValue{allNaiveMax}~MiB for the comparator. The maximum relative error was \StudyValue{allMaxPct}\%. The native \StudyValue{largeScale}/\StudyValue{longBudget} capacity control was outside the numeric gate and had an error of \StudyValue{controlError}~MiB (\StudyValue{controlErrorPct}\%).
 
-The naive comparator was closer for the \StudyValue{largeScale}, $F=\StudyValue{exceptionFrames}$, \StudyValue{exceptionBudget} full-stack cell. Its error there was \StudyValue{exceptionError}~MiB, compared with \StudyValue{exceptionPeakError}~MiB for the stage model. Its errors over the other configurations span approximately \StudyValue{otherNaiveErrorRange}~MiB. After removing weights and budgeted KV, the measured increment is \StudyValue{nonbaseMeasured}~MiB, close to the \StudyValue{calScale} anchor offset of \StudyValue{naiveOffset}~MiB. This incidental cancellation gives the scalar comparator a good peak estimate for this configuration without a stage prediction. The archived stage identifies where the peak occurred. It does not apportion the increment to particular tensors or kernel workspaces.
+The naive comparator was closer for the \StudyValue{largeScale}, $F=\StudyValue{exceptionFrames}$, \StudyValue{exceptionBudget} full-stack cell (Figure~\ref{fig:validation}b). Its error there was \StudyValue{exceptionError}~MiB, compared with \StudyValue{exceptionPeakError}~MiB for the stage model. Its errors over the other configurations span approximately \StudyValue{otherNaiveErrorRange}~MiB. After removing weights and budgeted KV, the measured increment is \StudyValue{nonbaseMeasured}~MiB, close to the \StudyValue{calScale} anchor offset of \StudyValue{naiveOffset}~MiB. This incidental cancellation gives the scalar comparator a good peak estimate for this configuration without a stage prediction. The archived stage identifies where the peak occurred. It does not apportion the increment to particular tensors or kernel workspaces.
 
 The full-stack configuration at \StudyValue{largeScale} illustrates the handoff across budgets. At \StudyValue{exceptionBudget}, chunk prefill led QA decode by \StudyValue{handoffShortGap}~MiB. At \StudyValue{handoffBudget}, QA decode instead led chunk prefill by \StudyValue{handoffLongGap}~MiB. With stack settings and chunk cap held fixed, Eq.~\eqref{eq:qa-decode} shows how a longer retained stream increases the combined cache occupancy during the question forward. That coexistence can outweigh the chunk forward even when the decoder projects one row per generation step. The frozen model predicted both winning stages.
 
@@ -497,7 +514,7 @@ The smallest absolute error is \StudyValue{minAbsolute}~MiB. The largest errors 
 \input{tables/tab3_sweep}
 \begin{figure}[pos=tbp]
 \centering
-\includegraphics[width=\linewidth]{figures/fig4.pdf}
+\makebox[\linewidth][c]{\includegraphics[width=172mm]{figures/fig6.pdf}}
 \caption{Held-out allocated-peak predictions and errors. Colors encode the observed winning stage. Circles indicate the smaller backbone and triangles the larger one. The detail view in (a) magnifies the \StudyValue{calScale} cells, with an inset for the two lowest-budget full-stack points at $F=16$. The dashed diagonal denotes $y=x$. In (b), each horizontal line connects the predictor error to the corresponding naive error (gray cross). The dashed vertical line marks the registered absolute-error limit. The numeric gate also checks relative error. N denotes native, S denotes full stack, and the open triangle and asterisk identify the capacity control outside the numeric gate.}
 \label{fig:validation}
 \end{figure}
@@ -542,7 +559,7 @@ At each scale, \StudyValue{bPairs} alternating pairs repeated the same \StudyVal
 
 \begin{figure}[pos=tbp]
 \centering
-\includegraphics[width=\linewidth]{figures/fig5.pdf}
+\makebox[\linewidth][c]{\includegraphics[width=172mm]{figures/fig7.pdf}}
 \caption{Schedule and timing contrasts. (a) Measured allocated peak (MiB) and signed forecast error by clip, chunk cap $F$, and KV budget (thousands of slots). Symbols give the common predicted and measured winner. The final pair holds configuration fixed. (b) Full stack (S) minus native (N) paired median streaming TTFT by first arm. Bars show \StudyValue{bCI}\% bootstrap intervals. Only \StudyValue{largeScale} clears zero in both orders.}
 \label{fig:schedules}
 \end{figure}
