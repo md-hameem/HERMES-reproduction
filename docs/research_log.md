@@ -3892,3 +3892,20 @@ The CPU test replayed all 25 sample 423 FIFO 784 chunks with the archived frame 
 **Open hypotheses and blockers [HYPOTHESIS]** — Diwei Su's full biography (`B.Sc.` / career details) and passport photo, author verification of Mohammad Hamim's `B.Sc.` year (`2026` in `vitae.txt`), Declarations Tool PDF, and Zenodo `v2.1` minting remain pending before Editorial Manager upload.
 
 **Next gate/action** — Obtain Diwei Su and Prof. Xiuxing Li's sign-off on `paper/submission_package/manuscript_preview.pdf` and confirm `vitae.txt` details before minting Zenodo `v2.1` and pushing.
+
+## 173. Remove literal Markdown asterisks in Section 4.5
+
+**Date** — 2026-12-15
+
+**Trigger/objective** — Remove literal `**` Markdown bolding leaks below Algorithm 1 in `paper/main.tex` (§4.5) and verify clean math signs, inequalities, and full submission/offline checks (CPU-only, no push).
+
+**Files** — `paper/main.tex`, `paper/submission_package/{em_source/main.tex,manuscript_preview.pdf,neurocomputing_em_source.zip,SHA256SUMS.txt,zenodo_upload_manifest.md,deposit/hermes-manuscript-repro-bundle.zip}`, this log, and `docs/PROJECT_STATUS.md`.
+
+**Verified commands and results [VERIFIED]** —
+- Removed literal `**` around `pre-replay stage targeting`, `conservative exceedance screen`, and `no empirical validation in this study` in `paper/main.tex` line 442 (`0` remaining `**` or backticks across `paper/main.tex`), verified `$-63.88$` to `$-29.15$` / `$-61.17$` to `$-30.39$` math minus signs and `$\gtrsim 25$` / `$\ge 10$` inequalities without duplicated symbols.
+- `python -B paper/scripts/build_submission_package.py` (`0` LaTeX/BibTeX warnings, `0` undefined refs, `0` overfull > 2 pt), `build_deposit.py`, `flight_check.py` (`11/11 PASS`), `scripts/verify_artifact.py` (`Flight 11/11 PASS | 0 pending | Artifact PASS`), and fresh standalone offline verification without Git or Draw.io on PATH (`PASS`) all succeeded.
+- Visually inspected Page 11 of `paper/submission_package/manuscript_preview.pdf`: zero stray asterisks, clean math minus signs and typography.
+
+**Open hypotheses and blockers [HYPOTHESIS]** — Diwei Su's full biography/photo, Mohammad Hamim's `B.Sc.` year confirmation, Declarations Tool PDF, and Zenodo `v2.1` minting remain pending before Editorial Manager upload.
+
+**Next gate/action** — Share `paper/submission_package/manuscript_preview.pdf` with co-authors for final sign-off.
