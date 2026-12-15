@@ -1,5 +1,5 @@
 {
-  "abstract": "Cache budgets alone cannot locate memory bottlenecks in streaming video-language inference. Our schedule-aware tensor-lifetime model predicts peak allocated GPU memory and the limiting stage before replay, directing optimization to that stage. Median CPU prediction time was under one millisecond per configuration. We evaluated LLaVA-OneVision 0.5B and 7B on a 32-gibibyte (GiB) GPU tier. On 16 selected configurations of held-out clip 245 (7B at 16 frames per chunk only), the equations without offsets identified 16/16 stages with median and maximum absolute errors of 66.86 and 106.98 mebibytes (MiB). Freezing offsets from one 0.5B clip preserved all winners and reduced these errors to 26.56 and 63.88 MiB. Weights plus cache and an offset gave 959.11 and 6,031.02 MiB, compared with 314.52 and 5,751.70 MiB after including visual logits and recalibrating the scalar offset. Across 14 transition-targeted configurations on 6 additional schedules, stage accuracy rose from 13/14 without offsets to 14/14 with frozen offsets (8.27 and 61.17 MiB median and maximum), versus 7/14 for a retrospective heuristic. The model captured a stage switch between clips 408 and 227 at fixed settings. Three guarded controls on the pinned runtime reduced peak allocation from 4,750.68 to 2,067.30 MiB on the calibration clip (0.5B, 784 slots). In a separate 4K-slot test across 10 clips (50 questions per backbone), greedy tokens and answer choices matched in 100/100 model-question comparisons. Within this family and tier, reserved memory crossed capacity thresholds that allocated peaks did not.",
+  "abstract": "Cache budgets alone cannot locate memory bottlenecks in streaming video-language inference. Our schedule-aware tensor-lifetime model predicts peak allocated GPU memory and the bottleneck stage before replay for stage targeting and conservative capacity-exceedance screening. Median CPU prediction time was under one millisecond per configuration. We evaluated LLaVA-OneVision 0.5B and 7B on a 32-gibibyte (GiB) GPU tier. On 16 selected configurations of held-out clip 245 (7B at 16 frames per chunk only), raw equations without offsets identified 16/16 stages with median and maximum absolute errors of 66.86 and 106.98 mebibytes (MiB). Freezing offsets from one 0.5B clip preserved all winners and lowered error to 26.56 and 63.88 MiB, versus 959.11 and 6,031.02 MiB for weights plus cache and an offset. Across 14 transition-targeted configurations on 6 additional schedules, frozen offsets resolved one near-tie to raise stage accuracy from 13/14 to 14/14 (8.27 and 61.17 MiB, vs. 7/14 for a heuristic), capturing a fixed-configuration switch between clips 408 and 227. Reliable stage separation is supported for predicted margins at least ~25 MiB. Three guarded controls reduced anchor allocation from 4,750.68 to 2,067.30 MiB (69.8% from an existing last-row logits API); in a 4K-slot test (10 clips, 50 questions per backbone), greedy tokens and choices matched in 100/100 comparisons. Within this family and tier, reserved memory crossed thresholds allocated peaks did not, leaving safe-fit certification unvalidated.",
   "diagnostics": {
     "cpu_ms": [
       0.261,
@@ -16,6 +16,10 @@
           8.270477294921875,
           61.172332763671875
         ],
+        "global": [
+          12.406951904296875,
+          67.20849990844727
+        ],
         "logits": [
           545.5974731445312,
           1464.2720336914062
@@ -31,10 +35,25 @@
       },
       "hits": {
         "frozen": 14,
+        "global": 13,
         "raw": 13,
         "rule": 7
       },
       "n": 14
+    },
+    "extra_stage_errors": {
+      "0.5b": {
+        "all_max_mib": 30.95751953125,
+        "all_min_mib": -38.339599609375,
+        "top2_max_mib": 30.95751953125,
+        "top2_min_mib": -33.4541015625
+      },
+      "7b": {
+        "all_max_mib": 9.0020751953125,
+        "all_min_mib": -61.172332763671875,
+        "top2_max_mib": -30.3939208984375,
+        "top2_min_mib": -61.172332763671875
+      }
     },
     "flips": [
       {
@@ -46,6 +65,7 @@
         "winner": "qa_decode"
       }
     ],
+    "global_offset_mib": 37.05885696411133,
     "logit_offset_mib": 548.0745239257812,
     "margins": {
       "245-0.5b-f16-kv4000-all": {
@@ -158,6 +178,10 @@
           26.563400268554688,
           63.883880615234375
         ],
+        "global": [
+          29.79677963256836,
+          69.92004776000977
+        ],
         "logits": [
           789.64306640625,
           6299.775451660156
@@ -173,6 +197,7 @@
       },
       "hits": {
         "frozen": 16,
+        "global": 16,
         "raw": 16,
         "rule": 15
       },
@@ -8671,6 +8696,72 @@
         "sample": 453,
         "seed": 20261213
       },
+      "pooled": {
+        "0.5b": {
+          "answer_ms": {
+            "median": -66.44244998460636,
+            "n": 12,
+            "wilcoxon_p": 0.0048828125
+          },
+          "answers_s": {
+            "median": 0.007214455015995241,
+            "n": 12,
+            "wilcoxon_p": 0.0048828125
+          },
+          "decode_tps": {
+            "median": 0.10381490103960545,
+            "n": 12,
+            "wilcoxon_p": 0.67724609375
+          },
+          "frames_s": {
+            "median": 0.5800421832860181,
+            "n": 12,
+            "wilcoxon_p": 0.0048828125
+          },
+          "qa_ttft_ms": {
+            "median": 0.005571520887315273,
+            "n": 12,
+            "wilcoxon_p": 0.90966796875
+          },
+          "stream_ttft_ms": {
+            "median": -68.64260951988399,
+            "n": 12,
+            "wilcoxon_p": 0.00244140625
+          }
+        },
+        "7b": {
+          "answer_ms": {
+            "median": -211.965411901474,
+            "n": 12,
+            "wilcoxon_p": 0.00048828125
+          },
+          "answers_s": {
+            "median": 0.004768020825353089,
+            "n": 12,
+            "wilcoxon_p": 0.00048828125
+          },
+          "decode_tps": {
+            "median": 0.02531211298320457,
+            "n": 12,
+            "wilcoxon_p": 0.4697265625
+          },
+          "frames_s": {
+            "median": 0.38334887435838816,
+            "n": 12,
+            "wilcoxon_p": 0.00048828125
+          },
+          "qa_ttft_ms": {
+            "median": -0.010547926649451256,
+            "n": 12,
+            "wilcoxon_p": 0.6220703125
+          },
+          "stream_ttft_ms": {
+            "median": -211.90896449843422,
+            "n": 12,
+            "wilcoxon_p": 0.0009765625
+          }
+        }
+      },
       "questions": 5
     },
     "retries": 0,
@@ -8693,6 +8784,7 @@
         "observed": "vision_tower",
         "observed_stage": "vision_tower",
         "pct": 0.15579609081075196,
+        "pred_margin": 23.49853515625,
         "predicted": 1940.8359375,
         "predicted_peak_MiB": 1940.8359375,
         "predicted_stage": "vision_tower",
@@ -8700,6 +8792,14 @@
         "reserved": 2120.0,
         "sample": 227,
         "signed_error_mib": 3.01904296875,
+        "stage_errors_mib": {
+          "chunk_prefill": -4.12646484375,
+          "compression": -3.70166015625,
+          "projector_pool": 0.529296875,
+          "qa_decode": 0.9033203125,
+          "qa_prefill": 0.01898193359375,
+          "vision_tower": 3.01904296875
+        },
         "stage_match": true,
         "stages_MiB": {
           "chunk_prefill": 1917.33740234375,
@@ -8730,6 +8830,7 @@
         "observed": "qa_decode",
         "observed_stage": "qa_decode",
         "pct": 0.49517832450530824,
+        "pred_margin": 24.96044921875,
         "predicted": 2022.1318359375,
         "predicted_peak_MiB": 2022.1318359375,
         "predicted_stage": "qa_decode",
@@ -8737,6 +8838,14 @@
         "reserved": 2224.0,
         "sample": 227,
         "signed_error_mib": -10.06298828125,
+        "stage_errors_mib": {
+          "chunk_prefill": -33.123046875,
+          "compression": -26.7900390625,
+          "projector_pool": -7.19091796875,
+          "qa_decode": -10.06298828125,
+          "qa_prefill": -8.93707275390625,
+          "vision_tower": -4.85986328125
+        },
         "stage_match": true,
         "stages_MiB": {
           "chunk_prefill": 1997.17138671875,
@@ -8767,6 +8876,7 @@
         "observed": "vision_tower",
         "observed_stage": "vision_tower",
         "pct": 0.15579609081075196,
+        "pred_margin": 23.49853515625,
         "predicted": 1940.8359375,
         "predicted_peak_MiB": 1940.8359375,
         "predicted_stage": "vision_tower",
@@ -8774,6 +8884,14 @@
         "reserved": 2188.0,
         "sample": 16,
         "signed_error_mib": 3.01904296875,
+        "stage_errors_mib": {
+          "chunk_prefill": -6.994140625,
+          "compression": -5.95361328125,
+          "projector_pool": 0.361328125,
+          "qa_decode": 0.87945556640625,
+          "qa_prefill": 0.00731658935546875,
+          "vision_tower": 3.01904296875
+        },
         "stage_match": true,
         "stages_MiB": {
           "chunk_prefill": 1917.33740234375,
@@ -8804,6 +8922,7 @@
         "observed": "qa_decode",
         "observed_stage": "qa_decode",
         "pct": 0.5020349398307901,
+        "pred_margin": 34.06353759765625,
         "predicted": 2031.2349243164062,
         "predicted_peak_MiB": 2031.2349243164062,
         "predicted_stage": "qa_decode",
@@ -8811,6 +8930,14 @@
         "reserved": 2184.0,
         "sample": 16,
         "signed_error_mib": -10.24896240234375,
+        "stage_errors_mib": {
+          "chunk_prefill": -33.4541015625,
+          "compression": -24.65576171875,
+          "projector_pool": -6.81787109375,
+          "qa_decode": -10.24896240234375,
+          "qa_prefill": -9.978523254394531,
+          "vision_tower": -3.5830078125
+        },
         "stage_match": true,
         "stages_MiB": {
           "chunk_prefill": 1997.17138671875,
@@ -8841,6 +8968,7 @@
         "observed": "chunk_prefill",
         "observed_stage": "chunk_prefill",
         "pct": 0.36164736851114776,
+        "pred_margin": 99.52310180664062,
         "predicted": 16853.739288330078,
         "predicted_peak_MiB": 16853.739288330078,
         "predicted_stage": "chunk_prefill",
@@ -8848,6 +8976,14 @@
         "reserved": 17452.0,
         "sample": 193,
         "signed_error_mib": -61.172332763671875,
+        "stage_errors_mib": {
+          "chunk_prefill": -61.172332763671875,
+          "compression": -16.4910888671875,
+          "projector_pool": -50.426727294921875,
+          "qa_decode": -31.9703369140625,
+          "qa_prefill": -36.712493896484375,
+          "vision_tower": -54.808074951171875
+        },
         "stage_match": true,
         "stages_MiB": {
           "chunk_prefill": 16853.739288330078,
@@ -8878,6 +9014,7 @@
         "observed": "qa_decode",
         "observed_stage": "qa_decode",
         "pct": 0.17550019603479106,
+        "pred_margin": 87.61068725585938,
         "predicted": 17288.060180664062,
         "predicted_peak_MiB": 17288.060180664062,
         "predicted_stage": "qa_decode",
@@ -8885,6 +9022,14 @@
         "reserved": 17922.0,
         "sample": 193,
         "signed_error_mib": -30.3939208984375,
+        "stage_errors_mib": {
+          "chunk_prefill": -50.235565185546875,
+          "compression": 9.0020751953125,
+          "projector_pool": -52.046600341796875,
+          "qa_decode": -30.3939208984375,
+          "qa_prefill": -31.0802001953125,
+          "vision_tower": -56.024627685546875
+        },
         "stage_match": true,
         "stages_MiB": {
           "chunk_prefill": 17200.449493408203,
@@ -8915,6 +9060,7 @@
         "observed": "chunk_prefill",
         "observed_stage": "chunk_prefill",
         "pct": 0.3519076491746883,
+        "pred_margin": 62.23321533203125,
         "predicted": 16853.452178955078,
         "predicted_peak_MiB": 16853.452178955078,
         "predicted_stage": "chunk_prefill",
@@ -8922,6 +9068,14 @@
         "reserved": 17374.0,
         "sample": 408,
         "signed_error_mib": -59.518035888671875,
+        "stage_errors_mib": {
+          "chunk_prefill": -59.518035888671875,
+          "compression": -15.2147216796875,
+          "projector_pool": -48.602508544921875,
+          "qa_decode": -36.511993408203125,
+          "qa_prefill": -38.29199981689453,
+          "vision_tower": -52.855926513671875
+        },
         "stage_match": true,
         "stages_MiB": {
           "chunk_prefill": 16853.452178955078,
@@ -8952,6 +9106,7 @@
         "observed": "qa_decode",
         "observed_stage": "qa_decode",
         "pct": 0.1875781856347443,
+        "pred_margin": 124.90057373046875,
         "predicted": 17325.062957763672,
         "predicted_peak_MiB": 17325.062957763672,
         "predicted_stage": "qa_decode",
@@ -8959,6 +9114,14 @@
         "reserved": 17944.0,
         "sample": 408,
         "signed_error_mib": -32.559112548828125,
+        "stage_errors_mib": {
+          "chunk_prefill": -51.644256591796875,
+          "compression": 7.6363525390625,
+          "projector_pool": -51.842987060546875,
+          "qa_decode": -32.559112548828125,
+          "qa_prefill": -36.43163299560547,
+          "vision_tower": -56.224334716796875
+        },
         "stage_match": true,
         "stages_MiB": {
           "chunk_prefill": 17200.162384033203,
@@ -8989,6 +9152,7 @@
         "observed": "chunk_prefill",
         "observed_stage": "chunk_prefill",
         "pct": 0.050737337757289745,
+        "pred_margin": 21.21875,
         "predicted": 2321.934326171875,
         "predicted_peak_MiB": 2321.934326171875,
         "predicted_stage": "chunk_prefill",
@@ -8996,6 +9160,14 @@
         "reserved": 2704.0,
         "sample": 228,
         "signed_error_mib": 1.177490234375,
+        "stage_errors_mib": {
+          "chunk_prefill": 1.177490234375,
+          "compression": 12.170166015625,
+          "projector_pool": -7.493896484375,
+          "qa_decode": -6.861083984375,
+          "qa_prefill": -6.030975341796875,
+          "vision_tower": -28.053466796875
+        },
         "stage_match": true,
         "stages_MiB": {
           "chunk_prefill": 2321.934326171875,
@@ -9026,6 +9198,7 @@
         "observed": "qa_decode",
         "observed_stage": "qa_decode",
         "pct": 0.2471621284330283,
+        "pred_margin": 10.749755859375,
         "predicted": 2572.016845703125,
         "predicted_peak_MiB": 2572.016845703125,
         "predicted_stage": "qa_decode",
@@ -9033,6 +9206,14 @@
         "reserved": 3232.0,
         "sample": 228,
         "signed_error_mib": -6.372802734375,
+        "stage_errors_mib": {
+          "chunk_prefill": 30.95751953125,
+          "compression": 22.025634765625,
+          "projector_pool": -9.902587890625,
+          "qa_decode": -6.372802734375,
+          "qa_prefill": -9.808074951171875,
+          "vision_tower": -30.069580078125
+        },
         "stage_match": true,
         "stages_MiB": {
           "chunk_prefill": 2561.26708984375,
@@ -9063,6 +9244,7 @@
         "observed": "chunk_prefill",
         "observed_stage": "chunk_prefill",
         "pct": 0.12785734211260416,
+        "pred_margin": 14.62322998046875,
         "predicted": 2322.2158203125,
         "predicted_peak_MiB": 2322.2158203125,
         "predicted_stage": "chunk_prefill",
@@ -9070,6 +9252,14 @@
         "reserved": 2692.0,
         "sample": 111,
         "signed_error_mib": 2.96533203125,
+        "stage_errors_mib": {
+          "chunk_prefill": 2.96533203125,
+          "compression": 11.458740234375,
+          "projector_pool": -7.745361328125,
+          "qa_decode": -5.87615966796875,
+          "qa_prefill": -6.734077453613281,
+          "vision_tower": -28.651123046875
+        },
         "stage_match": true,
         "stages_MiB": {
           "chunk_prefill": 2322.2158203125,
@@ -9100,6 +9290,7 @@
         "observed": "qa_decode",
         "observed_stage": "qa_decode",
         "pct": 0.2862579387748244,
+        "pred_margin": 17.75665283203125,
         "predicted": 2579.0715942382812,
         "predicted_peak_MiB": 2579.0715942382812,
         "predicted_stage": "qa_decode",
@@ -9107,6 +9298,14 @@
         "reserved": 3492.0,
         "sample": 111,
         "signed_error_mib": -7.40399169921875,
+        "stage_errors_mib": {
+          "chunk_prefill": 27.21533203125,
+          "compression": 22.582275390625,
+          "projector_pool": -18.260498046875,
+          "qa_decode": -7.40399169921875,
+          "qa_prefill": -8.132026672363281,
+          "vision_tower": -38.339599609375
+        },
         "stage_match": true,
         "stages_MiB": {
           "chunk_prefill": 2561.31494140625,
@@ -9137,6 +9336,7 @@
         "observed": "qa_decode",
         "observed_stage": "qa_decode",
         "pct": 0.1653991446721659,
+        "pred_margin": 20.35345458984375,
         "predicted": 2442.1332397460938,
         "predicted_peak_MiB": 2442.1332397460938,
         "predicted_stage": "qa_decode",
@@ -9144,6 +9344,14 @@
         "reserved": 3076.0,
         "sample": 408,
         "signed_error_mib": -4.04595947265625,
+        "stage_errors_mib": {
+          "chunk_prefill": -9.55126953125,
+          "compression": -6.260009765625,
+          "projector_pool": -5.260986328125,
+          "qa_decode": -4.04595947265625,
+          "qa_prefill": -4.278404235839844,
+          "vision_tower": -25.664794921875
+        },
         "stage_match": true,
         "stages_MiB": {
           "chunk_prefill": 2421.77978515625,
@@ -9174,6 +9382,7 @@
         "observed": "chunk_prefill",
         "observed_stage": "chunk_prefill",
         "pct": 0.37582704544810935,
+        "pred_margin": 12.319580078125,
         "predicted": 2422.024658203125,
         "predicted_peak_MiB": 2422.024658203125,
         "predicted_stage": "chunk_prefill",
@@ -9181,6 +9390,14 @@
         "reserved": 2838.0,
         "sample": 227,
         "signed_error_mib": -9.136962890625,
+        "stage_errors_mib": {
+          "chunk_prefill": -9.136962890625,
+          "compression": 3.145751953125,
+          "projector_pool": -5.957275390625,
+          "qa_decode": -2.6396484375,
+          "qa_prefill": -4.54840087890625,
+          "vision_tower": -27.242919921875
+        },
         "stage_match": true,
         "stages_MiB": {
           "chunk_prefill": 2422.024658203125,

@@ -1,5 +1,5 @@
-- Predicts peak allocated GPU memory and its bottleneck stage before video replay.
-- The predicted stage matched in 30/30 configurations across 7 held-out clips.
-- The bottleneck switched across schedules at fixed model, chunk and cache sizes.
-- On one clip, 7B streaming time to first token fell by about 200 ms in both orders.
-- Greedy token and answer parity held for 100/100 model-question pairs.
+- Predicts peak allocated GPU memory and bottleneck stage before video replay.
+- Matched 16/16 stages on clip 245 and 14/14 across 6 transition schedules.
+- Bottleneck switched across schedules at fixed model, chunk, and cache sizes.
+- On one clip pair, 7B streaming TTFT fell by ~200 ms in both replay orders.
+- Greedy token and answer parity held for 100/100 4K model-question pairs.

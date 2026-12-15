@@ -22,14 +22,14 @@ Capture vs. logits & 6 & $-615.09$ & $-620$ & 6 \\
 \noindent\textbf{(b) Paired timing by run order}\par\smallskip
 \begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}l l r Z c@{}}
 \toprule
-Metric & Run order & Pairs & Median (ms) & 95\% CI (ms) \\
+Metric & Run order & Pairs & Median (ms) & 95\% CI / raw pairs (ms) \\
 \midrule
-CUDA tower & Baseline first & 3 & 0.47 & $[-0.24, 2.93]$ \\
+CUDA tower & Baseline first & 3 & 0.47 & $[-0.24, 0.47, 2.93]$ \\
 Lean TTFT & Baseline first & 6 & 44.97 & $[-425.48, 229.29]$ \\
-CUDA tower & Capture first & 3 & 0.07 & $[-0.38, 0.10]$ \\
+CUDA tower & Capture first & 3 & 0.07 & $[-0.38, 0.07, 0.10]$ \\
 Lean TTFT & Capture first & 6 & 52.29 & $[-154.26, 120.78]$ \\
 \bottomrule
 \end{tabular*}
-\par\smallskip\raggedright\footnotesize Deltas are candidate minus baseline. The CUDA tower summary pools high-ingestion questions within a repeat. Lean TTFT is the headline latency metric.
+\par\smallskip\raggedright\footnotesize Deltas are candidate minus baseline. The CUDA tower summary pools high-ingestion questions within a repeat; for $n=3$ repeats, the rightmost column lists all three raw paired differences rather than a bootstrap CI. Lean TTFT is the headline latency metric. The supporting 16 GiB GPU capacity was operator-reported (not confirmed via nvidia-smi total memory), and reserved-memory deltas are capacity-sensitive.
 \end{minipage}
 \end{table}

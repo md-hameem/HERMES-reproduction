@@ -58,6 +58,20 @@ class ScreenTests(unittest.TestCase):
         self.assertEqual(crossings, {("245-7b-f16-kv784-all", 16),
                                      ("245-7b-f16-kv50000-all", 24)})
 
+    def test_numpy_numeric_scalars(self):
+        import numpy as np
+        peak = ROWS[SWEEP[0].key]["predicted_peak_MiB"]
+        offsets = {k: np.float64(v) for k, v in LOCK["merged"]["calibration_offsets_mib"].items()}
+        spec = SPECS[SWEEP[0].model][str(SWEEP[0].sample)]
+        schedule = [(np.float64(t), np.int64(q)) for t, q in spec["schedule"]]
+        res_exceeds = check(capacity_mib=np.float64(peak - 1), offsets=offsets,
+                            prefix=np.int64(spec["prefix"]), schedule=schedule)
+        self.assertEqual(res_exceeds.decision, EXCEEDS)
+        res_safe = check(capacity_mib=np.float64(peak + 10), margin_mib=np.float64(5),
+                         headroom_known=True, offsets=offsets,
+                         prefix=np.int64(spec["prefix"]), schedule=schedule)
+        self.assertEqual(res_safe.decision, SAFE)
+
 
 if __name__ == "__main__":
     unittest.main()

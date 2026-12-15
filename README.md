@@ -37,9 +37,9 @@ The intervention stack limits visual logits, captures the pre-normalization visi
 
 The 16 cells share clip 245. They measure configuration coverage, not independent video replication. Allocation alone cannot certify fit. Reserved peaks crossed the 16 and 24 GiB reference lines in configurations whose allocated peaks stayed below them. The separate capture timing controls found no detectable latency effect at this noise level. Equivalence remains unestablished.
 
-**Prospective schedule test.** With the original offsets, 14/14 additional stage predictions matched on 6 forecast-selected clips (median absolute error 8.27 MiB). Across both cohorts the count is 30/30 on 7 clips. At fixed settings the winner changed from QA decode to chunk prefill across schedules. This tests endpoints, not the exact crossing slot.
+**Prospective schedule test.** With the original offsets, 14/14 additional stage predictions matched on 6 forecast-selected clips (median absolute error 8.27 MiB; raw equations matched 13/14 and frozen offsets resolved one near-tie). At fixed settings the winner changed from QA decode to chunk prefill across schedules. This tests endpoints, not the exact crossing slot, and reliable stage separation is supported for predicted margins at least ~25 MiB.
 
-**Full-stack timing.** On clip 453, the 7B stack lowered streaming TTFT by about 200 ms and increased frame throughput by about 3% in both orders. No smaller-scale metric cleared both orders. The 120 exact comparisons repeat the same questions. Session A used driver 620.73.04 and 32,280.31 MiB visible memory on the same GPU tier. The 24 GiB lines are reference values only.
+**Full-stack timing.** On clip 453, the 7B stack lowered streaming TTFT by about 200 ms and increased frame throughput by about 3% in both orders (pooled exact Wilcoxon $p = 0.0010$ and $0.0005$). No smaller-scale metric cleared both orders. The 120 comparisons repeat 10 distinct deterministic comparisons (5 questions × 2 scales) 12 times. Session A used driver 620.73.04 and 32,280.31 MiB visible memory on the same GPU tier. The 24 GiB lines are reference values only.
 
 ## Offline verification from the Zenodo files
 
@@ -111,11 +111,11 @@ The model tests require a CPU PyTorch environment with the pinned Transformers s
 | Table 4 - setup and controls | [Manuscript](paper/main.tex), diag:setup | Checkpoint revisions, runtime flags, arm definitions |
 | Table 5 - calibration | calibration -> tab2_calibration.tex | parent, prepared, frozen run/calibration.json |
 | Table 6 - sweep | sweep -> tab3_sweep.tex | parent + completion, run/sweep.json |
-| Table 7 - retrospective ablations | [Manuscript](paper/main.tex), diag:ablation | `diagnostics`, raw vs. frozen predictors and scalar baselines |
+| Table 7 - retrospective ablations | [Manuscript](paper/main.tex), diag:ablation | `diagnostics`, raw, single global offset, per-stage frozen, and scalar baselines |
 | Table 8 - boundaries and parity | capacity -> tab4_capacity_parity.tex | parent + completion, run/parity.json |
-| Table 9 - controls | latency -> tab5_capture_latency.tex | gate0_logits, gate0_capture, latency_tower, latency_host |
-| Table 10 - schedules | schedules -> tab6_schedules.tex | session_a.rows |
-| Table 11 - timing | stack_latency -> tab7_stack.tex | session_a.latency |
+| Table 9 - controls | latency -> tab5_capture_latency.tex | gate0_logits, gate0_capture, latency_tower (raw n=3 pairs), latency_host |
+| Table 10 - schedules | schedules -> tab6_schedules.tex | session_a.rows (predicted vs. observed stage margins) |
+| Table 11 - timing | stack_latency -> tab7_stack.tex | session_a.latency (bootstrap CIs + pooled exact Wilcoxon p) |
 | Figure 1 - lifetimes and screening | Figure_1.drawio -> Figure_1.pdf | Worker, model and Algorithm 1 |
 | Figure 2 - stage peaks | preflight -> Figure_2.pdf | parent probe and historical KV change |
 | Figure 3 - stage envelopes and schedule flip | handoff -> Figure_3.pdf | prepared, parent calibration, handoffs, merged.sweep and session_a.rows |

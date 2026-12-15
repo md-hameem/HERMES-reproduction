@@ -250,6 +250,14 @@ L 264 60.857143
      <text style="font-size: 9px; font-family: 'Arial'; text-anchor: middle; fill: #1e293b" x="11.733703" y="115.5" transform="rotate(-90 11.733703 115.5)">Peak allocated memory (MiB)</text>
     </g>
    </g>
+   <g id="patch_5">
+    <path d="M 83.216308 192
+L 86.755385 192
+L 86.755385 39
+L 83.216308 39
+z
+" clip-path="url(#pc88d5a81e8)" style="fill: #64748b; opacity: 0.14"/>
+   </g>
    <g id="line2d_17">
     <path d="M 84.985846 192
 L 84.985846 39
@@ -3966,12 +3974,12 @@ L 255.625846 142.342167
 L 255.692308 142.329367
 " clip-path="url(#pc88d5a81e8)" style="fill: none; stroke-dasharray: 5.18,2.24; stroke-dashoffset: 0; stroke: #009e73; stroke-width: 1.4"/>
    </g>
-   <g id="patch_5">
+   <g id="patch_6">
     <path d="M 48 192
 L 48 39
 " style="fill: none; stroke: #64748b; stroke-width: 0.7; stroke-linejoin: miter; stroke-linecap: square"/>
    </g>
-   <g id="patch_6">
+   <g id="patch_7">
     <path d="M 48 192
 L 264 192
 " style="fill: none; stroke: #64748b; stroke-width: 0.7; stroke-linejoin: miter; stroke-linecap: square"/>
@@ -3983,7 +3991,7 @@ L 264 192
     <text style="font-size: 8.8px; font-family: 'Arial'; text-anchor: start; fill: #475569" x="48" y="30.06" transform="rotate(-0 48 30.06)">7B   ·   F = 16   ·   Clip 245   ·   Full stack</text>
    </g>
    <g id="text_16">
-    <text style="font-weight: 700; font-size: 8.6px; font-family: 'Arial'; text-anchor: start; fill: #1e293b" x="89.538462" y="53.571429" transform="rotate(-0 89.538462 53.571429)">Crossover B* = 8,904</text>
+    <text style="font-weight: 700; font-size: 8.6px; font-family: 'Arial'; text-anchor: start; fill: #1e293b" x="89.538462" y="53.571429" transform="rotate(-0 89.538462 53.571429)">Model crossover B* = 8,904</text>
    </g>
    <g id="text_17">
     <text style="font-size: 9px; font-family: 'Arial'; fill: #475569" transform="translate(68.819564 120.631741) rotate(-90)">CP-dominant</text>
@@ -4075,7 +4083,7 @@ L 164.012094 238.237141
    </g>
   </g>
   <g id="axes_2">
-   <g id="patch_7">
+   <g id="patch_8">
     <path d="M 314 192
 L 530 192
 L 530 39
@@ -4083,7 +4091,7 @@ L 314 39
 z
 " style="fill: #ffffff"/>
    </g>
-   <g id="patch_8">
+   <g id="patch_9">
     <path d="M 314 115.5
 L 530 115.5
 L 530 39
@@ -4091,7 +4099,7 @@ L 314 39
 z
 " clip-path="url(#p4109814e26)" style="fill: #fffaed; stroke: #fffaed; stroke-linejoin: miter"/>
    </g>
-   <g id="patch_9">
+   <g id="patch_10">
     <path d="M 314 192
 L 530 192
 L 530 115.5
@@ -4346,6 +4354,14 @@ L 530 40.254098
       </text>
      </g>
     </g>
+   </g>
+   <g id="patch_11">
+    <path d="M 314 125.871393
+L 530 125.871393
+L 530 105.128607
+L 314 105.128607
+z
+" clip-path="url(#p4109814e26)" style="fill: #64748b; opacity: 0.11"/>
    </g>
    <g id="line2d_50">
     <path d="M 314 115.5
@@ -48356,12 +48372,12 @@ z
      <use xlink:href="#mdc44aac367" x="0" y="260.64" style="fill: #6d28d9; fill-opacity: 0.12"/>
     </g>
    </g>
-   <g id="patch_10">
+   <g id="patch_12">
     <path d="M 314 192
 L 314 39
 " style="fill: none; stroke: #64748b; stroke-width: 0.7; stroke-linejoin: miter; stroke-linecap: square"/>
    </g>
-   <g id="patch_11">
+   <g id="patch_13">
     <path d="M 314 192
 L 530 192
 " style="fill: none; stroke: #64748b; stroke-width: 0.7; stroke-linejoin: miter; stroke-linecap: square"/>
@@ -70449,13 +70465,13 @@ z
      <use xlink:href="#m20c20b4121" x="362.168" y="115.5" style="fill: #d55e00; stroke: #d55e00"/>
     </g>
    </g>
-   <g id="patch_12">
+   <g id="patch_14">
     <path d="M 386.980415 77.861897
 Q 407.558881 86.589854 428.137347 95.317812
 " style="fill: none; stroke: #475569; stroke-width: 0.7; stroke-linecap: round"/>
    </g>
    <g id="text_43">
-    <g id="patch_13">
+    <g id="patch_15">
      <path d="M 319.301818 76.728593
 L 420.826318 76.728593
 Q 422.926318 76.728593 422.926318 74.628593
@@ -70488,13 +70504,13 @@ z
      <use xlink:href="#m60e50b105d" x="488.920727" y="115.5" style="fill: #6d28d9; stroke: #6d28d9"/>
     </g>
    </g>
-   <g id="patch_14">
+   <g id="patch_16">
     <path d="M 450.049213 144.035482
 Q 442.863178 142.089393 435.677143 140.143303
 " style="fill: none; stroke: #475569; stroke-width: 0.7; stroke-linecap: round"/>
    </g>
    <g id="text_44">
-    <g id="patch_15">
+    <g id="patch_17">
      <path d="M 425.282426 156.990888
 L 525.876364 156.990888
 Q 527.976364 156.990888 527.976364 154.890888
@@ -70543,7 +70559,7 @@ L 385.578562 238.237141
     </g>
    </g>
    <g id="text_48">
-    <g id="patch_16">
+    <g id="patch_18">
      <path d="M 339.138094 107.133953
 L 385.197906 107.133953
 L 385.197906 97.563016
@@ -70554,7 +70570,7 @@ z
     <text style="font-weight: 700; font-size: 8.3px; font-family: 'Arial'; text-anchor: middle; fill: #d55e00" x="362.168" y="104.5" transform="rotate(-0 362.168 104.5)">B* = 12,453</text>
    </g>
    <g id="text_49">
-    <g id="patch_17">
+    <g id="patch_19">
      <path d="M 465.890821 133.133953
 L 511.950634 133.133953
 L 511.950634 123.563016
@@ -70566,22 +70582,33 @@ z
    </g>
   </g>
   <g id="legend_3">
-   <g id="patch_18">
-    <path d="M 365.280523 253.887607
-L 381.880523 253.887607
-L 381.880523 248.077607
-L 365.280523 248.077607
+   <g id="patch_20">
+    <path d="M 310.628797 253.836779
+L 325.208797 253.836779
+L 325.208797 248.166779
+L 310.628797 248.166779
 z
 " style="fill: #64748b; opacity: 0.12"/>
    </g>
    <g id="line2d_61">
-    <path d="M 365.280523 250.982607
-L 373.580523 250.982607
-L 381.880523 250.982607
+    <path d="M 310.628797 251.001779
+L 317.918797 251.001779
+L 325.208797 251.001779
 " style="fill: none; stroke-dasharray: 2.7,1.8; stroke-dashoffset: 0; stroke: #64748b; stroke-width: 0.9"/>
    </g>
    <g id="text_50">
-    <text style="font-size: 8.3px; font-family: 'Arial'; text-anchor: start; fill: #1e293b" x="386.445523" y="253.887607" transform="rotate(-0 386.445523 253.887607)">8-aligned mask envelope</text>
+    <text style="font-size: 8.1px; font-family: 'Arial'; text-anchor: start; fill: #1e293b" x="329.258797" y="253.836779" transform="rotate(-0 329.258797 253.836779)">8-aligned mask envelope</text>
+   </g>
+   <g id="patch_21">
+    <path d="M 426.599281 253.836779
+L 441.179281 253.836779
+L 441.179281 248.166779
+L 426.599281 248.166779
+z
+" style="fill: #64748b; opacity: 0.14"/>
+   </g>
+   <g id="text_51">
+    <text style="font-size: 8.1px; font-family: 'Arial'; text-anchor: start; fill: #1e293b" x="445.229281" y="253.836779" transform="rotate(-0 445.229281 253.836779)">±8.27 / ±26.56 MiB band</text>
    </g>
   </g>
  </g>

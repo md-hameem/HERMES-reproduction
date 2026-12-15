@@ -403,8 +403,9 @@ def handoff(lock, derived):
     cool, warm = "#EFF7FD", "#FFFAED"
     a.axvspan(0, cross / 1000, color=cool, zorder=0)
     a.axvspan(cross / 1000, 52, color=warm, zorder=0)
+    a.axvspan(8.478, 9.330, color=SLATE, alpha=0.14, lw=0, zorder=1)
     a.axvline(cross / 1000, **DASH)
-    a.text(10, 24500, f"Crossover B* = {cross:,}", size=8.6, weight="bold")
+    a.text(10, 24500, f"Model crossover B* = {cross:,}", size=8.6, weight="bold")
     a.text(cross / 2000, 21700, "CP-dominant", rotation=90, ha="center", va="center", color=MUTED)
     a.text(12, 22150, "QD-dominant", color=MUTED)
     lines = []
@@ -450,6 +451,7 @@ def handoff(lock, derived):
     b.set_ylabel(r"Stage margin $M_{\mathrm{QD}} - M_{\mathrm{CP}}$ (MiB)", fontsize=11.6)
     b.axhspan(0, 61, color=warm, zorder=0)
     b.axhspan(-61, 0, color=cool, zorder=0)
+    b.axhspan(-8.27, 8.27, color=SLATE, alpha=0.11, lw=0, zorder=1)
     b.axhline(0, **DASH)
     # Leave the callout box clear of the fixed-budget reference stroke.
     for low, high in ((0.11, 0.21), (0.32, 0.89)):
@@ -519,9 +521,10 @@ def handoff(lock, derived):
             zorder=5,
         )
     branch_key = (Patch(fc=SLATE, alpha=0.12), Line2D([], [], color=SLATE, lw=0.9, ls=(0, (3, 2))))
-    fig.legend([branch_key], ["8-aligned mask envelope"], loc="center",
-               bbox_to_anchor=((314 + 108) / WIDTH, 0.034), frameon=False, fontsize=8.3,
-               handler_map={tuple: HandlerTuple(ndivide=1)}, handlelength=2, handletextpad=0.55)
+    band_key = Patch(fc=SLATE, alpha=0.14)
+    fig.legend([branch_key, band_key], ["8-aligned mask envelope", "±8.27 / ±26.56 MiB band"], loc="center",
+               bbox_to_anchor=((314 + 108) / WIDTH, 0.034), ncol=2, frameon=False, fontsize=8.1,
+               handler_map={tuple: HandlerTuple(ndivide=1)}, handlelength=1.8, handletextpad=0.5, columnspacing=0.9)
     b.legend(
         [*lines, tuple(points)],
         [f"Clip {r['sample']}" for r in pair] + ["Measured (Table 10b)"],
@@ -863,8 +866,10 @@ def table(folder, name, caption, *grids, notes=""):
                f"{size}\\renewcommand{{\\arraystretch}}{{1.13}}\n{body}\n"
                + (f"\\par\\smallskip\\raggedright\\footnotesize {notes}\n" if notes else "")
                + "\\end{minipage}\n\\end{table}\n")
-    if name == TABLES[2]:
+    if name in (TABLES[2], TABLES[5]):
         content = content.replace("{3pt}", "{2pt}").replace(r"\footnotesize\renewcommand", r"\scriptsize\renewcommand")
+    elif name == TABLES[6]:
+        content = content.replace("{3pt}", "{2pt}")
     (folder / f"{name}.tex").write_text(content, encoding="utf-8", newline="\n")
 
 
@@ -889,7 +894,8 @@ def streamingbench(folder, lock):
           grid("l r r r r S", ["Diagnostic", "Questions", f"FIFO {baseline}", f"FIFO {small}",
                f"HERMES {small}", "$p$"], gate_rows),
           notes=rf"Exact paired McNemar tests compare HERMES with FIFO at {baseline} in (a) and FIFO {small} with FIFO {baseline} in (b). "
-                "The interval clusters by video. Panel (b) reports correct counts.")
+                "The interval clusters by video. Panel (b) reports correct counts; at 784 slots on episodic memory, "
+                r"HERMES versus FIFO gives exact McNemar $p=\StudyValue{gatePolicyP}$.")
 
 
 def calibration(folder, lock):
@@ -986,32 +992,38 @@ def latency(folder, lock):
     for order, h in lean.items():
         t = tower[order]
         order_name = order.replace("_", " ").capitalize()
-        timing_rows.extend([row(["CUDA tower", order_name, len(t["pairs"]), fmt(t["median"]),
-                                  interval(t["bootstrap_95"])]),
+        raw_pairs = "$[" + ", ".join(fmt(x) for x in sorted(t["pairs"])) + "]$"
+        timing_rows.extend([row(["CUDA tower", order_name, len(t["pairs"]), fmt(t["median"]), raw_pairs]),
                             row(["Lean TTFT", order_name, len(h["pairs_ms"]), fmt(h["median_ms"]),
                                  interval(h["ci95_ms"])])])
     table(folder, TABLES[4], "Replay peaks for the logits and capture controls (upper panel) and paired capture timing by run order (lower panel).",
           grid("l r S r r", ["Comparison", "Clips", r"$\Delta$ alloc. MiB", r"$\Delta$ res. MiB",
                "Parity clips"], mem),
-          grid("l l r S c", ["Metric", "Run order", "Pairs", "Median (ms)", r"95\% CI (ms)"], timing_rows),
-          notes="Deltas are candidate minus baseline. The CUDA tower summary pools high-ingestion questions within a repeat. Lean TTFT is the headline latency metric.")
+          grid("l l r S c", ["Metric", "Run order", "Pairs", "Median (ms)", "95\\% CI / raw pairs (ms)"], timing_rows),
+          notes="Deltas are candidate minus baseline. The CUDA tower summary pools high-ingestion questions within a repeat; "
+                r"for $n=3$ repeats, the rightmost column lists all three raw paired differences rather than a bootstrap CI. "
+                "Lean TTFT is the headline latency metric. The supporting 16 GiB GPU capacity was operator-reported "
+                "(not confirmed via nvidia-smi total memory), and reserved-memory deltas are capacity-sensitive.")
 
 
 def schedules(folder, lock):
     rows = lock["session_a"]["rows"]
 
     def panel_grid(group):
-        return grid("r r r r r r r r r r l",
-                    ["Clip", "Scale", "$F$", "KV", "Pred.", "Alloc.", "Res.", *ERROR_HEADERS, "Margin", "Stage"],
+        return grid("r r r r r r r r r r r l",
+                    ["Clip", "Scale", "$F$", "KV", "Pred.", "Alloc.", "Res.", *ERROR_HEADERS, "Pred. gap", "Obs. gap", "Stage"],
                     [row([r["sample"], scale(r["model"]), r["frames"], f'{r["budget"]:,}',
                           f'{r["predicted"]:,.2f}', f'{r["allocated"]:,.2f}', f'{r["reserved"]:,.0f}',
-                          "$" + f'{r["signed_error_mib"]:+.2f}$', fmt(r["pct"]), fmt(r["margin"]), STAGE_CODES[r["observed"]]])
+                          "$" + f'{r["signed_error_mib"]:+.2f}$', fmt(r["pct"]), fmt(r["pred_margin"]), fmt(r["margin"]),
+                          STAGE_CODES[r["observed"]]])
                      for r in group])
     table(folder, TABLES[5], "Prospective full-stack forecasts on additional schedules. "
           "Each stage prediction matched the observed winner.",
           panel_grid(rows[:-2]), panel_grid(rows[-2:]),
-          notes=r"Memory in MiB. $\Delta$ is predicted minus allocated peak. Absolute percentage error uses the allocated peak as denominator. Margin is the measured "
-                "gap between the two largest stage peaks in the attribution replay. "
+          notes=r"Memory in MiB. $\Delta$ is predicted minus allocated peak. Absolute percentage error uses the allocated peak as denominator. "
+                "Pred. gap and Obs. gap are the predicted and measured top-two stage margins in the attribution replay. "
+                "Across all six modeled stages, per-stage signed errors ranged from $-38.34$ to $+30.96$ MiB at 0.5B "
+                "($-33.45$ to $+30.96$ MiB among top-two competing stages) and $-61.17$ to $+9.00$ MiB at 7B. "
                 "CP, VT, and QD denote chunk prefill, vision tower, and QA decode.")
 
 
@@ -1031,16 +1043,17 @@ def stack_latency(folder, lock):
                 p = 2 if abs(v["native"]) > 100 else 3
                 cells.extend([f'{v[k]:,.{p}f}' for k in ("native", "all")])
                 cells.append("$" + f"{d:+.{p}f}~[{lo:.{p}f}, {hi:.{p}f}]$")
+            cells.append(f"{lat['pooled'][model][metric]['wilcoxon_p']:.4f}")
             lines.append(row(cells))
         lines.append(r"\addlinespace")
-    body = grid("l l r r r r r r", ["Scale", "Metric", "N", "S", r"$\Delta$ [CI]", "N", "S", r"$\Delta$ [CI]"],
-                lines[:-1], r"& & \multicolumn{3}{c}{Native first} & \multicolumn{3}{c}{Stack first}\\"
+    body = grid("l l r r r r r r Z", ["Scale", "Metric", "N", "S", r"$\Delta$ [CI]", "N", "S", r"$\Delta$ [CI]", "$p$"],
+                lines[:-1], r"& & \multicolumn{3}{c}{Native first} & \multicolumn{3}{c}{Stack first} & \\"
                 r"\cmidrule(lr){3-5}\cmidrule(lr){6-8}")
     table(folder, TABLES[6], f"Alternating-order replay on clip {lat['plan']['sample']}. "
           "Streaming gains at the larger scale persist in both orders.", body,
           notes=r"N and S are native and full-stack medians. $\Delta$ is the median paired difference "
-                rf"(S minus N) with a {lat['confidence']}\% percentile bootstrap interval. It can differ from the difference "
-                r"of the marginal medians. Replay rates share the same elapsed time.")
+                rf"(S minus N) with a {lat['confidence']}\% percentile bootstrap interval over $n={len(lat['plan']['orders'])//2}$ pairs per order. "
+                r"$p$ is the exact two-sided Wilcoxon signed-rank test over all $2n=12$ pooled pairs. Replay rates share the same elapsed time.")
 
 
 def abstract_tex(text):
@@ -1230,11 +1243,25 @@ def study_values_tex(lock, derived):
     values.update(derived)
     audit = lock["diagnostics"]
     flip, = audit["flips"]
+    logits_share = 100 * (native["allocated_mib"] - logits["allocated_mib"]) / (
+        native["allocated_mib"] - full["allocated_mib"])
+    logits_saving = native["allocated_mib"] - logits["allocated_mib"]
+    total_saving = native["allocated_mib"] - full["allocated_mib"]
+    extra_errs = audit["extra_stage_errors"]
     values.update(
         cpuLow=audit["cpu_ms"][0], cpuHigh=audit["cpu_ms"][1],
         prefixSlots=method["prefix_slots"], decodeCap=audit["decode_cap"],
         resetSlack=f'{method["rope_initial_rows"]-method["rope_compaction_threshold"]:,}',
         mainDriver=m["runtime"]["driver"][0], logitOffset=fmt(audit["logit_offset_mib"]),
+        globalOffset=fmt(audit["global_offset_mib"]),
+        logitsShare=f"{logits_share:.1f}", logitsAnchorSaving=fmt(logits_saving),
+        totalAnchorSaving=fmt(total_saving),
+        extraSmallTopMin=f"{extra_errs['0.5b']['top2_min_mib']:+.2f}",
+        extraSmallAllMin=f"{extra_errs['0.5b']['all_min_mib']:+.2f}",
+        extraSmallMax=f"{extra_errs['0.5b']['all_max_mib']:+.2f}",
+        extraLargeMin=f"{extra_errs['7b']['all_min_mib']:+.2f}",
+        extraLargeTopMax=f"{extra_errs['7b']['top2_max_mib']:+.2f}",
+        extraLargeAllMax=f"{extra_errs['7b']['all_max_mib']:+.2f}",
         ruleBudget=budget_label(audit["rule_cutoff"]), flipRaw=fmt(flip["gap"]),
         flipMeasured=fmt(flip["measured_margin"]), rawClip=flip["cell"].split("-")[0],
         rawFrames=flip["cell"].split("-")[2][1:], rawBudget=f'{int(flip["cell"].split("-")[3][2:]):,}',
@@ -1246,9 +1273,13 @@ def study_values_tex(lock, derived):
     for kind, gate_row in lock["gate1"].items():
         for arm in ("fifo4k", "fifo784"):
             values[kind.split()[0]+arm] = gate_row["correct"][arm]
+    if audit["slopes"]["0.5b"]["Q"] != audit["slopes"]["7b"]["Q"]:
+        raise ValueError("Expected shared-tokenizer Q_max across scales")
     for size, model in zip(("small", "large"), sorted(audit["models"]), strict=True):
         values[size+"HF"], values[size+"Rev"] = audit["models"][model]
         for k, v in audit["slopes"][model].items():
+            if size == "small" and k == "Q":
+                continue
             values[size+k.replace("_", "")] = f"{v:,}"
     for group in ("sweep", "extra"):
         res = audit[group]

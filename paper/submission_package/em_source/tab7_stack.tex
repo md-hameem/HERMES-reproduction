@@ -1,32 +1,32 @@
 %% Generated from paper/numbers_lock.json.
 \begin{table}[pos=tbp]
-\centering\setlength{\tabcolsep}{3pt}
+\centering\setlength{\tabcolsep}{2pt}
 \begin{minipage}{\linewidth}
 \raggedright
 \caption{Alternating-order replay on clip 453. Streaming gains at the larger scale persist in both orders.}
 \label{tab7}
 \par\smallskip
 \footnotesize\renewcommand{\arraystretch}{1.13}
-\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}l l r r r r r r@{}}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}l l r r r r r r Z@{}}
 \toprule
-& & \multicolumn{3}{c}{Native first} & \multicolumn{3}{c}{Stack first}\\\cmidrule(lr){3-5}\cmidrule(lr){6-8}
-Scale & Metric & N & S & $\Delta$ [CI] & N & S & $\Delta$ [CI] \\
+& & \multicolumn{3}{c}{Native first} & \multicolumn{3}{c}{Stack first} & \\\cmidrule(lr){3-5}\cmidrule(lr){6-8}
+Scale & Metric & N & S & $\Delta$ [CI] & N & S & $\Delta$ [CI] & $p$ \\
 \midrule
-0.5B & Streaming TTFT (ms) & 3,650.33 & 3,564.61 & $-53.25~[-83.86, 12.65]$ & 3,671.63 & 3,572.01 & $-83.03~[-125.56, -14.62]$ \\
-0.5B & QA-only TTFT (ms) & 18.040 & 17.930 & $-0.335~[-0.450, 0.435]$ & 18.250 & 18.111 & $+0.176~[-0.147, 0.472]$ \\
-0.5B & Answer latency (ms) & 3,752.00 & 3,663.73 & $-51.93~[-85.73, 20.89]$ & 3,773.40 & 3,675.32 & $-80.44~[-124.31, -13.44]$ \\
-0.5B & Decode (tokens/s) & 59.402 & 59.752 & $+0.985~[-1.153, 1.292]$ & 59.054 & 58.658 & $+0.050~[-1.163, 0.239]$ \\
-0.5B & Frames/s & 26.338 & 26.686 & $+0.483~[-0.126, 0.635]$ & 26.009 & 26.784 & $+0.717~[0.216, 1.165]$ \\
-0.5B & Answers/s & 0.328 & 0.332 & $+0.006~[-0.002, 0.008]$ & 0.323 & 0.333 & $+0.009~[0.003, 0.014]$ \\
+0.5B & Streaming TTFT (ms) & 3,650.33 & 3,564.61 & $-53.25~[-83.86, 12.65]$ & 3,671.63 & 3,572.01 & $-83.03~[-125.56, -14.62]$ & 0.0024 \\
+0.5B & QA-only TTFT (ms) & 18.040 & 17.930 & $-0.335~[-0.450, 0.435]$ & 18.250 & 18.111 & $+0.176~[-0.147, 0.472]$ & 0.9097 \\
+0.5B & Answer latency (ms) & 3,752.00 & 3,663.73 & $-51.93~[-85.73, 20.89]$ & 3,773.40 & 3,675.32 & $-80.44~[-124.31, -13.44]$ & 0.0049 \\
+0.5B & Decode (tokens/s) & 59.402 & 59.752 & $+0.985~[-1.153, 1.292]$ & 59.054 & 58.658 & $+0.050~[-1.163, 0.239]$ & 0.6772 \\
+0.5B & Frames/s & 26.338 & 26.686 & $+0.483~[-0.126, 0.635]$ & 26.009 & 26.784 & $+0.717~[0.216, 1.165]$ & 0.0049 \\
+0.5B & Answers/s & 0.328 & 0.332 & $+0.006~[-0.002, 0.008]$ & 0.323 & 0.333 & $+0.009~[0.003, 0.014]$ & 0.0049 \\
 \addlinespace
-7B & Streaming TTFT (ms) & 7,640.62 & 7,397.92 & $-211.91~[-245.51, -117.45]$ & 7,634.38 & 7,382.59 & $-198.69~[-459.28, -70.41]$ \\
-7B & QA-only TTFT (ms) & 39.207 & 39.211 & $-0.011~[-0.058, 0.044]$ & 39.249 & 39.253 & $-0.019~[-0.170, 0.082]$ \\
-7B & Answer latency (ms) & 7,814.19 & 7,571.48 & $-211.97~[-245.53, -118.64]$ & 7,808.28 & 7,556.14 & $-198.77~[-459.42, -73.74]$ \\
-7B & Decode (tokens/s) & 34.697 & 34.724 & $+0.010~[-0.025, 0.061]$ & 34.684 & 34.693 & $+0.028~[-0.060, 0.041]$ \\
-7B & Frames/s & 12.769 & 13.167 & $+0.383~[0.245, 0.478]$ & 12.768 & 13.155 & $+0.384~[0.165, 0.869]$ \\
-7B & Answers/s & 0.159 & 0.164 & $+0.005~[0.003, 0.006]$ & 0.159 & 0.164 & $+0.005~[0.002, 0.011]$ \\
+7B & Streaming TTFT (ms) & 7,640.62 & 7,397.92 & $-211.91~[-245.51, -117.45]$ & 7,634.38 & 7,382.59 & $-198.69~[-459.28, -70.41]$ & 0.0010 \\
+7B & QA-only TTFT (ms) & 39.207 & 39.211 & $-0.011~[-0.058, 0.044]$ & 39.249 & 39.253 & $-0.019~[-0.170, 0.082]$ & 0.6221 \\
+7B & Answer latency (ms) & 7,814.19 & 7,571.48 & $-211.97~[-245.53, -118.64]$ & 7,808.28 & 7,556.14 & $-198.77~[-459.42, -73.74]$ & 0.0005 \\
+7B & Decode (tokens/s) & 34.697 & 34.724 & $+0.010~[-0.025, 0.061]$ & 34.684 & 34.693 & $+0.028~[-0.060, 0.041]$ & 0.4697 \\
+7B & Frames/s & 12.769 & 13.167 & $+0.383~[0.245, 0.478]$ & 12.768 & 13.155 & $+0.384~[0.165, 0.869]$ & 0.0005 \\
+7B & Answers/s & 0.159 & 0.164 & $+0.005~[0.003, 0.006]$ & 0.159 & 0.164 & $+0.005~[0.002, 0.011]$ & 0.0005 \\
 \bottomrule
 \end{tabular*}
-\par\smallskip\raggedright\footnotesize N and S are native and full-stack medians. $\Delta$ is the median paired difference (S minus N) with a 95\% percentile bootstrap interval. It can differ from the difference of the marginal medians. Replay rates share the same elapsed time.
+\par\smallskip\raggedright\footnotesize N and S are native and full-stack medians. $\Delta$ is the median paired difference (S minus N) with a 95\% percentile bootstrap interval over $n=6$ pairs per order. $p$ is the exact two-sided Wilcoxon signed-rank test over all $2n=12$ pooled pairs. Replay rates share the same elapsed time.
 \end{minipage}
 \end{table}

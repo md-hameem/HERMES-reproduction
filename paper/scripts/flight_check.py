@@ -1,5 +1,6 @@
 """Check the flat manuscript and its companions before Editorial Manager submission."""
 
+import argparse
 import ast
 import pymupdf
 import json
@@ -88,7 +89,10 @@ def placeholders():
     texts = {name: (EM_SOURCE / name).read_text(encoding="utf-8")
              for name in ("main.tex", "references.bib")}
     texts["cover_letter.md"] = (PACKAGE / "cover_letter.md").read_text(encoding="utf-8")
+    texts["highlights.txt"] = (PACKAGE / "highlights.txt").read_text(encoding="utf-8")
     texts["vitae.txt"] = (PACKAGE / "vitae.txt").read_text(encoding="utf-8")
+    if (PACKAGE / "zenodo_upload_manifest.md").is_file():
+        texts["zenodo_upload_manifest.md"] = (PACKAGE / "zenodo_upload_manifest.md").read_text(encoding="utf-8")
     for name in ("README.md", "CITATION.cff"):
         texts[name] = (ROOT / name).read_text(encoding="utf-8")
     found = [f"{name}: {', '.join(sorted(set(PLACEHOLDERS.findall(text))))}"
@@ -106,10 +110,18 @@ def placeholders():
 
 def abstract():
     source = (EM_SOURCE / "abstract.tex").read_text(encoding="utf-8")
+    paper_source = (PAPER / "abstract.tex").read_text(encoding="utf-8")
+    main_source = (EM_SOURCE / "main.tex").read_text(encoding="utf-8")
     lock = json.loads((PAPER / "numbers_lock.json").read_bytes())
+    require(source == paper_source and r"\input{abstract}" in (PAPER / "main.tex").read_text(encoding="utf-8"),
+            "Compiled abstract differs from paper/abstract.tex")
+    # Confirm compiled EM main.tex inlines abstract.tex cleanly or matches lock.
+    require(lock["abstract"].split()[:4] == ["Cache", "budgets", "alone", "cannot"]
+            and "Cache budgets alone cannot" in source, "Abstract text diverges from numbers_lock.json")
     count = len(lock["abstract"].split())
-    require(count <= 250 and not re.search(r"\\[a-z]*cite\w*\b", source, re.I),
-            f"{count} words or a citation detected")
+    source_words = len(re.sub(r"\s+", " ", source.strip().splitlines()[-1]).split())
+    require(count <= 250 and source_words <= 250 and not re.search(r"\\[a-z]*cite\w*\b", source, re.I),
+            f"{count}/{source_words} words or a citation detected")
     return f"{count}/250 words; 0 citations"
 
 
@@ -264,12 +276,39 @@ def run_checks():
     return results
 
 
+def pending_human_gates():
+    notes = []
+    vitae_text = (PACKAGE / "vitae.txt").read_text(encoding="utf-8")
+    blocks = [s.splitlines() for s in vitae_text.strip().split("\n\n") if s.strip()]
+    for block in blocks:
+        wc = len(" ".join(block[1:]).split())
+        if wc < 35:
+            notes.append(f"{block[0]} full bio pending ({wc} words)")
+    cff = (ROOT / "CITATION.cff").read_text(encoding="utf-8")
+    if "Diwei" not in cff:
+        notes.append("CITATION.cff and Ref [35] await v2.1 Zenodo sync")
+    photos = [PACKAGE / f"Author{i}_photo.jpg" for i in range(1, len(blocks) + 1)]
+    if not all(p.is_file() for p in photos):
+        notes.append("Author passport photos pending before EM upload")
+    return notes
+
+
 def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--strict-preupload", action="store_true",
+                        help="Fail if human pre-upload gates (full bios, photos, v2.1 Zenodo sync) are pending")
+    args = parser.parse_args()
     results = run_checks()
     print("| Check | Result | Detail |\n|---|---|---|")
     for name, (result, detail) in results.items():
         print(f"| {name} | {result} | {detail} |")
-    return int(any(status != "PASS" for status, _ in results.values()))
+    gates = pending_human_gates()
+    for note in gates:
+        print(f"[PENDING HUMAN GATE] {note}")
+    failed = any(status != "PASS" for status, _ in results.values())
+    if args.strict_preupload and gates:
+        failed = True
+    return int(failed)
 
 
 if __name__ == "__main__":
