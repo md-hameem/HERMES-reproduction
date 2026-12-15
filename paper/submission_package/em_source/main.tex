@@ -24,7 +24,7 @@
 \begin{document}
 \shorttitle{Predicting peak GPU memory and bottleneck stages}
 \shortauthors{Mohammad Hamim et al.}
-\title[mode=title]{Predicting Peak GPU Memory and Bottleneck Stages in Streaming Video-Language Model Inference}
+\title[mode=title]{Predicting Peak GPU Memory and Bottleneck Stages in Streaming LLaVA-OneVision Inference}
 \author[1]{Mohammad Hamim}[orcid=0009-0000-9034-9027]
 \ead{3820261041@bit.edu.cn}
 \credit{Conceptualization, Methodology, Software, Validation, Formal analysis, Investigation, Data curation, Visualization, Writing -- original draft}
@@ -56,7 +56,7 @@ Streaming video understanding \sep Vision-language models \sep GPU memory
 \ExplSyntaxOff
 \maketitle
 \hypersetup{pdfauthor={Mohammad Hamim, Diwei Su, and Xiuxing Li}}
-\hypersetup{pdfsubject={Predicting Peak GPU Memory and Bottleneck Stages in Streaming Video-Language Model Inference},pdfkeywords={Streaming video understanding, Vision-language models, GPU memory, Memory prediction, KV cache, Inference optimization}}
+\hypersetup{pdfsubject={Predicting Peak GPU Memory and Bottleneck Stages in Streaming LLaVA-OneVision Inference},pdfkeywords={Streaming video understanding, Vision-language models, GPU memory, Memory prediction, KV cache, Inference optimization}}
 
 \clubpenalty=10000
 \widowpenalty=10000
@@ -71,9 +71,9 @@ StreamingBench supplies questions at successive points in a stream~\cite{lin2026
 We ask which tensors coexist at the peak and whether a change in the replay schedule can move that peak to a different stage. Figure~\ref{fig:pipeline} traces the stream state and the three points where we intervene. Our contributions are as follows.
 
 \begin{enumerate}
-\item A tensor-lifetime model tracks physical cache length and logical rotary capacity across six stages. It identifies a switch from chunk prefill to question-answering (QA) decode at fixed settings on different clips. Section~\ref{sec:model} derives the slope conditions (Proposition~\ref{prop:handoff}) and gives a pre-replay stage-targeting and conservative capacity-exceedance screen (Algorithm~\ref{alg:screen}; \textsc{PROJECTED SAFE} remains unvalidated without an externally calibrated margin).
-\item We separate schedule-aware liveness from calibration. Raw equations ($\delta_s=0$) identified \StudyValue{sweeprawHits} and \StudyValue{extrarawHits} stages in two sweeps, and a single global anchor offset (\StudyValue{globalOffset}~MiB) kept \StudyValue{sweepglobalHits} and \StudyValue{extraglobalHits}. Per-stage frozen offsets resolved one \StudyValue{flipMeasured}~MiB near-tie (\StudyValue{flipRaw}~MiB raw flip) and reduced median error below both scalar baselines (Sections~\ref{sec:anchor}--\ref{sec:heldout-sweep} and~\ref{sec:schedules}, Tables~\ref{tab3}, \ref{diag:ablation} and~\ref{tab6}); reliable stage separation is supported for predicted margins $\gtrsim 25$~MiB.
-\item Three guarded controls (\texttt{logits16}, pre-norm capture and pinned-runtime RoPE sharing) shifted the anchor peak from chunk prefill to the vision tower, with \texttt{logits16} supplying \StudyValue{logitsShare}\% of the reduction via an existing Qwen2 API. Greedy tokens and answer choices matched in \StudyValue{parityPairs}/\StudyValue{parityPairs} \StudyValue{parityBudget} comparisons across \StudyValue{parityQuestions} questions (Sections~\ref{sec:stack} and~\ref{sec:capacity-parity}--\ref{sec:capture-controls}, Tables~\ref{tab2}, \ref{tab4} and~\ref{tab5}).
+\item For LLaVA-OneVision (\StudyValue{calScale} and \StudyValue{largeScale}) under FIFO eviction and pinned \texttt{Transformers}~\StudyValue{transformersVersion} on a \StudyValue{gpuClass}~GiB GPU tier, a tensor-lifetime model tracks physical cache length and logical rotary capacity across six stages, identifying a switch from chunk prefill to question-answering (QA) decode at fixed settings across clips. Section~\ref{sec:model} derives the slope conditions (Proposition~\ref{prop:handoff}) and gives a pre-replay stage-targeting and conservative capacity-exceedance screen (Algorithm~\ref{alg:screen}; safe-fit certification requires target-device allocator verification).
+\item We separate schedule-aware liveness from calibration. Within the tested LLaVA-OneVision FIFO scope, raw zero-offset equations ($\delta_s=0$) identified \StudyValue{sweeprawHits} and \StudyValue{extrarawHits} stages with median errors of \StudyValue{sweeprawMed} and \StudyValue{extrarawMed}~MiB, and a single global \StudyValue{calScale} anchor offset (\StudyValue{globalOffset}~MiB) kept those stage counts while lowering median errors to \StudyValue{sweepglobalMed} and \StudyValue{extraglobalMed}~MiB. Optional single-clip \StudyValue{calScale} frozen per-stage offsets resolved one \StudyValue{flipMeasured}~MiB near-tie (\StudyValue{flipRaw}~MiB raw flip) and cut median errors to \StudyValue{allMedian} and \StudyValue{bMedian}~MiB (versus \StudyValue{sweepnaiveMed} and \StudyValue{extranaiveMed}~MiB for a scalar baseline and \StudyValue{sweepfaketensorMed} and \StudyValue{extrafaketensorMed}~MiB for a \texttt{FakeTensor} dry run), while exhibiting systematic \StudyValue{largeScale} underestimation (\StudyValue{largeWorst} to \StudyValue{largeBest}~MiB) and three \StudyValue{calScale} schedule cells whose measured leads fell below worst-case residuals (Sections~\ref{sec:anchor}--\ref{sec:heldout-sweep} and~\ref{sec:schedules}, Tables~\ref{tab3}, \ref{diag:ablation} and~\ref{tab6}).
+\item Under the same pinned FIFO runtime, three guarded controls (\texttt{logits16}, pre-norm capture and pinned-runtime RoPE sharing) shifted the anchor peak from chunk prefill to the vision tower, with \texttt{logits16} supplying \StudyValue{logitsShare}\% of the reduction via an existing Qwen2 API. Greedy tokens and answer choices matched in \StudyValue{parityPairs}/\StudyValue{parityPairs} \StudyValue{parityBudget} comparisons across \StudyValue{parityQuestions} questions (Sections~\ref{sec:stack} and~\ref{sec:capacity-parity}--\ref{sec:capture-controls}, Tables~\ref{tab2}, \ref{tab4} and~\ref{tab5}).
 \end{enumerate}
 
 \begin{figure}[pos=tbp]
@@ -107,36 +107,38 @@ Checkmate and Rockmate plan tensor rematerialization under training-memory const
 \centering\small
 \begin{minipage}{\linewidth}
 \centering
-\caption{Memory estimators, planners and streaming systems. NR denotes a dimension unreported for the cited workload. It implies no judgment about capability on a different workload.}
+\caption{Memory estimators, planners, single-pass dry-run tracing, and streaming systems across workload scopes.}
 \label{tab:related-work}
 \par\smallskip
 \setlength{\tabcolsep}{2pt}
-\begin{tabular}{@{}P{94pt}P{50pt}P{59pt}P{42pt}P{48pt}P{48pt}P{43pt}@{}}
+\begin{tabular}{@{}P{96pt}P{50pt}P{61pt}P{42pt}P{48pt}P{46pt}P{41pt}@{}}
 \toprule
 Work & Workload & Dynamic eviction / RoPE growth & Peak before replay & Winning stage & Frozen transfer & Exact output parity \\
 \midrule
-DNNMem \cite{gao2020dnnmem} & Training & Outside tested scope & Graph peak & Operator maximum & NR & N/A \\
+DNNMem \cite{gao2020dnnmem} & Training & Static graph only & Graph peak & Operator only & Not tested & N/A \\
 \addlinespace[3pt]
-LLMem \cite{kim2024llmem} & Fine-tuning & Outside tested scope & Yes & NR & NR & N/A \\
+LLMem \cite{kim2024llmem} & Fine-tuning & Static graph only & Yes & Not modeled & Not tested & N/A \\
 \addlinespace[3pt]
-xMem \cite{shi2025xmem} & Training & Outside tested scope & CPU estimate & NR & NR & N/A \\
+xMem \cite{shi2025xmem} & Training & Static trace only & CPU estimate & Not modeled & Not tested & N/A \\
 \addlinespace[3pt]
-FlexGen \cite{sheng2023flexgen} & LLM serving & Outside tested scope & Tier plan & NR & NR & NR \\
+FlexGen \cite{sheng2023flexgen} & LLM serving & Fixed-tier schedule & Tier plan & Not modeled & Not tested & Not tested \\
 \addlinespace[3pt]
-VLMOpt \cite{ukarande2026vlmopt} & Client inference & Outside tested scope & Profiled plan & NR & NR & NR \\
+VLMOpt \cite{ukarande2026vlmopt} & Client inference & Residency plan & Profiled plan & Not modeled & Not tested & Not tested \\
 \addlinespace[3pt]
-Checkmate / Rockmate \cite{jain2020checkmate,zhao2023rockmate} & Training & Outside tested scope & Budget plan & NR & NR & N/A \\
+Checkmate / Rockmate \cite{jain2020checkmate,zhao2023rockmate} & Training & Static graph only & Budget plan & Not modeled & Not tested & N/A \\
 \addlinespace[3pt]
-Flash-VStream \cite{zhang2025flashvstream} & Streaming inference & Flash memory / NR & NR & NR & NR & NR \\
+FakeTensor dry run (our CPU baseline) & Single-chunk forward & Static shape only (misses eviction/QA) & Single-pass only & No & N/A & N/A \\
 \addlinespace[3pt]
-StreamingTOM~\cite{chen2026streamingtom} & Streaming inference & Bounded cache / NR & NR & NR & NR & NR \\
+Flash-VStream \cite{zhang2025flashvstream} & Streaming inference & Flash memory / Not reported & Not reported & Not reported & Not tested & Not tested \\
 \addlinespace[3pt]
-HERMES \cite{zhang2026hermes} & Streaming inference & Layer-specific eviction / NR & NR & NR & NR & NR \\
+StreamingTOM~\cite{chen2026streamingtom} & Streaming inference & Bounded cache / Not reported & Not reported & Not reported & Not tested & Not tested \\
+\addlinespace[3pt]
+HERMES \cite{zhang2026hermes} & Streaming inference & Layer eviction / Not reported & Not reported & Not reported & Not tested & Not tested \\
 \addlinespace[3pt]
 This work & Streaming inference & FIFO / explicit & Alloc. peak & Yes & Within family & Greedy tokens and choices \\
 \bottomrule
 \end{tabular}
-\par\smallskip\raggedright\footnotesize Winning stage here means a streaming replay stage. Frozen transfer means reusing fitted offsets across checkpoint scales. Parity refers to a paired generation test. N/A marks a different evaluation target.
+\par\smallskip\raggedright\footnotesize Winning stage denotes a multi-stage streaming replay stage. Frozen transfer denotes reusing fixed offsets across checkpoint scales. Parity refers to paired greedy generation. N/A marks targets outside that method's formulation.
 \end{minipage}
 \end{table}
 
@@ -150,13 +152,7 @@ RoFormer supplies the rotary formulation, and the evaluated OneVision checkpoint
 
 \subsection{Paired StreamingBench reproduction and small-cache diagnostic}
 \label{sec:paired}
-To establish the accuracy-neutral FIFO baseline targeted by the memory model, we compared HERMES and FIFO with LLaVA-OneVision-\StudyValue{calScale} at 0.5 frames per second (FPS) and greedy decoding. The available StreamingBench annotations cover \StudyValue{pairedVideos} videos and \StudyValue{pairedQuestions} questions ($\StudyValue{composition}$), with sample IDs \StudyValue{missingIDs} absent. At \StudyValue{shortBudget} visual slots ($1\mathrm{K}=1{,}000$ visual slots), accuracy was \StudyValue{pairedHermesPct}\% versus \StudyValue{pairedFifoPct}\% (Table~\ref{tab1}). The \StudyValue{pairedDelta} percentage-point gap (95\% video-clustered interval $[\StudyValue{pairedCiLow},\StudyValue{pairedCiHigh}]$, paired $p=\StudyValue{pairedP}$) establishes neither superiority nor equivalence.
-
-Physical eviction began after \StudyValue{evictionTime}~s, before \StudyValue{evictionCount} questions (\StudyValue{evictionPct}\%). Correctness agreed on \StudyValue{agreementCount} (\StudyValue{agreementPct}\%, \StudyValue{bothcorrect} both right and \StudyValue{bothwrong} both wrong). HERMES-only and FIFO-only wins numbered \StudyValue{hermesonly} and \StudyValue{fifoonly} overall, but \StudyValue{hermesEpisodic} and \StudyValue{fifoEpisodic} across \StudyValue{episodicVideos} episodic-memory videos (\StudyValue{episodicQuestions} questions, both \StudyValue{episodicPct}\%, $p=\StudyValue{episodicP}$).
-
-In a separate diagnostic (\StudyValue{gateQuestions} questions per ability), reducing FIFO from \StudyValue{shortBudget} to \StudyValue{smallBudget} slots changed correct counts from \StudyValue{episodicfifo4k} to \StudyValue{episodicfifo784} for episodic memory and from \StudyValue{workingfifo4k} to \StudyValue{workingfifo784} for working memory. The pooled median paired peak change was $\StudyValue{gateAllocDelta}$~MiB (\StudyValue{gateShare}\% of the \StudyValue{gateBaseline}~MiB baseline median). Frame inspection established complete cue eviction in \StudyValue{gateCompleteEviction} of \StudyValue{gateReviewed} episodic regressions.
-
-At \StudyValue{smallBudget} slots, HERMES recovered \StudyValue{gateRecovered}/\StudyValue{gateLosses} episodic losses (HERMES versus FIFO at equal budget, paired $p=\StudyValue{gatePolicyP}$ across the episodic subset). Relative to FIFO, HERMES increased median paired time to first token (TTFT) by $\StudyValue{episodicCost}$~ms for episodic memory and $\StudyValue{workingCost}$~ms for working memory, taking longer on \StudyValue{gateSlower}/\StudyValue{gateTotal} focal questions.
+To establish the accuracy-neutral FIFO baseline targeted by our memory predictor, we compared HERMES and FIFO with LLaVA-OneVision-\StudyValue{calScale} at 0.5 frames per second (FPS) and greedy decoding across all available StreamingBench annotations (\StudyValue{pairedVideos} videos, \StudyValue{pairedQuestions} questions, $\StudyValue{composition}$, missing sample IDs \StudyValue{missingIDs}). At \StudyValue{shortBudget} visual slots ($1\mathrm{K}=1{,}000$ visual slots), overall accuracy was \StudyValue{pairedHermesPct}\% for HERMES versus \StudyValue{pairedFifoPct}\% for FIFO ($\StudyValue{pairedDelta}$~pp, 95\% video-clustered interval $[\StudyValue{pairedCiLow},\StudyValue{pairedCiHigh}]$, paired $p=\StudyValue{pairedP}$, Table~\ref{tab1}), establishing neither superiority nor equivalence despite physical eviction after \StudyValue{evictionTime}~s across \StudyValue{evictionCount} questions (\StudyValue{evictionPct}\%): correctness agreed on \StudyValue{agreementCount} questions (\StudyValue{agreementPct}\%; \StudyValue{bothcorrect} both right, \StudyValue{bothwrong} both wrong, \StudyValue{hermesonly} HERMES-only, \StudyValue{fifoonly} FIFO-only), and on \StudyValue{episodicVideos} episodic-memory videos (\StudyValue{episodicQuestions} questions) both achieved \StudyValue{episodicPct}\% with \StudyValue{hermesEpisodic} HERMES-only versus \StudyValue{fifoEpisodic} FIFO-only wins ($p=\StudyValue{episodicP}$). In a separate \StudyValue{gateQuestions}-question-per-ability diagnostic tightening FIFO from \StudyValue{shortBudget} to \StudyValue{smallBudget} slots, episodic and working-memory hits moved from \StudyValue{episodicfifo4k} to \StudyValue{episodicfifo784} and from \StudyValue{workingfifo4k} to \StudyValue{workingfifo784} while cutting pooled median peak allocation by $\StudyValue{gateAllocDelta}$~MiB (\StudyValue{gateShare}\% of \StudyValue{gateBaseline}~MiB) with complete cue eviction in \StudyValue{gateCompleteEviction}/\StudyValue{gateReviewed} inspected episodic losses; equal-budget HERMES recovered \StudyValue{gateRecovered}/\StudyValue{gateLosses} episodic losses ($p=\StudyValue{gatePolicyP}$) while raising median TTFT by $\StudyValue{episodicCost}$~ms (episodic) and $\StudyValue{workingCost}$~ms (working memory), slowing \StudyValue{gateSlower}/\StudyValue{gateTotal} focal questions. Because FIFO preserves overall accuracy within this uncertainty bound without per-layer scoring overhead, the remainder of the paper probes and models FIFO peak memory across execution stages.
 
 \input{tab1_streamingbench.tex}
 
@@ -319,6 +315,23 @@ The following counts explain the modeled overlaps. They describe storage allowan
 \item \textbf{Projection.} Native execution carries the tuple and normalized output forward. Capture passes just one state, removing $27a$ here. Projection allows two unpooled buffers or one unpooled buffer with its pooled result, whichever costs more.
 \item \textbf{Compaction.} The trigger leaves \StudyValue{resetSlack} rows below initial capacity. Eviction adds retained KV, a position copy and two retained position arrays. On reset the FP16 workspace per retained slot budgets $d$ elements for a hidden-width input, $12d_h$ for old, new and delta sine/cosine pairs plus equally sized working space, and $3H_{\mathrm{kv}}d_h$ for two rotation products and their sum. Multiplication by $2r$ gives the last term in Eq.~\eqref{eq:compression}.
 \end{itemize}
+\par\smallskip\noindent\begin{minipage}{\linewidth}
+\raggedright\textbf{Stage tensor-lifetime accounting (pinned runtime \texttt{66bc4def}).}\par\smallskip
+\footnotesize\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}P{.15\linewidth}P{.17\linewidth}P{.23\linewidth}P{.17\linewidth}P{.20\linewidth}@{}}
+\toprule
+Term & Eq. / Stage & PyTorch / Transformers object & Shape \& dtype & Allocation / release \\
+\midrule
+$25a$ & Eq.~\eqref{eq:vision}, Vision & Retained encoder \texttt{hidden\_states[0..25]} tuple & $25{\times}(f,729,1152)$ FP16 & Saved per layer when $\sigma_{\mathrm{cap}}=0$; freed with \texttt{v\_out} \\
+$2a$ & Eq.~\eqref{eq:vision}, Vision & Current residual + layer output buffer & $2{\times}(f,729,1152)$ FP16 & Live inside final encoder block \\
+$2m_v$ & Eq.~\eqref{eq:vision}, Vision & FFN \texttt{fc1} linear output + GELU tensor & $2{\times}(f,729,4304)$ FP16 & Allocated/freed per SigLIP FFN \\
+$28a$ vs.\ $2a$ & Eq.~\eqref{eq:vision}, Vision & Native tuple ($27a$) + post-norm ($a$) vs.\ pre-norm + norm & $28$ vs.\ $2{\times}(f,729,1152)$ FP16 & Held across vision return to slice \texttt{[-2]} \\
+$27a$ & Eq.~\eqref{eq:projector}, Proj. & Unfreed vision tuple + sliced feature vs.\ capture & $27{\times}(f,729,1152)$ FP16 & Released once projector receives input \\
+$31{,}744$ & Eq.~\eqref{eq:compression}, Comp. & \texttt{max\_position\_\allowbreak embeddings - 1024} slack & Scalar $\mathrm{int64}$ threshold & Triggers \texttt{\_shrink\_positions\_\allowbreak and\_rerotate\_keys} \\
+$2r(d+12d_h+$ $3H_{\mathrm{kv}}d_h)$ & Eq.~\eqref{eq:compression}, Comp. & Dummy hidden + old/new/delta \texttt{cos}/\texttt{sin} + \texttt{rotary\_delta} & $r$ retained $\times$ layer width, FP16 & Live per layer during shift-left rerotation; freed next layer \\
+\bottomrule
+\end{tabular}
+\end{minipage}\par\medskip
 
 Question answering preserves the persistent stream cache while expanding a question-local cache. Question prefill projects all $Q$ rows. Decode projects one row, and its first step can coexist with the previous full set of question-prefill logits. With zero-based decode index $i$, the frozen predictor evaluates the full decode cap of \StudyValue{decodeCap} steps even if measured generation ends earlier. This choice makes the pre-replay calculation independent of the generated text. A shorter actual answer can remove a candidate that the forecast considered, change QA's winning event, or leave the next image chunk with a smaller rotary table. The cap therefore defines the simulated schedule rather than proving a bound on measured allocator behavior.
 \begin{equation}
@@ -420,26 +433,25 @@ Algorithm~\ref{alg:screen} performs pre-replay stage targeting and a conservativ
 \textbf{Algorithm \thescreeningalgorithm. Pre-replay stage targeting and conservative capacity-exceedance screening.}
 
 \smallskip\hrule\smallskip
-\textbf{Input:} Model geometry and runtime flags, ordered replay schedule, frozen offsets, usable target-device memory $C_{\mathrm{dev}}$, and an optional safety allowance $m_{\mathrm{safe}}$ in MiB when externally calibrated.
+\textbf{Input:} Model geometry and runtime flags, ordered replay schedule, frozen offsets, and usable target-device memory $C_{\mathrm{dev}}$ in MiB.
 
-\textbf{Output:} Decision (\textsc{EXCEEDS}, \textsc{ABSTAIN}, or conditional \textsc{PROJECTED SAFE}) and, when defined, the estimated peak and first stage to inspect.
+\textbf{Output:} Decision (\textsc{PROJECTED EXCEEDS CAPACITY} or \textsc{BOUNDARY ABSTAIN}) and, when defined, the estimated peak and first stage to inspect.
 \begin{enumerate}
 \setlength{\itemsep}{3pt}
-\item \textbf{if} the replay has an unsupported runtime, incomplete schedule, or unknown usable capacity, \textbf{return} \textsc{BOUNDARY ABSTAIN} (requires target-device verification) without a forecast.
+\item \textbf{if} the replay has an unsupported runtime, incomplete schedule, or unknown usable capacity, \textbf{return} \textsc{BOUNDARY ABSTAIN} (target-device allocator verification required) without a forecast.
 \item Initialize $(c,\,\ell,\,j)\gets(p_0,p_0,0)$ and $P\gets P_0$ by Eq.~\eqref{eq:base}. Visit the scheduled ingestion, compression, and answer events using Eqs.~\eqref{eq:transients}--\eqref{eq:qa-decode}. Carry the grown capacity $P$ between events. Discard question-local KV after each question while preserving stream state.
 \item Compute $(\widehat M,\widehat s)$ with the previously frozen offsets and the ordered maximizer in Eq.~\eqref{eq:predictions}. Record $\widehat s$ as the first stage to target.
 \item \textbf{if} $\widehat M>C_{\mathrm{dev}}$,\\
 \hspace*{1.5em}\textbf{return} \textsc{PROJECTED EXCEEDS CAPACITY} with $(\widehat M,\widehat s)$\\
-\textbf{else if} the target allocator headroom is unknown, the allowance is invalid, or $\widehat M+m_{\mathrm{safe}}\ge C_{\mathrm{dev}}$,\\
-\hspace*{1.5em}\textbf{return} \textsc{BOUNDARY ABSTAIN} (requires target-device verification) with $(\widehat M,\widehat s)$\\
-\textbf{else} \textbf{return} \textsc{PROJECTED SAFE} with $(\widehat M,\widehat s)$ (conditional on externally calibrated $m_{\mathrm{safe}}$).
+\textbf{else}\\
+\hspace*{1.5em}\textbf{return} \textsc{BOUNDARY ABSTAIN} (target-device allocator verification required) with $(\widehat M,\widehat s)$.
 \end{enumerate}
 \smallskip\hrule height .8pt
 \end{minipage}\par\medskip
 
-The archived experiment evaluates Eq.~\eqref{eq:predictions} with frozen offsets, and the companion module implements Algorithm~\ref{alg:screen} with unit tests for its decisions and abstentions, without fitting a reserve margin. For fixed model geometry and decode cap, Algorithm~\ref{alg:screen} takes $O(\lceil t_{\max}/(2F)\rceil + N_Q)$ scalar operations for $N_Q$ questions through time $t_{\max}$ in seconds. In a local Windows CPU timing check (Python 3.13, five batches of 50 calls per configuration, inputs already loaded), median time per call ranged from \StudyValue{cpuLow} to \StudyValue{cpuHigh}~ms across the original sweep.
+The archived experiment evaluates Eq.~\eqref{eq:predictions} with frozen offsets, and the companion module implements Algorithm~\ref{alg:screen} with unit tests for its exceedance decisions and boundary abstentions, without fitting a reserve margin. For fixed model geometry and decode cap, Algorithm~\ref{alg:screen} takes $O(\lceil t_{\max}/(2F)\rceil + N_Q)$ scalar operations for $N_Q$ questions through time $t_{\max}$ in seconds. In a local Windows CPU timing check (Python 3.13, five batches of 50 calls per configuration, inputs already loaded), median time per call ranged from \StudyValue{cpuLow} to \StudyValue{cpuHigh}~ms across the original sweep.
 
-Algorithm~\ref{alg:screen} provides pre-replay stage targeting and a conservative exceedance screen ($\widehat M>C_{\mathrm{dev}}$). Its \textsc{PROJECTED SAFE} output has no empirical validation in this study because $m_{\mathrm{safe}}$ is unfitted, reserved-to-allocated ratios ($1.02\times$--$2.09\times$ in Table~\ref{tab3}) are not predicted, and \StudyValue{largeScale} allocated forecasts consistently underestimated measured allocation by $\StudyValue{largeWorst}$ to $\StudyValue{largeBest}$~MiB in Table~\ref{tab3} and $\StudyValue{extraLargeMin}$ to $\StudyValue{extraLargeTopMax}$~MiB in Table~\ref{tab6} (useful as a reproducible bias diagnostic; Section~\ref{sec:capacity-parity}).
+Algorithm~\ref{alg:screen} provides pre-replay stage targeting and a conservative exceedance screen ($\widehat M>C_{\mathrm{dev}}$). Because reserved-to-allocated ratios ($1.02\times$--$2.09\times$ in Table~\ref{tab3}) are unmodeled and \StudyValue{largeScale} allocated forecasts consistently underestimated measured allocation by $\StudyValue{largeWorst}$ to $\StudyValue{largeBest}$~MiB in Table~\ref{tab3} and $\StudyValue{extraLargeMin}$ to $\StudyValue{extraLargeTopMax}$~MiB in Table~\ref{tab6} (a reproducible bias diagnostic; Section~\ref{sec:capacity-parity}), estimates with $\widehat M\le C_{\mathrm{dev}}$ abstain so target-device fit must be confirmed directly on the destination allocator.
 
 \section{Guarded Bottleneck-Shifting Interventions}
 \label{sec:stack}
@@ -546,14 +558,14 @@ The smallest absolute error is \StudyValue{minAbsolute}~MiB. The largest errors 
 \label{fig:validation}
 \end{figure}
 
-\paragraph{What does calibration add?}
-Table~\ref{diag:ablation} separates the raw equations, a single global anchor offset (\StudyValue{globalOffset}~MiB across all 30 stage--arm pairs on clip \StudyValue{calClip}), and the per-stage frozen corrections. Raw equations alone recovered \StudyValue{sweeprawHits} and \StudyValue{extrarawHits} winners; adding a single global offset lowered median error to \StudyValue{sweepglobalMed} and \StudyValue{extraglobalMed}~MiB without altering stage rankings (\StudyValue{sweepglobalHits} and \StudyValue{extraglobalHits}). Per-stage frozen offsets resolved the remaining near-tie and cut worst-case errors further. A simpler estimate adds $6Vn_{\mathrm{vis}}$ bytes to weights and $\kappa(p_0+B)$, with $n_{\mathrm{vis}}=196F$ for native and $n_{\mathrm{vis}}=1$ for the stack. Adding the median measured-minus-estimated residual across the same anchor arms (\StudyValue{logitOffset}~MiB) improves its median but misses the cost of overlapping caches. With $W,B,F$ constant on the anchor, their columns are collinear with the intercept. Ridge regularization can select coefficients but cannot identify those slopes from these data.
+\paragraph{What do calibration and graph dry runs show?}
+Table~\ref{diag:ablation} separates a CPU \texttt{FakeTensor} single-forward trace ($196F$ visual tokens without eviction loops, QA decode, or compaction), scalar cache/logit baselines, a single global anchor offset (\StudyValue{globalOffset}~MiB across all 30 stage--arm pairs on clip \StudyValue{calClip}), raw zero-offset lifetime equations, and per-stage frozen corrections. Tracing only an isolated single forward call misses multi-chunk cache retention, rotary growth, and query-local coexistence, yielding \StudyValue{sweepfaketensorMed} and \StudyValue{extrafaketensorMed}~MiB median error (up to \StudyValue{sweepfaketensorMax}~MiB on clip \StudyValue{sweepClip}). Raw lifetime equations alone recovered \StudyValue{sweeprawHits} and \StudyValue{extrarawHits} winners; adding a single global offset lowered median error to \StudyValue{sweepglobalMed} and \StudyValue{extraglobalMed}~MiB without altering stage rankings (\StudyValue{sweepglobalHits} and \StudyValue{extraglobalHits}). Per-stage frozen offsets resolved the remaining near-tie and cut worst-case errors further. A simpler estimate adds $6Vn_{\mathrm{vis}}$ bytes to weights and $\kappa(p_0+B)$, with $n_{\mathrm{vis}}=196F$ for native and $n_{\mathrm{vis}}=1$ for the stack. Adding the median measured-minus-estimated residual across the same anchor arms (\StudyValue{logitOffset}~MiB) improves its median but misses the cost of overlapping caches. With $W,B,F$ constant on the anchor, their columns are collinear with the intercept. Ridge regularization can select coefficients but cannot identify those slopes from these data.
 
 \begin{table}[pos=tbp]
 \centering
 \begin{minipage}{\linewidth}
 \raggedright
-\caption{Retrospective ablations on the original sweep (including the capacity control) and additional schedules. Errors are absolute allocated-peak errors in MiB.}
+\caption{Retrospective ablations and isolated single-forward dry-run comparison on the original sweep (including the capacity control) and additional schedules. Errors are absolute allocated-peak errors in MiB.}
 \label{diag:ablation}
 \par\smallskip
 \footnotesize\renewcommand{\arraystretch}{1.15}
@@ -563,6 +575,7 @@ Table~\ref{diag:ablation} separates the raw equations, a single global anchor of
 \cmidrule(lr){2-4}\cmidrule(lr){5-7}
 Estimator & Stages & Median & Max. & Stages & Median & Max.\\
 \midrule
+Meta / FakeTensor dry run & --- & \StudyValue{sweepfaketensorMed} & \StudyValue{sweepfaketensorMax} & --- & \StudyValue{extrafaketensorMed} & \StudyValue{extrafaketensorMax} \\
 Weights + KV + offset & --- & \StudyValue{sweepnaiveMed} & \StudyValue{sweepnaiveMax} & --- & \StudyValue{extranaiveMed} & \StudyValue{extranaiveMax} \\
 Weights + KV + visual logits & --- & \StudyValue{sweeplogitsMed} & \StudyValue{sweeplogitsMax} & --- & \StudyValue{extralogitsMed} & \StudyValue{extralogitsMax} \\
 Weights + KV + visual logits + offset & --- & \StudyValue{sweepadjustedMed} & \StudyValue{sweepadjustedMax} & --- & \StudyValue{extraadjustedMed} & \StudyValue{extraadjustedMax} \\
@@ -604,7 +617,7 @@ The original sweep varied configuration on clip \StudyValue{sweepClip}. To test 
 
 Holding the \StudyValue{calScale} full stack, $F=\StudyValue{flipF}$, and \StudyValue{flipKV} budget fixed tests whether the winner can change across clips. On clip \StudyValue{firstClip}, QA decode led by \StudyValue{firstMargin}~MiB at a peak of \StudyValue{firstPeak}~MiB. On clip \StudyValue{secondClip}, chunk prefill led by \StudyValue{secondMargin}~MiB at \StudyValue{secondPeak}~MiB. Both content and schedule vary between these clips. A forecast based on weights and cache budget alone gives the same answer for both.
 
-Table~\ref{tab6} reports predicted alongside measured stage margins: on three \StudyValue{calScale} cells (\StudyValue{narrowClip}/\StudyValue{narrowKV}, 16/6K, and 111/13K), the margin error exceeded the measured gap (\StudyValue{narrowMargin}, 10.86, and 5.78~MiB), reflecting per-stage signed errors spanning $\StudyValue{extraSmallTopMin}$ to $\StudyValue{extraSmallMax}$~MiB among top-two competing stages ($\StudyValue{extraSmallAllMin}$ to $\StudyValue{extraSmallMax}$~MiB across all six stages) at \StudyValue{calScale}, and $\StudyValue{extraLargeMin}$ to $\StudyValue{extraLargeAllMax}$~MiB ($\StudyValue{extraLargeMin}$ to $\StudyValue{extraLargeTopMax}$~MiB among top-two stages) at \StudyValue{largeScale}. Consequently, reliable stage separation is supported only for margins $\gtrsim 25$~MiB rather than near-ties.
+Table~\ref{tab6} reports predicted alongside measured stage margins: on three \StudyValue{calScale} cells (\StudyValue{narrowClip}/\StudyValue{narrowKV}, 16/6K, and 111/13K), the margin error exceeded the measured gap (\StudyValue{narrowMargin}, 10.86, and 5.78~MiB), reflecting per-stage signed errors spanning $\StudyValue{extraSmallTopMin}$ to $\StudyValue{extraSmallMax}$~MiB among top-two competing stages ($\StudyValue{extraSmallAllMin}$ to $\StudyValue{extraSmallMax}$~MiB across all six stages) at \StudyValue{calScale}, and $\StudyValue{extraLargeMin}$ to $\StudyValue{extraLargeAllMax}$~MiB ($\StudyValue{extraLargeMin}$ to $\StudyValue{extraLargeTopMax}$~MiB among top-two stages) at \StudyValue{largeScale}. Thus close margins inside this residual envelope remain inherently sensitive to per-stage bias rather than admitting a sharp stability guarantee.
 
 The model matched \StudyValue{bHits}/\StudyValue{bCells} additional winners. Median and maximum absolute errors were \StudyValue{bMedian} and \StudyValue{bMax}~MiB, compared with \StudyValue{bNaive} and \StudyValue{bNaiveMax}~MiB for the scalar estimate. The maximum relative error was \StudyValue{bMaxPct}\%. Every additional \StudyValue{largeScale} forecast again underestimated allocation.
 
@@ -633,11 +646,11 @@ At \StudyValue{largeScale}, streaming TTFT and answer latency fell by about \Stu
 \subsection{Implications for memory planning}
 Once the offsets are fixed, Eq.~\eqref{eq:predictions} performs pre-replay stage targeting and a conservative capacity-exceedance screen ($\widehat M>C_{\mathrm{dev}}$) without running a target-configuration GPU trial. The anchor and sweep illustrate why planning around only the persistent KV budget can miss the peak. Full visual logits dominate chunk prefill in the native anchor, and retaining encoder states makes the tower dominant after logits reduction. With longer FIFO context, the query cache makes QA decode the peak in some configurations. The separate HERMES probe shows that dense scorer tensors can remain live in addition to the cache (Figure~\ref{fig:preflight}).
 
-Capacity planning also needs headroom for allocator behavior, fragmentation, and device allocations outside the measured tensors. The \StudyValue{capacitySmall} and \StudyValue{capacityLarge}~GiB crossings in Table~\ref{tab4} show why allocated peak alone cannot certify fit on a smaller device. Reserved memory includes allocator-held blocks, and its observed peak is specific to the allocator, process, and runtime. Thus \textsc{PROJECTED SAFE} in Algorithm~\ref{alg:screen} has no empirical validation in this study, whereas the reproducible \StudyValue{largeScale} underestimation band ($\StudyValue{largeWorst}$ to $\StudyValue{largeBest}$~MiB in Table~\ref{tab3}; $\StudyValue{extraLargeMin}$ to $\StudyValue{extraLargeTopMax}$~MiB in Table~\ref{tab6}) serves as a conservative bias diagnostic alongside reserved-memory headroom.
+Capacity planning also needs headroom for allocator behavior, fragmentation, and device allocations outside the measured tensors. The \StudyValue{capacitySmall} and \StudyValue{capacityLarge}~GiB crossings in Table~\ref{tab4} show why allocated peak alone cannot certify fit on a smaller device. Reserved memory includes allocator-held blocks, and its observed peak is specific to the allocator, process, and runtime. Thus safe-fit certification has no empirical validation in this study and Algorithm~\ref{alg:screen} always abstains when $\widehat M\le C_{\mathrm{dev}}$, whereas the reproducible \StudyValue{largeScale} underestimation band ($\StudyValue{largeWorst}$ to $\StudyValue{largeBest}$~MiB in Table~\ref{tab3}; $\StudyValue{extraLargeMin}$ to $\StudyValue{extraLargeTopMax}$~MiB in Table~\ref{tab6}) serves as a conservative bias diagnostic alongside reserved-memory headroom.
 
-For example, a planner considering the \StudyValue{largeScale}/\StudyValue{smallBudget} full stack against \StudyValue{capacitySmall}~GiB would see that the measured allocation is below that threshold, while the reserved peak crosses it on the study GPU. The \StudyValue{largeScale}/\StudyValue{longBudget} full stack shows the same disagreement at \StudyValue{capacityLarge}~GiB, and the native control exceeds the latter threshold on both counters. Algorithm~\ref{alg:screen} abstains if the estimated allocation is below the limit but externally calibrated allocator headroom is unavailable. A different GPU can change allocator and kernel behavior. The crossings are counterexamples to allocated-only certification under the measured counters.
+For example, a planner considering the \StudyValue{largeScale}/\StudyValue{smallBudget} full stack against \StudyValue{capacitySmall}~GiB would see that the measured allocation is below that threshold, while the reserved peak crosses it on the study GPU. The \StudyValue{largeScale}/\StudyValue{longBudget} full stack shows the same disagreement at \StudyValue{capacityLarge}~GiB, and the native control exceeds the latter threshold on both counters. Algorithm~\ref{alg:screen} abstains whenever $\widehat M\le C_{\mathrm{dev}}$ so target-device allocator headroom must be verified on the destination GPU. A different GPU can change allocator and kernel behavior. The crossings are counterexamples to allocated-only certification under the measured counters.
 
-Underestimating allocation calls for conservative exceedance screening, whereas misidentifying the bottleneck directs the engineer to the wrong part of the replay. Reporting stage labels alongside peak error separates these failure modes. In the measured sweep, the model underestimated several peaks while still identifying the stage to inspect when margins were $\gtrsim 25$~MiB.
+Underestimating allocation calls for conservative exceedance screening, whereas misidentifying the bottleneck directs the engineer to the wrong part of the replay. Reporting stage labels alongside peak error separates these failure modes. In the measured sweep, the model underestimated several \StudyValue{largeScale} peaks while still identifying the stage to inspect when runner-up separation exceeded the stage-residual envelope.
 
 \subsection{Scope and limitations}
 Prediction tests cover one model family (LLaVA-OneVision with Qwen2 and SigLIP, two checkpoints sharing tokenizer and vision tower), single-example \StudyValue{studyDtype} inference, and one \StudyValue{gpuClass}~GiB GPU tier. The equations were hand-derived for this pinned execution path rather than produced by an automated graph tracer; unlike short-prefix dry runs, they track late-replay schedule interactions, though cross-architecture generalization remains untested. The separate \StudyValue{capacitySmall}~GiB controls in Section~\ref{sec:capture-controls} address selected interventions. We did not test physical out-of-memory behavior on a \StudyValue{capacityLarge}~GiB device. The model estimates allocation and leaves allocator reservation unresolved. The controls in Section~\ref{sec:stack} are bottleneck-shifting interventions for the pinned implementation, dominated by the existing \texttt{logits16} API and with RoPE sharing specific to \StudyValue{transformersVersion}; dynamic RoPE removes the duplicated persistent tables and therefore the opportunity for that sharing gain.
@@ -646,9 +659,9 @@ The \StudyValue{jointClips} held-out memory schedules are long StreamingBench ex
 
 \section{Conclusion}
 \label{sec:conclusion}
-Schedule-aware tensor lifetimes located the limiting stage before replay. On clip \StudyValue{sweepClip}, raw equations identified \StudyValue{sweeprawHits} stages, and offsets from one \StudyValue{calScale} clip cut median absolute error from \StudyValue{sweeprawMed} to \StudyValue{allMedian}~MiB. On \StudyValue{bClips} transition-targeted schedules, per-stage offsets resolved one near-tie to raise stage accuracy from \StudyValue{extrarawHits} to \StudyValue{bHits}/\StudyValue{bCells} (\StudyValue{bMedian}~MiB median error), with reliable stage separation supported for margins $\gtrsim 25$~MiB. A change of schedule alone switched the bottleneck.
+Schedule-aware tensor lifetimes located the limiting stage before replay within the pinned LLaVA-OneVision FIFO setup on a \StudyValue{gpuClass}~GiB tier. On clip \StudyValue{sweepClip}, raw zero-offset equations identified \StudyValue{sweeprawHits} stages (\StudyValue{sweeprawMed}~MiB median error), and optional offsets from one \StudyValue{calScale} clip preserved all winners while cutting median error to \StudyValue{allMedian}~MiB (versus \StudyValue{sweepfaketensorMed}~MiB for a \texttt{FakeTensor} dry run and \StudyValue{allNaiveMedian}~MiB for weights plus KV and an offset), with \StudyValue{largeScale} underestimation of \StudyValue{largeWorst} to \StudyValue{largeBest}~MiB. On \StudyValue{bClips} transition-targeted schedules, raw equations matched \StudyValue{extrarawHits} stages and per-stage offsets resolved one \StudyValue{flipMeasured}~MiB near-tie to reach \StudyValue{bHits}/\StudyValue{bCells} (\StudyValue{bMedian}~MiB median error), though three \StudyValue{calScale} cells had smaller leads than worst-case residuals; a change of schedule alone switched the bottleneck.
 
-Guarded controls reduced anchor peak allocation from \StudyValue{nativeAllocated} to \StudyValue{stackAllocated}~MiB (\StudyValue{logitsShare}\% from \texttt{logits16}). Separately, greedy tokens and choices matched in \StudyValue{parityPairs}/\StudyValue{parityPairs} \StudyValue{parityBudget} comparisons on \StudyValue{parityQuestions} distinct questions across \StudyValue{parityClips} clips. These results apply to the tested LLaVA-OneVision runtime and \StudyValue{gpuClass}~GiB tier. Algorithm~\ref{alg:screen} supports pre-replay stage targeting and conservative capacity-exceedance screening, while the \StudyValue{capacitySmall} and \StudyValue{capacityLarge}~GiB boundary crossings leave safe-fit certification empirically unvalidated.
+Guarded controls reduced anchor peak allocation from \StudyValue{nativeAllocated} to \StudyValue{stackAllocated}~MiB (\StudyValue{logitsShare}\% from \texttt{logits16}). Separately, greedy tokens and choices matched in \StudyValue{parityPairs}/\StudyValue{parityPairs} \StudyValue{parityBudget} comparisons on \StudyValue{parityQuestions} distinct questions across \StudyValue{parityClips} clips. Algorithm~\ref{alg:screen} supports pre-replay stage targeting and conservative capacity-exceedance screening ($\widehat M>C_{\mathrm{dev}}$), while the \StudyValue{capacitySmall} and \StudyValue{capacityLarge}~GiB boundary crossings leave safe-fit certification unvalidated without target-device measurement.
 
 \printcredits
 

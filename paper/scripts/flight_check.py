@@ -75,7 +75,7 @@ def flat_bundle():
         rebuilt = run(["pdftotext", "-layout", str(target / "main.pdf"), "-"])
         packaged = run(["pdftotext", "-layout", str(PREVIEW), "-"])
         require(rebuilt == packaged and "??" not in packaged, "Packaged PDF text differs or has broken refs")
-        require("Cache budgets alone cannot locate memory bottlenecks" in packaged
+        require("Cache budgets alone cannot isolate memory bottlenecks" in packaged
                 and "abstract.tex" not in packaged, "CAS failed to render the abstract")
         aux = (target / "main.aux").read_text(encoding="utf-8")
         citations = re.findall(r"\\citation\{([^}]+)\}", aux)
@@ -116,8 +116,8 @@ def abstract():
     require(source == paper_source and r"\input{abstract}" in (PAPER / "main.tex").read_text(encoding="utf-8"),
             "Compiled abstract differs from paper/abstract.tex")
     # Confirm compiled EM main.tex inlines abstract.tex cleanly or matches lock.
-    require(lock["abstract"].split()[:4] == ["Cache", "budgets", "alone", "cannot"]
-            and "Cache budgets alone cannot" in source, "Abstract text diverges from numbers_lock.json")
+    require(lock["abstract"].split()[:5] == ["Cache", "budgets", "alone", "cannot", "isolate"]
+            and "Cache budgets alone cannot isolate" in source, "Abstract text diverges from numbers_lock.json")
     count = len(lock["abstract"].split())
     source_words = len(re.sub(r"\s+", " ", source.strip().splitlines()[-1]).split())
     require(count <= 250 and source_words <= 250 and not re.search(r"\\[a-z]*cite\w*\b", source, re.I),

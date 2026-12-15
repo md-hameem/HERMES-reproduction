@@ -45,7 +45,8 @@ def main():
     members.update(["README.md", "LICENSE", "THIRD_PARTY_NOTICES.md", "CITATION.cff", "requirements-cpu.txt",
                     "assets/overview.png", "results/kaggle/streamingbench_50_video_statistics.csv",
                     "scripts/screen_streaming_config.py", "scripts/test_screen_streaming_config.py",
-                    "scripts/prepare_offline.py", "scripts/lock_paper_numbers.py", "scripts/verify_artifact.py"])
+                    "scripts/eval_faketensor_baseline.py", "scripts/prepare_offline.py",
+                    "scripts/lock_paper_numbers.py", "scripts/verify_artifact.py"])
     members.update("paper/" + f for f in ("main.tex", "abstract.tex", "study_values.tex", "references.bib",
                    "cas-sc.cls", "cas-common.sty", "OUTLINE.md", "MATH_SPEC.md"))
     for pattern in ("paper/figure_sources/*.*", "paper/figures/*.pdf", "paper/figures/fig1.png", "paper/submission_figures/*.pdf", "paper/tables/*.tex",

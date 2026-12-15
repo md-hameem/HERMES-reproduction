@@ -1,4 +1,4 @@
-"""Conditional capacity screen for the frozen FIFO forecast. All sizes in MiB."""
+"""Pre-replay exceedance screen for the frozen FIFO forecast. All sizes in MiB."""
 from math import isfinite
 from numbers import Integral, Real
 from typing import NamedTuple
@@ -8,9 +8,8 @@ if __package__:
 else:
     from streaming_memory_model import ARMS, MODELS, STAGES, prediction
 
-ABSTAIN = "BOUNDARY ABSTAIN (requires target-device verification)"
+ABSTAIN = "BOUNDARY ABSTAIN (target-device allocator verification required)"
 EXCEEDS = "PROJECTED EXCEEDS CAPACITY"
-SAFE = "PROJECTED SAFE"
 
 
 class Result(NamedTuple):
@@ -27,9 +26,14 @@ def positive_int(x):
     return isinstance(x, Integral) and not isinstance(x, bool) and int(x) > 0
 
 
-def screen(cell, schedule, prefix, offsets, *, capacity_mib, margin_mib=None,
-           runtime_supported, schedule_complete, headroom_known=False):
-    """Caller certifies the runtime and schedule envelope. No reserve is inferred."""
+def screen(cell, schedule, prefix, offsets, *, capacity_mib,
+           runtime_supported, schedule_complete, margin_mib=None, headroom_known=False):
+    """Pre-replay stage targeting and conservative capacity-exceedance screen.
+
+    Safe-fit certification is not validated in this study, so estimates at or below
+    ``capacity_mib`` always return ``ABSTAIN`` for target-device verification.
+    """
+    del margin_mib, headroom_known  # safe-fit margin is uncalibrated; kept only for call compatibility
     if (runtime_supported is not True or schedule_complete is not True
             or not finite(capacity_mib) or float(capacity_mib) <= 0
             or cell.model not in MODELS or cell.arm not in ARMS
@@ -53,11 +57,5 @@ def screen(cell, schedule, prefix, offsets, *, capacity_mib, margin_mib=None,
     peak = forecast["predicted_peak_MiB"]
     stage = forecast["predicted_winning_stage"]
     cap = float(capacity_mib)
-    if peak > cap:
-        decision = EXCEEDS
-    elif (headroom_known is not True or not finite(margin_mib)
-          or float(margin_mib) < 0 or peak + float(margin_mib) >= cap):
-        decision = ABSTAIN
-    else:
-        decision = SAFE
+    decision = EXCEEDS if peak > cap else ABSTAIN
     return Result(decision, peak, stage)

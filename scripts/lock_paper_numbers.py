@@ -594,8 +594,29 @@ def diagnostics(numbers):
 
     anchor = {r["arm"]: r["allocated_mib"] for r in merged["anchors"]}
     intercept = median(anchor[c.arm] - scalar(c) for c in design.ANCHOR)
+    ft_path = ROOT / "results/faketensor_baseline.json"
+    add_source(src, "faketensor_baseline", ft_path)
+    ft = json.loads(ft_path.read_bytes())
+    ft_sweep = {r["cell"]: r for r in ft["sweep"]["cells"]}
+    ft_extra = {r["cell"]: r for r in ft["extra"]["cells"]}
+    checked(
+        len(ft_sweep) == len(merged["sweep"])
+        and all(
+            ft_sweep[r["cell"]]["measured_allocated_mib"] == round(r["allocated_mib"], 2)
+            for r in merged["sweep"]
+        )
+        and len(ft_extra) == len(numbers["session_a"]["rows"])
+        and all(
+            ft_extra[r["cell"]]["measured_allocated_mib"] == round(r["allocated"], 2)
+            for r in numbers["session_a"]["rows"]
+        ),
+        "FakeTensor baseline summary disagrees with locked sweep/schedule cells",
+    )
     out = dict(logit_offset_mib=intercept, global_offset_mib=global_offset,
-               rule_cutoff=cutoff, margins={}, flips=[], slopes={})
+               rule_cutoff=cutoff, margins={}, flips=[], slopes={},
+               faketensor=dict(method=ft["method"], configs=ft["configs"],
+                               elapsed_s=ft["elapsed_s"],
+                               sweep=ft["sweep"]["summary"], extra=ft["extra"]["summary"]))
     for name, rows in (("sweep", merged["sweep"]), ("extra", numbers["session_a"]["rows"])):
         errors = {k: [] for k in ("naive", "logits", "adjusted", "raw", "global", "frozen")}
         hits = Counter()
@@ -634,8 +655,12 @@ def diagnostics(numbers):
                 out["flips"].append(dict(cell=key, winner=first, runner=second,
                                          gap=stages[first]-stages[second], observed=winner,
                                          measured_margin=row["margin"]))
-        out[name] = dict(n=len(rows), hits=dict(hits),
-                         errors={k: [median(v), max(v)] for k, v in errors.items()})
+        ft_map = ft_sweep if name == "sweep" else ft_extra
+        ft_summary = ft["sweep"]["summary"] if name == "sweep" else ft["extra"]["summary"]
+        err_dict = {k: [median(v), max(v)] for k, v in errors.items()}
+        err_dict["faketensor"] = [ft_summary["median_abs_err_mib"], ft_summary["max_abs_err_mib"]]
+        checked(all(r["cell"] in ft_map for r in rows), "Missing FakeTensor cell")
+        out[name] = dict(n=len(rows), hits=dict(hits), errors=err_dict)
     extra_stage_errs = {}
     for scale_key in sorted(design.MODELS):
         subset = [r for r in numbers["session_a"]["rows"] if r["model"] == scale_key]
@@ -685,28 +710,36 @@ def abstract(numbers):
     def errors(group, key):
         return " and ".join(f"{v:,.2f}" for v in group["errors"][key])
 
+    large_signed = m["sweep_diagnostics"]["signed_by_scale"]["7b"]
+    under_low = f"{-large_signed['max_mib']:,.2f}"
+    under_high = f"{-large_signed['min_mib']:,.2f}"
+    flip, = diag["flips"]
+    small_gaps = sum(
+        row["margin"] < abs(row["pred_margin"] - row["margin"])
+        for row in session["rows"] if row["model"] == "0.5b"
+    )
+    checked(small_gaps == 3, f"Expected 3 small-gap 0.5B cells, got {small_gaps}")
+
     return (
-        "Cache budgets alone cannot locate memory bottlenecks in streaming "
-        "video-language inference. Our schedule-aware tensor-lifetime model predicts peak "
-        "allocated GPU memory and the bottleneck stage before replay for stage targeting "
-        "and conservative capacity-exceedance screening. "
-        "Median CPU prediction time was under one millisecond per configuration. "
-        f"We evaluated LLaVA-OneVision {small} and {large} on a {tier}-gibibyte (GiB) GPU tier. "
-        f"On {a['n']} selected configurations of held-out clip {design.HOLDOUT[0]} "
-        f"({large} at {frames} frames per chunk only), raw equations without offsets identified "
-        f"{a['hits']['raw']}/{a['n']} stages with median and maximum absolute errors of {errors(a,'raw')} mebibytes (MiB). "
-        f"Freezing offsets from one {small} clip preserved all winners and lowered error to "
-        f"{errors(a,'frozen')} MiB, versus {errors(a,'naive')} MiB for weights plus cache and an offset. "
-        f"Across {b['n']} transition-targeted configurations on {len(session['clips'])} additional schedules, "
-        f"frozen offsets resolved one near-tie to raise stage accuracy from {b['hits']['raw']}/{b['n']} to "
-        f"{b['hits']['frozen']}/{b['n']} ({errors(b,'frozen')} MiB, vs. {b['hits']['rule']}/{b['n']} for a heuristic), "
-        f"capturing a fixed-configuration switch between clips {fixed[0]['sample']} and {fixed[1]['sample']}. "
-        "Reliable stage separation is supported for predicted margins at least ~25 MiB. "
-        f"Three guarded controls reduced anchor allocation from {anchor[0]['allocated_mib']:,.2f} to "
-        f"{anchor[-1]['allocated_mib']:,.2f} MiB ({logits_share:.1f}% from an existing last-row logits API); "
-        f"in a {parity['budget']//1000}K-slot test ({len(parity['clips'])} clips, {parity['distinct_questions']} "
-        f"questions per backbone), greedy tokens and choices matched in {parity['total']['greedy']}/{parity['total']['pairs']} "
-        "comparisons. Within this family and tier, reserved memory crossed thresholds allocated peaks did not, leaving safe-fit certification unvalidated."
+        f"Cache budgets alone cannot isolate memory bottlenecks in streaming LLaVA-OneVision ({small}/{large}) "
+        f"inference under FIFO eviction and pinned Transformers {m['runtime']['transformers']} on a "
+        f"{tier}-gibibyte (GiB) GPU tier. Our schedule-aware tensor-lifetime model predicts peak allocated "
+        "GPU memory and the bottleneck stage before replay for stage targeting and conservative capacity-exceedance screening. "
+        f"On {a['n']} selected configurations of held-out clip {design.HOLDOUT[0]} ({large} at {frames} frames per chunk only), "
+        f"raw zero-offset equations identified {a['hits']['raw']}/{a['n']} stages with median and maximum absolute errors of "
+        f"{errors(a,'raw')} mebibytes (MiB). Optional {small} single-clip offsets preserved all winners and lowered error to "
+        f"{errors(a,'frozen')} MiB while underestimating {large} allocation by {under_low} to {under_high} MiB, "
+        f"versus {errors(a,'naive')} MiB for weights plus cache and an offset and {errors(a,'faketensor')} MiB for a FakeTensor dry run. "
+        f"Across {b['n']} transition-targeted configurations on {len(session['clips'])} additional schedules, raw equations matched "
+        f"{b['hits']['raw']}/{b['n']} stages ({b['errors']['raw'][0]:,.2f} MiB median error) and frozen offsets resolved one "
+        f"{flip['measured_margin']:,.2f} MiB near-tie to reach {b['hits']['frozen']}/{b['n']} ({errors(b,'frozen')} MiB, vs. "
+        f"{b['hits']['rule']}/{b['n']} for a heuristic), capturing a fixed-configuration switch between clips "
+        f"{fixed[0]['sample']} and {fixed[1]['sample']} despite {small_gaps} cells with smaller leads than worst-case residuals. "
+        f"Three guarded controls reduced anchor allocation from {anchor[0]['allocated_mib']:,.2f} to {anchor[-1]['allocated_mib']:,.2f} MiB "
+        f"({logits_share:.1f}% from an existing last-row logits API) and matched greedy tokens and choices in "
+        f"{parity['total']['greedy']}/{parity['total']['pairs']} {parity['budget']//1000}K comparisons across "
+        f"{len(parity['clips'])} clips ({parity['distinct_questions']} questions per backbone). "
+        "Reserved memory crossed 16 and 24 GiB thresholds that allocated peaks did not, leaving safe-fit certification unvalidated."
     )
 
 

@@ -3,7 +3,7 @@ import json
 from pathlib import Path
 import unittest
 
-from screen_streaming_config import ABSTAIN, EXCEEDS, SAFE, Result, screen
+from screen_streaming_config import ABSTAIN, EXCEEDS, Result, screen
 from streaming_memory_model import SWEEP
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -27,18 +27,15 @@ class ScreenTests(unittest.TestCase):
                         dict(capacity_mib=None), dict(capacity_mib=float("nan"))]:
             self.assertEqual(check(**options), Result(ABSTAIN))
 
-    def test_invalid_allowance(self):
-        for margin in (None, -1, float("nan"), float("inf"), True):
-            self.assertEqual(check(margin_mib=margin, headroom_known=True), check())
-        self.assertEqual(check(margin_mib=1).decision, ABSTAIN)
-
     def test_boundaries(self):
         peak = ROWS[SWEEP[0].key]["predicted_peak_MiB"]
         self.assertEqual(check(capacity_mib=peak-1).decision, EXCEEDS)
-        for margin, expected in [(0, SAFE), (1, ABSTAIN), (2, ABSTAIN)]:
-            self.assertEqual(check(capacity_mib=peak+1, margin_mib=margin,
-                                   headroom_known=True).decision, expected)
-        self.assertEqual(check(capacity_mib=peak, margin_mib=0, headroom_known=True).decision, ABSTAIN)
+        for cap in (peak, peak + 1, peak + 100):
+            for margin, known in ((None, False), (0, True), (1, True), (1000, True)):
+                self.assertEqual(
+                    check(capacity_mib=cap, margin_mib=margin, headroom_known=known).decision,
+                    ABSTAIN,
+                )
 
     def test_heldout(self):
         self.assertEqual(len(ROWS), 16)
@@ -67,10 +64,10 @@ class ScreenTests(unittest.TestCase):
         res_exceeds = check(capacity_mib=np.float64(peak - 1), offsets=offsets,
                             prefix=np.int64(spec["prefix"]), schedule=schedule)
         self.assertEqual(res_exceeds.decision, EXCEEDS)
-        res_safe = check(capacity_mib=np.float64(peak + 10), margin_mib=np.float64(5),
-                         headroom_known=True, offsets=offsets,
-                         prefix=np.int64(spec["prefix"]), schedule=schedule)
-        self.assertEqual(res_safe.decision, SAFE)
+        res_abstain = check(capacity_mib=np.float64(peak + 10), margin_mib=np.float64(5),
+                            headroom_known=True, offsets=offsets,
+                            prefix=np.int64(spec["prefix"]), schedule=schedule)
+        self.assertEqual(res_abstain.decision, ABSTAIN)
 
 
 if __name__ == "__main__":

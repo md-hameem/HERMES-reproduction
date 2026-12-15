@@ -1,5 +1,5 @@
 {
-  "abstract": "Cache budgets alone cannot locate memory bottlenecks in streaming video-language inference. Our schedule-aware tensor-lifetime model predicts peak allocated GPU memory and the bottleneck stage before replay for stage targeting and conservative capacity-exceedance screening. Median CPU prediction time was under one millisecond per configuration. We evaluated LLaVA-OneVision 0.5B and 7B on a 32-gibibyte (GiB) GPU tier. On 16 selected configurations of held-out clip 245 (7B at 16 frames per chunk only), raw equations without offsets identified 16/16 stages with median and maximum absolute errors of 66.86 and 106.98 mebibytes (MiB). Freezing offsets from one 0.5B clip preserved all winners and lowered error to 26.56 and 63.88 MiB, versus 959.11 and 6,031.02 MiB for weights plus cache and an offset. Across 14 transition-targeted configurations on 6 additional schedules, frozen offsets resolved one near-tie to raise stage accuracy from 13/14 to 14/14 (8.27 and 61.17 MiB, vs. 7/14 for a heuristic), capturing a fixed-configuration switch between clips 408 and 227. Reliable stage separation is supported for predicted margins at least ~25 MiB. Three guarded controls reduced anchor allocation from 4,750.68 to 2,067.30 MiB (69.8% from an existing last-row logits API); in a 4K-slot test (10 clips, 50 questions per backbone), greedy tokens and choices matched in 100/100 comparisons. Within this family and tier, reserved memory crossed thresholds allocated peaks did not, leaving safe-fit certification unvalidated.",
+  "abstract": "Cache budgets alone cannot isolate memory bottlenecks in streaming LLaVA-OneVision (0.5B/7B) inference under FIFO eviction and pinned Transformers 4.45.0.dev0 on a 32-gibibyte (GiB) GPU tier. Our schedule-aware tensor-lifetime model predicts peak allocated GPU memory and the bottleneck stage before replay for stage targeting and conservative capacity-exceedance screening. On 16 selected configurations of held-out clip 245 (7B at 16 frames per chunk only), raw zero-offset equations identified 16/16 stages with median and maximum absolute errors of 66.86 and 106.98 mebibytes (MiB). Optional 0.5B single-clip offsets preserved all winners and lowered error to 26.56 and 63.88 MiB while underestimating 7B allocation by 29.15 to 63.88 MiB, versus 959.11 and 6,031.02 MiB for weights plus cache and an offset and 1,911.14 and 8,610.66 MiB for a FakeTensor dry run. Across 14 transition-targeted configurations on 6 additional schedules, raw equations matched 13/14 stages (49.47 MiB median error) and frozen offsets resolved one 13.49 MiB near-tie to reach 14/14 (8.27 and 61.17 MiB, vs. 7/14 for a heuristic), capturing a fixed-configuration switch between clips 408 and 227 despite 3 cells with smaller leads than worst-case residuals. Three guarded controls reduced anchor allocation from 4,750.68 to 2,067.30 MiB (69.8% from an existing last-row logits API) and matched greedy tokens and choices in 100/100 4K comparisons across 10 clips (50 questions per backbone). Reserved memory crossed 16 and 24 GiB thresholds that allocated peaks did not, leaving safe-fit certification unvalidated.",
   "diagnostics": {
     "cpu_ms": [
       0.261,
@@ -11,6 +11,10 @@
         "adjusted": [
           287.12060546875,
           916.197509765625
+        ],
+        "faketensor": [
+          440.09,
+          1441.33
         ],
         "frozen": [
           8.270477294921875,
@@ -53,6 +57,90 @@
         "all_min_mib": -61.172332763671875,
         "top2_max_mib": -30.3939208984375,
         "top2_min_mib": -61.172332763671875
+      }
+    },
+    "faketensor": {
+      "configs": [
+        {
+          "arm": "native",
+          "frames": 8,
+          "locked_weight_bytes": 1787351104,
+          "model": "0.5b",
+          "param_bytes": 1787355400,
+          "param_mib": 1704.55,
+          "predicted_peak_mib": 2182.88,
+          "seq_len": 1568,
+          "vision_peak_mib": 2159.11
+        },
+        {
+          "arm": "all",
+          "frames": 8,
+          "locked_weight_bytes": 1787351104,
+          "model": "0.5b",
+          "param_bytes": 1787355400,
+          "param_mib": 1704.55,
+          "predicted_peak_mib": 1851.57,
+          "seq_len": 1568,
+          "vision_peak_mib": 1851.57
+        },
+        {
+          "arm": "native",
+          "frames": 16,
+          "locked_weight_bytes": 1787351104,
+          "model": "0.5b",
+          "param_bytes": 1787355400,
+          "param_mib": 1704.55,
+          "predicted_peak_mib": 2661.2,
+          "seq_len": 3136,
+          "vision_peak_mib": 2613.67
+        },
+        {
+          "arm": "all",
+          "frames": 16,
+          "locked_weight_bytes": 1787351104,
+          "model": "0.5b",
+          "param_bytes": 1787355400,
+          "param_mib": 1704.55,
+          "predicted_peak_mib": 1998.58,
+          "seq_len": 3136,
+          "vision_peak_mib": 1998.58
+        },
+        {
+          "arm": "native",
+          "frames": 16,
+          "locked_weight_bytes": 16061615168,
+          "model": "7b",
+          "param_bytes": 16061614344,
+          "param_mib": 15317.55,
+          "predicted_peak_mib": 16441.87,
+          "seq_len": 3136,
+          "vision_peak_mib": 16226.66
+        },
+        {
+          "arm": "all",
+          "frames": 16,
+          "locked_weight_bytes": 16061615168,
+          "model": "7b",
+          "param_bytes": 16061614344,
+          "param_mib": 15317.55,
+          "predicted_peak_mib": 15916.29,
+          "seq_len": 3136,
+          "vision_peak_mib": 15611.57
+        }
+      ],
+      "elapsed_s": 11.863,
+      "extra": {
+        "count": 14,
+        "max_abs_err_mib": 1441.33,
+        "max_rel_err_pct": 22.73,
+        "median_abs_err_mib": 440.09
+      },
+      "method": "torch.device/FakeTensorMode isolated single-forward (batch=1, seq=196*F, fp16, sdpa)",
+      "sweep": {
+        "count": 16,
+        "max_abs_err_mib": 8610.66,
+        "max_rel_err_pct": 46.41,
+        "median_abs_err_mib": 1911.14
       }
     },
     "flips": [
@@ -173,6 +261,10 @@
         "adjusted": [
           314.51605224609375,
           5751.700927734375
+        ],
+        "faketensor": [
+          1911.14,
+          8610.66
         ],
         "frozen": [
           26.563400268554688,
@@ -9450,6 +9542,10 @@
       "line_endings": "LF",
       "path": "docs/reports/2026-12-08 gate1 episodic regression forensics.md",
       "sha256": "e711e03f65e08774899fa7f2585651bd6a89991a5b0f8398f95b1c8532068420"
+    },
+    "faketensor_baseline": {
+      "path": "results/faketensor_baseline.json",
+      "sha256": "693c8c4e8620ddd13d448b8219f79efbd6097d9d69cdde06a842bcff45e299a3"
     },
     "gate0_capture": {
       "member_sha256": {
