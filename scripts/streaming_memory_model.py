@@ -85,11 +85,13 @@ def prompt_text(question):
             "<|im_end|><|im_start|>assistant\nBest option: (")
 
 
-def stage_bytes(cell, schedule, prefix):
+def stage_bytes(cell, schedule, prefix, *, rope_mode="pinned"):
     """Calculate each stage maximum prospectively, using the fixed 16-step QA cap."""
+    if rope_mode not in ("pinned", "dynamic"):
+        raise ValueError(f"Unsupported rope_mode: {rope_mode}")
     m = MODELS[cell.model]
     logits, capture, share = ARMS[cell.arm]
-    copies = 1 if share else m.layers
+    copies = 0 if rope_mode == "dynamic" else (1 if share else m.layers)
     widths = dict.fromkeys(STAGES, 0)
     capacity = 32768
     physical, logical, cursor = prefix, prefix, 0
@@ -108,14 +110,15 @@ def stage_bytes(cell, schedule, prefix):
         k = c + q
         raw_mask = 2 * q * (k + 1) if q > 1 and c else 0
         mask = 2 * q * ((k + 8) // 8) * 8 if raw_mask else 0
+        dyn_rope = 4 * q * m.dim if rope_mode == "dynamic" else 0
         attention = 4 * q * m.hidden + 4 * k * m.hidden + mask
         mlp = 4 * q * m.hidden + 6 * q * m.mlp + mask
         projection = 6 * m.vocab * logit_rows
         old = capacity
         capacity = max(capacity, start + q)
         mask_copy = raw_mask + mask if mask != raw_mask else mask
-        record(stage, base(copies * capacity) + overhead + max(attention, mlp, projection, mask_copy))
-        if capacity > old:
+        record(stage, base(copies * capacity) + overhead + dyn_rope + max(attention, mlp, projection, mask_copy))
+        if copies > 0 and capacity > old:
             growth = m.dim * (16 * capacity + 4 * old)
             for updated in range(1, copies + 1):
                 rows = updated * capacity + (copies - updated) * old
@@ -161,8 +164,8 @@ def stage_bytes(cell, schedule, prefix):
     return widths
 
 
-def prediction(cell, schedule, prefix, offsets):
-    stages = stage_bytes(cell, schedule, prefix)
+def prediction(cell, schedule, prefix, offsets, *, rope_mode="pinned"):
+    stages = stage_bytes(cell, schedule, prefix, rope_mode=rope_mode)
     stages = {stage: size / MIB + offsets[stage] for stage, size in stages.items()}
     winner = max(stages, key=stages.get)
     m = MODELS[cell.model]
