@@ -68,6 +68,8 @@ def run_real(job):
 
     inner, vision_tower, projector, text_model, _ = resolve_vlm_parts(model)
     c.require({p.device for p in model.parameters()} == {torch.device("cuda:0")}, "Expected cuda:0 resident model")
+    uniq_params = {t.untyped_storage()._cdata: t.untyped_storage().nbytes() for t in list(model.parameters()) + list(model.buffers())}
+    deduped_param_bytes = sum(uniq_params.values())
     patch_qwen2_causal_mask(text_model)
     pixel_shuffle = getattr(inner, "pixel_shuffle", getattr(model, "pixel_shuffle", None))
     c.require(pixel_shuffle is not None, "Missing InternVL pixel_shuffle")
@@ -122,6 +124,7 @@ def run_real(job):
             out = run_modern_replay(torch, driver, frames, job, gate_fn)
         out["hardware"] = dict(hw, gpu=torch.cuda.get_device_name(0))
         out["repo"] = job["repo"]
+        out["deduped_param_bytes"] = deduped_param_bytes
         return out
     except torch.OutOfMemoryError as exc:
         torch.cuda.synchronize()

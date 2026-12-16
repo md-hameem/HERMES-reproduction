@@ -1,23 +1,34 @@
-"""Validate Path C evidence, compute summary stats (incl. C2 LOCO), and pack stage ZIPs."""
+"""Validate Path C evidence, compute Wilson/cluster/LOCO/baseline stats, and pack ZIPs."""
 from __future__ import annotations
 
 import argparse
-import hashlib
 import json
 import math
+import random
 from collections import defaultdict
 from pathlib import Path
-from statistics import median
+from statistics import mean, median
 from zipfile import ZIP_DEFLATED, ZipFile
 
 import path_c_common as c
 import streaming_memory_model as m
 
 STAGE_ORDER = ("c3", "c2", "c1", "c4")
+MARGIN_BINS = ((0.0, 10.0, "[0, 10)"), (10.0, 25.0, "[10, 25)"), (25.0, 50.0, "[25, 50)"), (50.0, math.inf, ">= 50"))
 
 
 def _out_dir(root: Path, stage: str, dry_run: bool) -> Path:
     return root / ("path-c-mock" if dry_run else "path-c-out") / stage
+
+
+def wilson_ci(hits: int, total: int, z: float = 1.959963984540054) -> list[float]:
+    if total <= 0:
+        return [0.0, 0.0]
+    p = hits / total
+    denom = 1.0 + (z * z) / total
+    center = (p + (z * z) / (2.0 * total)) / denom
+    half = (z / denom) * math.sqrt((p * (1.0 - p)) / total + (z * z) / (4.0 * total * total))
+    return [round(max(0.0, center - half), 4), round(min(1.0, center + half), 4)]
 
 
 def _read_receipt(folder: Path, job: dict) -> dict | None:
@@ -63,15 +74,19 @@ def _summarize_c3(records: list[tuple[dict, dict]]) -> dict:
                 cell=job["cell"],
                 budget=job["budget"],
                 arm=job["arm"],
+                repeat=job.get("repeat", 1),
+                is_boundary_cell=job.get("is_boundary_cell", False),
                 target_capacity_gib=job["target_capacity_gib"],
-                target_capacity_mib=job["target_capacity_mib"],
+                target_pool_cap_mib=data.get("target_pool_cap_mib", job["target_capacity_mib"]),
+                effective_usable_cap_mib=data.get("effective_usable_cap_mib"),
                 allocator_conf=job["allocator_conf"],
                 cal_peak_mib=job["cal_peak_mib"],
+                headroom_vs_cal_mib=job.get("headroom_vs_cal_mib"),
                 status=data["status"],
                 peak_allocated_mib=round(alloc, 2),
                 peak_reserved_mib=round(res, 2),
                 reserved_to_alloc=round(res / alloc, 3) if alloc > 0 else None,
-                failure_stage=data.get("failure_stage"),
+                stage_at_oom=data.get("stage_at_oom"),
                 init_context_overhead_mib=data.get("init_context_overhead_mib"),
             )
         )
@@ -80,39 +95,64 @@ def _summarize_c3(records: list[tuple[dict, dict]]) -> dict:
     return dict(total_runs=len(rows), ok_runs=ok_count, oom_runs=oom_count, rows=rows)
 
 
+def _bin_label(margin_mib: float) -> str:
+    for lo, hi, lbl in MARGIN_BINS:
+        if lo <= margin_mib < hi:
+            return lbl
+    return ">= 50"
+
+
+def _cluster_bootstrap(clip_accs: list[float], clip_med_errs: list[float], seed: int = 20261217, draws: int = 10000) -> dict:
+    if not clip_accs:
+        return {}
+    rng = random.Random(seed)
+    n = len(clip_accs)
+    acc_boots, err_boots = [], []
+    for _ in range(draws):
+        idx = [rng.randrange(n) for _ in range(n)]
+        acc_boots.append(mean(clip_accs[i] for i in idx))
+        err_boots.append(median(clip_med_errs[i] for i in idx))
+    acc_boots.sort()
+    err_boots.sort()
+    return dict(
+        clips=n,
+        mean_clip_stage_acc=round(mean(clip_accs), 4),
+        clip_stage_acc_ci95=[round(acc_boots[int(0.025 * draws)], 4), round(acc_boots[math.ceil(0.975 * draws) - 1], 4)],
+        median_clip_err_mib=round(median(clip_med_errs), 2),
+        clip_err_ci95=[round(err_boots[int(0.025 * draws)], 2), round(err_boots[math.ceil(0.975 * draws) - 1], 2)],
+    )
+
+
 def _loco_c2(cell_records: list[tuple[dict, dict, dict | None]]) -> dict:
-    """Leave-One-Clip-Out evaluation over all observed untargeted C2 attribution cells."""
+    """Leave-One-Clip-Out evaluation over all observed untargeted C2 attribution cells (reported separately from frozen transfer)."""
     by_sample = defaultdict(list)
-    for job, lean, attr in cell_records:
+    for job, _lean, attr in cell_records:
         if attr is not None and attr["status"] == "ok":
             by_sample[int(job["sample"])].append((job, attr))
     samples = sorted(by_sample)
     if len(samples) < 2:
         return dict(clips_with_attr=len(samples), note="Insufficient attribution clips for LOCO")
 
-    loco_errors, raw_errors, frozen_errors = [], [], []
-    loco_stage_hits, raw_stage_hits, frozen_stage_hits = 0, 0, 0
+    loco_errors = []
+    loco_hits = 0
     total_eval = 0
-
-    # Precompute stage residuals against raw equation bytes per cell
     cell_residuals = {}
     for sid in samples:
         for job, attr in by_sample[sid]:
-            res = {}
-            for st in c.STAGES:
-                meas = attr["stages"][st]["peak_allocated_MiB"]
-                pred_raw = job["stages_raw_mib"][st]
-                res[st] = meas - pred_raw
-            cell_residuals[job["cell"]] = res
+            cell_residuals[job["cell"]] = {
+                st: attr["stages"][st]["peak_allocated_MiB"] - job["stages_raw_mib"][st]
+                for st in c.STAGES
+            }
 
     per_clip = []
+    clip_accs, clip_med_errs = [], []
     for held in samples:
         train_cells = [pair for sid in samples if sid != held for pair in by_sample[sid]]
         offsets = {
             st: median(cell_residuals[j["cell"]][st] for j, _ in train_cells)
             for st in c.STAGES
         }
-        clip_errs = []
+        c_errs, c_hits = [], 0
         for job, attr in by_sample[held]:
             total_eval += 1
             meas_stages = {st: attr["stages"][st]["peak_allocated_MiB"] for st in c.STAGES}
@@ -123,33 +163,166 @@ def _loco_c2(cell_records: list[tuple[dict, dict, dict | None]]) -> dict:
             loco_win = max(loco_stages, key=loco_stages.get)
             loco_peak = loco_stages[loco_win]
 
-            raw_err = abs(job["raw_peak_mib"] - meas_peak)
-            cal_err = abs(job["cal_peak_mib"] - meas_peak)
-            loco_err = abs(loco_peak - meas_peak)
-
-            raw_errors.append(raw_err)
-            frozen_errors.append(cal_err)
-            loco_errors.append(loco_err)
-            clip_errs.append(loco_err)
-
-            raw_stage_hits += int(job["raw_stage"] == meas_win)
-            frozen_stage_hits += int(job["cal_stage"] == meas_win)
-            loco_stage_hits += int(loco_win == meas_win)
-
-        per_clip.append(dict(sample=held, cells=len(clip_errs), loco_median_abs_err_mib=round(median(clip_errs), 2)))
+            err = abs(loco_peak - meas_peak)
+            loco_errors.append(err)
+            c_errs.append(err)
+            hit = int(loco_win == meas_win)
+            loco_hits += hit
+            c_hits += hit
+        clip_accs.append(c_hits / len(c_errs))
+        clip_med_errs.append(median(c_errs))
+        per_clip.append(dict(sample=held, cells=len(c_errs), stage_hits=c_hits, median_abs_err_mib=round(median(c_errs), 2)))
 
     return dict(
         clips_evaluated=len(samples),
         cells_evaluated=total_eval,
-        raw_stage_acc=f"{raw_stage_hits}/{total_eval}",
-        frozen_cal_stage_acc=f"{frozen_stage_hits}/{total_eval}",
-        loco_stage_acc=f"{loco_stage_hits}/{total_eval}",
-        raw_median_abs_err_mib=round(median(raw_errors), 2),
-        frozen_cal_median_abs_err_mib=round(median(frozen_errors), 2),
+        loco_stage_acc=f"{loco_hits}/{total_eval}",
+        loco_stage_wilson95=wilson_ci(loco_hits, total_eval),
         loco_median_abs_err_mib=round(median(loco_errors), 2),
-        raw_max_abs_err_mib=round(max(raw_errors), 2),
         loco_max_abs_err_mib=round(max(loco_errors), 2),
+        cluster_summary=_cluster_bootstrap(clip_accs, clip_med_errs),
         per_clip=per_clip,
+    )
+
+
+def _c2_baselines_and_bins(pairs: list[tuple[dict, dict, dict | None]]) -> dict:
+    """Compute clip-245 lookup baseline, Weights+KV+logits baseline, margin bins, subarms, and cluster stats."""
+    prep245 = c.read(c.PARENT_PREPARED_JSON)["models"]
+    offsets = c.calibration_offsets()
+    # Precompute clip-245 predictions for the same (model, frames, budget, arm) combinations
+    clip245_cache = {}
+    bins_cal = {lbl: dict(hits=0, n=0, errs=[]) for _, _, lbl in MARGIN_BINS}
+    bins_raw = {lbl: dict(hits=0, n=0, errs=[]) for _, _, lbl in MARGIN_BINS}
+    subarm_stats = defaultdict(lambda: dict(n=0, raw_hits=0, cal_hits=0, raw_errs=[], cal_errs=[]))
+    by_clip_raw_hits, by_clip_cal_hits = defaultdict(list), defaultdict(list)
+    by_clip_raw_errs, by_clip_cal_errs = defaultdict(list), defaultdict(list)
+
+    b245_errs, b245_hits = [], 0
+    wkv_errs = []
+    n_attr = 0
+
+    for job, lean, attr in pairs:
+        if lean["status"] != "ok" or attr is None or attr["status"] != "ok":
+            continue
+        n_attr += 1
+        meas_peak = lean["peak_allocated_MiB"]
+        meas_win = max(attr["stages"], key=lambda s: attr["stages"][s]["peak_allocated_MiB"])
+
+        # Margin bins
+        rb = _bin_label(job.get("raw_margin_mib", 0.0))
+        cb = _bin_label(job.get("cal_margin_mib", 0.0))
+        r_err = abs(job["raw_peak_mib"] - meas_peak)
+        c_err = abs(job["cal_peak_mib"] - meas_peak)
+        r_hit = int(job["raw_stage"] == meas_win)
+        c_hit = int(job["cal_stage"] == meas_win)
+
+        bins_raw[rb]["n"] += 1
+        bins_raw[rb]["hits"] += r_hit
+        bins_raw[rb]["errs"].append(r_err)
+        bins_cal[cb]["n"] += 1
+        bins_cal[cb]["hits"] += c_hit
+        bins_cal[cb]["errs"].append(c_err)
+
+        sa = subarm_stats[job.get("subarm", "all")]
+        sa["n"] += 1
+        sa["raw_hits"] += r_hit
+        sa["cal_hits"] += c_hit
+        sa["raw_errs"].append(r_err)
+        sa["cal_errs"].append(c_err)
+
+        sid = int(job["sample"])
+        by_clip_raw_hits[sid].append(r_hit)
+        by_clip_cal_hits[sid].append(c_hit)
+        by_clip_raw_errs[sid].append(r_err)
+        by_clip_cal_errs[sid].append(c_err)
+
+        # Baseline 1: clip-245 lookup rule
+        sig = (job["model"], job["frames"], job["budget"], job["arm"])
+        if sig not in clip245_cache:
+            sp245 = prep245[job["model"]]["245"]
+            clip245_cache[sig] = m.prediction(
+                m.Cell(245, job["model"], job["frames"], job["budget"], job["arm"]),
+                sp245["schedule"],
+                sp245["prefix"],
+                offsets,
+            )
+        p245 = clip245_cache[sig]
+        b245_errs.append(abs(p245["predicted_peak_MiB"] - meas_peak))
+        b245_hits += int(p245["predicted_winning_stage"] == meas_win)
+
+        # Baseline 2: Weights + KV + visual logits + naive offset
+        mod_spec = m.MODELS[job["model"]]
+        logits_flag, _, _ = m.ARMS[job["arm"]]
+        logit_bytes = 0 if logits_flag else 6 * mod_spec.vocab * 196 * int(job["frames"])
+        wkv_pred = (mod_spec.weights + mod_spec.kv * (13 + int(job["budget"])) + logit_bytes) / m.MIB + offsets["naive"]
+        wkv_errs.append(abs(wkv_pred - meas_peak))
+
+    ft_single_errs = []
+    ft_path = c.ROOT / "results/faketensor_baseline.json"
+    if ft_path.is_file():
+        ft_data = c.read(ft_path)
+        ft_map = {(r["model"], r["frames"], r["arm"]): r["predicted_peak_mib"] for r in ft_data.get("configs", [])}
+        for job, lean, attr in pairs:
+            if lean["status"] == "ok" and attr is not None and attr["status"] == "ok":
+                key = (job["model"], int(job["frames"]), job["arm"])
+                if key in ft_map:
+                    ft_single_errs.append(abs(ft_map[key] - lean["peak_allocated_MiB"]))
+
+    def _fmt_bins(bmap):
+        out = {}
+        for _, _, lbl in MARGIN_BINS:
+            d = bmap[lbl]
+            out[lbl] = dict(
+                n=d["n"],
+                stage_hits=d["hits"],
+                stage_acc=f"{d['hits']}/{d['n']}" if d["n"] else "0/0",
+                wilson_95_ci=wilson_ci(d["hits"], d["n"]),
+                median_abs_err_mib=round(median(d["errs"]), 2) if d["errs"] else None,
+            )
+        return out
+
+    subarm_out = {
+        k: dict(
+            n=v["n"],
+            raw_stage_acc=f"{v['raw_hits']}/{v['n']}",
+            raw_wilson95=wilson_ci(v["raw_hits"], v["n"]),
+            raw_median_abs_err_mib=round(median(v["raw_errs"]), 2),
+            cal_stage_acc=f"{v['cal_hits']}/{v['n']}",
+            cal_wilson95=wilson_ci(v["cal_hits"], v["n"]),
+            cal_median_abs_err_mib=round(median(v["cal_errs"]), 2),
+        )
+        for k, v in subarm_stats.items()
+    }
+
+    sids = sorted(by_clip_cal_hits)
+    raw_cluster = _cluster_bootstrap([mean(by_clip_raw_hits[s]) for s in sids], [median(by_clip_raw_errs[s]) for s in sids])
+    cal_cluster = _cluster_bootstrap([mean(by_clip_cal_hits[s]) for s in sids], [median(by_clip_cal_errs[s]) for s in sids])
+
+    return dict(
+        frozen_transfer_cluster_raw=raw_cluster,
+        frozen_transfer_cluster_cal=cal_cluster,
+        margin_bins_raw=_fmt_bins(bins_raw),
+        margin_bins_cal=_fmt_bins(bins_cal),
+        subarms=subarm_out,
+        baselines=dict(
+            clip_245_lookup=dict(
+                n=n_attr,
+                stage_acc=f"{b245_hits}/{n_attr}" if n_attr else "0/0",
+                wilson_95_ci=wilson_ci(b245_hits, n_attr),
+                median_abs_err_mib=round(median(b245_errs), 2) if b245_errs else None,
+                max_abs_err_mib=round(max(b245_errs), 2) if b245_errs else None,
+            ),
+            weights_kv_visual_logits_offset=dict(
+                n=n_attr,
+                median_abs_err_mib=round(median(wkv_errs), 2) if wkv_errs else None,
+                max_abs_err_mib=round(max(wkv_errs), 2) if wkv_errs else None,
+            ),
+            faketensor_single_forward=dict(
+                n=len(ft_single_errs),
+                median_abs_err_mib=round(median(ft_single_errs), 2) if ft_single_errs else None,
+                max_abs_err_mib=round(max(ft_single_errs), 2) if ft_single_errs else None,
+            ),
+        ),
     )
 
 
@@ -197,6 +370,7 @@ def _paired_summary(pairs: list[tuple[dict, dict, dict | None]], pred_key_raw: s
         oom_cells=oom_count,
         attr_cells=n_attr,
         raw_stage_acc=f"{raw_hits}/{n_attr}" if n_attr else "0/0",
+        raw_stage_wilson95=wilson_ci(raw_hits, n_attr),
         raw_median_abs_err_mib=round(median(raw_errs), 2) if raw_errs else None,
         raw_max_abs_err_mib=round(max(raw_errs), 2) if raw_errs else None,
         rows=rows,
@@ -204,6 +378,7 @@ def _paired_summary(pairs: list[tuple[dict, dict, dict | None]], pred_key_raw: s
     if cal_errs and n_attr:
         out.update(
             cal_stage_acc=f"{cal_hits}/{n_attr}",
+            cal_stage_wilson95=wilson_ci(cal_hits, n_attr),
             cal_median_abs_err_mib=round(median(cal_errs), 2),
             cal_max_abs_err_mib=round(max(cal_errs), 2),
         )
@@ -269,7 +444,8 @@ def validate_and_pack(stage: str, root: Path, dry_run: bool, pack: bool = False)
 
         if stage == "c2":
             stats = _paired_summary(pairs, "raw_peak_mib", "raw_stage", "cal_peak_mib", "cal_stage")
-            stats["loco"] = _loco_c2(pairs)
+            stats["frozen_transfer_analysis"] = _c2_baselines_and_bins(pairs)
+            stats["loco_analysis"] = _loco_c2(pairs)
             summary = dict(stage=stage, dry=dry_run, **stats)
         elif stage == "c1":
             stats = _paired_summary(
@@ -280,7 +456,7 @@ def validate_and_pack(stage: str, root: Path, dry_run: bool, pack: bool = False)
                 "dynamic_cal_stage",
             )
             summary = dict(stage=stage, dry=dry_run, **stats)
-        else:  # c4
+        else:
             stats = _paired_summary(pairs, "raw_peak_mib", "raw_stage")
             summary = dict(stage=stage, dry=dry_run, **stats)
 

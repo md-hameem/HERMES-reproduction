@@ -25,12 +25,16 @@ class PathCStudyTests(unittest.TestCase):
         c2 = c.jobs("c2")
         c1 = c.jobs("c1")
         c4 = c.jobs("c4")
-        self.assertEqual(len(c3), 14)
-        self.assertEqual(len(c2), 128)
+        self.assertEqual(len(c3), 34)
+        self.assertEqual(len(c2), 144)
         self.assertEqual(len(c1), 20)
         self.assertEqual(len(c4), 32)
-        self.assertEqual(len(c3) + len(c2) + len(c1) + len(c4), 194)
+        self.assertEqual(len(c3) + len(c2) + len(c1) + len(c4), 230)
         self.assertEqual(len(c.unique_media_specs()), 28)
+        c2_plan = c.read(c.MATRICES["c2"])
+        self.assertEqual(c2_plan["unseen_clip_count"], 24)
+        self.assertEqual(c2_plan["overlap_parity"], [])
+        self.assertEqual(c2_plan["overlap_path_b"], [])
 
     def test_calibration_and_pinned_equations_unchanged(self):
         offsets = c.calibration_offsets()
@@ -102,10 +106,29 @@ class PathCStudyTests(unittest.TestCase):
         nb_path = c.ROOT / "notebooks/autodl/hermes-path-c-v3.ipynb"
         self.assertTrue(nb_path.is_file())
         nb = json.loads(nb_path.read_text(encoding="utf-8"))
-        self.assertEqual(len(nb["cells"]), 9)
+        self.assertEqual(len(nb["cells"]), 10)
         self.assertEqual(nb["cells"][0]["cell_type"], "markdown")
         for cell in nb["cells"][1:]:
             self.assertEqual(cell["cell_type"], "code")
+
+    def test_smoke_tests_cpu(self):
+        sm_mod = subprocess.run(
+            [sys.executable, "-B", str(c.ROOT / "scripts/path_c_modern_runtime.py"), "--smoke-test"],
+            cwd=c.ROOT,
+            capture_output=True,
+            text=True,
+            check=False,
+        )
+        self.assertEqual(sm_mod.returncode, 0, sm_mod.stdout + sm_mod.stderr)
+        sm_c3 = subprocess.run(
+            [sys.executable, "-B", str(c.ROOT / "scripts/path_c_c3_worker.py"), "--smoke-test", "--dry-run"],
+            cwd=c.ROOT,
+            capture_output=True,
+            text=True,
+            check=False,
+        )
+        self.assertEqual(sm_c3.returncode, 0, sm_c3.stdout + sm_c3.stderr)
+        self.assertTrue(json.loads(sm_c3.stdout)["oom_triggered"])
 
     def test_end_to_end_dry_run_all_stages(self):
         with tempfile.TemporaryDirectory() as tmp:
@@ -158,10 +181,13 @@ class PathCStudyTests(unittest.TestCase):
                     self.assertIn(f"{stage}/SHA256SUMS.txt", names)
                     sdata = json.loads(zf.read(f"{stage}/summary.json"))
                     if stage == "c3":
-                        self.assertEqual(sdata["total_runs"], 14)
+                        self.assertEqual(sdata["total_runs"], 34)
                     elif stage == "c2":
-                        self.assertEqual(sdata["cells"], 64)
-                        self.assertEqual(sdata["loco"]["clips_evaluated"], 24)
+                        self.assertEqual(sdata["cells"], 72)
+                        self.assertEqual(sdata["loco_analysis"]["clips_evaluated"], 24)
+                        self.assertIn("frozen_transfer_analysis", sdata)
+                        self.assertIn("baselines", sdata["frozen_transfer_analysis"])
+                        self.assertIn("margin_bins_cal", sdata["frozen_transfer_analysis"])
                     elif stage == "c1":
                         self.assertEqual(sdata["cells"], 10)
                     elif stage == "c4":

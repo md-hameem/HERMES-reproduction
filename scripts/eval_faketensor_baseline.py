@@ -24,7 +24,9 @@ except ImportError:
 
 ROOT = Path(__file__).resolve().parents[1]
 OUTPUT = ROOT / "results/faketensor_baseline.json"
+SCHEDULE_OUTPUT = ROOT / "results/faketensor_schedule_aware.json"
 LOCK = ROOT / "paper/numbers_lock.json"
+PREPARED = ROOT / "evidence/archives/streaming-memory-32g-2026-12-11/prepared.json"
 SWEEP_CELL_KEYS = ("0.5b", "7b")
 CONFIGS = (
     ("0.5b", 8, "native"),
@@ -91,6 +93,350 @@ def _live_tracker_cls():
             return out
 
     return LiveFakeTracker
+
+
+def _build_fake_modules(model_key: str):
+    import torch
+    from transformers import (
+        PreTrainedModel,
+        Qwen2Config,
+        Qwen2ForCausalLM,
+        SiglipVisionConfig,
+        SiglipVisionModel,
+    )
+    from unittest.mock import patch
+
+    b = smm.MODELS[model_key]
+    v_kw = dict(
+        hidden_size=1152,
+        intermediate_size=4304,
+        num_hidden_layers=26,
+        num_attention_heads=16,
+        num_channels=3,
+        image_size=384,
+        patch_size=14,
+        attn_implementation="sdpa",
+    )
+    if "vision_use_head" in SiglipVisionConfig().to_dict():
+        v_kw["vision_use_head"] = False
+    v_cfg = SiglipVisionConfig(**v_kw)
+    l_cfg = Qwen2Config(
+        vocab_size=b.vocab,
+        hidden_size=b.hidden,
+        intermediate_size=b.mlp,
+        num_hidden_layers=b.layers,
+        num_attention_heads=b.heads,
+        num_key_value_heads=b.kv_heads,
+        max_position_embeddings=32768,
+        tie_word_embeddings=(model_key == "0.5b"),
+        attn_implementation="sdpa",
+        use_cache=True,
+    )
+    with patch.object(PreTrainedModel, "initialize_weights", lambda self: None):
+        vision = SiglipVisionModel(v_cfg)
+        if hasattr(vision, "head"):
+            vision.use_head = False
+            vision.head = torch.nn.Identity()
+        if hasattr(vision, "vision_model") and hasattr(vision.vision_model, "head"):
+            vision.vision_model.use_head = False
+            vision.vision_model.head = torch.nn.Identity()
+        proj = torch.nn.Sequential(
+            torch.nn.Linear(1152, b.hidden),
+            torch.nn.GELU(),
+            torch.nn.Linear(b.hidden, b.hidden),
+        )
+        llm = Qwen2ForCausalLM(l_cfg)
+        llm.tie_weights()
+        vision.eval()
+        proj.eval()
+        llm.eval()
+        uniq: dict[int, int] = {}
+        for mod in (vision, proj, llm):
+            for tensor in list(mod.parameters()) + list(mod.buffers()):
+                st = tensor.untyped_storage()
+                uniq[st._cdata] = st.nbytes()
+    return b, vision, proj, llm, sum(uniq.values()), set(uniq.keys())
+
+
+def trace_schedule_aware(lock_path: Path = LOCK, prepared_path: Path = PREPARED) -> dict:
+    """Replay full schedules across ANCHOR, Table 6 (sweep), and Table 10 (extra) using FakeTensorMode."""
+    from math import ceil
+    import torch
+    from torch._subclasses.fake_tensor import FakeTensorMode
+    from transformers import DynamicCache
+    from transformers.models.qwen2.modeling_qwen2 import apply_rotary_pos_emb
+
+    from zipfile import ZipFile
+
+    LiveFakeTracker = _live_tracker_cls()
+    lock = json.loads(lock_path.read_bytes())
+    prep = json.loads(prepared_path.read_bytes())["models"]
+    run_zip = ROOT / "evidence/archives/streaming-memory-32g-2026-12-11/run.zip"
+    with ZipFile(run_zip) as zf:
+        anchor_rows = []
+        for ac in smm.ANCHOR:
+            w_attr = json.loads(zf.read(f"run/cells/{ac.key}/attribution/worker.json"))
+            w_lean = json.loads(zf.read(f"run/cells/{ac.key}/lean/worker.json"))
+            anchor_rows.append(dict(
+                arm=ac.arm,
+                peak_allocated_MiB=w_lean["peak_allocated_MiB"],
+                observed_stages_MiB={st: w_attr["stages"][st]["peak_allocated_MiB"] for st in smm.STAGES},
+            ))
+    sweep_rows = lock["merged"]["sweep"]
+    extra_rows = lock["session_a"]["rows"]
+
+    old_dtype = torch.get_default_dtype()
+    torch.set_default_dtype(torch.float16)
+    cache_memo: dict[tuple, tuple[float, float]] = {}
+
+    def _run_event(ctx, sig: tuple) -> tuple[float, float]:
+        if sig in cache_memo:
+            return cache_memo[sig]
+        model_key, b, vision, proj, llm, pbytes, fixed = ctx
+        kind = sig[1]
+        t_start = time.perf_counter()
+
+        def make_cache(k_len: int):
+            if k_len == 0:
+                return DynamicCache(), set(fixed)
+            cache = DynamicCache()
+            fset = set(fixed)
+            for li in range(b.layers):
+                kk = torch.empty((1, b.kv_heads, k_len, b.dim), dtype=torch.float16)
+                vv = torch.empty((1, b.kv_heads, k_len, b.dim), dtype=torch.float16)
+                cache.update(kk, vv, li)
+                fset.add(kk.untyped_storage()._cdata)
+                fset.add(vv.untyped_storage()._cdata)
+            return cache, fset
+
+        if kind == "vision_proj":
+            _, _, f, capture = sig
+            pixels = torch.empty((f, 3, 384, 384), dtype=torch.float16)
+            fset = set(fixed)
+            fset.add(pixels.untyped_storage()._cdata)
+            with torch.no_grad(), LiveFakeTracker(0, fset) as tr:
+                v_out = vision(pixel_values=pixels, output_hidden_states=not capture, return_dict=True)
+                v_delta = tr.peak_bytes
+            with torch.no_grad(), LiveFakeTracker(0, fset) as tr_p:
+                v_out2 = vision(pixel_values=pixels, output_hidden_states=not capture, return_dict=True)
+                feats = v_out2.last_hidden_state if capture else v_out2.hidden_states[-1]
+                del v_out2
+                p_out = proj(feats)
+                del feats
+                pooled = torch.nn.functional.avg_pool2d(
+                    p_out.view(f, 27, 27, b.hidden).permute(0, 3, 1, 2),
+                    kernel_size=2,
+                    stride=2,
+                    ceil_mode=True,
+                )
+                embeds = pooled.permute(0, 2, 3, 1).reshape(1, 196 * f, b.hidden)
+                del p_out, pooled, embeds
+                p_delta = tr_p.peak_bytes
+            del v_out, pixels
+            dt_ms = (time.perf_counter() - t_start) * 1000.0
+            res = (v_delta / smm.MIB, p_delta / smm.MIB, dt_ms)
+            cache_memo[sig] = res
+            return res
+
+        if kind == "lm":
+            _, _, physical, q_len, keep_one, extra_live_rows = sig
+            kv_bytes = b.kv * physical
+            extra_logit_bytes = 2 * extra_live_rows * b.vocab if extra_live_rows else 0
+            cache, fset = make_cache(physical)
+            emb = torch.empty((1, q_len, b.hidden), dtype=torch.float16)
+            pos = torch.arange(physical, physical + q_len, dtype=torch.long).unsqueeze(0)
+            fset.add(emb.untyped_storage()._cdata)
+            fset.add(pos.untyped_storage()._cdata)
+            kw = {"logits_to_keep": 1} if keep_one else {}
+            with torch.no_grad(), LiveFakeTracker(pbytes + kv_bytes + extra_logit_bytes, fset) as tr:
+                out = llm(inputs_embeds=emb, past_key_values=cache, position_ids=pos, use_cache=True, return_dict=True, **kw)
+                peak = tr.peak_bytes
+                del out
+            del cache, emb, pos
+            dt_ms = (time.perf_counter() - t_start) * 1000.0
+            res = (peak / smm.MIB, dt_ms)
+            cache_memo[sig] = res
+            return res
+
+        if kind == "compression":
+            _, _, k_len, retained, prefix_len, budget, reset = sig
+            kv_bytes = b.kv * k_len
+            if k_len <= retained:
+                dt_ms = (time.perf_counter() - t_start) * 1000.0
+                res = ((pbytes + kv_bytes) / smm.MIB, dt_ms)
+                cache_memo[sig] = res
+                return res
+            cache, fset = make_cache(k_len)
+            with torch.no_grad(), LiveFakeTracker(pbytes + kv_bytes, fset) as tr:
+                keep_idx = torch.cat((torch.arange(prefix_len), torch.arange(k_len - budget, k_len)))
+                new_pos = torch.arange(retained, dtype=torch.long).unsqueeze(0)
+                if reset:
+                    rot = llm.model.rotary_emb
+                    dummy = torch.empty((1, retained, b.dim), dtype=torch.float16)
+                    cos_o, sin_o = rot(dummy, keep_idx.unsqueeze(0))
+                    cos_n, sin_n = rot(dummy, new_pos)
+                    cos_d = cos_n * cos_o + sin_n * sin_o
+                    sin_d = sin_n * cos_o - cos_n * sin_o
+                for li in range(b.layers):
+                    kk = cache.layers[li].keys if hasattr(cache, "layers") else cache.key_cache[li]
+                    vv = cache.layers[li].values if hasattr(cache, "layers") else cache.value_cache[li]
+                    ks = kk.index_select(2, keep_idx).contiguous()
+                    vs = vv.index_select(2, keep_idx).contiguous()
+                    if reset:
+                        _, ks = apply_rotary_pos_emb(ks, ks, cos_d, sin_d)
+                    del ks, vs
+                peak = tr.peak_bytes
+            del cache
+            dt_ms = (time.perf_counter() - t_start) * 1000.0
+            res = (peak / smm.MIB, dt_ms)
+            cache_memo[sig] = res
+            return res
+
+        raise AssertionError(f"Unknown sig: {sig}")
+
+    try:
+        with FakeTensorMode():
+            contexts = {mk: (mk, *_build_fake_modules(mk)) for mk in SWEEP_CELL_KEYS}
+
+            def eval_cell(cell: smm.Cell, schedule, prefix: int):
+                ctx = contexts[cell.model]
+                logits_flag, capture_flag, _ = smm.ARMS[cell.arm]
+                stage_peaks = dict.fromkeys(smm.STAGES, 0.0)
+                physical, logical, cursor = prefix, prefix, 0
+                uncached_ms = 0.0
+                t_sched_start = time.perf_counter()
+
+                for cutoff, q_tokens in schedule:
+                    stop = ceil(cutoff / 2)
+                    while cursor < stop:
+                        f = min(cell.frames, stop - cursor)
+                        q = 196 * f
+                        v_delta, p_delta, dt = _run_event(ctx, (cell.model, "vision_proj", f, capture_flag))
+                        base_mib = (ctx[5] + ctx[1].kv * physical) / smm.MIB
+                        stage_peaks["vision_tower"] = max(stage_peaks["vision_tower"], base_mib + v_delta)
+                        stage_peaks["projector_pool"] = max(stage_peaks["projector_pool"], base_mib + p_delta)
+                        uncached_ms += dt
+
+                        cp, dt = _run_event(ctx, (cell.model, "lm", physical, q, logits_flag, 0))
+                        stage_peaks["chunk_prefill"] = max(stage_peaks["chunk_prefill"], cp)
+                        uncached_ms += dt
+
+                        k = physical + q
+                        logical += q
+                        retained = min(k, prefix + cell.budget)
+                        reset = k > retained and logical - 1 > 31744
+                        comp, dt = _run_event(ctx, (cell.model, "compression", k, retained, prefix, cell.budget, reset))
+                        stage_peaks["compression"] = max(stage_peaks["compression"], comp)
+                        uncached_ms += dt
+
+                        logical = retained if reset else logical
+                        physical = retained
+                        cursor += f
+
+                    qp, dt = _run_event(ctx, (cell.model, "lm", physical, q_tokens, False, 0))
+                    stage_peaks["qa_prefill"] = max(stage_peaks["qa_prefill"], qp)
+                    uncached_ms += dt
+                    dp0, dt0 = _run_event(ctx, (cell.model, "lm", physical + q_tokens, 1, True, q_tokens))
+                    dp15, dt15 = _run_event(ctx, (cell.model, "lm", physical + q_tokens + 15, 1, True, 1))
+                    stage_peaks["qa_decode"] = max(stage_peaks["qa_decode"], dp0, dp15)
+                    uncached_ms += dt0 + 15.0 * dt15
+
+                cached_ms = (time.perf_counter() - t_sched_start) * 1000.0
+                win_stage = max(stage_peaks, key=stage_peaks.get)
+                return dict(
+                    stages_mib=stage_peaks,
+                    raw_peak_mib=stage_peaks[win_stage],
+                    raw_stage=win_stage,
+                    naive_raw_mib=(ctx[1].weights + ctx[1].kv * (prefix + cell.budget)) / smm.MIB,
+                    cached_ms=round(cached_ms, 3),
+                    uncached_ms=round(uncached_ms, 1),
+                )
+
+            anchor_evals = []
+            for row in anchor_rows:
+                cell = smm.Cell(453, "0.5b", 16, 784, row["arm"])
+                sp = prep["0.5b"]["453"]
+                anchor_evals.append((row, eval_cell(cell, sp["schedule"], sp["prefix"])))
+
+            offsets = {
+                st: median(r["observed_stages_MiB"][st] - ev["stages_mib"][st] for r, ev in anchor_evals)
+                for st in smm.STAGES
+            }
+            offsets["naive"] = median(
+                r["peak_allocated_MiB"] - (contexts["0.5b"][1].weights + contexts["0.5b"][1].kv * (13 + 784)) / smm.MIB
+                for r in anchor_rows
+            )
+
+            def score_suite(rows):
+                out_cells = []
+                raw_errs, cal_errs = [], []
+                raw_hits, cal_hits = 0, 0
+                cached_times, uncached_times = [], []
+                for row in rows:
+                    key = row["cell"]
+                    cell = smm.Cell(int(key.split("-")[0]), row["model"], row["frames"],
+                                    row.get("kv_budget", row.get("budget")), row["arm"])
+                    sp = prep[cell.model][str(cell.sample)]
+                    ev = eval_cell(cell, sp["schedule"], sp["prefix"])
+                    meas = row.get("allocated_mib", row.get("allocated"))
+                    obs_st = row.get("observed_stage")
+                    if obs_st is None:
+                        obs_stages = row["observed_stages_mib"]
+                        obs_st = max(obs_stages, key=obs_stages.get)
+                    cal_stages = {st: ev["stages_mib"][st] + offsets[st] for st in smm.STAGES}
+                    cal_win = max(cal_stages, key=cal_stages.get)
+                    cal_peak = cal_stages[cal_win]
+
+                    r_err = abs(ev["raw_peak_mib"] - meas)
+                    c_err = abs(cal_peak - meas)
+                    raw_errs.append(r_err)
+                    cal_errs.append(c_err)
+                    raw_hits += int(ev["raw_stage"] == obs_st)
+                    cal_hits += int(cal_win == obs_st)
+                    cached_times.append(ev["cached_ms"])
+                    uncached_times.append(ev["uncached_ms"])
+                    out_cells.append(dict(
+                        cell=key,
+                        measured_allocated_mib=round(meas, 2),
+                        measured_stage=obs_st,
+                        raw_peak_mib=round(ev["raw_peak_mib"], 2),
+                        raw_stage=ev["raw_stage"],
+                        raw_abs_err_mib=round(r_err, 2),
+                        cal_peak_mib=round(cal_peak, 2),
+                        cal_stage=cal_win,
+                        cal_abs_err_mib=round(c_err, 2),
+                        cached_ms=ev["cached_ms"],
+                        uncached_ms=ev["uncached_ms"],
+                    ))
+                n = len(out_cells)
+                return dict(
+                    summary=dict(
+                        count=n,
+                        raw_stage_acc=f"{raw_hits}/{n}",
+                        raw_median_abs_err_mib=round(median(raw_errs), 2),
+                        raw_max_abs_err_mib=round(max(raw_errs), 2),
+                        cal_stage_acc=f"{cal_hits}/{n}",
+                        cal_median_abs_err_mib=round(median(cal_errs), 2),
+                        cal_max_abs_err_mib=round(max(cal_errs), 2),
+                        median_cached_ms=round(median(cached_times), 3),
+                        median_uncached_ms=round(median(uncached_times), 1),
+                    ),
+                    cells=out_cells,
+                )
+
+            sweep_res = score_suite(sweep_rows)
+            extra_res = score_suite(extra_rows)
+    finally:
+        torch.set_default_dtype(old_dtype)
+
+    return dict(
+        method="FakeTensorMode schedule-aware replay (submodules + DynamicCache KV + step-by-step schedule)",
+        versions=dict(torch=torch.__version__, transformers=__import__("transformers").__version__),
+        unique_fake_events=len(cache_memo),
+        offsets_mib={k: round(v, 4) for k, v in offsets.items()},
+        sweep=sweep_res,
+        extra=extra_res,
+    )
 
 
 def trace_single_forward(model_key: str, frames: int, arm: str) -> dict:
@@ -265,7 +611,21 @@ def main() -> None:
     group = parser.add_mutually_exclusive_group()
     group.add_argument("--write", action="store_true", help=f"Write {OUTPUT.relative_to(ROOT)}")
     group.add_argument("--check", action="store_true", help=f"Verify {OUTPUT.relative_to(ROOT)} matches fresh FakeTensor tracing")
+    group.add_argument("--schedule-aware", action="store_true", help=f"Run schedule-aware FakeTensor baseline -> {SCHEDULE_OUTPUT.relative_to(ROOT)}")
     args = parser.parse_args()
+
+    if args.schedule_aware:
+        payload = trace_schedule_aware()
+        SCHEDULE_OUTPUT.parent.mkdir(parents=True, exist_ok=True)
+        SCHEDULE_OUTPUT.write_text(json.dumps(payload, indent=2) + "\n", encoding="utf-8")
+        print(
+            f"WROTE {SCHEDULE_OUTPUT.relative_to(ROOT)} | events={payload['unique_fake_events']} | "
+            f"sweep raw={payload['sweep']['summary']['raw_stage_acc']} {payload['sweep']['summary']['raw_median_abs_err_mib']:.2f}/{payload['sweep']['summary']['raw_max_abs_err_mib']:.2f} "
+            f"cal={payload['sweep']['summary']['cal_stage_acc']} {payload['sweep']['summary']['cal_median_abs_err_mib']:.2f}/{payload['sweep']['summary']['cal_max_abs_err_mib']:.2f} | "
+            f"extra raw={payload['extra']['summary']['raw_stage_acc']} {payload['extra']['summary']['raw_median_abs_err_mib']:.2f}/{payload['extra']['summary']['raw_max_abs_err_mib']:.2f} "
+            f"cal={payload['extra']['summary']['cal_stage_acc']} {payload['extra']['summary']['cal_median_abs_err_mib']:.2f}/{payload['extra']['summary']['cal_max_abs_err_mib']:.2f}"
+        )
+        return
 
     payload = compute_baseline()
     if args.write:

@@ -456,3 +456,67 @@ def run_modern_replay(torch, driver: ModernStreamingDriver, frames, job: dict, g
         rope_mode="dynamic",
         dry=False,
     )
+
+
+def run_meta_smoke_test() -> dict:
+    """Fast CPU-only smoke check verifying DynamicCache, Qwen2RotaryEmbedding, and VLMs in venv_modern."""
+    import torch
+    import transformers
+    from transformers import (
+        DynamicCache,
+        InternVLForConditionalGeneration,
+        LlavaOnevisionForConditionalGeneration,
+        Qwen2Config,
+    )
+    from transformers.models.qwen2.modeling_qwen2 import Qwen2RotaryEmbedding, apply_rotary_pos_emb
+
+    cfg = Qwen2Config(
+        hidden_size=128,
+        intermediate_size=256,
+        num_hidden_layers=2,
+        num_attention_heads=4,
+        num_key_value_heads=2,
+        max_position_embeddings=32768,
+        rope_theta=1000000.0,
+    )
+    rotary = Qwen2RotaryEmbedding(config=cfg)
+    q = torch.randn((1, 4, 4, 32), dtype=torch.float32)
+    k = torch.randn((1, 2, 4, 32), dtype=torch.float32)
+    v = torch.randn((1, 2, 4, 32), dtype=torch.float32)
+    old_pos = torch.tensor([[0, 32001, 32002, 32003]], dtype=torch.long)
+    new_pos = torch.tensor([[0, 1, 2, 3]], dtype=torch.long)
+    cos_o, sin_o = rotary(k, old_pos)
+    cos_n, sin_n = rotary(k, new_pos)
+    _, k_old = apply_rotary_pos_emb(q, k, cos_o, sin_o)
+    _, k_new = apply_rotary_pos_emb(q, k, cos_n, sin_n)
+    cos_d, sin_d = rotary_delta(cos_o, sin_o, cos_n, sin_n)
+    k_rerot = apply_rotary_pos_emb_1d(k_old, cos_d, sin_d)
+    if not torch.allclose(k_rerot, k_new, atol=1e-5, rtol=1e-5):
+        raise AssertionError("Qwen2 dynamic rotary delta mismatch in venv_modern")
+
+    cache = DynamicCache()
+    for li in range(2):
+        cache.update(k_rerot.clone(), v.clone(), li)
+    if cache_seq_len(cache) != 4:
+        raise AssertionError("DynamicCache seq_len mismatch")
+    cache_truncate(cache, 2)
+    if cache_seq_len(cache) != 2:
+        raise AssertionError("DynamicCache truncate mismatch")
+
+    return dict(
+        status="ok",
+        torch=str(torch.__version__),
+        transformers=str(transformers.__version__),
+        llava_cls=LlavaOnevisionForConditionalGeneration.__name__,
+        internvl_cls=InternVLForConditionalGeneration.__name__,
+        cache_backend="key_cache" if hasattr(cache, "key_cache") else "layers",
+    )
+
+
+if __name__ == "__main__":
+    import json
+    import sys
+
+    if "--smoke-test" in sys.argv[1:]:
+        print(json.dumps(run_meta_smoke_test()), flush=True)
+
