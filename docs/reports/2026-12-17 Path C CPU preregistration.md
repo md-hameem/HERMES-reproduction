@@ -159,7 +159,7 @@ Sampled with `random.Random(20261217)` from `data/streamingbench/streamingbench_
 
 ## 4. Workstream C1: `transformers==4.57.1` Dynamic RoPE (`J = 0`) Matrix [VERIFIED]
 
-Implemented additively in `scripts/streaming_memory_model.py` (`rope_mode="dynamic"`, leaving default `rope_mode="pinned"` 100% invariant on all `16/16` original sweep cells). Runs in isolated `/root/autodl-tmp/venv_modern` (`4.57.1`, `2.10.0+cu128`, **20 workers** = `10` cells × `lean` + `attribution`). Because dynamic `Qwen2RotaryEmbedding.forward(self, x, position_ids)` removes `seq_len=` and persistent `cos_cached`/`sin_cached` buffers (`J = 0`), persistent table rows drop from `4 * d_h * copies * P` to `0`, while `Forward` charges transient `4 * q * d_h` FP16 rotary bytes.
+Implemented additively in `scripts/path_c_memory_models.py` (`prediction_dynamic`, keeping `scripts/streaming_memory_model.py` 100% byte-identical to `main` on all `16/16` original sweep cells). Runs in isolated `/root/autodl-tmp/venv_modern` (`4.57.1`, `2.10.0+cu128`, **20 workers** = `10` cells × `lean` + `attribution`). Because dynamic `Qwen2RotaryEmbedding.forward(self, x, position_ids)` removes `seq_len=` and persistent `cos_cached`/`sin_cached` buffers (`J = 0`), persistent table rows drop from `4 * d_h * copies * P` to `0`, while `Forward` charges transient `4 * q * d_h` FP16 rotary bytes.
 
 | Cell (`clip 245`) | Pinned Cal. Peak (MiB) | Pinned Stage | Dynamic Raw Peak (MiB) | Dynamic Raw Stage | Dynamic Cal. Peak (MiB) | Dynamic Cal. Stage | $\Delta_{\mathrm{dyn}-\mathrm{pin}}$ Cal. (MiB) |
 |---|---:|---|---:|---|---:|---|---:|
@@ -203,4 +203,36 @@ Queried Hugging Face Hub `config.json` + blob metadata without downloading weigh
 | C2 (Untargeted + LOCO) | 24 clips (`0.5B`) + 8 clips (`7B`), `4K`/`16K` Full stack | `gate0_venv` (`4.45.0.dev0`) | `3.74 GiB` (24 MP4s) + `~225 MiB` temp `frames.npy` | 128 | ~45–70 min `[HYPOTHESIS]` |
 | C3 (Controlled OOM) | Clip 245, 7 pairs × 2 allocators (`16`/`24 GiB`) | `gate0_venv` (`4.45.0.dev0`) | Reuses `7B` + clip 245 | 14 | ~10–14 min `[HYPOTHESIS]` |
 | **C1–C3 Subtotal** | — | 2 venvs | **`3.74 GiB` media** (plus OneVision weights) | **162** | **~67–102 min `[HYPOTHESIS]`** |
-| C4 (`InternVL` port) | Pending Option A vs. Option B user approval | `venv_modern` | `~16.6–16.8 GiB` weights | TBD | TBD |
+| **C4 (`InternVL3-hf` port)** | 16 cells (clips `453`, `245`, `408`, `227`; `1B` + `8B`) | `venv_modern` (`4.57.1`) | **`~16.55 GiB` weights** + reuses clips `453`, `245`, `408`, `227` (`~1.10 GiB`) | **32** | **~25–35 min `[HYPOTHESIS]`** |
+| **Path C Total** | **104 cells** (`10` C1 + `64` C2 + `14` C3 + `16` C4) | 2 venvs | **`4.85 GiB` unique MP4s** (`28` clips) + OneVision + `InternVL3-hf` weights | **194** | **~92–137 min `[HYPOTHESIS]`** |
+
+---
+
+## 7. Workstream C4 Decision Gate & Frozen `InternVL3-hf` Matrix `[VERIFIED]`
+
+- **Gate Result:** **Option A (`OpenGVLab/InternVL3-1B-hf` + `OpenGVLab/InternVL3-8B-hf`) locked.**
+  - **Why Option B (`OpenGVLab/InternVL2_5-1B` + `OpenGVLab/InternVL2_5-8B`) failed the `transformers>=4.50` CPU gate:**
+    1. `PreTrainedModel.generate` was removed from `PreTrainedModel` in `transformers>=4.50` (`hasattr(PreTrainedModel, "generate") == False` in `5.10.2`), breaking `InternVLChatModel` / `InternLM2ForCausalLM` generation inheritance without `GenerationMixin`.
+    2. `INTERNLM2_ATTENTION_CLASSES` only registers `eager` and `flash_attention_2` (zero PyTorch `sdpa` backend), forcing an `eager` O($N^2$) attention fallback unless a custom `flash-attn` wheel is compiled.
+  - **Why Option A passed cleanly:** Native `InternVLForConditionalGeneration` in `transformers>=4.52` (`4.57.1`), zero `trust_remote_code`, native PyTorch SDPA, native `DynamicCache`, native `logits_to_keep`, native `bfloat16` (`1B = 1,604,586,240` B deduped parameter bytes; `8B = 14,801,548,288` B deduped parameter bytes), `InternViT-300M` (`24L`, `1024d`, `4096ff`, `14x14` patch on `448x448`, `downsample_ratio=0.5` -> `256` tokens/frame), and shared Qwen2 chat prefix `<|im_start|>system\nYou are a helpful assistant.<|im_end|>\n<|im_start|>user\n` (`14` tokens, `<img>=151665`, `<IMG_CONTEXT>=151667`, `</img>=151666`).
+- **Frozen matrix:** `scripts/path_c4_matrix.json` (`sha256: 418e3bf63df0b71ca04847a28ab3ebee755591faee312e180b5730cbb692d8b5`, `16` cells × `{lean, attribution}` = `32` workers, dynamic RoPE `J = 0`, `l-1 > 31,744` compaction).
+
+| Cell | Group | Clip | Model | $F$ | Budget | Arm | Raw $\hat{M}$ (MiB) | Pred. Stage | Margin (MiB) |
+|---|---|---:|---|---:|---:|---|---:|---|---:|
+| `iv3-453-1b-f16-kv784-native` | `anchor` | 453 | `1b` | 16 | 784 | `native` | 5,178.34 | `chunk_prefill` | 3,299.90 |
+| `iv3-453-1b-f16-kv784-all` | `anchor` | 453 | `1b` | 16 | 784 | `all` | 1,878.44 | `vision_tower` | 88.71 |
+| `iv3-245-1b-f8-kv784-all` | `sweep` | 245 | `1b` | 8 | 784 | `all` | 1,709.10 | `vision_tower` | 47.68 |
+| `iv3-245-1b-f16-kv784-native` | `sweep` | 245 | `1b` | 16 | 784 | `native` | 5,178.34 | `chunk_prefill` | 3,299.90 |
+| `iv3-245-1b-f16-kv784-all` | `sweep` | 245 | `1b` | 16 | 784 | `all` | 1,878.44 | `vision_tower` | 88.71 |
+| `iv3-245-1b-f16-kv4000-all` | `sweep` | 245 | `1b` | 16 | 4,000 | `all` | 1,916.72 | `vision_tower` | 25.90 |
+| `iv3-245-1b-f16-kv16000-all` | `sweep` | 245 | `1b` | 16 | 16,000 | `all` | 2,297.13 | `chunk_prefill` | 95.32 |
+| `iv3-245-1b-f16-kv50000-all` | `sweep` | 245 | `1b` | 16 | 50,000 | `all` | 3,631.48 | `chunk_prefill` | 111.93 |
+| `iv3-245-8b-f8-kv784-all` | `sweep` | 245 | `8b` | 8 | 784 | `all` | 14,600.63 | `chunk_prefill` | 271.61 |
+| `iv3-245-8b-f16-kv784-native` | `sweep` | 245 | `8b` | 16 | 784 | `native` | 18,030.55 | `chunk_prefill` | 3,532.19 |
+| `iv3-245-8b-f16-kv784-all` | `sweep` | 245 | `8b` | 16 | 784 | `all` | 15,013.94 | `chunk_prefill` | 515.58 |
+| `iv3-245-8b-f16-kv4000-all` | `sweep` | 245 | `8b` | 16 | 4,000 | `all` | 15,391.50 | `chunk_prefill` | 502.31 |
+| `iv3-245-8b-f16-kv16000-all` | `sweep` | 245 | `8b` | 16 | 16,000 | `all` | 17,024.57 | `qa_decode` | 224.25 |
+| `iv3-245-8b-f16-kv50000-all` | `sweep` | 245 | `8b` | 16 | 50,000 | `all` | 23,074.80 | `qa_decode` | 1,987.06 |
+| `iv3-408-1b-f16-kv16000-all` | `schedule_flip` | 408 | `1b` | 16 | 16,000 | `all` | 2,297.13 | `chunk_prefill` | 73.52 |
+| `iv3-227-1b-f16-kv16000-all` | `schedule_flip` | 227 | `1b` | 16 | 16,000 | `all` | 2,297.13 | `chunk_prefill` | 105.62 |
+
