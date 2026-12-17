@@ -4080,3 +4080,25 @@ The CPU test replayed all 25 sample 423 FIFO 784 chunks with the archived frame 
 **Open hypotheses and blockers [HYPOTHESIS]** — Pending TCSVT editorial office email confirmation of free-page cutoff (`9/10/12`) & supplementary PDF policy, plus remaining co-author portraits/bio details before final portal upload.
 
 **Next gate/action** — User approves next phase: generate IEEE TCSVT figures/tables directly from archived `evidence/` bundles and construct the unified `<= 11`-page `IEEEtran` manuscript.
+
+
+## 183. Repo-wide `.md` documentation audit, Category B resolution closures, and TCSVT planning docs
+
+**Date** — 2026-12-18
+
+**Trigger/objective** — Audit all `139` repository Markdown files on branch `exp/path-c-v3` ahead of IEEE TCSVT asset generation, synchronize all Category A living docs with verified `238/238`-worker Path C outcomes (`966/966 bad=0`), append non-destructive `## Resolution Status (2026-12-18 — Path C Completed)` blocks to Category B historical audit/review/strategy logs without altering historical critique text, preserve Category C frozen Neurocomputing baselines untouched, and initialize Category D planning docs inside `paper/paper_tcsvt/`.
+
+**Files** —
+- Category A updated (`9`): `README.md`, `CHANGELOG.md`, `docs/PROJECT_STATUS.md`, `docs/PUBLICATION_ROADMAP.md`, `docs/reports/2026-12-17 Path C CPU preregistration.md`, `docs/reports/2026-12-17 TCSVT venue and coauthor brief.md`, `notebooks/README.md`, `evidence/README.md`, `docs/research_log.md` (this entry).
+- Category B appended cleanly (`10`): `docs/reports/2026-12-12 neurocomputing mock peer review.md`, `2026-12-12 neurocomputing mock peer review r2.md`, `2026-12-13 neurocomputing mock peer review r3.md`, `2026-12-13 neurocomputing mock peer review r4.md`, `2026-12-11 streaming memory paper assessment.md`, `2026-12-13 Path B 32g execution audit.md`, `2026-12-14 analytical prediction and calibration audit.md`, `2026-12-14 submission package v2.md`, `HERMES journal publication strategy.md`, `claims_ledger.md`.
+- Category C left frozen (`120`): `.agents/**`, `AGENTS.md`, `THIRD_PARTY_NOTICES.md`, `paper/*.md`, `paper/neurocomputing/*.md`, `paper/submission_package/*.md`, pre-Dec-12 single-run logs/audits/notes, `results/**/*.md`, `evidence/autodl_2026-10-28/**`.
+- Category D created (`2`): [OUTLINE_TCSVT.md](../paper/paper_tcsvt/OUTLINE_TCSVT.md), [CLAIMS_EVIDENCE_MATRIX.md](../paper/paper_tcsvt/CLAIMS_EVIDENCE_MATRIX.md).
+
+**Verified commands and results [VERIFIED]** —
+- Audited `139` tracked `.md` files via `git ls-files "*.md"` (`0` untracked `.md` files).
+- Documented exact C3 allocator-pool cap (`16,384` / `24,576 MiB`) vs. CUDA-context-adjusted usable cap (`16,126.88` / `24,318.88 MiB` after `257.12 MiB` driver context), honest cross-runtime `-4qV` / `-2κB` framing for C1/C4, and 32 GiB non-retail cloud-SKU provenance.
+- Verified frozen-baseline invariant and `python -B scripts/lock_paper_numbers.py --check`.
+
+**Open hypotheses and blockers [HYPOTHESIS]** — Phase 1 (`paper/paper_tcsvt/` template unpack, unified `path_c_numbers_lock.json`, per-stage `4.57.1` lifecycle-diff inspection on C1/C4, 5 TCSVT figures + 5 main tables + extended supplementary tables, and `references_tcsvt.bib` audit) executes next before any `main.tex` drafting.
+
+**Next gate/action** — Execute Step 2 (Phase 1) on `exp/path-c-v3` and push Commits 3–4 cleanly.

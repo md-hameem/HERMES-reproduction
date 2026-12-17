@@ -61,3 +61,14 @@
 [VERIFIED] The 7B streaming TTFT, total answer latency and replay throughput results clear the two-order rule. Neither QA-only TTFT nor decode rate clears it. No 0.5B metric clears it. No detectable effect at this noise level for those endpoints, and no equivalence established.
 
 [HYPOTHESIS] Pending ingestion is a plausible source of the 7B timing difference. These lean replays do not localize it to an individual optimization. Physical 24 GiB fit and hardware transfer remain untested here. B3 stays on hold.
+
+---
+
+## Resolution Status (2026-12-18 — Path C Completed on `exp/path-c-v3`)
+
+- **[VERIFIED] B3 (24 GiB & 16 GiB fit) closed via controlled `set_per_process_memory_fraction` trials (`Stage C3`, `34` workers, `path_c3_oom.zip`):**
+  - Hard live exceedances OOM `12/12` (`100%`) under both allocators.
+  - Under `expandable_segments:True`, reserved-to-allocated overhead drops from `1.047–1.079x` to `1.006–1.011x`, rescuing `4/4` runs in the fragmentation abstain zone (`kv784-all` and `kv2000-all` at `16,384 MiB` pool cap; `kv45000-all`, `kv48000-all`, and `kv50000-all` at `24,576 MiB` pool cap).
+  - Context-adjusted standalone-GPU caveat explicitly documented: `257.12 MiB` CUDA driver context leaves `16,126.88 MiB` (`16 GiB`) and `24,318.88 MiB` (`24 GiB`) effective usable pool, so `kv50000-all` (`24,556.00 MiB` res) fits the PyTorch pool cap whereas `kv48000-all` (`24,188.00 MiB` res) clears the context-adjusted `24,318.88 MiB` standalone-24G ceiling.
+- **[VERIFIED] Unseen-clip generalization (`C2`, `72` unseen cells across 24 clips + `4/4` schedule flips) and runtime/VLM diffing (`C1`, `C4`) are archived under `evidence/archives/path-c-v3-2026-12-18/`.**
+

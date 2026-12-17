@@ -66,3 +66,14 @@
 | Physical smaller-device fit or causal attribution | No corresponding measurement | [HYPOTHESIS] Excluded |
 
 **Tools applied** — q1-paper-writer, q1-figures-and-tables, q1-journal-style-and-deai, q1-latex-and-submission-pack, q1-peer-review-and-refs and supplementary nature-figure guidance.
+
+---
+
+## Resolution Status (2026-12-18 — Path C Completed on `exp/path-c-v3`)
+
+- **[VERIFIED] Superseded by Path C empirical closure (`238/238` workers, `966/966` SHA-256 verified) and IEEE TCSVT venue pivot:**
+  - `C2` provides 72 unseen stratified evaluations (`90.3%` stage acc, `7.27 MiB` MedAE), LOCO (`64/72`, `3.72 MiB`), and `4/4` controlled schedule-only causal flips.
+  - `C3` characterizes 16/24 GiB OOM boundaries and `expandable_segments:True` rescue (`4/4` OOM default vs. `4/4` OK expandable in the fragmentation zone; explicit `pool_cap` vs. `257.12 MiB`-adjusted `usable_cap`).
+  - `C1` (`4.57.1` OneVision) and `C4` (`InternVL3-1B/8B-hf`) isolate exact `-4qV` and `-2\kappa B` lifecycle changes rather than claiming naive cross-runtime transfer.
+  - Target venue pivoted cleanly from *Neurocomputing* to **IEEE TCSVT** (`paper/paper_tcsvt/`), keeping frozen `paper/` Neurocomputing files intact until the single unified `IEEEtran` reconstruction.
+

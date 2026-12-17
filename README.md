@@ -1,6 +1,7 @@
 # Predicting Peak GPU Memory and Bottleneck Stages in Streaming LLaVA-OneVision Inference
 
-![Target](https://img.shields.io/badge/Target-Neurocomputing-23476b)
+![Target](https://img.shields.io/badge/Target-IEEE_TCSVT-23476b)
+![Branch](https://img.shields.io/badge/Branch-exp%2Fpath--c--v3-1d4ed8)
 ![Python](https://img.shields.io/badge/Python-3.13_CPU_and_3.12_replay-306998)
 ![PyTorch](https://img.shields.io/badge/PyTorch-2.10-ee4c2c)
 ![CUDA](https://img.shields.io/badge/CUDA-12.8-547e1b)
@@ -14,7 +15,7 @@
 
 Corresponding author: Xiuxing Li (xxl@bit.edu.cn)
 
-**Research artifact - manuscript in preparation** | [Preview](paper/submission_package/manuscript_preview.pdf) - [Model specification](paper/MATH_SPEC.md) - [Locked evidence](paper/numbers_lock.json) - [Deposit inventory](paper/submission_package/zenodo_upload_manifest.md)
+**Research artifact (`exp/path-c-v3`) — Path C completed (`238/238` workers, `966/966` archive SHA-256s verified); IEEE TCSVT reconstruction in `paper/paper_tcsvt/`** | [Frozen Baseline Preview](paper/submission_package/manuscript_preview.pdf) - [Model specification](paper/MATH_SPEC.md) - [Path C Evidence](evidence/archives/path-c-v3-2026-12-18/ARCHIVE_SHA256SUMS.txt) - [Deposit inventory](paper/submission_package/zenodo_upload_manifest.md)
 
 A streaming model can exceed device capacity even when its retained key-value (KV) cache is small.
 We estimate the peak allocated memory and the stage responsible before replay by tracking which tensors coexist.
@@ -40,6 +41,11 @@ The 16 cells share clip 245. They measure configuration coverage, not independen
 **Prospective schedule test.** Across 14 transition-targeted configurations on 6 additional schedules, raw zero-offset equations matched 13/14 stages (49.47 MiB median error), and the original 0.5B frozen offsets resolved one 1.96 MiB near-tie to reach 14/14 (median absolute error 8.27 MiB). At fixed settings the winner changed from QA decode to chunk prefill across schedules. This tests endpoints, not the exact crossing slot, and three small-gap 0.5B cells had measured leads smaller than worst-case residuals (no deployment separation threshold is claimed). In a separate single-pass dry-run check (`scripts/eval_faketensor_baseline.py`), an isolated CPU `FakeTensorMode` trace yielded 1,911.14 / 8,610.66 MiB median/max error on clip 245 and 440.09 / 1,441.33 MiB on the 6 additional schedules.
 
 **Full-stack timing.** On clip 453, the 7B stack lowered streaming TTFT by about 200 ms and increased frame throughput by about 3% in both orders (pooled exact Wilcoxon $p = 0.0010$ and $0.0005$). No smaller-scale metric cleared both orders. The 120 comparisons repeat 10 distinct deterministic comparisons (5 questions × 2 scales) 12 times. Session A used driver 620.73.04 and 32,280.31 MiB visible memory on the same GPU tier. The 24 GiB lines are reference values only.
+
+**Path C generalization, controlled OOM & cross-architecture study (`exp/path-c-v3`, `238/238` workers, `dry=false`, `966/966` archive SHA-256s `bad=0`).** Executed on a non-retail cloud-SKU 32 GiB RTX 4080 SUPER (`fb_memory_total = 32,760 MiB`, PyTorch `32,230.81 MiB`, driver `595.71.05`, CUDA `13.2` driver / `12.8` runtime, VBIOS `95.03.44.00.02`, PCI `0x270210DE / 0x898610DE`):
+- **Stage C2 (`152` workers, `gate0_venv`, [`path_c2_untargeted.zip`](evidence/archives/path-c-v3-2026-12-18/path_c2_untargeted.zip)):** Across `72` strictly unseen cells (`24` stratified clips), frozen calibrated achieved **`65/72` (`90.3%`, Wilson 95% CI `[81.26%, 95.21%]`)** and `7.27 MiB` MedAE (`42/42 = 100%` for margin `>= 10 MiB`; raw `53/72`, `46.40 MiB`; LOCO `64/72`, `3.72 MiB`, `7b/all` = `16/16` `1.60 MiB`; clip-clustered cal `86.67%` `[77.50%, 95.00%]`), outperforming all 5 baselines (`30/72`, `39/72`, `38/72`, `455.27 MiB`, `431.63 MiB`). Controlled same-clip schedule-only flips achieved **`4/4` (`100%`)** both raw and cal (`2,431–2,433` `chunk_prefill` -> `2,471–2,473 MiB` `qa_decode`). Live `cos_cached` guard forensics localized `2/152` attempt-1 retries (`c2-113`, `c2-132`) to exact 1-ULP FP16 drift ($2^{-11}$); both passed on attempt 2.
+- **Stage C3 (`34` workers, `gate0_venv`, [`path_c3_oom.zip`](evidence/archives/path-c-v3-2026-12-18/path_c3_oom.zip)):** `10 OK / 24 OOM`, `0.00 MiB` repeat variance. Hard `EXCEEDS` OOMed **`12/12` (`100%`)** under both allocators; the fragmentation-abstain zone split **`4/4` OOM (`default`) vs. `4/4` OK (`expandable_segments:True`)** (`res/alloc` `1.047–1.079×` -> `1.006–1.011×`). *Pool-vs.-context caveat:* `set_per_process_memory_fraction` caps PyTorch's caching allocator pool at `16,384 / 24,576 MiB` while `257.12 MiB` CUDA driver context resides outside that fraction (`effective_usable_cap_mib = 16,126.88 / 24,318.88 MiB`). Under `expandable_segments:True`, `kv2000-all` (`16,308` res) and `kv50000-all` (`24,556` res, fitting only when combining `all` mitigations + `expandable_segments:True`) fit the pool cap, whereas `kv48000-all` (`24,188 <= 24,318.88 MiB`) is strictly context-safe on a standalone 24 GiB GPU.
+- **Stages C1 (`20` workers, [`path_c1_modern_rope.zip`](evidence/archives/path-c-v3-2026-12-18/path_c1_modern_rope.zip)) & C4 (`32` workers, [`path_c4_internvl.zip`](evidence/archives/path-c-v3-2026-12-18/path_c4_internvl.zip)) in `venv_modern` (`transformers==4.57.1`):** Naive cross-runtime transfer (`4.45 -> 4.57.1`) scored `7/10` (`603.11 / 642.88 MiB`) on OneVision (`C1`) and **`14/16` (`87.5%`, `[63.98%, 96.50%]`, MedAE `114.99 MiB` raw)** on `InternVL3-1B/8B-hf` (`C4`). Rather than claiming zero-change cross-runtime transfer, the lifecycle model isolates the exact two `4.57.1` runtime removals driving all large residuals (`-4qV` FP32 logit cast removal and `-2κB` mutable `DynamicCache` vs. legacy `3× KV` duplication).
 
 ## Offline verification from the Zenodo files
 
@@ -159,9 +165,11 @@ assets/  asset/                  Paper overview and upstream artwork
 data/  notebooks/                Annotations, smoke-test inputs and operator notebooks
 evidence/archives/               Original evidence packages and receipts
 results/  logs/                  Supporting analyses and historical logs
-paper/                           Manuscript, numerical lock, figures and tables
-paper/submission_package/        Flat source ZIP, separate preview and editable companions
-docs/                            Research history and decision records
+paper/                           Frozen Neurocomputing v2.0 baseline, lock, figures and tables
+paper/paper_tcsvt/               IEEE TCSVT IEEEtran lock, scripts, figures, tables and manuscript
+paper/submission_package/        Flat v2.0 baseline ZIP, separate preview and editable companions
+evidence/archives/path-c-v3-2026-12-18/  Path C v3 archives (C1-C4, 966/966 verified) & run notebook
+docs/                            Research history, audits, and decision records
 ~~~
 
 [Research log](docs/research_log.md) - [Current status](docs/PROJECT_STATUS.md) - [Evidence index](evidence/README.md) - [Upstream HERMES paper](https://arxiv.org/abs/2601.14724) - [Third-party notices](THIRD_PARTY_NOTICES.md)

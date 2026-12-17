@@ -79,3 +79,14 @@
 | [HYPOTHESIS] Venue fit | **V1.** The prospective inputs and workspace residual must be fixed before the holdout. The claim advances only if the held-out results establish substantial added knowledge over prior work. |
 
 [HYPOTHESIS] **Decision.** The broad claim fails novelty. The narrower claim may reach Type 1 level if it passes the planned validation. Present evidence is below submission readiness. A later contribution-level review must apply kill criterion (c) to the results. This assessment authorizes no GPU execution.
+
+---
+
+## Resolution Status (2026-12-18 — Path C Completed on `exp/path-c-v3`)
+
+- **[VERIFIED] Empirical validation progressed through Path A, Path B, and Path C (`238/238` workers on 32 GiB RTX 4080 SUPER, `966/966` SHA-256 verified):**
+  - Unseen-clip & schedule generalization (`C2`): `65/72` (`90.3%`, `7.27 MiB` MedAE) frozen transfer (`42/42` where margin `>= 10 MiB`), `64/72` (`3.72 MiB`) LOCO, and `4/4` controlled causal flips beat all 5 baselines (`<= 54.2%` stage acc; `>= 11.83 MiB` / `>= 431.63 MiB` MedAE).
+  - Controlled capacity-boundary OOM & allocator trials (`C3`): `12/12` OOM on hard allocated exceedances and `4/4` OOM (`default`) vs. `4/4` OK (`expandable_segments:True`) in the fragmentation zone (`16/24 GiB` pool caps with explicit `257.12 MiB` context accounting).
+  - Cross-runtime (`C1`) and cross-VLM (`C4`, `InternVL3-1B/8B-hf`): lifecycle accounting isolates the exact `-4qV` FP32 logit removal and `-2\kappa B` `DynamicCache` shift in `transformers==4.57.1`.
+  - Target venue finalized as **IEEE TCSVT** (`<= 11` pages `IEEEtran`, Traditional Subscription `$0` OA APC), with TCSVT assets staged under `paper/paper_tcsvt/`.
+

@@ -78,3 +78,11 @@
 | 66. [HYPOTHESIS] Shared RoPE and combined GPU memory saving | [research_log L2932](<../research_log.md#L2932>) | 0 GPU runs for sharing | Sharing 184–194.88 MiB expected; combined 799.09–809.97 MiB vs logits16; planned 0.5B, one 4080 SUPER | N, registered anchor clip | N | not checked | [HYPOTHESIS] N, unmeasured GPU saving and parity |
 | 67. [HYPOTHESIS] 7B portability and memory feasibility | [7b_memory_predictions L7](<7b_memory_predictions.md#L7>) | 0 new runs; 2 archived 7B peaks | Conditional formulas; historical 16.53/17.24 GiB; 7B history controls do not replicate 0.5B optimizations | N | N | [HYPOTHESIS] [OneVision L13](<HERMES paper review ledger.csv#L13>) | [HYPOTHESIS] N, forecast only |
 | 68. [VERIFIED] Combined logits16 and capture memory envelope across archived controls | [Logits audit L9](<2026-12-05 fifo784 visual-prefill logits control audit.md#L9>) · [Capture audit L11](<2026-12-09 siglip six-clip and host-latency audit.md#L11>) | 25 q / 5 clips in native comparison, 30 q / 6 clips in capture comparison | Native 4,713.76–4,722.83 MiB (4.60–4.61 GiB); capture with logits16 2,222.82–2,231.89 MiB (2.17–2.18 GiB). The 4.60–4.61 to 2.17–2.18 GiB envelope is a composite across two separate studies on 0.5B and one RTX 4080 SUPER | N | N, no separate end-to-end native-vs-combined replication | not checked | [HYPOTHESIS] Y, staged engineering evidence with measurement boundaries disclosed |
+
+---
+
+## Resolution Status (2026-12-18 — Path C Completed on `exp/path-c-v3`)
+
+- **[VERIFIED] For the new IEEE TCSVT manuscript, claims 1–68 are superseded and consolidated in `paper/paper_tcsvt/CLAIMS_EVIDENCE_MATRIX.md` and `paper/paper_tcsvt/path_c_numbers_lock.json`, incorporating all `238/238` Path C workers (`C1` modern runtime, `C2` 72-cell unseen generalization + 4/4 causal schedule flips + 2-worker `cos_cached` 1-ULP forensics, `C3` 16/24 GiB OOM & `expandable_segments:True` trials, `C4` `InternVL3-1B/8B-hf` zero-cal & `-4qV`/`-2\kappa B` lifecycle diffs).**
+- **[VERIFIED] The frozen claims ledger above remains preserved as the provenance record for the frozen *Neurocomputing* `v2` baseline on `main`.**
+

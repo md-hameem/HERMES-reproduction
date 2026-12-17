@@ -2,6 +2,12 @@
 
 All notable reproduction, evidence, control, and documentation changes for this project are recorded here. Dates use the evidence-update date; older sections are retained as historical milestones rather than rewritten.
 
+## 2026-12-18 — Path C completion (`exp/path-c-v3`) & `IEEE TCSVT` phase setup
+
+- Archived and verified all 4 Path C AutoDL evidence ZIPs (`238/238` workers, `dry=false`, `966/966` internal SHA-256s `bad=0`) and executed notebook under `evidence/archives/path-c-v3-2026-12-18/` on non-retail cloud-SKU 32 GiB RTX 4080 SUPER (`32,760 MiB`, driver `595.71.05`, CUDA `13.2`/`12.8`, VBIOS `95.03.44.00.02`, PCI `0x270210DE / 0x898610DE`), syncing `scripts/path_c_c3_worker.py` (`15/15` `c3/manifest.json` script hashes matched; Commit `c22d658`).
+- Verified C2 unseen generalization (`65/72` = `90.3%`, `[81.26%, 95.21%]`, `7.27 MiB` MedAE; `42/42` = `100%` at margin `>= 10 MiB`; `4/4` causal schedule flips; `64/72` LOCO `3.72 MiB`), C2 `cos_cached` 1-ULP FP16 drift forensics (`c2-113`, `c2-132`), C3 `16/24` GiB OOM vs. `expandable_segments:True` rescue (separating `16,384 / 24,576` PyTorch pool cap from `257.12 MiB` CUDA driver context -> `kv48000-all` `24,188 <= 24,318.88 MiB` standalone-24G safe; `7B @ 50K` fits pool cap only with `all` + `expandable_segments:True`), and C1 (`7/10`) / C4 (`14/16`, `114.99 MiB`) `transformers==4.57.1` lifecycle diffs (`-4qV` & `-2κB`).
+- Hardened fresh-clone portability (`sys.path` root insertion in `scripts/path_c_common.py`, `torchvision==0.25.0+cu128` + `numpy==1.26.4` in `hermes-path-c-v3.ipynb`, Commit `efad2a1`) and set up the IEEE TCSVT workspace (`paper/paper_tcsvt/`).
+
 ## 2026-11-28 — DROID temporal evidence experiments
 
 - Archived and audited the six-scene run. All 48 parity checks passed. The selector scored 5/12 robust scene-question pairs and matched all question-only first/last predictions.

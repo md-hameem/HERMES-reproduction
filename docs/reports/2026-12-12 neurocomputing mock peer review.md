@@ -115,3 +115,11 @@
 3. Recheck title page and backmatter order, link resolution, copyediting, figure files, and all named submission items in the final proof. Include a Highlights file only if the authors elect to supply one.
 
 **Review boundary.** This audit uses the saved study and manuscript artifacts. Its revisions are proposed for approval. The review establishes no new GPU evidence, no refitting, and no new runtime changes.
+
+---
+
+## Resolution Status (2026-12-18 — Path C Completed on `exp/path-c-v3`)
+
+- **Same-clip / generalization gap:** Closed by **Stage C2** (`152` workers, `24` brand-new stratified clips, `72` unique trace signatures): frozen calibrated matched **`65/72` (`90.3%`, `[81.26%, 95.21%]`)** with `7.27 MiB` MedAE (`42/42 = 100%` for margins `>= 10 MiB`), LOCO matched `64/72` (`3.72 MiB` MedAE; `7b/all = 16/16`, `1.60 MiB`), and controlled same-clip schedule flips scored **`4/4` (`100%`)**.
+- **Smaller-device OOM & fragmentation gap:** Closed by **Stage C3** (`34` workers, `16/24 GiB` pool caps): `12/12` hard `EXCEEDS` OOMed, `4/4` fragmentation-abstain cells OOMed under `default` vs. `4/4` OK under `expandable_segments:True` (noting the `257.12 MiB` CUDA driver context boundary leaving `kv48000-all` `24,188 <= 24,318.88 MiB` context-safe on standalone 24 GiB).
+- **Venue & cross-architecture transfer gap:** Target moved to **IEEE TCSVT** (`paper/paper_tcsvt/`), adding **Stage C1** (`4.57.1` dynamic RoPE) and **Stage C4** (`InternVL3-1B/8B-hf`, `14/16` raw zero-cal, `114.99 MiB` MedAE) and dropping naive cross-runtime transfer in favor of explicit `-4qV` and `-2κB` runtime-diff accounting.

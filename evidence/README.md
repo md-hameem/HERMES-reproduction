@@ -1,6 +1,20 @@
 # Research evidence
 
-Each experiment ZIP is stored once under `archives/`. Full local extractions are under ignored `local/` subdirectories. Published summary tables and figures are available directly in the repository. [Five-stage results](../results/five_stage/) · [Project status](../docs/PROJECT_STATUS.md)
+Each experiment ZIP is stored once under `archives/`. Full local extractions are under ignored `local/` subdirectories. Published summary tables and figures are available directly in the repository. [Path C v3 archive index (2026-12-18)](archives/path-c-v3-2026-12-18/ARCHIVE_SHA256SUMS.txt) · [Five-stage results](../results/five_stage/) · [Project status](../docs/PROJECT_STATUS.md)
+
+## Path C v3 evidence (`archives/path-c-v3-2026-12-18/`, `[VERIFIED]`)
+
+Executed on a non-retail cloud-SKU 32 GiB NVIDIA GeForce RTX 4080 SUPER (`fb_memory_total = 32,760 MiB`, PyTorch `32,230.81 MiB`, driver `595.71.05`, CUDA `13.2` driver / `12.8` runtime, VBIOS `95.03.44.00.02`, PCI `0x270210DE / 0x898610DE`): **`238/238`** workers (`dry=false`), **`966/966`** internal `SHA256SUMS.txt` entries verified (`bad=0`).
+
+| File | Contents & Verification | SHA-256 |
+|---|---|---|
+| [path_c1_modern_rope.zip](archives/path-c-v3-2026-12-18/path_c1_modern_rope.zip) | Stage C1 (`20` workers, `10` cells, `venv_modern` `4.57.1` dynamic RoPE `J=0`, `82/82` `bad=0`) | `9fecfdc7245ed6eb32e2ee08b4f97c210853d8b826f93bfd267dda2577a9392b` |
+| [path_c2_untargeted.zip](archives/path-c-v3-2026-12-18/path_c2_untargeted.zip) | Stage C2 (`152` workers: `72` unseen + `4` causal schedule flips + LOCO, `gate0_venv`, `616/616` `bad=0`) | `b22a3e16799a606dc675fc39aa61144068e07589980a44adef2625443f2578cb` |
+| [path_c3_oom.zip](archives/path-c-v3-2026-12-18/path_c3_oom.zip) | Stage C3 (`34` workers, `16/24` GiB pool caps, `default` vs. `expandable_segments:True`, `138/138` `bad=0`) | `c89553f374e999aa154ad8ceae4b1e72a4f9173d5f45284e00c9f747f62e9993` |
+| [path_c4_internvl.zip](archives/path-c-v3-2026-12-18/path_c4_internvl.zip) | Stage C4 (`32` workers, `16` cells, `InternVL3-1B/8B-hf`, `venv_modern` `4.57.1`, `130/130` `bad=0`) | `9bf9f986e4583ca72b51beb664ad0211a7f8c8d4712a19619bef428be77be0ab` |
+| [hermes-path-c-v3-run.ipynb](archives/path-c-v3-2026-12-18/hermes-path-c-v3-run.ipynb) | Executed AutoDL notebook matching all 4 stage ZIPs | `05755d2e341f1aa3281ec07d5aa22b6d7540c4803b09a757facd557093c146a5` |
+
+## Historical archive index
 
 | Location | Contents |
 |---|---|

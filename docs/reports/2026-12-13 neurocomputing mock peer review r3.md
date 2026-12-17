@@ -51,3 +51,14 @@ The single point reflects the explicit residue-dependent proof, falsifiable coun
 | 7–8 | Bound interpretation | One family, one primary GPU and one sweep clip |
 
 **Residual decision.** No scientific blocker for this conditional forecast. Cross-family transfer, hardware portability, schedule-level prediction variability, actual target-device capacity safety and full-stack latency remain outside the evidence (Path B). No new GPU result is inferred. The only current submission blockers are author placeholders, vitae and declarations/deposit. Keep the package local.
+
+---
+
+## Resolution Status (2026-12-18 — Path C Completed on `exp/path-c-v3`)
+
+- **[VERIFIED] Path C execution (`238/238` workers, `966/966` archive SHA-256 verified) resolves the empirical evidence gaps noted above:**
+  - *Schedule-level & unseen-clip variability (`C2`):* `65/72` (`90.3%`, `7.27 MiB` MedAE) frozen transfer and `64/72` (`3.72 MiB` MedAE) LOCO across 24 unseen clips, plus `4/4` controlled schedule-only causal flips.
+  - *Target-device OOM boundary & allocator fragmentation (`C3`):* `12/12` OOM on hard allocated exceedances and `4/4` OOM vs. `4/4` rescue via `expandable_segments:True` in the fragmentation zone (`16 GiB` and `24 GiB` `set_per_process_memory_fraction` pool caps, with `257.12 MiB` CUDA driver context accounted separately).
+  - *Cross-runtime (`4.57.1`, `C1`) & cross-VLM (`InternVL3-1B/8B-hf`, `C4`):* Naive frozen transfer does not hold across runtimes (`C1`: `7/10`; `C4`: `14/16`, `MaxAE 4,025.63 MiB`) because `transformers>=4.46`/`4.57.1` drops FP32 logit upcasting (`-4qV`) and legacy `3x KV` tuple duplication (`-2\kappa B` via mutable `DynamicCache`), which accounting isolates cleanly across both Qwen2/Qwen2.5-backed VLM stacks.
+- **[VERIFIED] Remaining non-experimental deliverables:** Reconstruct manuscript directly into `IEEEtran` (`<= 11` pages) for **IEEE TCSVT** (finalized target journal) and collect co-author portrait photos / Diwei Su bio details / B.Sc. year confirmation.
+

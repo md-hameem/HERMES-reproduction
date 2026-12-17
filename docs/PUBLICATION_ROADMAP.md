@@ -1,4 +1,10 @@
-# Neurocomputing publication roadmap
+# Publication roadmap (IEEE TCSVT target on `exp/path-c-v3`)
+
+> **Current Status (18 December 2026 — Path C Completed, `[VERIFIED]`):** On branch `exp/path-c-v3` (Commit `efad2a1`), all `238/238` Path C GPU workers (`dry=false`, `966/966` archive SHA-256s verified `bad=0` under [evidence/archives/path-c-v3-2026-12-18/](../evidence/archives/path-c-v3-2026-12-18/)) completed on a non-retail cloud-SKU 32 GiB RTX 4080 SUPER (`fb_memory_total = 32,760 MiB`, driver `595.71.05`, CUDA `13.2`/`12.8`, VBIOS `95.03.44.00.02`, PCI `0x270210DE / 0x898610DE`). The finalized venue target is **IEEE Transactions on Circuits and Systems for Video Technology (`IEEE TCSVT`)** — Regular Transactions Paper, Traditional Subscription (`$0` OA APC), online-only color, `CrossRef <= 30%`, `IEEEtran` two-column format targeting **`<= 11` pages** (plus Supplementary PDF) inside `paper/paper_tcsvt/`. See [PROJECT_STATUS.md](PROJECT_STATUS.md) and [2026-12-17 TCSVT venue and coauthor brief.md](<reports/2026-12-17 TCSVT venue and coauthor brief.md>).
+
+---
+
+## Historical Neurocomputing publication roadmap (28 November 2026 — Preserved Record)
 
 Updated 28 November 2026. Neurocomputing remains the working target for a regular article under the advisor's original-method requirement. The DROID matched screen found zero eligible natural pairs in 14 candidates. A small controlled cohort is the next way to test whether the model uses the event itself. [Matched-screen results](<reports/2026-11-28 droid matched event results.md>)
 

@@ -1,8 +1,10 @@
 # IEEE TCSVT Venue Pivot, Co-Author Directives & Free-Route Specification (Planning Brief)
 
-**Date:** 2026-12-17  
-**Branch / Scope:** `exp/path-c-v3` (docs-only record; `paper/`, `calibration.json`, `evidence/`, `main`, and protected tags untouched)  
-**Finalized / Locked Post-Path-C Target Venue:** **IEEE Transactions on Circuits and Systems for Video Technology (`IEEE TCSVT`) — Traditional Subscription / `$0` Free Publication Route**
+**Date:** 2026-12-18 (updated after Path C GPU completion on `exp/path-c-v3`)  
+**Branch / Scope:** `exp/path-c-v3` (IEEE TCSVT development inside `paper/paper_tcsvt/`; frozen `paper/` Neurocomputing baseline, `calibration.json`, `evidence/archives/streaming-memory-32g-2026-12-11/`, `main`, and protected tags untouched)  
+**Finalized / Locked Post-Path-C Target Venue:** **IEEE Transactions on Circuits and Systems for Video Technology (`IEEE TCSVT`) — Regular Transactions Paper, Traditional Subscription / `$0` Free Publication Route**
+
+> **Path C Completion & Scope Alignment (`[VERIFIED]`):** All `238/238` Path C GPU workers (`C1`–`C4`, `966/966` archive SHA-256s `bad=0`) finished on a cloud-SKU 32 GiB RTX 4080 SUPER (`fb_memory_total = 32,760 MiB`, PyTorch `32,230.81 MiB`, driver `595.71.05`, CUDA `13.2`/`12.8`, VBIOS `95.03.44.00.02`, PCI `0x270210DE / 0x898610DE`). In the IEEE TCSVT reconstruction (`paper/paper_tcsvt/`), drop naive cross-runtime transfer claims (`C1` naive = `7/10`, `603.11 / 642.88 MiB`; `C4` zero-cal = `14/16`, `114.99 MiB`) and frame the analytical model as schedule-aware tensor-lifecycle accounting that exposes exact byte-level runtime diffs (`-4qV` and `-2κB`), while explicitly reporting C3's PyTorch pool-cap vs. `257.12 MiB` CUDA driver context boundary (`kv48000-all` `24,188 <= 24,318.88 MiB` context-safe on standalone 24 GiB) and non-retail 32 GiB cloud-SKU provenance.
 
 ---
 
@@ -17,7 +19,7 @@
   - `C:\Users\Hamim\Downloads\IEEE-Transactions-LaTeX2e-templates-and-instructions.zip` (`607,664` bytes) contains `IEEEtran.cls`, `bare_jrnl_new_sample4.tex`, `bare_jrnl_new_sample4.pdf`, `New_IEEEtran_how-to.tex`, `New_IEEEtran_how-to.pdf`, and `fig1.png`.
   - `kpsewhich IEEEtran.bst` resolves locally to `C:/Users/Hamim/AppData/Local/Programs/MiKTeX/bibtex/bst/ieeetran/IEEEtran.bst`.
   - Local IEEE PDF references saved in `Downloads/`: `Guidelines for Authors _ IEEE CASS.pdf` (`792,387` B) and `TCSVT Manuscript Submission Guide _ IEEE CASS.pdf` (`433,267` B).
-  - **Do NOT unpack into `paper/`** until Path C experiments finish (port cleanly once Path C data is validated).
+  - **Now Ready Inside `paper/paper_tcsvt/`:** Path C experiments are complete (`efad2a1`); `IEEEtran.cls` + unified TCSVT lock, figures, tables, and `<= 11`-page manuscript are organized strictly under `paper/paper_tcsvt/` so the frozen Neurocomputing baseline in `paper/` remains untouched.
 
 ---
 

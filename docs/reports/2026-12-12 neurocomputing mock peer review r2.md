@@ -55,3 +55,13 @@ The provenance text ties the freeze tag to the parent and continuation hashes an
 ## Remaining Stage 5 items
 
 Author names and order, affiliations and postal/contact details, approved CRediT roles, funding and acknowledgements, the repository deposit and Zenodo DOI or other accepted permanent link, Vitae and photos, the separate editable competing-interests declaration, and the factual generative-AI use disclosure. These require author confirmation and submission packaging. The single-family, single-GPU, single-sweep-clip scope is a scientific limitation that remains explicit.
+
+---
+
+## Resolution Status (2026-12-18 — Path C Completed on `exp/path-c-v3`)
+
+- **[VERIFIED] Unseen-clip & schedule scope closed (`Stage C2`, `152` workers):** Across 72 strictly unseen stratified cells spanning 24 held-out StreamingBench clips, frozen calibrated prediction achieves `65/72` (`90.3%`, Wilson 95% CI `[81.26%, 95.21%]`) stage accuracy (`42/42` where predicted margin `>= 10 MiB`) and `7.27 MiB` median absolute error (`MaxAE 51.77 MiB`); LOCO achieves `64/72` (`MedAE 3.72 MiB`); controlled schedule-only causal flips achieve `4/4` (`100%`) on fixed pixels.
+- **[VERIFIED] OOM capacity-boundary characterization (`Stage C3`, `34` workers):** Across `16 GiB` and `24 GiB` `set_per_process_memory_fraction` trials, hard allocated exceedances OOM `12/12` (`100%`), whereas the fragmentation abstain zone separates `4/4` OOM under the default allocator from `4/4` OK under `PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True` (`kv50000-all` fits the `24,576 MiB` pool cap at `24,295.94 MiB` alloc / `24,556.00 MiB` res, while `kv48000-all` at `24,188.00 MiB` res clears the context-adjusted `24,318.88 MiB` usable standalone-24G ceiling).
+- **[VERIFIED] Runtime & cross-architecture scope (`Stages C1 & C4`):** Naive cross-runtime `4.45 -> 4.57.1` transfer drops to `7/10` (`MedAE 603.11 / 642.88 MiB` raw/cal) on LLaVA-OneVision and `14/16` (`MedAE 114.99 MiB`, `MaxAE 4,025.63 MiB`) zero-calibration on `InternVL3-1B/8B-hf`. Lifecycle diffing isolates the exact `-4qV` FP32 logit cast removal and `-2\kappa B` mutable `DynamicCache` change across both Qwen2/Qwen2.5-backed families.
+- **[VERIFIED] Venue pivot:** Following co-author agreement (`Diwei Su`, `Prof. Xiuxing Li`), target submission pivoted from *Neurocomputing* to **IEEE TCSVT** (Traditional Subscription `$0` OA APC, targeting `<= 11` pages; new TCSVT workspace under `paper/paper_tcsvt/`).
+

@@ -1,5 +1,7 @@
 # Path C CPU Preregistration Report (Workstreams C0–C5)
 
+> **Post-Execution Closure (2026-12-18 — Path C Completed, `[VERIFIED]`):** Stages **C1–C4 (`238/238` workers, `dry=false`)** completed cleanly on AutoDL 32 GiB RTX 4080 SUPER (`fb_memory_total = 32,760 MiB`, driver `595.71.05`, VBIOS `95.03.44.00.02`, PCI `0x270210DE / 0x898610DE`), and all 4 evidence archives (`966/966` files, `bad=0`) + `hermes-path-c-v3-run.ipynb` are verified under [`evidence/archives/path-c-v3-2026-12-18/`](../../evidence/archives/path-c-v3-2026-12-18/). Pre-run predictions below are preserved verbatim for full preregistration provenance (optional stock-24 GiB `--stage c5` remains an optional future run).
+
 **Date:** 2026-12-17 (pre-launch hardening & audit closure)  
 **Branch:** `exp/path-c-v3` (forked cleanly from `main` at `6cfe4db`)  
 **Protected baselines (unchanged):** `v1.0-experiments-frozen` (`1db4bc1`), `v1.0-path-a-paper-ready` (`4d879de`), `v2.0-paper-submission` (`cb78c91`), `paper/`, `calibration.json`, `evidence/`, `scripts/streaming_memory_model.py`, and `results/faketensor_baseline.json`

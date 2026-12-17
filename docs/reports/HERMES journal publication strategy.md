@@ -146,3 +146,12 @@ Prepare reviewer-facing artifacts alongside the experiments. These should includ
 Administrative preparation also affects the route. Check the chosen year's anonymization, page limit, author checklist, supplementary materials and simultaneous-submission rules. ACM Multimedia's retrieved instructions disallow substantially overlapping concurrent review and describe anonymization requirements. Journal/conference extension policies must be checked before planning sequential publications from related versions. Reserve time for revision and a subsequent submission if needed. Submission, a revise decision, formal acceptance, online publication and indexing are distinct milestones, and the professor's guidance or applicable university policy must identify which milestone satisfies graduation. [ACM MM author instructions](https://2026.acmmm.org/site/author-instructions.html), [TCSVT publication scope](https://ieee-cas.org/publication/tcsvt)
 
 The next decision has two inputs. The supplied CCF catalogue resolves the listed venue categories. The user's 20 November update resolves that CCF B is acceptable; the required publication stage remains unspecified. The small mechanism pilot will resolve whether the preferred candidate deserves further compute. Use TCSVT as the current primary journal target, then refine the compatible alternative after the pilot, set the manuscript claim at the demonstrated scope, and estimate the remaining validation cost from actual throughput. That sequence gives the project a concrete path toward a qualifying submission while keeping the original-method decision grounded in evidence.
+
+---
+
+## Resolution Status (2026-12-18 — Path C Completed & IEEE TCSVT Finalized)
+
+- **[VERIFIED] Full experimental validation (`24`-clip Path A/B + `238`-worker Path C on 32 GiB RTX 4080 SUPER) is now complete and SHA-256 archived (`evidence/archives/`).**
+- **[VERIFIED] Following the temporary *Neurocomputing* `v2` draft on `main` and co-author alignment (`Diwei Su`, `Prof. Xiuxing Li`), **IEEE TCSVT** (Regular Transactions Paper, Traditional Subscription `$0` OA APC, targeting `<= 11` pages `IEEEtran`) is locked as the final submission target (IEEE TMM excluded).**
+- **[VERIFIED] The active TCSVT asset lock, figures, tables, and unified reconstruction live under `paper/paper_tcsvt/` on `exp/path-c-v3`.**
+
