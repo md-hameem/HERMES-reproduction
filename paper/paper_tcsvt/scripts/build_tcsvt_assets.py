@@ -58,19 +58,21 @@ STAGE_SHORT = {
 def setup_mpl() -> None:
     plt.rcParams.update({
         "font.family": "sans-serif",
-        "font.sans-serif": ["Arial", "DejaVu Sans", "Liberation Sans"],
+        "font.sans-serif": ["Arial", "Helvetica", "DejaVu Sans"],
+        "mathtext.fontset": "dejavusans",
         "font.size": 8.0,
         "axes.titlesize": 8.5,
+        "axes.titleweight": "bold",
         "axes.labelsize": 8.0,
         "xtick.labelsize": 7.5,
         "ytick.labelsize": 7.5,
         "legend.fontsize": 7.5,
-        "axes.linewidth": 0.7,
-        "lines.linewidth": 1.3,
+        "axes.linewidth": 0.75,
+        "lines.linewidth": 1.35,
         "pdf.fonttype": 42,
         "ps.fonttype": 42,
-        "savefig.bbox": "tight",
-        "savefig.pad_inches": 0.04,
+        "savefig.bbox": "standard",
+        "savefig.pad_inches": 0.0,
     })
 
 
@@ -89,64 +91,62 @@ def tex_escape(s: str) -> str:
 # ---------------------------------------------------------------------------
 
 def build_fig1_lifecycle_overview() -> pathlib.Path:
-    """7.16 in double-col architectural timeline comparing legacy 4.45 vs 4.57.1."""
-    fig, ax = plt.subplots(figsize=(7.16, 2.25))
+    """7.16 x 2.10 in double-col architectural timeline comparing legacy 4.45 vs 4.57.1."""
+    fig, ax = plt.subplots(figsize=(7.16, 2.10))
+    fig.subplots_adjust(left=0.008, right=0.992, top=0.98, bottom=0.02)
     ax.set_xlim(0, 100)
-    ax.set_ylim(0, 39)
+    ax.set_ylim(0, 40)
     ax.axis("off")
 
     stages = [
-        ("1. Vision\nTower", 1.2, 14.0, C_BLUE, "25a + 2a ViT\n(-capture_mode)"),
-        ("2. Projector\n& Pool", 17.2, 12.8, C_AMBER, "2x2 grid pool\n-> d_model"),
-        ("3. Chunk\nPrefill", 32.0, 18.8, C_ORANGE, "4.45: +4qV FP32\n+tuple KV\n4.57: -4qV, Dyn."),
-        ("4. KV\nCompress", 52.8, 14.8, C_SKY, "FIFO evict;\n31,744 RoPE reset"),
-        ("5. QA\nPrefill", 69.6, 12.8, C_PURPLE, "Prompt + Q\ninto KV"),
-        ("6. QA\nDecode", 84.4, 14.4, C_GREEN, "4.45: 3x KV\n4.57: Dyn.Cache"),
+        ("1. Vision\nTower", 0.8, 14.2, C_BLUE, "25a + 2a ViT\n(no vision capture)"),
+        ("2. Projector\n& Pool", 16.8, 13.0, C_AMBER, "2x2 grid pool\n$\\rightarrow\\, d_{\\mathrm{model}}$"),
+        ("3. Chunk\nPrefill", 31.6, 19.2, C_ORANGE, "4.45: +4qV FP32\n+tuple KV; 4.57:\n-4qV, Dynamic"),
+        ("4. KV\nCompress", 52.6, 14.8, C_SKY, "FIFO evict;\n31,744 RoPE reset"),
+        ("5. QA\nPrefill", 69.2, 13.0, C_PURPLE, "Prompt + Q\ninto KV"),
+        ("6. QA\nDecode", 84.0, 15.0, C_GREEN, "4.45: 3x KV\n4.57: Dyn. Cache"),
     ]
 
-    # Persistent band at bottom (full span with clean light fill so centered text stays legible)
     pers = patches.FancyBboxPatch(
-        (1.2, 1.8), 97.6, 6.2, boxstyle="round,pad=0.3",
+        (0.8, 1.5), 98.2, 6.4, boxstyle="round,pad=0.3",
         facecolor="#F2F2F2", edgecolor=C_GRAY, linewidth=0.9
     )
     ax.add_patch(pers)
     ax.text(
-        50, 4.9,
-        "Persistent State: Weights W + KV Cache (\u03ba \u00d7 B) + RoPE cos/sin ((L\u22121)\u00d7 legacy vs. 1\u00d7 shared / dynamic)",
-        ha="center", va="center", fontsize=7.2, fontweight="bold", color=C_DARK
+        49.9, 4.7,
+        "Persistent State: Weights $W$ + KV Cache ($\\kappa B$) + RoPE Buffers ($(L-1)\\times$ legacy vs. $1\\times$ shared / dynamic)",
+        ha="center", va="center", fontsize=7.6, fontweight="bold", color=C_DARK
     )
 
-    # Loop arrow over stages 1-4
     ax.annotate(
-        "", xy=(1.8, 31.4), xytext=(67.0, 31.4),
+        "", xy=(1.2, 31.8), xytext=(67.0, 31.8),
         arrowprops=dict(arrowstyle="<->", color=C_GRAY, lw=1.0, ls="--")
     )
     ax.text(
-        34.4, 33.8,
-        "Per-Chunk Streaming Loop (F frames, q = 196F / 256F tokens, FIFO capacity B)",
-        ha="center", va="center", fontsize=7.6, color=C_DARK, fontweight="bold"
+        34.1, 34.4,
+        "Per-Chunk Streaming Loop ($F$ frames, $q = 196F / 256F$ tokens, FIFO capacity $B$)",
+        ha="center", va="center", fontsize=7.8, color=C_DARK, fontweight="bold"
     )
 
-    # QA span bracket
     ax.annotate(
-        "", xy=(70.2, 31.4), xytext=(98.2, 31.4),
+        "", xy=(69.8, 31.8), xytext=(98.6, 31.8),
         arrowprops=dict(arrowstyle="<->", color=C_DARK, lw=1.0, ls="-")
     )
-    ax.text(84.2, 33.8, "Question Answering", ha="center", va="center", fontsize=7.6, color=C_DARK, fontweight="bold")
+    ax.text(84.2, 34.4, "Question Answering", ha="center", va="center", fontsize=7.8, color=C_DARK, fontweight="bold")
 
     for i, (title, x, w, col, desc) in enumerate(stages):
         box = patches.FancyBboxPatch(
-            (x, 11.2), w, 17.5, boxstyle="round,pad=0.3",
+            (x, 10.8), w, 18.4, boxstyle="round,pad=0.28",
             facecolor="white", edgecolor=col, linewidth=1.35
         )
         ax.add_patch(box)
         hdr = patches.FancyBboxPatch(
-            (x, 22.8), w, 5.9, boxstyle="round,pad=0.22",
+            (x, 23.0), w, 6.2, boxstyle="round,pad=0.22",
             facecolor=col, edgecolor=col, linewidth=0.8
         )
         ax.add_patch(hdr)
-        ax.text(x + w / 2, 25.75, title, ha="center", va="center", fontsize=7.5, color="white", fontweight="bold")
-        ax.text(x + w / 2, 16.9, desc, ha="center", va="center", fontsize=7.1, color=C_DARK, linespacing=1.22)
+        ax.text(x + w / 2, 26.1, title, ha="center", va="center", fontsize=7.7, color="white", fontweight="bold")
+        ax.text(x + w / 2, 16.9, desc, ha="center", va="center", fontsize=7.5, color=C_DARK, linespacing=1.18)
         if i < len(stages) - 1:
             nx = stages[i + 1][1]
             ax.annotate(
@@ -155,19 +155,19 @@ def build_fig1_lifecycle_overview() -> pathlib.Path:
             )
 
     ax.text(
-        50, 37.3,
+        50, 38.0,
         "Schedule-Aware Tensor-Lifecycle Stages \u2192 Pre-Replay Peak & Stage Prediction \u2192 Interventions & Allocator Guard",
-        ha="center", va="center", fontsize=8.2, fontweight="bold", color=C_DARK
+        ha="center", va="center", fontsize=8.5, fontweight="bold", color=C_DARK
     )
 
     out = FIG_DIR / "fig1_lifecycle_overview.pdf"
-    fig.savefig(out)
+    fig.savefig(out, bbox_inches=None)
     plt.close(fig)
     return out
 
 
 def build_fig2_crossover_mitigations(lock: dict) -> pathlib.Path:
-    """3.5 in single-col compact crossover + mitigation reduction on 7B clip 245 (F=16)."""
+    """3.50 x 2.65 in single-col compact crossover + mitigation reduction on 7B clip 245 (F=16)."""
     sweep = lock["baseline_32g"]["merged"]["sweep"]
     rows_7b_nat = sorted(
         [r for r in sweep if r["model"] == "7b" and r["arm"] == "native"],
@@ -178,7 +178,8 @@ def build_fig2_crossover_mitigations(lock: dict) -> pathlib.Path:
         key=lambda x: x["kv_budget"]
     )
 
-    fig, ax = plt.subplots(figsize=(3.50, 2.50))
+    fig, ax = plt.subplots(figsize=(3.50, 2.65))
+    fig.subplots_adjust(left=0.175, right=0.965, top=0.885, bottom=0.175)
     budgets = [r["kv_budget"] / 1000.0 for r in rows_7b_all]
     x_pos = np.arange(len(budgets))
 
@@ -189,45 +190,46 @@ def build_fig2_crossover_mitigations(lock: dict) -> pathlib.Path:
     meas_nat = [r["allocated_mib"] / 1024.0 for r in rows_7b_nat]
 
     ax.plot(x_pos, meas_nat, color=C_GRAY, ls=":", marker="X", ms=5.2, label="Meas. (Native 4.45)")
-    ax.plot(x_pos, vt, color=C_BLUE, ls="--", marker="^", ms=4.3, label="Pred. Vision Tower (All)")
-    ax.plot(x_pos, cp, color=C_ORANGE, ls="-.", marker="s", ms=4.3, label="Pred. Chunk Prefill (All)")
-    ax.plot(x_pos, qd, color=C_GREEN, ls="-", marker="o", ms=4.3, label="Pred. QA Decode (All)")
-    ax.scatter(x_pos, meas_all, color=C_DARK, marker="*", s=55, zorder=6, label="Meas. Peak (All)")
+    ax.plot(x_pos, vt, color=C_BLUE, ls="--", marker="^", ms=4.4, label="Pred. Vision Tower (All)")
+    ax.plot(x_pos, cp, color=C_ORANGE, ls="-.", marker="s", ms=4.4, label="Pred. Chunk Prefill (All)")
+    ax.plot(x_pos, qd, color=C_GREEN, ls="-", marker="o", ms=4.4, label="Pred. QA Decode (All)")
+    ax.scatter(x_pos, meas_all, color=C_DARK, marker="*", s=58, zorder=6, label="Meas. Peak (All)")
 
-    # Place annotation clearly in open lower-right band with zero overlap
     ax.annotate(
-        "VT \u2192 QD \u2192 CP\n(B*=8.9K, 4.45)",
-        xy=(1.42, 16.55), xytext=(1.92, 15.10),
-        arrowprops=dict(arrowstyle="->", color=C_DARK, lw=0.85),
-        fontsize=7.2, color=C_DARK,
+        "CP \u2192 QD crossover\n($B^* = 8.9$K, 4.45)",
+        xy=(1.45, 16.70), xytext=(1.88, 14.28),
+        arrowprops=dict(arrowstyle="->", color=C_DARK, lw=0.9),
+        fontsize=7.5, color=C_DARK,
         bbox=dict(boxstyle="round,pad=0.22", fc="white", ec=C_GRAY, lw=0.6)
     )
 
     ax.set_xticks(x_pos)
     ax.set_xticklabels(["0.78K", "4K", "16K", "50K"])
-    ax.set_xlabel("FIFO KV Budget B (visual slots)")
-    ax.set_ylabel("Peak Allocated Memory (GiB)")
-    ax.set_title("7B (F=16, Clip 245): Bottleneck Shifts & Mitigations", pad=5)
-    ax.set_ylim(14.7, 26.2)
+    ax.set_xlabel("FIFO KV Budget $B$ (visual slots)", labelpad=4)
+    ax.set_ylabel("Peak Allocated Memory (GiB)", labelpad=4)
+    ax.set_title("7B (F=16, Clip 245): Bottleneck Shifts & Mitigations", fontsize=8.5, fontweight="bold", pad=6)
+    ax.set_ylim(14.0, 26.3)
     ax.grid(axis="y", linestyle=":", alpha=0.45)
-    ax.legend(loc="upper left", frameon=True, framealpha=0.95, fontsize=7.0, handlelength=1.9)
+    ax.legend(loc="upper left", frameon=True, framealpha=0.95, fontsize=7.5, handlelength=1.8, borderpad=0.3)
 
     out = FIG_DIR / "fig2_stage_crossover_mitigations.pdf"
-    fig.savefig(out)
+    fig.savefig(out, bbox_inches=None)
     plt.close(fig)
     return out
 
 
 def build_fig3_c2_generalization(lock: dict) -> pathlib.Path:
-    """7.16 in double-col 3-panel C2 generalization figure."""
+    """7.16 x 2.55 in double-col 3-panel C2 generalization figure."""
     c2 = lock["c2_unseen_generalization"]
     ft = c2["frozen_transfer_analysis"]
     rows = [r for r in c2["rows"] if not r["cell"].startswith("ctrl")]
     flips = ft["controlled_schedule_flip_summary"]["rows"]
 
-    fig, (ax1, ax2, ax3) = plt.subplots(1, 3, figsize=(7.16, 2.38), gridspec_kw={"width_ratios": [1.18, 1.02, 0.90]})
+    fig, (ax1, ax2, ax3) = plt.subplots(
+        1, 3, figsize=(7.16, 2.55), gridspec_kw={"width_ratios": [1.15, 1.05, 0.90]}
+    )
+    fig.subplots_adjust(left=0.070, right=0.988, top=0.875, bottom=0.220, wspace=0.34)
 
-    # Panel (a): Predicted vs Measured scatter (0.5B & 7B in GiB) + zoom inset for 0.5B
     for st in ("vision_tower", "chunk_prefill", "qa_decode"):
         sub = [r for r in rows if r["measured_stage"] == st]
         if not sub:
@@ -238,17 +240,16 @@ def build_fig3_c2_generalization(lock: dict) -> pathlib.Path:
             xs, ys, c=STAGE_COLORS[st], marker=STAGE_MARKERS[st], s=20,
             alpha=0.88, edgecolors="white", linewidths=0.4, label=STAGE_SHORT[st]
         )
-    ax1.plot([1.5, 18.2], [1.5, 18.2], color=C_DARK, ls="--", lw=0.9, label="y = x")
-    ax1.set_xlim(1.3, 18.2)
-    ax1.set_ylim(1.3, 18.2)
-    ax1.set_xlabel("Measured Peak (GiB)")
-    ax1.set_ylabel("Calibrated Pred. (GiB)")
-    ax1.set_title("(a) 72 Unseen Cells (MedAE 7.27 MiB)", pad=4)
+    ax1.plot([1.4, 18.4], [1.4, 18.4], color=C_DARK, ls="--", lw=0.9, label="y = x")
+    ax1.set_xlim(1.3, 18.4)
+    ax1.set_ylim(1.3, 18.4)
+    ax1.set_xlabel("Measured Peak (GiB)", labelpad=4)
+    ax1.set_ylabel("Calibrated Pred. (GiB)", labelpad=4)
+    ax1.set_title("(a) 72 Unseen Cells (MedAE 7.27 MiB)", fontsize=8.5, fontweight="bold", pad=6)
     ax1.grid(linestyle=":", alpha=0.4)
-    ax1.legend(loc="lower right", frameon=True, framealpha=0.92, handletextpad=0.3, borderpad=0.3)
+    ax1.legend(loc="lower right", frameon=True, framealpha=0.94, fontsize=7.5, handletextpad=0.3, borderpad=0.28)
 
-    # Inset zoom for 0.5B cluster (1.8 to 3.85 GiB)
-    axins = ax1.inset_axes([0.10, 0.53, 0.44, 0.42])
+    axins = ax1.inset_axes([0.11, 0.52, 0.44, 0.42])
     for st in ("vision_tower", "chunk_prefill", "qa_decode"):
         sub = [r for r in rows if r["measured_stage"] == st and r["measured_peak_mib"] < 5000]
         if not sub:
@@ -263,16 +264,14 @@ def build_fig3_c2_generalization(lock: dict) -> pathlib.Path:
     axins.set_ylim(1.75, 3.85)
     axins.set_xticks([2.0, 3.0])
     axins.set_yticks([2.0, 3.0])
-    axins.tick_params(labelsize=6.5)
-    axins.set_title("0.5B zoom", fontsize=7.0, pad=1)
+    axins.tick_params(labelsize=6.8)
+    axins.set_title("0.5B zoom", fontsize=7.3, fontweight="bold", pad=1.5)
 
-    # Panel (b): Stage accuracy by margin bin + baselines summary bar
     bins_order = ["[0, 10)", "[10, 25)", "[25, 50)", ">= 50"]
     mb = ft["margin_bins_cal"]
     raw_mb = ft["margin_bins_raw"]
-    cal_pcts = []
-    raw_pcts = []
-    labels = ["[0,10)\n(n=30)", "[10,25)\n(n=14)", "[25,50)\n(n=5)", ">=50\n(n=23)"]
+    cal_pcts, raw_pcts = [], []
+    labels = ["[0,10)", "[10,25)", "[25,50)", "$\\geq 50$"]
     for b in bins_order:
         h, n = map(int, mb[b]["stage_acc"].split("/"))
         cal_pcts.append(100.0 * h / n)
@@ -281,26 +280,26 @@ def build_fig3_c2_generalization(lock: dict) -> pathlib.Path:
 
     xb = np.arange(len(bins_order))
     w = 0.36
-    bars_r = ax2.bar(xb - w / 2, raw_pcts, w, color=C_LIGHT, edgecolor=C_GRAY, hatch="///", label="Raw (53/72)")
-    bars_c = ax2.bar(xb + w / 2, cal_pcts, w, color=C_BLUE, edgecolor=C_DARK, label="Cal (65/72)")
+    ax2.bar(xb - w / 2, raw_pcts, w, color=C_LIGHT, edgecolor=C_GRAY, hatch="///", label="Raw (53/72)")
+    bars_c = ax2.bar(xb + w / 2, cal_pcts, w, color=C_BLUE, edgecolor=C_DARK, label="Cal. (65/72)")
     for i, bar in enumerate(bars_c):
         ax2.text(
-            bar.get_x() + bar.get_width() / 2, bar.get_height() + 2.0,
-            f"{cal_pcts[i]:.0f}%", ha="center", va="bottom", fontsize=7.2, fontweight="bold", color=C_DARK
+            bar.get_x() + bar.get_width() / 2, bar.get_height() + 2.5,
+            f"{cal_pcts[i]:.0f}%", ha="center", va="bottom", fontsize=7.5, fontweight="bold", color=C_DARK
         )
-    ax2.axhline(54.2, color=C_ORANGE, ls="--", lw=1.0, label="Best baseline (54.2%)")
+    ax2.axhline(54.2, color=C_ORANGE, ls="--", lw=1.0, label="Best base (54.2%)")
     ax2.set_xticks(xb)
-    ax2.set_xticklabels(labels, fontsize=7.2)
+    ax2.set_xticklabels(labels, fontsize=7.5)
     ax2.set_yticks([0, 25, 50, 75, 100])
-    ax2.set_ylim(0, 146)
-    ax2.set_xlim(-0.55, 3.65)
-    ax2.set_ylabel("Stage Accuracy (%)")
-    ax2.set_title("(b) Margin Separation (42/42 \u2265 10 MiB)", pad=4)
+    ax2.set_ylim(0, 162)
+    ax2.set_xlim(-0.55, 3.60)
+    ax2.set_xlabel("Pred. Margin Bin (MiB)", labelpad=4)
+    ax2.set_ylabel("Stage Accuracy (%)", labelpad=4)
+    ax2.set_title("(b) Margin Split (42/42 $\\geq 10$ MiB)", fontsize=8.5, fontweight="bold", pad=6)
     ax2.grid(axis="y", linestyle=":", alpha=0.4)
-    ax2.legend(loc="upper left", frameon=True, framealpha=0.95, fontsize=6.6, handlelength=1.2, ncol=2, borderpad=0.25, columnspacing=0.6)
+    ax2.legend(loc="upper center", frameon=True, framealpha=0.95, fontsize=7.1, handlelength=1.2, ncol=2, borderpad=0.22, columnspacing=0.5)
 
-    # Panel (c): Controlled schedule-only causal flips (clips 245 & 408)
-    pair_labels = ["Clip 245\nCP", "Clip 245\nQD", "Clip 408\nCP", "Clip 408\nQD"]
+    pair_labels = ["245\nCP", "245\nQD", "408\nCP", "408\nQD"]
     xc = np.arange(len(flips))
     meas_f = [f["measured_peak_mib"] for f in flips]
     cal_f = [f["cal_pred_mib"] for f in flips]
@@ -309,31 +308,31 @@ def build_fig3_c2_generalization(lock: dict) -> pathlib.Path:
     ax3.bar(xc - wf / 2, cal_f, wf, color="white", edgecolor=colors_f, hatch="///", lw=1.1, label="Cal. Pred.")
     ax3.bar(xc + wf / 2, meas_f, wf, color=colors_f, edgecolor=C_DARK, lw=0.7, label="Measured")
     ax3.set_xticks(xc)
-    ax3.set_xticklabels(pair_labels, fontsize=7.2)
-    ax3.set_ylim(2380, 2508)
-    ax3.set_ylabel("Peak Alloc. (MiB)")
-    ax3.set_title("(c) Schedule-Only Flips (4/4)", pad=4)
+    ax3.set_xticklabels(pair_labels, fontsize=7.5)
+    ax3.set_ylim(2380, 2514)
+    ax3.set_xlabel("Clip & Schedule", labelpad=4)
+    ax3.set_ylabel("Peak Alloc. (MiB)", labelpad=4)
+    ax3.set_title("(c) Schedule-Only Flips (4/4)", fontsize=8.5, fontweight="bold", pad=6)
     ax3.grid(axis="y", linestyle=":", alpha=0.4)
-    ax3.legend(loc="upper left", frameon=True, framealpha=0.95, fontsize=7.0, handlelength=1.3, borderpad=0.25)
+    ax3.legend(loc="upper left", frameon=True, framealpha=0.95, fontsize=7.5, handlelength=1.3, borderpad=0.25)
 
-    fig.tight_layout(w_pad=0.9)
     out = FIG_DIR / "fig3_c2_generalization.pdf"
-    fig.savefig(out)
+    fig.savefig(out, bbox_inches=None)
     plt.close(fig)
     return out
 
 
 def build_fig4_c3_oom_allocator(lock: dict) -> pathlib.Path:
-    """7.16 in double-col 2-panel C3 OOM & expandable_segments rescue chart."""
+    """7.16 x 2.75 in double-col 2-panel C3 OOM & expandable_segments rescue chart."""
     rows = lock["c3_oom_allocator"]["rows"]
-    # Deduplicate repeats (take r1 as canonical; r1/r2 verified bit-identical)
     seen = {}
     for r in rows:
         k = (r["target_capacity_gib"], r["cell"], r["allocator_conf"])
         if k not in seen:
             seen[k] = r
 
-    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(7.16, 2.50))
+    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(7.16, 2.75))
+    fig.subplots_adjust(left=0.072, right=0.988, top=0.765, bottom=0.195, wspace=0.20)
 
     specs = [
         (
@@ -348,7 +347,7 @@ def build_fig4_c3_oom_allocator(lock: dict) -> pathlib.Path:
             ["245-7b-f16-kv32000-all", "245-7b-f16-kv45000-all", "245-7b-f16-kv48000-all",
              "245-7b-f16-kv50000-all", "245-7b-f16-kv50000-native"],
             ["32K\nall", "45K\nall", "48K\nall", "50K\nall", "50K\nnat."],
-            24576, 24318.88, (20.2, 26.2), "(b) 24 GiB Pool Cap Trials (7B, F=16)"
+            24576, 24318.88, (20.2, 26.3), "(b) 24 GiB Pool Cap Trials (7B, F=16)"
         ),
     ]
 
@@ -368,45 +367,73 @@ def build_fig4_c3_oom_allocator(lock: dict) -> pathlib.Path:
 
         for i in range(len(cells)):
             if not def_ok[i]:
-                ax.text(x[i], def_res[i] + 0.08, "OOM", ha="center", va="bottom", fontsize=6.5, color=C_ORANGE, fontweight="bold", rotation=90)
+                ax.text(
+                    x[i], def_res[i] + 0.08, "OOM", ha="center", va="bottom",
+                    fontsize=7.5, color=C_ORANGE, fontweight="bold", rotation=90
+                )
             else:
-                ax.text(x[i], def_res[i] + 0.08, "OK", ha="center", va="bottom", fontsize=6.5, color=C_DARK, fontweight="bold")
+                ax.text(
+                    x[i], def_res[i] + 0.08, "OK", ha="center", va="bottom",
+                    fontsize=7.5, color=C_DARK, fontweight="bold"
+                )
             if not exp_ok[i]:
-                ax.text(x[i] + w, exp_res[i] + 0.08, "OOM", ha="center", va="bottom", fontsize=6.5, color=C_ORANGE, fontweight="bold", rotation=90)
+                ax.text(
+                    x[i] + w, exp_res[i] + 0.08, "OOM", ha="center", va="bottom",
+                    fontsize=7.5, color=C_ORANGE, fontweight="bold", rotation=90
+                )
             else:
-                ax.text(x[i] + w, exp_res[i] + 0.08, "OK", ha="center", va="bottom", fontsize=6.5, color=C_GREEN, fontweight="bold")
+                if gib == 24 and cells[i] == "245-7b-f16-kv48000-all":
+                    ax.text(
+                        x[i] + w, exp_res[i] - 0.16, "OK", ha="center", va="top",
+                        fontsize=7.5, color="white", fontweight="bold"
+                    )
+                else:
+                    ax.text(
+                        x[i] + w, exp_res[i] + 0.09, "OK", ha="center", va="bottom",
+                        fontsize=7.5, color=C_GREEN, fontweight="bold",
+                        bbox=dict(boxstyle="square,pad=0.05", fc="white", ec="none", alpha=0.85)
+                    )
 
         l_pool = ax.axhline(pool_mib / 1024.0, color=C_DARK, ls="-", lw=1.1)
         l_ctx = ax.axhline(eff_mib / 1024.0, color=C_BLUE, ls="--", lw=1.0)
         if legend_handles is None:
             legend_handles = [b_cal[0], b_def[0], b_exp[0], l_pool, l_ctx]
         ax.set_xticks(x)
-        ax.set_xticklabels(xlabels, fontsize=7.3)
+        ax.set_xticklabels(xlabels, fontsize=7.5)
         ax.set_ylim(*ylim)
-        ax.set_ylabel("Memory (GiB)")
-        ax.set_title(title, pad=4)
+        ax.set_xlabel("KV Budget & Arm", labelpad=4)
+        ax.set_ylabel("Memory (GiB)", labelpad=4)
+        ax.set_title(title, fontsize=8.5, fontweight="bold", pad=6)
         ax.grid(axis="y", linestyle=":", alpha=0.4)
 
     fig.legend(
         legend_handles,
-        ["Cal. Alloc. Pred.", "Default Alloc. (Res.)", "Expandable Seg. (Res.)", "Pool cap (16/24 GiB)", "Ctx-adj. standalone usable (-257 MiB)"],
-        loc="upper center", bbox_to_anchor=(0.5, 1.04), ncol=5, frameon=False, fontsize=7.1, handlelength=1.4, columnspacing=0.9
+        [
+            "Cal. Alloc. Pred.",
+            "Default Alloc. (Res.)",
+            "Expandable Seg. (Res.)",
+            "Pool cap (16 / 24 GiB)",
+            "Ctx-adj. standalone usable (-257 MiB)",
+        ],
+        loc="upper center", bbox_to_anchor=(0.51, 0.99), ncol=3,
+        frameon=True, framealpha=0.95, fontsize=7.5, handlelength=1.5, columnspacing=1.1, borderpad=0.3
     )
-    fig.tight_layout(rect=[0, 0, 1, 0.92])
     out = FIG_DIR / "fig4_c3_oom_allocator.pdf"
-    fig.savefig(out)
+    fig.savefig(out, bbox_inches=None)
     plt.close(fig)
     return out
 
 
 def build_fig5_c1_c4_runtime_arch(lock: dict) -> pathlib.Path:
-    """7.16 in double-col 2-panel C1 & C4 preregistered + post-hoc 4.57.1 lifecycle diff."""
+    """7.16 x 2.55 in double-col 2-panel C1 & C4 preregistered + post-hoc 4.57.1 lifecycle diff."""
     c1_ph = lock["c1_modern_runtime"]["post_hoc_457_lifecycle_diff"]["rows"]
     c4_ph = lock["c4_internvl"]["post_hoc_457_lifecycle_diff"]["rows"]
 
-    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(7.16, 2.45), gridspec_kw={"width_ratios": [1.05, 1.0]})
+    fig, (ax1, ax2) = plt.subplots(
+        1, 2, figsize=(7.16, 2.55), gridspec_kw={"width_ratios": [1.05, 1.0]}
+    )
+    fig.subplots_adjust(left=0.092, right=0.988, top=0.880, bottom=0.195, wspace=0.26)
 
-    # Panel (a): Lifecycle-diff decomposition on 6 key cells
     pick_c1 = {r["cell"]: r for r in c1_ph}
     pick_c4 = {r["cell"]: r for r in c4_ph}
     selected = [
@@ -422,19 +449,19 @@ def build_fig5_c1_c4_runtime_arch(lock: dict) -> pathlib.Path:
     post_err = [r["adj_abs_err_mib"] for _, r in selected]
     w = 0.36
     ax1.bar(x - w / 2, naive_err, w, color=C_LIGHT, edgecolor=C_GRAY, hatch="///", label="Prereg. 4.45 transfer |err|")
-    ax1.bar(x + w / 2, post_err, w, color=C_BLUE, edgecolor=C_DARK, label="Post-hoc 4.57.1 diff |err| (-4qV, -2\u03baB)")
+    ax1.bar(x + w / 2, post_err, w, color=C_BLUE, edgecolor=C_DARK, label="Post-hoc 4.57.1 Diff (-4qV, -2\u03baB)")
     for i in range(len(selected)):
-        ax1.text(x[i] - w / 2, naive_err[i] + 70, f"{naive_err[i]:.0f}", ha="center", va="bottom", fontsize=6.6, color=C_GRAY)
-        ax1.text(x[i] + w / 2, post_err[i] + 70, f"{post_err[i]:.0f}", ha="center", va="bottom", fontsize=6.8, color=C_DARK, fontweight="bold")
+        ax1.text(x[i] - w / 2, naive_err[i] + 75, f"{naive_err[i]:.0f}", ha="center", va="bottom", fontsize=7.5, color=C_GRAY)
+        ax1.text(x[i] + w / 2, post_err[i] + 75, f"{post_err[i]:.0f}", ha="center", va="bottom", fontsize=7.5, color=C_DARK, fontweight="bold")
     ax1.set_xticks(x)
-    ax1.set_xticklabels([lbl for lbl, _ in selected], fontsize=7.2)
-    ax1.set_ylim(0, 5150)
-    ax1.set_ylabel("Peak Error |Pred \u2212 Meas| (MiB)")
-    ax1.set_title("(a) Exact Runtime Diffs Explain 4.57.1 Shift", pad=4)
+    ax1.set_xticklabels([lbl for lbl, _ in selected], fontsize=7.5)
+    ax1.set_ylim(0, 6100)
+    ax1.set_xlabel("Representative Cross-Runtime / Architecture Cells", labelpad=4)
+    ax1.set_ylabel("Peak Error |Pred \u2212 Meas| (MiB)", labelpad=4)
+    ax1.set_title("(a) Exact Runtime Diffs Explain 4.57.1 Shift", fontsize=8.5, fontweight="bold", pad=6)
     ax1.grid(axis="y", linestyle=":", alpha=0.4)
-    ax1.legend(loc="upper left", frameon=True, framealpha=0.95, fontsize=7.0, handlelength=1.4)
+    ax1.legend(loc="upper left", frameon=True, framealpha=0.95, fontsize=7.5, handlelength=1.4, borderpad=0.3)
 
-    # Panel (b): C4 InternVL3-1B/8B-hf predicted vs measured (prereg raw vs post-hoc 4.57.1 diff)
     meas_c4 = [r["measured_peak_mib"] / 1024.0 for r in c4_ph]
     raw_c4 = [r["naive_raw_pred_mib"] / 1024.0 for r in c4_ph]
     adj_c4 = [r["adj_pred_mib"] / 1024.0 for r in c4_ph]
@@ -444,28 +471,26 @@ def build_fig5_c1_c4_runtime_arch(lock: dict) -> pathlib.Path:
     ax2.scatter(meas_c4, adj_c4, c=C_GREEN, marker="o", s=26, edgecolors=C_DARK, linewidths=0.4, label="4.57.1 Diff (16/16)")
     ax2.set_xlim(1.5, 25.0)
     ax2.set_ylim(1.5, 25.0)
-    ax2.set_xlabel("Measured Peak (GiB)")
-    ax2.set_ylabel("Predicted Peak (GiB)")
-    ax2.set_title("(b) C4 InternVL3-1B/8B-hf (16 Cells, 4.57.1)", pad=4)
+    ax2.set_xlabel("Measured Peak (GiB)", labelpad=4)
+    ax2.set_ylabel("Predicted Peak (GiB)", labelpad=4)
+    ax2.set_title("(b) C4 InternVL3-1B/8B-hf (16 Cells, 4.57.1)", fontsize=8.5, fontweight="bold", pad=6)
     ax2.grid(linestyle=":", alpha=0.4)
-    ax2.legend(loc="upper left", frameon=True, framealpha=0.95, fontsize=7.0, handletextpad=0.3)
+    ax2.legend(loc="upper left", frameon=True, framealpha=0.95, fontsize=7.5, handletextpad=0.3, borderpad=0.3)
 
-    # Inset zoom for 1B cluster
-    axins2 = ax2.inset_axes([0.55, 0.12, 0.40, 0.36])
+    axins2 = ax2.inset_axes([0.55, 0.12, 0.41, 0.38])
     idx_1b = [i for i, m in enumerate(meas_c4) if m < 5.0]
-    axins2.plot([1.8, 5.5], [1.8, 5.5], color=C_DARK, ls="--", lw=0.7)
-    axins2.scatter([meas_c4[i] for i in idx_1b], [raw_c4[i] for i in idx_1b], c=C_ORANGE, marker="s", s=14)
-    axins2.scatter([meas_c4[i] for i in idx_1b], [adj_c4[i] for i in idx_1b], c=C_GREEN, marker="o", s=14, edgecolors=C_DARK, lw=0.3)
-    axins2.set_xlim(1.8, 5.5)
-    axins2.set_ylim(1.8, 5.5)
-    axins2.set_xticks([2, 4])
-    axins2.set_yticks([2, 4])
-    axins2.tick_params(labelsize=6.5)
-    axins2.set_title("1B zoom", fontsize=7.0, pad=1)
+    axins2.plot([1.7, 5.9], [1.7, 5.9], color=C_DARK, ls="--", lw=0.7)
+    axins2.scatter([meas_c4[i] for i in idx_1b], [raw_c4[i] for i in idx_1b], c=C_ORANGE, marker="s", s=15)
+    axins2.scatter([meas_c4[i] for i in idx_1b], [adj_c4[i] for i in idx_1b], c=C_GREEN, marker="o", s=15, edgecolors=C_DARK, lw=0.3)
+    axins2.set_xlim(1.7, 4.2)
+    axins2.set_ylim(1.7, 6.1)
+    axins2.set_xticks([2, 3, 4])
+    axins2.set_yticks([2, 4, 6])
+    axins2.tick_params(labelsize=6.8)
+    axins2.set_title("1B zoom", fontsize=7.3, fontweight="bold", pad=1.5)
 
-    fig.tight_layout(w_pad=1.0)
     out = FIG_DIR / "fig5_c1_c4_runtime_arch.pdf"
-    fig.savefig(out)
+    fig.savefig(out, bbox_inches=None)
     plt.close(fig)
     return out
 
