@@ -22,8 +22,10 @@ def _expected_alloc_conf(job):
 
 @contextmanager
 def track_stage_at_oom(state: dict):
-    """Attach zero-allocation stage label trackers onto frozen load_backbone without resetting peak stats."""
+    """Attach zero-allocation stage label trackers onto frozen load_backbone/capture_tokens without resetting peak stats."""
     orig_load = frozen.load_backbone
+    orig_capture = frozen.capture_tokens
+    qa_step = {"count": 0}
 
     def wrapped_load(torch_mod, job):
         state["stage"] = "load_backbone"
@@ -48,17 +50,6 @@ def track_stage_at_oom(state: dict):
             return orig_comp(*a, **kw)
         model.predict_and_compress = tracked_comp
 
-        orig_qa = model.question_answering
-        qa_step = {"count": 0}
-        def tracked_qa(*a, **kw):
-            qa_step["count"] = 0
-            set_stage("qa_prefill")
-            try:
-                return orig_qa(*a, **kw)
-            finally:
-                set_stage("post_qa")
-        model.question_answering = tracked_qa
-
         orig_lm = model.language_model.forward
         def tracked_lm(*a, **kw):
             if state["stage"] in ("qa_prefill", "qa_decode"):
@@ -77,11 +68,25 @@ def track_stage_at_oom(state: dict):
 
         return model, processor
 
+    def wrapped_capture(model, tokens):
+        orig_capture(model, tokens)
+        orig_qa = model.question_answering
+        def tracked_qa(*a, **kw):
+            qa_step["count"] = 0
+            state["stage"] = "qa_prefill"
+            try:
+                return orig_qa(*a, **kw)
+            finally:
+                state["stage"] = "post_qa"
+        model.question_answering = tracked_qa
+
     frozen.load_backbone = wrapped_load
+    frozen.capture_tokens = wrapped_capture
     try:
         yield
     finally:
         frozen.load_backbone = orig_load
+        frozen.capture_tokens = orig_capture
 
 
 def mock(job):
