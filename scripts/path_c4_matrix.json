@@ -1,157 +1,371 @@
 {
-  "workstream": "C4",
+  "cell_count": 16,
+  "cells": [
+    {
+      "arm": "native",
+      "budget": 784,
+      "cell": "iv3-453-1b-f16-kv784-native",
+      "frames": 16,
+      "group": "anchor",
+      "model": "1b",
+      "naive_raw_mib": 1798.81,
+      "raw_margin_mib": 3299.9,
+      "raw_peak_mib": 5437.55,
+      "raw_stage": "chunk_prefill",
+      "repo": "OpenGVLab/InternVL3-1B-hf",
+      "sample": 453,
+      "stages_raw_mib": {
+        "chunk_prefill": 5437.55,
+        "compression": 1861.37,
+        "projector_pool": 1913.37,
+        "qa_decode": 1865.84,
+        "qa_prefill": 1874.44,
+        "vision_tower": 2137.65
+      }
+    },
+    {
+      "arm": "all",
+      "budget": 784,
+      "cell": "iv3-453-1b-f16-kv784-all",
+      "frames": 16,
+      "group": "anchor",
+      "model": "1b",
+      "naive_raw_mib": 1798.81,
+      "raw_margin_mib": 88.71,
+      "raw_peak_mib": 2137.65,
+      "raw_stage": "vision_tower",
+      "repo": "OpenGVLab/InternVL3-1B-hf",
+      "sample": 453,
+      "stages_raw_mib": {
+        "chunk_prefill": 2048.94,
+        "compression": 1861.37,
+        "projector_pool": 1913.37,
+        "qa_decode": 1865.84,
+        "qa_prefill": 1874.44,
+        "vision_tower": 2137.65
+      }
+    },
+    {
+      "arm": "all",
+      "budget": 784,
+      "cell": "iv3-245-1b-f8-kv784-all",
+      "frames": 8,
+      "group": "sweep",
+      "model": "1b",
+      "naive_raw_mib": 1798.81,
+      "raw_margin_mib": 47.68,
+      "raw_peak_mib": 1968.31,
+      "raw_stage": "vision_tower",
+      "repo": "OpenGVLab/InternVL3-1B-hf",
+      "sample": 245,
+      "stages_raw_mib": {
+        "chunk_prefill": 1920.63,
+        "compression": 1836.62,
+        "projector_pool": 1856.16,
+        "qa_decode": 1877.34,
+        "qa_prefill": 1891.2,
+        "vision_tower": 1968.31
+      }
+    },
+    {
+      "arm": "native",
+      "budget": 784,
+      "cell": "iv3-245-1b-f16-kv784-native",
+      "frames": 16,
+      "group": "sweep",
+      "model": "1b",
+      "naive_raw_mib": 1798.81,
+      "raw_margin_mib": 3299.9,
+      "raw_peak_mib": 5437.55,
+      "raw_stage": "chunk_prefill",
+      "repo": "OpenGVLab/InternVL3-1B-hf",
+      "sample": 245,
+      "stages_raw_mib": {
+        "chunk_prefill": 5437.55,
+        "compression": 1861.37,
+        "projector_pool": 1913.37,
+        "qa_decode": 1877.34,
+        "qa_prefill": 1891.2,
+        "vision_tower": 2137.65
+      }
+    },
+    {
+      "arm": "all",
+      "budget": 784,
+      "cell": "iv3-245-1b-f16-kv784-all",
+      "frames": 16,
+      "group": "sweep",
+      "model": "1b",
+      "naive_raw_mib": 1798.81,
+      "raw_margin_mib": 88.71,
+      "raw_peak_mib": 2137.65,
+      "raw_stage": "vision_tower",
+      "repo": "OpenGVLab/InternVL3-1B-hf",
+      "sample": 245,
+      "stages_raw_mib": {
+        "chunk_prefill": 2048.94,
+        "compression": 1861.37,
+        "projector_pool": 1913.37,
+        "qa_decode": 1877.34,
+        "qa_prefill": 1891.2,
+        "vision_tower": 2137.65
+      }
+    },
+    {
+      "arm": "all",
+      "budget": 4000,
+      "cell": "iv3-245-1b-f16-kv4000-all",
+      "frames": 16,
+      "group": "sweep",
+      "model": "1b",
+      "naive_raw_mib": 1836.5,
+      "raw_margin_mib": 25.9,
+      "raw_peak_mib": 2175.93,
+      "raw_stage": "vision_tower",
+      "repo": "OpenGVLab/InternVL3-1B-hf",
+      "sample": 245,
+      "stages_raw_mib": {
+        "chunk_prefill": 2150.03,
+        "compression": 1951.66,
+        "projector_pool": 1951.64,
+        "qa_decode": 1995.93,
+        "qa_prefill": 1958.34,
+        "vision_tower": 2175.93
+      }
+    },
+    {
+      "arm": "all",
+      "budget": 16000,
+      "cell": "iv3-245-1b-f16-kv16000-all",
+      "frames": 16,
+      "group": "sweep",
+      "model": "1b",
+      "naive_raw_mib": 1977.13,
+      "raw_margin_mib": 95.32,
+      "raw_peak_mib": 2556.34,
+      "raw_stage": "chunk_prefill",
+      "repo": "OpenGVLab/InternVL3-1B-hf",
+      "sample": 245,
+      "stages_raw_mib": {
+        "chunk_prefill": 2556.34,
+        "compression": 2288.58,
+        "projector_pool": 2094.47,
+        "qa_decode": 2461.02,
+        "qa_prefill": 2241.79,
+        "vision_tower": 2318.75
+      }
+    },
+    {
+      "arm": "all",
+      "budget": 50000,
+      "cell": "iv3-245-1b-f16-kv50000-all",
+      "frames": 16,
+      "group": "sweep",
+      "model": "1b",
+      "naive_raw_mib": 2375.56,
+      "raw_margin_mib": 111.93,
+      "raw_peak_mib": 3890.69,
+      "raw_stage": "chunk_prefill",
+      "repo": "OpenGVLab/InternVL3-1B-hf",
+      "sample": 245,
+      "stages_raw_mib": {
+        "chunk_prefill": 3890.69,
+        "compression": 3243.17,
+        "projector_pool": 2499.13,
+        "qa_decode": 3778.77,
+        "qa_prefill": 3151.54,
+        "vision_tower": 2723.41
+      }
+    },
+    {
+      "arm": "all",
+      "budget": 784,
+      "cell": "iv3-245-8b-f8-kv784-all",
+      "frames": 8,
+      "group": "sweep",
+      "model": "8b",
+      "naive_raw_mib": 15196.33,
+      "raw_margin_mib": 271.61,
+      "raw_peak_mib": 15637.46,
+      "raw_stage": "chunk_prefill",
+      "repo": "OpenGVLab/InternVL3-8B-hf",
+      "sample": 245,
+      "stages_raw_mib": {
+        "chunk_prefill": 15637.46,
+        "compression": 15363.67,
+        "projector_pool": 15265.71,
+        "qa_decode": 15360.76,
+        "qa_prefill": 15327.58,
+        "vision_tower": 15365.85
+      }
+    },
+    {
+      "arm": "native",
+      "budget": 784,
+      "cell": "iv3-245-8b-f16-kv784-native",
+      "frames": 16,
+      "group": "sweep",
+      "model": "8b",
+      "naive_raw_mib": 15196.33,
+      "raw_margin_mib": 3532.19,
+      "raw_peak_mib": 19067.38,
+      "raw_stage": "chunk_prefill",
+      "repo": "OpenGVLab/InternVL3-8B-hf",
+      "sample": 245,
+      "stages_raw_mib": {
+        "chunk_prefill": 19067.38,
+        "compression": 15476.54,
+        "projector_pool": 15334.91,
+        "qa_decode": 15360.76,
+        "qa_prefill": 15327.58,
+        "vision_tower": 15535.2
+      }
+    },
+    {
+      "arm": "all",
+      "budget": 784,
+      "cell": "iv3-245-8b-f16-kv784-all",
+      "frames": 16,
+      "group": "sweep",
+      "model": "8b",
+      "naive_raw_mib": 15196.33,
+      "raw_margin_mib": 515.58,
+      "raw_peak_mib": 16050.77,
+      "raw_stage": "chunk_prefill",
+      "repo": "OpenGVLab/InternVL3-8B-hf",
+      "sample": 245,
+      "stages_raw_mib": {
+        "chunk_prefill": 16050.77,
+        "compression": 15476.54,
+        "projector_pool": 15334.91,
+        "qa_decode": 15360.76,
+        "qa_prefill": 15327.58,
+        "vision_tower": 15535.2
+      }
+    },
+    {
+      "arm": "all",
+      "budget": 4000,
+      "cell": "iv3-245-8b-f16-kv4000-all",
+      "frames": 16,
+      "group": "sweep",
+      "model": "8b",
+      "naive_raw_mib": 15372.21,
+      "raw_margin_mib": 502.31,
+      "raw_peak_mib": 16428.34,
+      "raw_stage": "chunk_prefill",
+      "repo": "OpenGVLab/InternVL3-8B-hf",
+      "sample": 245,
+      "stages_raw_mib": {
+        "chunk_prefill": 16428.34,
+        "compression": 15871.87,
+        "projector_pool": 15511.48,
+        "qa_decode": 15926.03,
+        "qa_prefill": 15670.72,
+        "vision_tower": 15711.76
+      }
+    },
+    {
+      "arm": "all",
+      "budget": 16000,
+      "cell": "iv3-245-8b-f16-kv16000-all",
+      "frames": 16,
+      "group": "sweep",
+      "model": "8b",
+      "naive_raw_mib": 16028.46,
+      "raw_margin_mib": 224.25,
+      "raw_peak_mib": 18061.4,
+      "raw_stage": "qa_decode",
+      "repo": "OpenGVLab/InternVL3-8B-hf",
+      "sample": 245,
+      "stages_raw_mib": {
+        "chunk_prefill": 17837.15,
+        "compression": 17346.97,
+        "projector_pool": 16170.29,
+        "qa_decode": 18061.4,
+        "qa_prefill": 17136.7,
+        "vision_tower": 16370.57
+      }
+    },
+    {
+      "arm": "all",
+      "budget": 50000,
+      "cell": "iv3-245-8b-f16-kv50000-all",
+      "frames": 16,
+      "group": "sweep",
+      "model": "8b",
+      "naive_raw_mib": 17887.83,
+      "raw_margin_mib": 1987.06,
+      "raw_peak_mib": 24111.63,
+      "raw_stage": "qa_decode",
+      "repo": "OpenGVLab/InternVL3-8B-hf",
+      "sample": 245,
+      "stages_raw_mib": {
+        "chunk_prefill": 22124.57,
+        "compression": 21526.41,
+        "projector_pool": 18036.93,
+        "qa_decode": 24111.63,
+        "qa_prefill": 21333.0,
+        "vision_tower": 18237.21
+      }
+    },
+    {
+      "arm": "all",
+      "budget": 16000,
+      "cell": "iv3-408-1b-f16-kv16000-all",
+      "frames": 16,
+      "group": "schedule_flip",
+      "model": "1b",
+      "naive_raw_mib": 1977.13,
+      "raw_margin_mib": 73.52,
+      "raw_peak_mib": 2556.34,
+      "raw_stage": "chunk_prefill",
+      "repo": "OpenGVLab/InternVL3-1B-hf",
+      "sample": 408,
+      "stages_raw_mib": {
+        "chunk_prefill": 2556.34,
+        "compression": 2288.58,
+        "projector_pool": 2094.47,
+        "qa_decode": 2482.82,
+        "qa_prefill": 2273.53,
+        "vision_tower": 2318.75
+      }
+    },
+    {
+      "arm": "all",
+      "budget": 16000,
+      "cell": "iv3-227-1b-f16-kv16000-all",
+      "frames": 16,
+      "group": "schedule_flip",
+      "model": "1b",
+      "naive_raw_mib": 1977.13,
+      "raw_margin_mib": 105.62,
+      "raw_peak_mib": 2556.34,
+      "raw_stage": "chunk_prefill",
+      "repo": "OpenGVLab/InternVL3-1B-hf",
+      "sample": 227,
+      "stages_raw_mib": {
+        "chunk_prefill": 2556.34,
+        "compression": 2288.58,
+        "projector_pool": 2094.47,
+        "qa_decode": 2450.72,
+        "qa_prefill": 2226.8,
+        "vision_tower": 2318.75
+      }
+    }
+  ],
   "decision": "Option A (OpenGVLab/InternVL3-1B-hf + OpenGVLab/InternVL3-8B-hf) locked by CPU compatibility gate; Option B (InternVL2_5-1B/8B) failed transformers>=4.50 PreTrainedModel.generate removal and lacks SDPA in InternLM2Attention.",
-  "venv": "/root/autodl-tmp/venv_modern",
-  "target_transformers": "4.57.1",
-  "target_torch": "2.10.0+cu128",
   "dtype": "bfloat16",
-  "tokens_per_frame": 256,
   "max_num": 1,
   "modes": [
     "lean",
     "attribution"
   ],
-  "cell_count": 16,
-  "total_workers": 32,
   "specs": {
-    "453": {
-      "sample": 453,
-      "video_id": 81,
-      "prefix": 14,
-      "prompts": [
-        "\nQuestion: What is the color of the bus zone sign visible right now?\nOptions:\n(A) Red and white.\n(B) Blue and white.\n(C) Green and white.\n(D) Black and yellow.\nOnly give the best option.<|im_end|>\n<|im_start|>assistant\nBest option: (",
-        "\nQuestion: What is the color of the traffic light right now?\nOptions:\n(A) Green.\n(B) Yellow.\n(C) Red.\n(D) Blue.\nOnly give the best option.<|im_end|>\n<|im_start|>assistant\nBest option: (",
-        "\nQuestion: What can be identified about the current traffic light status for vehicles?\nOptions:\n(A) Red light.\n(B) Yellow light.\n(C) Green light.\n(D) Flashing light.\nOnly give the best option.<|im_end|>\n<|im_start|>assistant\nBest option: (",
-        "\nQuestion: What is the time displayed on the dashboard right now?\nOptions:\n(A) 7:10:30.\n(B) 7:11:02.\n(C) 7:12:15.\n(D) 7:11:45.\nOnly give the best option.<|im_end|>\n<|im_start|>assistant\nBest option: (",
-        "\nQuestion: What is the current speed limit for this road?\nOptions:\n(A) 50.\n(B) 60.\n(C) 70.\n(D) 80.\nOnly give the best option.<|im_end|>\n<|im_start|>assistant\nBest option: ("
-      ],
-      "questions": [
-        "What is the color of the bus zone sign visible right now?",
-        "What is the color of the traffic light right now?",
-        "What can be identified about the current traffic light status for vehicles?",
-        "What is the time displayed on the dashboard right now?",
-        "What is the current speed limit for this road?"
-      ],
-      "schedule": [
-        [
-          4.0,
-          57
-        ],
-        [
-          199.0,
-          47
-        ],
-        [
-          402.0,
-          54
-        ],
-        [
-          606.0,
-          75
-        ],
-        [
-          804.0,
-          54
-        ]
-      ],
-      "shard_archive": "Real-Time Visual Understanding_451-500.zip",
-      "filename": "sample_453_real.mp4",
-      "mp4_bytes": 537831391,
-      "mp4_sha256": "30a795eca90cad2a8c1ead57209ea597d3ead6653cd9d41d4d38797c09d6ae73"
-    },
-    "245": {
-      "sample": 245,
-      "video_id": 33,
-      "prefix": 14,
-      "prompts": [
-        "\nQuestion: Why did the elderly woman step off the bus with a tray of tea?\nOptions:\n(A) To serve tea to the bus driver during his break.\n(B) To offer refreshments to passengers waiting at the bus stop.\n(C) To deliver food to the elderly lady in a pink dress who has a foot injury.\n(D) To serve tea to passengers waiting at the bus stop.\nOnly give the best option.<|im_end|>\n<|im_start|>assistant\nBest option: (",
-        "\nQuestion: Why is Mr. Bean in the hospital ward?\nOptions:\n(A) Because he is visiting a friend who is a patient.\n(B) Because this is his fantasy.\n(C) Because he mistakenly walked into the wrong building.\n(D) Because he is participating in a medical study.\nOnly give the best option.<|im_end|>\n<|im_start|>assistant\nBest option: (",
-        "\nQuestion: Why does the character try to manipulate the thermometer reading?\nOptions:\n(A) To pretend to be sick.\n(B) To make the nurse angry.\n(C) To make the nurse laugh.\n(D) To test the accuracy of the thermometer.\nOnly give the best option.<|im_end|>\n<|im_start|>assistant\nBest option: (",
-        "\nQuestion: Why is the patient prepped for surgery?\nOptions:\n(A) Because Mr. Bean tampered with the check, making himself appear very unhealthy.\n(B) Because the patient requested the surgery as a precaution.\n(C) Because the doctor misread the patient's medical chart.\n(D) Because the patient was mistakenly identified as someone else.\nOnly give the best option.<|im_end|>\n<|im_start|>assistant\nBest option: (",
-        "\nQuestion: Why do the babies start crying?\nOptions:\n(A) Because they are hungry.\n(B) Because they need a diaper change.\n(C) Because the person in the wheelchair enters the room.\n(D) Because they are tired.\nOnly give the best option.<|im_end|>\n<|im_start|>assistant\nBest option: ("
-      ],
-      "questions": [
-        "Why did the elderly woman step off the bus with a tray of tea?",
-        "Why is Mr. Bean in the hospital ward?",
-        "Why does the character try to manipulate the thermometer reading?",
-        "Why is the patient prepped for surgery?",
-        "Why do the babies start crying?"
-      ],
-      "schedule": [
-        [
-          21.0,
-          94
-        ],
-        [
-          149.0,
-          73
-        ],
-        [
-          287.0,
-          65
-        ],
-        [
-          423.0,
-          84
-        ],
-        [
-          556.0,
-          62
-        ]
-      ],
-      "shard_archive": "Real-Time Visual Understanding_201-250.zip",
-      "filename": "sample_245_real.mp4",
-      "mp4_bytes": 156132912,
-      "mp4_sha256": "f740ea7d9df9b825f4659fad91169f73f406124b4eb97a84981ccb4091c70d87"
-    },
-    "408": {
-      "sample": 408,
-      "video_id": 375,
-      "prefix": 14,
-      "prompts": [
-        "\nQuestion: Which of the following best summarizes the actions taken by the individual just now?\nOptions:\n(A) The individual prepared a cocktail, straining it into a glass and adding a garnish.\n(B) The individual prepared a cold brew coffee, pouring it into a glass and adding ice cubes.\n(C) The individual set the table with cutlery and plates, then folded napkins.\n(D) The individual poured a hot coffee, added milk and sugar, and stirred it before serving.\nOnly give the best option.<|im_end|>\n<|im_start|>assistant\nBest option: (",
-        "\nQuestion: Which of the following best summarizes the actions taken by the individual just now?\nOptions:\n(A) The individual cleaned the glasses, added garnishes, and served them to the customers.\n(B) The individual scooped ice into glasses.\n(C) The individual wiped down the counter, refilled condiment containers, and organized the bar area.\n(D) The individual prepared different cocktails, added straws and stirrers, and placed them on the counter.\nOnly give the best option.<|im_end|>\n<|im_start|>assistant\nBest option: (",
-        "\nQuestion: Which of the following best summarizes the actions taken by the individual just now?\nOptions:\n(A) The individual mixed and served a drink, cleaned up the glasses, and rearranged the bottles.\n(B) The individual poured champagne for customers.\n(C) The individual prepared multiple cocktails, added garnishes, and served them to customers.\n(D) The individual restocked the bar, washed and dried glasses, and set the table.\nOnly give the best option.<|im_end|>\n<|im_start|>assistant\nBest option: (",
-        "\nQuestion: Which of the following best summarizes the actions taken by the individuals just now?\nOptions:\n(A) The individuals prepared and cleaned glasses, arranged spirits, and set up the bar for service.\n(B) The individuals served drinks to customers, rearranged the menu items, and cleaned the bar.\n(C) The individuals stocked the refrigerator with new items, prepared snacks, and wiped down shelves.\n(D) The individuals mixed drinks while managing the bar area.\nOnly give the best option.<|im_end|>\n<|im_start|>assistant\nBest option: (",
-        "\nQuestion: Which of the following best summarizes the actions taken by the individual just now?\nOptions:\n(A) The individual prepared different cocktails, added ice and garnishes, and served them to customers at the bar.\n(B) The individual cooked food, plated the dishes, and served them to customers at the bar.\n(C) The individual prepared different desserts, added toppings, and served them to customers at the bar.\n(D) The individual set up bar decorations, cleaned the glasses, and served water to customers at the bar.\nOnly give the best option.<|im_end|>\n<|im_start|>assistant\nBest option: ("
-      ],
-      "questions": [
-        "Which of the following best summarizes the actions taken by the individual just now?",
-        "Which of the following best summarizes the actions taken by the individual just now?",
-        "Which of the following best summarizes the actions taken by the individual just now?",
-        "Which of the following best summarizes the actions taken by the individuals just now?",
-        "Which of the following best summarizes the actions taken by the individual just now?"
-      ],
-      "schedule": [
-        [
-          13.0,
-          114
-        ],
-        [
-          183.0,
-          108
-        ],
-        [
-          347.0,
-          102
-        ],
-        [
-          529.0,
-          106
-        ],
-        [
-          702.0,
-          120
-        ]
-      ],
-      "shard_archive": "Real-Time Visual Understanding_401-450.zip",
-      "filename": "sample_408_real.mp4",
-      "mp4_bytes": 460468437,
-      "mp4_sha256": "93288c8b91635d009980cb6a4b965e24a9735478ef6e2826b1826ad130d2129a"
-    },
     "227": {
-      "sample": 227,
-      "video_id": 139,
+      "filename": "sample_227_real.mp4",
+      "mp4_bytes": 30544283,
+      "mp4_sha256": "1262e5f3c76600ee4890fb95593ae752deeffa8e701276183d231c75ceac7e63",
       "prefix": 14,
       "prompts": [
         "\nQuestion: What might the speaker discuss next?\nOptions:\n(A) The addition of decimals.\n(B) Converting fractions to decimals.\n(C) The subtraction of decimals.\n(D) The rules for multiplying decimals.\nOnly give the best option.<|im_end|>\n<|im_start|>assistant\nBest option: (",
@@ -167,6 +381,7 @@
         "What topic might the speaker explain next?",
         "What might the speaker discuss next?"
       ],
+      "sample": 227,
       "schedule": [
         [
           66.0,
@@ -190,363 +405,148 @@
         ]
       ],
       "shard_archive": "Real-Time Visual Understanding_201-250.zip",
-      "filename": "sample_227_real.mp4",
-      "mp4_bytes": 30544283,
-      "mp4_sha256": "1262e5f3c76600ee4890fb95593ae752deeffa8e701276183d231c75ceac7e63"
+      "video_id": 139
+    },
+    "245": {
+      "filename": "sample_245_real.mp4",
+      "mp4_bytes": 156132912,
+      "mp4_sha256": "f740ea7d9df9b825f4659fad91169f73f406124b4eb97a84981ccb4091c70d87",
+      "prefix": 14,
+      "prompts": [
+        "\nQuestion: Why did the elderly woman step off the bus with a tray of tea?\nOptions:\n(A) To serve tea to the bus driver during his break.\n(B) To offer refreshments to passengers waiting at the bus stop.\n(C) To deliver food to the elderly lady in a pink dress who has a foot injury.\n(D) To serve tea to passengers waiting at the bus stop.\nOnly give the best option.<|im_end|>\n<|im_start|>assistant\nBest option: (",
+        "\nQuestion: Why is Mr. Bean in the hospital ward?\nOptions:\n(A) Because he is visiting a friend who is a patient.\n(B) Because this is his fantasy.\n(C) Because he mistakenly walked into the wrong building.\n(D) Because he is participating in a medical study.\nOnly give the best option.<|im_end|>\n<|im_start|>assistant\nBest option: (",
+        "\nQuestion: Why does the character try to manipulate the thermometer reading?\nOptions:\n(A) To pretend to be sick.\n(B) To make the nurse angry.\n(C) To make the nurse laugh.\n(D) To test the accuracy of the thermometer.\nOnly give the best option.<|im_end|>\n<|im_start|>assistant\nBest option: (",
+        "\nQuestion: Why is the patient prepped for surgery?\nOptions:\n(A) Because Mr. Bean tampered with the check, making himself appear very unhealthy.\n(B) Because the patient requested the surgery as a precaution.\n(C) Because the doctor misread the patient's medical chart.\n(D) Because the patient was mistakenly identified as someone else.\nOnly give the best option.<|im_end|>\n<|im_start|>assistant\nBest option: (",
+        "\nQuestion: Why do the babies start crying?\nOptions:\n(A) Because they are hungry.\n(B) Because they need a diaper change.\n(C) Because the person in the wheelchair enters the room.\n(D) Because they are tired.\nOnly give the best option.<|im_end|>\n<|im_start|>assistant\nBest option: ("
+      ],
+      "questions": [
+        "Why did the elderly woman step off the bus with a tray of tea?",
+        "Why is Mr. Bean in the hospital ward?",
+        "Why does the character try to manipulate the thermometer reading?",
+        "Why is the patient prepped for surgery?",
+        "Why do the babies start crying?"
+      ],
+      "sample": 245,
+      "schedule": [
+        [
+          21.0,
+          94
+        ],
+        [
+          149.0,
+          73
+        ],
+        [
+          287.0,
+          65
+        ],
+        [
+          423.0,
+          84
+        ],
+        [
+          556.0,
+          62
+        ]
+      ],
+      "shard_archive": "Real-Time Visual Understanding_201-250.zip",
+      "video_id": 33
+    },
+    "408": {
+      "filename": "sample_408_real.mp4",
+      "mp4_bytes": 460468437,
+      "mp4_sha256": "93288c8b91635d009980cb6a4b965e24a9735478ef6e2826b1826ad130d2129a",
+      "prefix": 14,
+      "prompts": [
+        "\nQuestion: Which of the following best summarizes the actions taken by the individual just now?\nOptions:\n(A) The individual prepared a cocktail, straining it into a glass and adding a garnish.\n(B) The individual prepared a cold brew coffee, pouring it into a glass and adding ice cubes.\n(C) The individual set the table with cutlery and plates, then folded napkins.\n(D) The individual poured a hot coffee, added milk and sugar, and stirred it before serving.\nOnly give the best option.<|im_end|>\n<|im_start|>assistant\nBest option: (",
+        "\nQuestion: Which of the following best summarizes the actions taken by the individual just now?\nOptions:\n(A) The individual cleaned the glasses, added garnishes, and served them to the customers.\n(B) The individual scooped ice into glasses.\n(C) The individual wiped down the counter, refilled condiment containers, and organized the bar area.\n(D) The individual prepared different cocktails, added straws and stirrers, and placed them on the counter.\nOnly give the best option.<|im_end|>\n<|im_start|>assistant\nBest option: (",
+        "\nQuestion: Which of the following best summarizes the actions taken by the individual just now?\nOptions:\n(A) The individual mixed and served a drink, cleaned up the glasses, and rearranged the bottles.\n(B) The individual poured champagne for customers.\n(C) The individual prepared multiple cocktails, added garnishes, and served them to customers.\n(D) The individual restocked the bar, washed and dried glasses, and set the table.\nOnly give the best option.<|im_end|>\n<|im_start|>assistant\nBest option: (",
+        "\nQuestion: Which of the following best summarizes the actions taken by the individuals just now?\nOptions:\n(A) The individuals prepared and cleaned glasses, arranged spirits, and set up the bar for service.\n(B) The individuals served drinks to customers, rearranged the menu items, and cleaned the bar.\n(C) The individuals stocked the refrigerator with new items, prepared snacks, and wiped down shelves.\n(D) The individuals mixed drinks while managing the bar area.\nOnly give the best option.<|im_end|>\n<|im_start|>assistant\nBest option: (",
+        "\nQuestion: Which of the following best summarizes the actions taken by the individual just now?\nOptions:\n(A) The individual prepared different cocktails, added ice and garnishes, and served them to customers at the bar.\n(B) The individual cooked food, plated the dishes, and served them to customers at the bar.\n(C) The individual prepared different desserts, added toppings, and served them to customers at the bar.\n(D) The individual set up bar decorations, cleaned the glasses, and served water to customers at the bar.\nOnly give the best option.<|im_end|>\n<|im_start|>assistant\nBest option: ("
+      ],
+      "questions": [
+        "Which of the following best summarizes the actions taken by the individual just now?",
+        "Which of the following best summarizes the actions taken by the individual just now?",
+        "Which of the following best summarizes the actions taken by the individual just now?",
+        "Which of the following best summarizes the actions taken by the individuals just now?",
+        "Which of the following best summarizes the actions taken by the individual just now?"
+      ],
+      "sample": 408,
+      "schedule": [
+        [
+          13.0,
+          114
+        ],
+        [
+          183.0,
+          108
+        ],
+        [
+          347.0,
+          102
+        ],
+        [
+          529.0,
+          106
+        ],
+        [
+          702.0,
+          120
+        ]
+      ],
+      "shard_archive": "Real-Time Visual Understanding_401-450.zip",
+      "video_id": 375
+    },
+    "453": {
+      "filename": "sample_453_real.mp4",
+      "mp4_bytes": 537831391,
+      "mp4_sha256": "30a795eca90cad2a8c1ead57209ea597d3ead6653cd9d41d4d38797c09d6ae73",
+      "prefix": 14,
+      "prompts": [
+        "\nQuestion: What is the color of the bus zone sign visible right now?\nOptions:\n(A) Red and white.\n(B) Blue and white.\n(C) Green and white.\n(D) Black and yellow.\nOnly give the best option.<|im_end|>\n<|im_start|>assistant\nBest option: (",
+        "\nQuestion: What is the color of the traffic light right now?\nOptions:\n(A) Green.\n(B) Yellow.\n(C) Red.\n(D) Blue.\nOnly give the best option.<|im_end|>\n<|im_start|>assistant\nBest option: (",
+        "\nQuestion: What can be identified about the current traffic light status for vehicles?\nOptions:\n(A) Red light.\n(B) Yellow light.\n(C) Green light.\n(D) Flashing light.\nOnly give the best option.<|im_end|>\n<|im_start|>assistant\nBest option: (",
+        "\nQuestion: What is the time displayed on the dashboard right now?\nOptions:\n(A) 7:10:30.\n(B) 7:11:02.\n(C) 7:12:15.\n(D) 7:11:45.\nOnly give the best option.<|im_end|>\n<|im_start|>assistant\nBest option: (",
+        "\nQuestion: What is the current speed limit for this road?\nOptions:\n(A) 50.\n(B) 60.\n(C) 70.\n(D) 80.\nOnly give the best option.<|im_end|>\n<|im_start|>assistant\nBest option: ("
+      ],
+      "questions": [
+        "What is the color of the bus zone sign visible right now?",
+        "What is the color of the traffic light right now?",
+        "What can be identified about the current traffic light status for vehicles?",
+        "What is the time displayed on the dashboard right now?",
+        "What is the current speed limit for this road?"
+      ],
+      "sample": 453,
+      "schedule": [
+        [
+          4.0,
+          57
+        ],
+        [
+          199.0,
+          47
+        ],
+        [
+          402.0,
+          54
+        ],
+        [
+          606.0,
+          75
+        ],
+        [
+          804.0,
+          54
+        ]
+      ],
+      "shard_archive": "Real-Time Visual Understanding_451-500.zip",
+      "video_id": 81
     }
   },
-  "cells": [
-    {
-      "group": "anchor",
-      "cell": "iv3-453-1b-f16-kv784-native",
-      "sample": 453,
-      "model": "1b",
-      "repo": "OpenGVLab/InternVL3-1B-hf",
-      "frames": 16,
-      "budget": 784,
-      "arm": "native",
-      "raw_peak_mib": 5178.34,
-      "raw_stage": "chunk_prefill",
-      "raw_margin_mib": 3299.9,
-      "naive_raw_mib": 1539.6,
-      "stages_raw_mib": {
-        "vision_tower": 1878.44,
-        "projector_pool": 1654.16,
-        "chunk_prefill": 5178.34,
-        "compression": 1602.16,
-        "qa_prefill": 1615.24,
-        "qa_decode": 1606.63
-      }
-    },
-    {
-      "group": "anchor",
-      "cell": "iv3-453-1b-f16-kv784-all",
-      "sample": 453,
-      "model": "1b",
-      "repo": "OpenGVLab/InternVL3-1B-hf",
-      "frames": 16,
-      "budget": 784,
-      "arm": "all",
-      "raw_peak_mib": 1878.44,
-      "raw_stage": "vision_tower",
-      "raw_margin_mib": 88.71,
-      "naive_raw_mib": 1539.6,
-      "stages_raw_mib": {
-        "vision_tower": 1878.44,
-        "projector_pool": 1654.16,
-        "chunk_prefill": 1789.73,
-        "compression": 1602.16,
-        "qa_prefill": 1615.24,
-        "qa_decode": 1606.63
-      }
-    },
-    {
-      "group": "sweep",
-      "cell": "iv3-245-1b-f8-kv784-all",
-      "sample": 245,
-      "model": "1b",
-      "repo": "OpenGVLab/InternVL3-1B-hf",
-      "frames": 8,
-      "budget": 784,
-      "arm": "all",
-      "raw_peak_mib": 1709.1,
-      "raw_stage": "vision_tower",
-      "raw_margin_mib": 47.68,
-      "naive_raw_mib": 1539.6,
-      "stages_raw_mib": {
-        "vision_tower": 1709.1,
-        "projector_pool": 1596.96,
-        "chunk_prefill": 1661.42,
-        "compression": 1577.41,
-        "qa_prefill": 1631.99,
-        "qa_decode": 1618.13
-      }
-    },
-    {
-      "group": "sweep",
-      "cell": "iv3-245-1b-f16-kv784-native",
-      "sample": 245,
-      "model": "1b",
-      "repo": "OpenGVLab/InternVL3-1B-hf",
-      "frames": 16,
-      "budget": 784,
-      "arm": "native",
-      "raw_peak_mib": 5178.34,
-      "raw_stage": "chunk_prefill",
-      "raw_margin_mib": 3299.9,
-      "naive_raw_mib": 1539.6,
-      "stages_raw_mib": {
-        "vision_tower": 1878.44,
-        "projector_pool": 1654.16,
-        "chunk_prefill": 5178.34,
-        "compression": 1602.16,
-        "qa_prefill": 1631.99,
-        "qa_decode": 1618.13
-      }
-    },
-    {
-      "group": "sweep",
-      "cell": "iv3-245-1b-f16-kv784-all",
-      "sample": 245,
-      "model": "1b",
-      "repo": "OpenGVLab/InternVL3-1B-hf",
-      "frames": 16,
-      "budget": 784,
-      "arm": "all",
-      "raw_peak_mib": 1878.44,
-      "raw_stage": "vision_tower",
-      "raw_margin_mib": 88.71,
-      "naive_raw_mib": 1539.6,
-      "stages_raw_mib": {
-        "vision_tower": 1878.44,
-        "projector_pool": 1654.16,
-        "chunk_prefill": 1789.73,
-        "compression": 1602.16,
-        "qa_prefill": 1631.99,
-        "qa_decode": 1618.13
-      }
-    },
-    {
-      "group": "sweep",
-      "cell": "iv3-245-1b-f16-kv4000-all",
-      "sample": 245,
-      "model": "1b",
-      "repo": "OpenGVLab/InternVL3-1B-hf",
-      "frames": 16,
-      "budget": 4000,
-      "arm": "all",
-      "raw_peak_mib": 1916.72,
-      "raw_stage": "vision_tower",
-      "raw_margin_mib": 25.9,
-      "naive_raw_mib": 1577.29,
-      "stages_raw_mib": {
-        "vision_tower": 1916.72,
-        "projector_pool": 1692.44,
-        "chunk_prefill": 1890.82,
-        "compression": 1692.45,
-        "qa_prefill": 1699.14,
-        "qa_decode": 1736.72
-      }
-    },
-    {
-      "group": "sweep",
-      "cell": "iv3-245-1b-f16-kv16000-all",
-      "sample": 245,
-      "model": "1b",
-      "repo": "OpenGVLab/InternVL3-1B-hf",
-      "frames": 16,
-      "budget": 16000,
-      "arm": "all",
-      "raw_peak_mib": 2297.13,
-      "raw_stage": "chunk_prefill",
-      "raw_margin_mib": 95.32,
-      "naive_raw_mib": 1717.92,
-      "stages_raw_mib": {
-        "vision_tower": 2059.54,
-        "projector_pool": 1835.26,
-        "chunk_prefill": 2297.13,
-        "compression": 2029.37,
-        "qa_prefill": 1982.58,
-        "qa_decode": 2201.81
-      }
-    },
-    {
-      "group": "sweep",
-      "cell": "iv3-245-1b-f16-kv50000-all",
-      "sample": 245,
-      "model": "1b",
-      "repo": "OpenGVLab/InternVL3-1B-hf",
-      "frames": 16,
-      "budget": 50000,
-      "arm": "all",
-      "raw_peak_mib": 3631.48,
-      "raw_stage": "chunk_prefill",
-      "raw_margin_mib": 111.93,
-      "naive_raw_mib": 2116.35,
-      "stages_raw_mib": {
-        "vision_tower": 2464.2,
-        "projector_pool": 2239.92,
-        "chunk_prefill": 3631.48,
-        "compression": 2983.96,
-        "qa_prefill": 2892.33,
-        "qa_decode": 3519.56
-      }
-    },
-    {
-      "group": "sweep",
-      "cell": "iv3-245-8b-f8-kv784-all",
-      "sample": 245,
-      "model": "8b",
-      "repo": "OpenGVLab/InternVL3-8B-hf",
-      "frames": 8,
-      "budget": 784,
-      "arm": "all",
-      "raw_peak_mib": 14600.63,
-      "raw_stage": "chunk_prefill",
-      "raw_margin_mib": 271.61,
-      "naive_raw_mib": 14159.5,
-      "stages_raw_mib": {
-        "vision_tower": 14329.02,
-        "projector_pool": 14228.88,
-        "chunk_prefill": 14600.63,
-        "compression": 14326.83,
-        "qa_prefill": 14290.75,
-        "qa_decode": 14323.93
-      }
-    },
-    {
-      "group": "sweep",
-      "cell": "iv3-245-8b-f16-kv784-native",
-      "sample": 245,
-      "model": "8b",
-      "repo": "OpenGVLab/InternVL3-8B-hf",
-      "frames": 16,
-      "budget": 784,
-      "arm": "native",
-      "raw_peak_mib": 18030.55,
-      "raw_stage": "chunk_prefill",
-      "raw_margin_mib": 3532.19,
-      "naive_raw_mib": 14159.5,
-      "stages_raw_mib": {
-        "vision_tower": 14498.36,
-        "projector_pool": 14298.08,
-        "chunk_prefill": 18030.55,
-        "compression": 14439.71,
-        "qa_prefill": 14290.75,
-        "qa_decode": 14323.93
-      }
-    },
-    {
-      "group": "sweep",
-      "cell": "iv3-245-8b-f16-kv784-all",
-      "sample": 245,
-      "model": "8b",
-      "repo": "OpenGVLab/InternVL3-8B-hf",
-      "frames": 16,
-      "budget": 784,
-      "arm": "all",
-      "raw_peak_mib": 15013.94,
-      "raw_stage": "chunk_prefill",
-      "raw_margin_mib": 515.58,
-      "naive_raw_mib": 14159.5,
-      "stages_raw_mib": {
-        "vision_tower": 14498.36,
-        "projector_pool": 14298.08,
-        "chunk_prefill": 15013.94,
-        "compression": 14439.71,
-        "qa_prefill": 14290.75,
-        "qa_decode": 14323.93
-      }
-    },
-    {
-      "group": "sweep",
-      "cell": "iv3-245-8b-f16-kv4000-all",
-      "sample": 245,
-      "model": "8b",
-      "repo": "OpenGVLab/InternVL3-8B-hf",
-      "frames": 16,
-      "budget": 4000,
-      "arm": "all",
-      "raw_peak_mib": 15391.5,
-      "raw_stage": "chunk_prefill",
-      "raw_margin_mib": 502.31,
-      "naive_raw_mib": 14335.37,
-      "stages_raw_mib": {
-        "vision_tower": 14674.92,
-        "projector_pool": 14474.64,
-        "chunk_prefill": 15391.5,
-        "compression": 14835.03,
-        "qa_prefill": 14633.88,
-        "qa_decode": 14889.19
-      }
-    },
-    {
-      "group": "sweep",
-      "cell": "iv3-245-8b-f16-kv16000-all",
-      "sample": 245,
-      "model": "8b",
-      "repo": "OpenGVLab/InternVL3-8B-hf",
-      "frames": 16,
-      "budget": 16000,
-      "arm": "all",
-      "raw_peak_mib": 17024.57,
-      "raw_stage": "qa_decode",
-      "raw_margin_mib": 224.25,
-      "naive_raw_mib": 14991.62,
-      "stages_raw_mib": {
-        "vision_tower": 15333.74,
-        "projector_pool": 15133.46,
-        "chunk_prefill": 16800.32,
-        "compression": 16310.13,
-        "qa_prefill": 16099.86,
-        "qa_decode": 17024.57
-      }
-    },
-    {
-      "group": "sweep",
-      "cell": "iv3-245-8b-f16-kv50000-all",
-      "sample": 245,
-      "model": "8b",
-      "repo": "OpenGVLab/InternVL3-8B-hf",
-      "frames": 16,
-      "budget": 50000,
-      "arm": "all",
-      "raw_peak_mib": 23074.8,
-      "raw_stage": "qa_decode",
-      "raw_margin_mib": 1987.06,
-      "naive_raw_mib": 16851.0,
-      "stages_raw_mib": {
-        "vision_tower": 17200.38,
-        "projector_pool": 17000.09,
-        "chunk_prefill": 21087.74,
-        "compression": 20489.57,
-        "qa_prefill": 20296.17,
-        "qa_decode": 23074.8
-      }
-    },
-    {
-      "group": "schedule_flip",
-      "cell": "iv3-408-1b-f16-kv16000-all",
-      "sample": 408,
-      "model": "1b",
-      "repo": "OpenGVLab/InternVL3-1B-hf",
-      "frames": 16,
-      "budget": 16000,
-      "arm": "all",
-      "raw_peak_mib": 2297.13,
-      "raw_stage": "chunk_prefill",
-      "raw_margin_mib": 73.52,
-      "naive_raw_mib": 1717.92,
-      "stages_raw_mib": {
-        "vision_tower": 2059.54,
-        "projector_pool": 1835.26,
-        "chunk_prefill": 2297.13,
-        "compression": 2029.37,
-        "qa_prefill": 2014.33,
-        "qa_decode": 2223.61
-      }
-    },
-    {
-      "group": "schedule_flip",
-      "cell": "iv3-227-1b-f16-kv16000-all",
-      "sample": 227,
-      "model": "1b",
-      "repo": "OpenGVLab/InternVL3-1B-hf",
-      "frames": 16,
-      "budget": 16000,
-      "arm": "all",
-      "raw_peak_mib": 2297.13,
-      "raw_stage": "chunk_prefill",
-      "raw_margin_mib": 105.62,
-      "naive_raw_mib": 1717.92,
-      "stages_raw_mib": {
-        "vision_tower": 2059.54,
-        "projector_pool": 1835.26,
-        "chunk_prefill": 2297.13,
-        "compression": 2029.37,
-        "qa_prefill": 1967.59,
-        "qa_decode": 2191.51
-      }
-    }
-  ]
+  "target_torch": "2.10.0+cu128",
+  "target_transformers": "4.57.1",
+  "tokens_per_frame": 256,
+  "total_workers": 32,
+  "venv": "/root/autodl-tmp/venv_modern",
+  "workstream": "C4"
 }

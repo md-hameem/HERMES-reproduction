@@ -18,9 +18,13 @@ from streaming_memory_model import (
     prediction as frozen_pinned_prediction,
 )
 
+# transformers==4.57.1 PreTrainedModel.tie_embeddings_and_encoder_decoder checks
+# config.get_text_config(decoder=True).tie_word_embeddings (Qwen2Config defaults False),
+# and HF safetensors store distinct lm_head.weight & embed_tokens.weight tensors, so both
+# remain allocated in VRAM on cuda:0 (exact sum of BF16 safetensors tensor bytes).
 INTERNVL_MODELS = {
-    "1b": Backbone(24, 14, 2, 64, 4864, 151674, 1604586240),
-    "8b": Backbone(28, 28, 4, 128, 18944, 151674, 14801548288),
+    "1b": Backbone(24, 14, 2, 64, 4864, 151674, 1876386048),
+    "8b": Backbone(28, 28, 4, 128, 18944, 151674, 15888747520),
 }
 INTERNVL_REPOS = {
     "1b": "OpenGVLab/InternVL3-1B-hf",

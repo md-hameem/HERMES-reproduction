@@ -4003,3 +4003,21 @@ The CPU test replayed all 25 sample 423 FIFO 784 chunks with the archived frame 
 **Open hypotheses and blockers [HYPOTHESIS]** — Awaiting user decision on whether to optionally add a small context-capped `llama3-llava-next-8b-hf` arm (`F<=8`, `KV<=4K`) or proceed directly with locked C4 (`InternVL3-1B-hf` + `8B-hf`, two vision stacks + two runtimes); total `230`-worker RTX 4080 SUPER runtime estimated ~`115–165 min`.
 
 **Next gate/action** — User reviews C0 schedule-aware `FakeTensor` results and C4 non-Qwen2 decoder findings before pushing `exp/path-c-v3` and launching AutoDL.
+
+
+## 179. Path C C4 pre-push `InternVL3-hf` weight-tying verification (`transformers==4.57.1`)
+
+**Date** — 2026-12-17
+
+**Trigger/objective** — Verify pre-push whether `OpenGVLab/InternVL3-1B-hf` and `OpenGVLab/InternVL3-8B-hf` load `language_model.lm_head.weight` tied or untied under target `transformers==4.57.1` (`CPU-only`, zero GPU runs, push only `exp/path-c-v3` leaving `main` and protected tags untouched).
+
+**Files** — `scripts/path_c_memory_models.py`, `scripts/path_c4_matrix.json`, `docs/reports/2026-12-17 Path C CPU preregistration.md`, `docs/PROJECT_STATUS.md`, and this log.
+
+**Verified commands and results [VERIFIED]** —
+- **Safetensors & `transformers==4.57.1` Source Verification:** Inspected `OpenGVLab/InternVL3-1B-hf/model.safetensors` (`1,876,386,048` B; `lm_head.weight` and `embed_tokens.weight` each `271,799,808` B with distinct initial BF16 bytes `57bc2c3d...` vs `66bc323d...`) and `OpenGVLab/InternVL3-8B-hf` 4-shard index/headers (`15,888,747,520` B; `lm_head.weight` and `embed_tokens.weight` each `1,087,199,232` B). Confirmed from upstream `transformers` `v4.57.1` (`modeling_utils.py` lines 2994, 4974, 5065; `configuration_utils.py` lines 1211–1239; `configuration_qwen2.py` line 164) that `PreTrainedModel.tie_embeddings_and_encoder_decoder()` checks `getattr(self.config.get_text_config(decoder=True), "tie_word_embeddings", True)` — which resolves to `Qwen2Config.tie_word_embeddings=False` (`config.json` leaves it unset), so `from_pretrained` leaves both embeddings allocated on `cuda:0` (`1,876,386,048` B / `1,789.46 MiB` for `1B`; `15,888,747,520` B / `15,152.69 MiB` for `8B`) rather than the tied `meta`-device byte sums (`1,604,586,240` / `14,801,548,288` B).
+- **Updated `INTERNVL_MODELS` & Regenerated `scripts/path_c4_matrix.json` (`21,846` B, SHA-256 `264f8a465e931018cf7478c6b1f88235142d91f4192d4ca546d2fc55d1643400`):** Eliminated the `-259.21 MiB` (`1B`) / `-1,036.84 MiB` (`8B`) weight bias; all `16` predicted winning stages and stage margins remain identical (`8B/16/50K/All` max `raw_peak_mib = 24,111.63 MiB`, within `32 GiB`).
+- **Verification:** `python -B -m unittest scripts/test_path_c_study.py -v` and `python -B scripts/lock_paper_numbers.py --check` passed; `main` (`6cfe4db`) and all three frozen tags remain untouched; pushed `exp/path-c-v3`.
+
+**Open hypotheses and blockers [HYPOTHESIS]** — None on CPU; ready to launch `notebooks/autodl/hermes-path-c-v3.ipynb` on AutoDL 32 GiB RTX 4080 SUPER.
+
+**Next gate/action** — Execute `hermes-path-c-v3.ipynb` on AutoDL and validate the 4 packed Path C evidence archives.
