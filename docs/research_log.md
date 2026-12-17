@@ -4042,3 +4042,21 @@ The CPU test replayed all 25 sample 423 FIFO 784 chunks with the archived frame 
 **Open hypotheses and blockers [HYPOTHESIS]** — Ready for local commit inspection and subsequent push/AutoDL execution on 32 GiB RTX 4080 SUPER (`~120–170 min` est. for `238` workers) plus optional 24 GiB RTX 4090 `--stage c5` (`14` workers, `~15 min`).
 
 **Next gate/action** — User reviews verification outputs, commits/notes, and authorizes pushing `exp/path-c-v3` and booting AutoDL.
+
+
+## 181. Finalized `IEEE TCSVT` venue lock (`$0` subscription route) and push of `exp/path-c-v3`
+
+**Date** — 2026-12-18
+
+**Trigger/objective** — Lock **IEEE TCSVT (`Traditional Subscription / $0 Free Publication Route`)** as the finalized post-Path-C target journal across project documentation (`IEEE TMM` excluded, editorial-office `9/10/12`-page cutoff email check retained), verify untouched protected files + `lock_paper_numbers.py --check`, commit locally on `exp/path-c-v3`, and push **only** `exp/path-c-v3`.
+
+**Files** — [2026-12-17 TCSVT venue and coauthor brief.md](<reports/2026-12-17 TCSVT venue and coauthor brief.md>), [PROJECT_STATUS.md](PROJECT_STATUS.md), and this log.
+
+**Verified commands and results [VERIFIED]** —
+- Confirmed `git diff --name-only main -- paper/ evidence/ scripts/streaming_memory_model.py` returned empty (`main` at `6cfe4dbd8fde66f2d0f4cc69391ca97eac6fdfc3` and protected tags untouched).
+- `python -B scripts/lock_paper_numbers.py --check` passed (`Numbers lock and blueprint abstract verified`).
+- Committed cleanly on `exp/path-c-v3` and pushed `exp/path-c-v3` to `origin` (`main` untouched).
+
+**Open hypotheses and blockers [HYPOTHESIS]** — Ready for AutoDL execution of `notebooks/autodl/hermes-path-c-v3.ipynb` (`238` Path C workers on 32 GiB RTX 4080 SUPER; optional `--stage c5` adds `14` workers on retail 24 GiB RTX 4090) and written TCSVT editorial clarification on free-page cutoff / supplementary PDF upload prior to post-Path-C `IEEEtran` layout freeze.
+
+**Next gate/action** — Boot 32 GiB RTX 4080 SUPER AutoDL instance, run `hermes-path-c-v3.ipynb`, and validate `path_c3_oom.zip`, `path_c2_untargeted.zip`, `path_c1_modern_rope.zip`, and `path_c4_internvl.zip`.

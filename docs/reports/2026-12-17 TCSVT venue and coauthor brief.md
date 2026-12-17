@@ -2,7 +2,7 @@
 
 **Date:** 2026-12-17  
 **Branch / Scope:** `exp/path-c-v3` (docs-only record; `paper/`, `calibration.json`, `evidence/`, `main`, and protected tags untouched)  
-**Target Post-Path-C Venue:** **IEEE Transactions on Circuits and Systems for Video Technology (`IEEE TCSVT`)** *(pending final co-author sign-off)*
+**Finalized / Locked Post-Path-C Target Venue:** **IEEE Transactions on Circuits and Systems for Video Technology (`IEEE TCSVT`) — Traditional Subscription / `$0` Free Publication Route**
 
 ---
 
@@ -10,14 +10,14 @@
 
 - **Co-Author Directive (`Diwei Su` + `Prof. Xiuxing Li`):** Target a stronger multimodal/AI/video journal with **IF > 10** instead of *Neurocomputing*, and perform one larger narrative reconstruction directly into the final venue format once Path C completes (do not rewrite `paper/main.tex` twice).
 - **Hard Venue Exclusion — Exclude IEEE TMM:** Prof. Xiuxing Li's group has already submitted several manuscripts to *IEEE Transactions on Multimedia* (`IEEE TMM`) in this calendar year, increasing editorial-volume rejection risk for the corresponding author.
-- **Leading Target (`IEEE TCSVT`):**
+- **Finalized / Locked Target (`IEEE TCSVT` — Traditional Subscription / `$0` Free Publication Route):**
   - Web of Science / 2025 JCR IF ~10.8 (some trackers/Wikipedia cite 11.1; Scopus impact score ~11.15), Q1, ISSN `1051-8215` (print) / `1558-2205` (online), EiC Shan Liu (Tencent), single-blind review, aligned with video understanding, storage, and hardware/software video systems `[HYPOTHESIS: external Web of Science / Scopus metadata to be re-verified at submission]`.
-  - **Backup candidates noted for Diwei Su / Prof. Li:** *Information Fusion*, *IEEE TKDE*, *IEEE TCYB* (*Pattern Recognition* noted as ~9.1 and less systems-aligned).
+  - **Previously evaluated backup candidates (retained only as fallback notes):** *Information Fusion*, *IEEE TKDE*, *IEEE TCYB* (*Pattern Recognition* noted as ~9.1 and less systems-aligned).
 - **Local LaTeX Template & Toolchain Readiness `[VERIFIED]`:**
   - `C:\Users\Hamim\Downloads\IEEE-Transactions-LaTeX2e-templates-and-instructions.zip` (`607,664` bytes) contains `IEEEtran.cls`, `bare_jrnl_new_sample4.tex`, `bare_jrnl_new_sample4.pdf`, `New_IEEEtran_how-to.tex`, `New_IEEEtran_how-to.pdf`, and `fig1.png`.
   - `kpsewhich IEEEtran.bst` resolves locally to `C:/Users/Hamim/AppData/Local/Programs/MiKTeX/bibtex/bst/ieeetran/IEEEtran.bst`.
   - Local IEEE PDF references saved in `Downloads/`: `Guidelines for Authors _ IEEE CASS.pdf` (`792,387` B) and `TCSVT Manuscript Submission Guide _ IEEE CASS.pdf` (`433,267` B).
-  - **Do NOT unpack into `paper/`** until Path C experiments finish and co-authors confirm TCSVT.
+  - **Do NOT unpack into `paper/`** until Path C experiments finish (port cleanly once Path C data is validated).
 
 ---
 
@@ -61,8 +61,8 @@
   - Post-hoc `>= 25 MiB` cutoff: **0 matches** in `paper/main.tex` (lines 75 & 662 report the three `0.5B` cells whose measured leads fell below worst-case residuals directly).
   - Unnumbered tensor-lifetime table (`Stage tensor-lifetime accounting (pinned runtime 66bc4def)`): **present** in Section 4.2 (`paper/main.tex:318-334`).
   - Current abstract (`paper/abstract.tex`): **`239` words** / dense Path A+B summary in `cas-sc` format (still awaits post-Path-C `IEEEtran` 4-part rewrite).
-- **Pending Human / Co-Author Gates (Tracked in `author_checklist.md`):**
-  1. Final confirmation of **`IEEE TCSVT`** as target venue (Diwei Su + Prof. Xiuxing Li) and written editorial clarification on `9/10/12`-page over-length cutoff & supplementary PDF support.
+- **Pending Human / Co-Author & Editorial Gates (Tracked in `author_checklist.md`):**
+  1. **TCSVT Editorial-Office Email Check:** Confirm in writing the exact `$0` free-page cutoff (`9/10/12` discrepancy) and Supplementary Material PDF acceptance on `https://ieee.atyponrex.com/journal/TCSVT` before final `IEEEtran` layout freeze (`IEEE TCSVT` itself is finalized and locked as the target journal).
   2. **Diwei Su:** BNU school/department name, postal code, updated 50–70 word IEEE bio, and high-res portrait `.jpg`.
   3. **Mohammad Hamim:** High-res portrait `.jpg` and confirmation of `B.Sc.` graduation year **`2026`** in [vitae.txt](../paper/submission_package/vitae.txt#L2).
   4. **Prof. Xiuxing Li:** High-res portrait `.jpg` and final submission sign-off.
