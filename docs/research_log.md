@@ -4126,3 +4126,25 @@ The CPU test replayed all 25 sample 423 FIFO 784 chunks with the archived frame 
 **Open hypotheses and blockers [HYPOTHESIS]** — Ready for Phase 2 (`paper/paper_tcsvt/main.tex` single unified `IEEEtran` <= 11-page manuscript reconstruction + Supplementary PDF compilation) once missing BibTeX DOIs are verified and user approves Phase 2 start.
 
 **Next gate/action** — Commit Phase 1 on `exp/path-c-v3` (Commit 4), push `origin/exp/path-c-v3`, and deliver the 5-point Phase 1 checkpoint report before starting `main.tex`.
+
+## 185. IEEE figure spec fixes, verified BibTeX additions, and `8`-page IEEE TCSVT manuscript + `3`-page supplementary PDF
+
+**Date** — 2026-12-18
+
+**Trigger/objective** — Close all figure bounding-box, font, and factual-annotation defects (`Commit 5`), append 6 verified BibTeX entries to [references_tcsvt.bib](../paper/paper_tcsvt/references_tcsvt.bib), generate deterministic macro lock [study_values_tcsvt.tex](../paper/paper_tcsvt/study_values_tcsvt.tex), and draft + compile the `\documentclass[journal]{IEEEtran}` main manuscript (`<= 11`-page `$0` subscription target) and companion supplementary PDF (`Commit 6`), pushing `exp/path-c-v3`.
+
+**Files** —
+- Commit 5 (`0786b3d06759a75af1a5be42fb53bf4d7d1b6533`): [build_tcsvt_assets.py](../paper/paper_tcsvt/scripts/build_tcsvt_assets.py), [fig1_lifecycle_overview.pdf](../paper/paper_tcsvt/figures/fig1_lifecycle_overview.pdf) (`7.160 × 2.100 in`), [fig2_stage_crossover_mitigations.pdf](../paper/paper_tcsvt/figures/fig2_stage_crossover_mitigations.pdf) (`3.500 × 2.650 in`), [fig3_c2_generalization.pdf](../paper/paper_tcsvt/figures/fig3_c2_generalization.pdf) (`7.160 × 2.550 in`), [fig4_c3_oom_allocator.pdf](../paper/paper_tcsvt/figures/fig4_c3_oom_allocator.pdf) (`7.160 × 2.750 in`), [fig5_c1_c4_runtime_arch.pdf](../paper/paper_tcsvt/figures/fig5_c1_c4_runtime_arch.pdf) (`7.160 × 2.550 in`)
+- Commit 6 (`exp/path-c-v3`): [build_tcsvt_assets.py](../paper/paper_tcsvt/scripts/build_tcsvt_assets.py), [build_tcsvt_values.py](../paper/paper_tcsvt/scripts/build_tcsvt_values.py), [study_values_tcsvt.tex](../paper/paper_tcsvt/study_values_tcsvt.tex), [references_tcsvt.bib](../paper/paper_tcsvt/references_tcsvt.bib), [main.tex](../paper/paper_tcsvt/main.tex), [main.pdf](../paper/paper_tcsvt/main.pdf), [supplementary.tex](../paper/paper_tcsvt/supplementary.tex), [supplementary.pdf](../paper/paper_tcsvt/supplementary.pdf), updated `paper/paper_tcsvt/tables/tab1..5.tex` & `supp_tables/*.tex`, `.gitignore`, `docs/PROJECT_STATUS.md`, and `docs/research_log.md` (this entry).
+
+**Verified commands and results [VERIFIED]** —
+- **IEEE Figure Spec & PDF-Direct Visual Check:** Eliminated `bbox_inches="tight"`, enforced TrueType fonts (`pdf.fonttype=42`, `ps.fonttype=42`, `0` Type 3 fonts across all 5 figures), fixed `fig2` crossover annotation from `VT -> QD -> CP` to **`CP -> QD crossover (B* = 8.9K, 4.45)`** (verified against `baseline_32g.handoffs` `[[1, 'chunk_prefill'], [8904, 'qa_decode']]`), resolved all legend/title/inset/axis collisions, and inspected 250-dpi PNGs rendered directly from the saved `.pdf` files.
+- **Verified BibTeX Additions (`references_tcsvt.bib`, `41` entries total, `36` cited in `main.tex`):** Added `zhu2025internvl3`, `yang2024qwen25`, `ansel2024pytorch2`, `wolf2020transformers`, `tang2026vidllm` (IEEE TCSVT 2026), and `wang2025multimodal` (IEEE TCSVT 2025).
+- **Compilation & Layout Checks:**
+  - `pdflatex -> bibtex -> pdflatex -> pdflatex` on `main.tex` -> **`8` pages** (`<= 11` page fee ceiling, `$0` over-length fee), **`0` warnings**, **`0` undefined references/citations**, **`0` overfull hboxes `> 2 pt`**, **`0` Type 3 fonts** (`pdffonts main.pdf`, all 34 font entries embedded & subsetted).
+  - `pdflatex -> pdflatex` on `supplementary.tex` -> **`3` pages**, **`0` warnings**, **`0` overfull hboxes `> 2 pt`** (`max 1.57 pt`), **`0` Type 3 fonts** (`pdffonts supplementary.pdf`, all 11 fonts embedded & subsetted).
+  - `scripts/lock_paper_numbers.py --check`, `paper/paper_tcsvt/scripts/build_tcsvt_lock.py --check`, and `paper/paper_tcsvt/scripts/build_tcsvt_values.py --check` all PASS; `PROTECTED_DIFF_COUNT=0`.
+
+**Open hypotheses and blockers [HYPOTHESIS]** — Remaining pre-portal human items before IEEE TCSVT submission: author portrait photos (`\begin{IEEEbiographynophoto}` used until `.jpg`/`.png` portraits are provided), Diwei Su's BNU school/department & postcode, Hamim's B.Sc. year confirmation (`2026` currently listed in `vitae.txt`), editorial-office reply on free-page cutoff (`9/10/12`) & supplementary PDF policy, and post-Path-C Zenodo DOI sync (`10.5281/zenodo.25161133`).
+
+**Next gate/action** — Co-author review of [main.pdf](../paper/paper_tcsvt/main.pdf) (`8` pages) and [supplementary.pdf](../paper/paper_tcsvt/supplementary.pdf) (`3` pages).

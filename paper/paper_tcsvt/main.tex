@@ -1,0 +1,235 @@
+\documentclass[journal]{IEEEtran}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,amsfonts}
+\usepackage{algorithm}
+\usepackage{algorithmic}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{graphicx}
+\usepackage{textcomp}
+\usepackage{url}
+\usepackage{cite}
+\usepackage{placeins}
+\usepackage[hidelinks]{hyperref}
+
+\hypersetup{
+  pdfauthor={Mohammad Hamim, Diwei Su, and Xiuxing Li},
+  pdftitle={Predicting Peak GPU Memory and Bottleneck Stages in Streaming Video-Language Model Inference},
+  pdfsubject={IEEE Transactions on Circuits and Systems for Video Technology},
+  pdfkeywords={Streaming video understanding, vision-language models, GPU memory modeling, key-value cache, allocator fragmentation, inference optimization}
+}
+
+\graphicspath{{figures/}}
+\input{study_values_tcsvt}
+
+\newtheorem{proposition}{Proposition}
+
+\begin{document}
+
+\title{Predicting Peak GPU Memory and Bottleneck Stages in Streaming Video-Language Model Inference}
+
+\author{Mohammad Hamim, Diwei Su, and Xiuxing Li\textsuperscript{*}%
+\thanks{M.~Hamim and X.~Li are with the School of Computer Science and Technology, Beijing Institute of Technology, Beijing 100081, China (e-mail: 3820261041@bit.edu.cn; xxl@bit.edu.cn). \textsuperscript{*}Corresponding author: X.~Li.}%
+\thanks{D.~Su is with Beijing Normal University, Beijing, China (e-mail: dvsu@mail.bnu.edu.cn).}}
+
+\markboth{IEEE Transactions on Circuits and Systems for Video Technology}%
+{Hamim \MakeLowercase{\textit{et al.}}: Predicting Peak GPU Memory and Bottleneck Stages in Streaming Video-Language Inference}
+
+\maketitle
+
+\begin{abstract}
+Streaming video-language models interleave continuous visual frame ingestion with bounded key-value cache retention and autoregressive question answering on a single graphics processing unit. Cache budgets alone do not identify peak allocated memory because transient activations during vision encoding, visual chunk prefill, cache eviction, and answer decoding frequently exceed persistent cache storage and shift across schedules. Static shape estimators and single-forward dry runs overlook long-horizon eviction, rotary buffer compaction, and query-local cache overlap. We present a schedule-aware tensor-lifecycle model that tracks coexisting persistent and transient buffers across six execution stages to predict peak allocated memory and bottleneck identity in under one millisecond on a central processing unit. Across seventy-two unseen streaming configurations spanning twenty-four held-out video clips, frozen calibration reaches ninety percent stage accuracy with a seven-mebibyte median absolute error, reaches one hundred percent when stage margins exceed ten mebibytes, captures all four controlled schedule-induced bottleneck switches, and guides targeted interventions plus expandable-segment allocation to fit a fifty-thousand-slot seven-billion-parameter workload inside a twenty-four-gibibyte pool cap.
+\end{abstract}
+
+\begin{IEEEkeywords}
+Streaming video understanding, vision-language models, GPU memory modeling, key-value cache, allocator fragmentation, inference optimization.
+\end{IEEEkeywords}
+
+\section{Introduction}
+\label{sec:intro}
+\IEEEPARstart{S}{treaming} video large language models (VLLMs) interleave continuous frame encoding, bounded key-value (KV) cache management, and multi-turn question answering (QA) on a single GPU accelerator~\cite{chen2024videollmonline,zhang2025flashvstream,tang2026vidllm}. Although practitioners routinely dimension deployment solely from the retained KV cache budget $B$, peak allocated VRAM rarely equals model weights plus $\kappa B$: changing only visual-logit materialization or question timing shifts the dominant memory spike among six execution stages---from vision encoding to chunk prefill or autoregressive QA decode---while fixed KV budgets leave behind rotary position embedding (RoPE) growth and query-local KV duplication~\cite{lin2026streamingbench,zhang2026hermes}. Peak allocated memory depends strictly on the replay step at which the largest set of live persistent and transient tensors coexists.
+
+Generic estimators struggle on such multi-stage workloads. Static operator-graph analyzers~\cite{gao2020dnnmem,kim2024llmem,shi2025xmem} and short-prefix PyTorch \texttt{FakeTensor} dry runs~\cite{ansel2024pytorch2} miss content- and schedule-dependent handoffs that emerge only after tens of thousands of tokens trigger FIFO compaction, rotary-table reallocation, and coexisting streaming and query-local caches~\cite{ukarande2026vlmopt}. Worse, PyTorch CUDA caching-allocator fragmentation causes reserved memory to exceed live allocated peaks by $1.02\times$--$2.09\times$, producing out-of-memory (OOM) failures even when live allocations sit below device capacity.
+
+\begin{figure*}[!t]
+\centering
+\includegraphics[width=7.16in]{fig1_lifecycle_overview.pdf}
+\caption{Schedule-aware six-stage streaming tensor lifecycle across legacy (\texttt{Transformers 4.45.0.dev0}) and modern (\texttt{4.57.1}) runtimes, driving pre-replay bottleneck prediction, targeted interventions, and allocator configuration.}
+\label{fig:overview}
+\end{figure*}
+
+Rather than treating memory prediction as black-box regression or a cross-version heuristic, we formulate schedule-aware tensor-lifecycle accounting as a diagnostic and predictive lens uniting modeling, kernel-level optimization, and CUDA allocator control (Fig.~\ref{fig:overview}). Our contributions within a pinned LLaVA-OneVision and InternVL3 evaluation envelope are fourfold:
+\begin{enumerate}
+\item \textbf{Analytical Six-Stage Lifecycle Model \& Capacity Screen:} We derive discrete stage-peak equations (Section~\ref{sec:model}) and slope conditions (Proposition~\ref{prop:handoff}) explaining fixed-configuration bottleneck handoffs across clips and budgets, packaged with a millisecond CPU pre-replay stage targeter and conservative exceedance screen (Algorithm~\ref{alg:screen}, abstaining below device capacity rather than asserting unvalidated safe fit).
+\item \textbf{Unseen-Clip Generalization \& Controlled Causal Verification:} On a 32~GiB GPU tier across \TcsvtVal{c2UnseenCells} strictly unseen stratified cells (\TcsvtVal{sbVideos}~clips pool, 24 new clips), frozen \TcsvtVal{calScale} single-clip calibration achieves \TcsvtVal{c2CalHits} (\TcsvtVal{c2CalPct}\%, 95\% CI \TcsvtVal{c2CalCiLow}--\TcsvtVal{c2CalCiHigh}\%) stage accuracy, \TcsvtVal{c2CalMed}~MiB median absolute error (MedAE), and \TcsvtVal{c2GeTenAcc} accuracy at predicted margins $\ge 10$~MiB, beating five baselines and confirming \TcsvtVal{c2FlipsAcc} same-clip schedule-only flips.
+\item \textbf{Bounded-Capacity OOM Characterization \& Allocator Co-Design:} Across \TcsvtVal{c3Runs} controlled 16/24~GiB memory-fraction trials, hard allocated exceedances OOM \TcsvtVal{c3Exceeds} times, while \texttt{expandable\_segments:True} eliminates \TcsvtVal{c3FragExpOk} fragmentation OOMs and combines with three exact-parity interventions (\TcsvtVal{parityTotal} greedy parity; \TcsvtVal{c2CosCount} caught 1-ULP RoPE guard events) to fit 7B at 50K KV inside a 24~GiB pool cap (\TcsvtVal{c3Kv50Res}~MiB reserved; 48K slots clearing the context-adjusted \TcsvtVal{effCapLargeMiB}~MiB standalone ceiling).
+\item \textbf{Diagnostic Accounting Across Runtimes \& VLM Families:} Evaluating naive \texttt{4.45} transfer to \texttt{Transformers 4.57.1} (\TcsvtVal{c1CalHits} on OneVision; \TcsvtVal{c4RawHits} zero-calibration on InternVL3-1B/8B) refutes blind cross-runtime portability while isolating exact byte-level runtime diffs ($-4qV$ FP32 logit cast removal and $-2\kappa B$ mutable \texttt{DynamicCache}).
+\end{enumerate}
+
+\section{Related Work}
+\label{sec:related}
+
+\subsection{Streaming Video MLLMs and KV Cache Compression}
+Recent streaming VLLMs decouple perception from response~\cite{qian2025dispider}, maintain continuous KV-memory hierarchies~\cite{zhang2025flashvstream,zhang2026hermes,chen2026streamingtom,xiao2026mukv,chen2026streamkv}, retrieve in-context KV blocks~\cite{di2025rekv,kim2025infinipotv}, or optimize visual token budgets~\cite{wang-etal-2025-inference,wang2026stc,wang-etal-2026-viscache}, evaluated on streaming benchmarks~\cite{lin2026streamingbench,tang2026vidllm,wang2025multimodal}. Systems-level KV compression~\cite{xiao2024streamingllm,liu2024kivi,kim-etal-2024-infinipot} and serving engines~\cite{kwon2023pagedattention,sheng2023flexgen,dao2024flashattention2} bound retained KV size $B$, yet optimize persistent slots rather than modeling stage-wise peak coexistence with vision-tower activations and projection logits.
+
+\subsection{GPU Memory Estimators vs.\ Lifecycle Accounting}
+Prior analytical and trace-based estimators~\cite{gao2020dnnmem,kim2024llmem,shi2025xmem,jain2020checkmate,zhao2023rockmate,ukarande2026vlmopt} focus on static training graphs or single-turn prefill/decode bounds. PyTorch's \texttt{meta}/\texttt{FakeTensorMode} tracer~\cite{ansel2024pytorch2} computes exact tensor shapes without GPU execution, yet an isolated single-forward pass yields \TcsvtVal{ftOneFwdMed}~MiB MedAE on 32~GiB sweeps (\TcsvtVal{ftOneFwdMax}~MiB max), and even a full schedule-aware \texttt{FakeTensor} replay takes $\sim 15.4$--$15.9$~s per call (\TcsvtVal{ftSaSpeedup}$\times$ slower than our \TcsvtVal{cpuMsLow}--\TcsvtVal{cpuMsHigh}~ms analytical pass) while missing framework-specific cast/allocator behavior (\TcsvtVal{ftSaSweepHits} and \TcsvtVal{ftSaExtraHits} stage accuracy). Our formulation closes this gap by tracking explicit per-stage lifetimes across every streaming chunk and QA turn.
+
+\section{Accuracy-Neutral FIFO Regime \& Empirical Lifecycle Bottlenecks}
+\label{sec:motivation}
+
+Before modeling streaming memory, we establish why deterministic first-in, first-out (FIFO) eviction provides a clean accuracy-neutral testbed. On StreamingBench~\cite{lin2026streamingbench} (\TcsvtVal{sbVideos}~videos, \TcsvtVal{sbQuestions}~questions, $0.5$~fps, 40.0~s / 784-slot cutoff on LLaVA-OneVision-0.5B~\cite{li2025onevision,yang2024qwen2}), replaying hierarchical HERMES compression~\cite{zhang2026hermes} versus deterministic FIFO-784 yielded \TcsvtVal{sbHermesPct}\% vs.\ \TcsvtVal{sbFifoPct}\% accuracy ($\Delta = \TcsvtVal{sbDeltaPp}$~pp, cluster 95\% CI $[\TcsvtVal{sbCiLow}, \TcsvtVal{sbCiHigh}]$~pp, \TcsvtVal{sbAgreePct}\% exact correctness agreement, McNemar $p = \TcsvtVal{sbMcNemarP}$, and $p = \TcsvtVal{sbEpP}$ on episodic memory). We therefore adopt deterministic FIFO eviction so all memory experiments hold predictive semantics fixed while varying schedules and runtimes.
+
+Stage-isolated CUDA allocation profiling across LLaVA-OneVision on \texttt{Transformers 4.45.0.dev0}~\cite{wolf2020transformers} uncovers three transient overheads invisible to KV-cache accounting: (i) full-sequence visual logit materialization with an FP32 cast ($6qV$ bytes in \texttt{chunk\_prefill}), (ii) SigLIP~\cite{zhai2023siglip} hidden-state retention ($25a + 2a$), and (iii) $L$ duplicate per-layer RoPE \texttt{cos}/\texttt{sin} tables plus up to $3\times$ immutable tuple-KV coexistence in \texttt{qa\_decode}. Table~\ref{tab:study_matrix} summarizes our full execution matrix spanning the frozen 32~GiB baseline and \TcsvtVal{totalWorkersPathC} Path~C GPU workers.
+
+\input{tables/tab1_study_matrix}
+
+\section{Schedule-Aware Tensor-Lifecycle Model}
+\label{sec:model}
+
+\subsection{Streaming Replay Schedule \& Six-Stage Recurrences}
+Given chunk frame cap $F$, FIFO visual slot budget $B$, prefix length $p_0=13$, tokens per frame $t_f$ (196 for SigLIP-OneVision; 256 for InternViT pixel-shuffle), and QA cutoffs $\{(t_k, Q_k)\}$, chunk ingestion advances by $f = \min(F, \lceil t_k/2 \rceil - j)$ frames per chunk ($q = t_f f$), updating persistent slots $c$, logical position $\ell$, and RoPE row capacity $P = \max(32768, \ell+q)$~\cite{su2024roformer}. With backbone weights $W$, KV cost per slot $\kappa = 4LH_{\mathrm{kv}}d_h$ (FP16/BF16), and $J \in \{1, L\}$ RoPE table copies, resident state prior to chunk execution is $\operatorname{Base}(JP) + \rho(c) + \kappa c$, where $\rho(c) = 8Lc$. For each forward call $(u, q, g, o, n; P)$ with input overhead $o$ and projected logit rows $n$, peak bytes obey:
+\begin{equation}
+\label{eq:forward}
+\begin{aligned}
+\operatorname{Fwd}(u,q,g,o,n;P) &= \max\bigl\{\operatorname{Base}(JP') + o \\
+&\quad + \max(\alpha,\beta,\lambda,\mu_{\mathrm{co}}),\;\Gamma\bigr\},
+\end{aligned}
+\end{equation}
+where $\alpha = 4qd + 4kd + \mu_1$ is SDPA attention~\cite{dao2022flashattention}, $\beta = 4qd + 6qd_{\mathrm{ff}} + \mu_1$ is MLP expansion, $\lambda = 6Vn$ covers legacy FP16+FP32 logits, $\mu_{\mathrm{co}}$ captures aligned mask copying, and $\Gamma$ models serial per-layer RoPE table growth when $P'>P$. Evaluating the six stages ($\mathcal{S} = \{\text{VT}, \text{PP}, \text{CP}, \text{Comp}, \text{QP}, \text{QD}\}$) yields stage peaks $b_s$ across chunks and a 16-step QA decode horizon:
+\begin{align}
+b_{\mathrm{VT}} &= \max\bigl\{\operatorname{Base}(JP){+}\rho(c){+}\kappa c{+}x{+}\Psi_{\mathrm{VT}}(\sigma_{\mathrm{cap}})\bigr\}, \label{eq:vt} \\
+b_{\mathrm{CP}} &= \max\bigl\{\operatorname{Fwd}(c,q,\ell,\rho(c){+}x{+}y{+}\kappa(c{+}k),n_{\mathrm{vis}};P)\bigr\}, \label{eq:cp} \\
+b_{\mathrm{QD}} &= \max\bigl\{\operatorname{Fwd}(u,1,\ell{+}Q{+}i, \nonumber\\
+&\quad \rho(u{+}1){+}2d{+}\kappa(c{+}2u{+}1){+}4Vn_i,1;P)\bigr\}. \label{eq:qd}
+\end{align}
+Complete tensor-lifetime definitions for \texttt{PP}, \texttt{Comp} (including the 31,744-slot RoPE compaction reset cost), and \texttt{QP} are given in the Supplementary Material. Raw zero-offset prediction takes $\widehat{M}^{\mathrm{raw}}_s = b_s / 2^{20}$; optional single-clip calibration adds seven frozen per-stage medians $\delta_s$ fitted solely on clip~453 (\texttt{0.5B}, $F{=}16$, $B{=}784$), yielding $\widehat{M}_s = b_s/2^{20} + \delta_s$ and winning stage $\widehat{s} = \arg\max_s \widehat{M}_s$.
+
+\subsection{Regime Crossovers \& Capacity Screening}
+Because each stage exhibits a distinct linear slope in retained length $c$, increasing FIFO budget $B$ induces deterministic bottleneck handoffs even at fixed $F$ and model weights.
+
+\begin{proposition}[FIFO Crossover Slopes]
+\label{prop:handoff}
+Under fixed RoPE capacity ($P'=P$) and $\kappa > \max(2q, 4q - 4d)$, \texttt{qa\_decode} accumulates persistent+query KV cost at asymptotic slope $3\kappa + 4d + 8L$ bytes/slot, exceeding \texttt{chunk\_prefill} ($2\kappa + 8L$ bytes/slot) and \texttt{vision\_tower} ($\kappa + 8L$ bytes/slot) by at least $\kappa - 2q$ bytes/slot. Consequently, for sufficiently long streams, the peak transitions deterministically from \texttt{VT}/\texttt{CP} into \texttt{QD} at a schedule- and model-dependent crossover $B^*$. On LLaVA-OneVision, 0.5B crosses into \texttt{QD} at $B^* = 4,529$ slots ($F{=}8$) and $16,335$ slots ($F{=}16$, where the calibrated residual shifts $B^*$ by roughly $\pm 2,600$ slots); 7B crosses at $B^* = 3,774$ ($F{=}8$) and $8,904$ slots ($F{=}16$, active slope gap $65,408$~B/slot vs.\ $\pm 26.56$~MiB giving $[8,478, 9,329]$). Conversely, \texttt{InternVL3-1B-hf} ($F{=}16, q{=}4,096$) violates $\kappa > 4q-4d$ ($12,288 < 12,800$), keeping \texttt{CP} dominant through $50\text{K}$.
+\end{proposition}
+
+\begin{figure}[!t]
+\centering
+\includegraphics[width=3.50in]{fig2_stage_crossover_mitigations.pdf}
+\caption{Model-predicted 7B stage envelopes ($F{=}16$, clip~245, \texttt{4.45.0.dev0}) vs.\ measured peaks across KV budgets $B$. \texttt{Chunk Prefill} leads through $4\text{K}$ slots before crossing into \texttt{QA Decode} at model-implied $B^* = 8,904$ slots (\texttt{4.45}). Note that \texttt{InternVL3-1B-hf} ($F{=}16, q{=}4,096$) violates $\kappa > 4q-4d$ ($12,288 < 12,800$), correctly keeping \texttt{CP} dominant at $50\text{K}$.}
+\label{fig:crossover}
+\end{figure}
+
+Figure~\ref{fig:crossover} illustrates this crossover on LLaVA-OneVision-7B ($B^* = 8,904$ slots, where calibrated residual uncertainty shifts $B^*$ across $[8,478, 9,329]$). Algorithm~\ref{alg:screen} packages the stage equations into an operational pre-replay screen. Crucially, because safe allocator headroom $m_{\mathrm{safe}}$ is unmodeled and reserved-to-allocated ratios vary widely ($1.02\times$--$2.09\times$ in \texttt{4.45}), Algorithm~\ref{alg:screen} never emits an unvalidated \texttt{PROJECTED SAFE} label: it targets the limiting stage and flags conservative \texttt{EXCEEDS} when $\widehat{M} > C_{\mathrm{dev}}$, returning \texttt{BOUNDARY ABSTAIN} whenever $\widehat{M} \le C_{\mathrm{dev}}$ so target-device allocator execution is verified explicitly.
+
+\begin{algorithm}[!t]
+\caption{Pre-Replay Stage Targeting \& Capacity Screen}
+\label{alg:screen}
+\begin{algorithmic}[1]
+\REQUIRE Model geometry, runtime flags $(\sigma_{\mathrm{log}},\sigma_{\mathrm{cap}},J)$, schedule $\{(t_k,Q_k)\}$, KV budget $B$, usable cap $C_{\mathrm{dev}}$, offsets $\{\delta_s\}$.
+\IF{runtime unsupported \OR schedule incomplete \OR $C_{\mathrm{dev}}$ invalid}
+  \RETURN \texttt{BOUNDARY ABSTAIN}
+\ENDIF
+\STATE Compute stage envelopes $\{b_s\}$ via Eqs.~(\ref{eq:forward})--(\ref{eq:qd}); $\widehat{M}_s \leftarrow b_s/2^{20} + \delta_s$
+\STATE $\widehat{M} \leftarrow \max_s \widehat{M}_s$; \quad $\widehat{s} \leftarrow \arg\max_s \widehat{M}_s$
+\IF{$\widehat{M} > C_{\mathrm{dev}}$}
+  \RETURN (\texttt{PROJECTED EXCEEDS CAPACITY}, $\widehat{s}$, $\widehat{M}$)
+\ELSE
+  \RETURN (\texttt{BOUNDARY ABSTAIN -- verify on target GPU}, $\widehat{s}$, $\widehat{M}$)
+\ENDIF
+\end{algorithmic}
+\end{algorithm}
+
+\section{Bottleneck-Guided Interventions \& Allocator Co-Design}
+\label{sec:stack}
+
+Targeting the three dominant transient terms of \texttt{4.45.0.dev0} independently yields orthogonal savings without altering greedy outputs:
+\begin{itemize}
+\item \textbf{\texttt{logits16}:} Restricts visual prefill projection to the final chunk token ($n_{\mathrm{vis}}=1$) via Qwen2's existing API, eliminating the $6qV$ visual logit cast and contributing \TcsvtVal{logitsSharePct}\% of the total anchor reduction.
+\item \textbf{\texttt{capture\_mode}:} Disables \texttt{output\_hidden\_}\allowbreak\texttt{states=True} in SigLIP after verifying exact tensor identity (\texttt{BIT\_EXACT}), dropping 25 retained ViT activations ($25a$).
+\item \textbf{\texttt{shared\_rope}:} Shares one persistent $[32768, d_h]$ RoPE \texttt{cos}/\texttt{sin} table pair across all $L$ layers ($J=1$) on the pinned \texttt{4.45} runtime under a 31,744-slot compaction reset guard, enforced at runtime by a fail-closed cross-layer byte-equality check (\texttt{cos\_cached}).
+\end{itemize}
+
+As shown in Table~\ref{tab:mitigations}, combining all three reduces 0.5B anchor peak allocation by \TcsvtVal{anchorAllRedPct}\% (\TcsvtVal{anchorNatAlloc} to \TcsvtVal{anchorAllAlloc}~MiB) with \TcsvtVal{parityTotal} greedy token parity across \TcsvtVal{parityQ} distinct questions at 4K slots (\TcsvtVal{parityClips} clips) and 120/120 across 10 deterministic pairs $\times$ 12 repeats, while modestly improving median host streaming TTFT (\TcsvtVal{ttftDeltaSmallMs}~ms at 0.5B, Wilcoxon $p=\TcsvtVal{ttftPSmall}$; \TcsvtVal{ttftDeltaLargeMs}~ms at 7B, $p=\TcsvtVal{ttftPLarge}$; note isolated \texttt{capture\_mode} alone added $+202.9$~ms median TTFT on 6-clip checks due to hook overhead). On clip~423, FIFO eviction triggered RoPE compaction from $32,768$ to $34,705$ rows above the $31,744$-slot threshold without degrading outputs. During Stage~C2 (152 workers), the fail-closed \texttt{cos\_cached} guard tripped cleanly on \TcsvtVal{c2CosCount}/152 attempt-1 runs (\texttt{c2-113}, \texttt{c2-132}, and \texttt{c2-ctrl1-245}), revealing an exact 1-ULP FP16 drift ($2^{-11} = 0.00048828125$) across layers 1--23 vs.\ layer 0 ($23,496$--$28,070$~B) that resolved on clean retry. Pairing interventions with expandable allocator segments (\texttt{expandable\_segments:True} in \texttt{PYTORCH\_CUDA\_ALLOC\_CONF}) further eliminates caching-allocator reservation overshoot at high KV budgets.
+
+\input{tables/tab2_calibration_mitigations}
+
+\section{Experimental Validation}
+\label{sec:validation}
+
+All Path~C experiments (238/238 workers completed, 966/966 SHA-256 internal archive files verified) ran alongside the frozen 32~GiB suite on an NVIDIA RTX 4080 SUPER cloud SKU (\texttt{fb\_memory\_total} = \TcsvtVal{fbTotalMiB}~MiB, PyTorch \TcsvtVal{pytorchTotalMiB}~MiB, driver \TcsvtVal{driverVersion}, CUDA \TcsvtVal{cudaDriver}/12.8, VBIOS \TcsvtVal{vbios}).
+
+\subsection{32~GiB Baseline Suite \& Schedule-Aware FakeTensor Comparison}
+On clip~245 (16 cells, \texttt{4.45.0.dev0}), zero-offset equations ($\delta_s=0$) identify \TcsvtVal{swRawHits} bottleneck stages with \TcsvtVal{swRawMed}~MiB MedAE (\TcsvtVal{swRawMax}~MiB MaxAE), and frozen single-clip 0.5B calibration achieves \TcsvtVal{swCalHits} with \TcsvtVal{swCalMed}~MiB MedAE (\TcsvtVal{swCalMax}~MiB MaxAE; revealing a consistent $-29.15$ to $-63.88$~MiB 7B underestimation bias) vs.\ \TcsvtVal{swNaiveMed} / \TcsvtVal{swNaiveMax}~MiB for a weights+KV+offset comparator. On 14 transition-targeted cells across 6 additional schedules, raw equations match \TcsvtVal{exRawHits} stages (\TcsvtVal{exRawMed}~MiB MedAE) and frozen calibration resolves one $13.49$~MiB near-tie to hit \TcsvtVal{exCalHits} (\TcsvtVal{exCalMed}~MiB MedAE, \TcsvtVal{exCalMax}~MiB MaxAE). Self-calibrated schedule-aware \texttt{FakeTensorMode} replay improves over single-forward \texttt{FakeTensor} but still attains only \TcsvtVal{ftSaSweepHits} (\TcsvtVal{ftSaSweepMed}~MiB MedAE) on clip~245 and \TcsvtVal{ftSaExtraHits} (\TcsvtVal{ftSaExtraMed}~MiB MedAE) on the 14 transition cells while taking $15.4$--$15.9$~s standalone vs.\ $0.29$--$0.35$~ms analytical (\TcsvtVal{ftSaSpeedup}$\times$ slower).
+
+\subsection{Stage~C2: Unseen-Clip Generalization \& Controlled Causal Flips}
+Across \TcsvtVal{c2UnseenCells} strictly unseen stratified cells spanning 24 brand-new StreamingBench clips (6 per duration stratum, 72 unique trace signatures, 152 workers), Fig.~\ref{fig:c2} and Table~\ref{tab:c2_generalization} report preregistered transfer, leave-one-clip-out (LOCO) evaluation, margin separation, and five baselines:
+\begin{itemize}
+\item \textbf{Unseen Stage \& Peak Accuracy:} Frozen calibrated prediction achieves \textbf{\TcsvtVal{c2CalHits} (\TcsvtVal{c2CalPct}\%}, Wilson 95\% CI $[\TcsvtVal{c2CalCiLow}\%, \TcsvtVal{c2CalCiHigh}\%]$) stage accuracy and \textbf{\TcsvtVal{c2CalMed}~MiB MedAE} (\TcsvtVal{c2CalMax}~MiB MaxAE; clip-clustered mean 86.7\%, median 7.27~MiB), decisively outperforming majority class (\TcsvtVal{c2MajHits}), heuristic rules (\TcsvtVal{c2HeurHits}), clip-245 lookup (\TcsvtVal{c2ClipLookupHits}), scalar baseline (\TcsvtVal{c2ScalarMed}~MiB), and single-forward \texttt{FakeTensor} (\TcsvtVal{c2FtMed}~MiB).
+\item \textbf{Margin Calibration, Subarms \& LOCO:} Every miss (7/72) lies inside $[0, 10)$~MiB predicted margin (23/30, MedAE 4.55~MiB), whereas margins $\ge 10$~MiB achieve \textbf{\TcsvtVal{c2GeTenAcc} (100\%)}. Across the five subarms, frozen calibration achieves 20/24 (3.69~MiB MedAE) on \texttt{0.5B/F8/4K/all}, 21/24 (5.41~MiB) on \texttt{0.5B/F16/16K/all}, and 8/8 on \texttt{0.5B/F16/16K/native} (21.15~MiB), \texttt{7B/F16/8K/all} (50.26~MiB), and \texttt{7B/F16/9.5K/all} (30.93~MiB); saturated cells score 59/66 (9.24~MiB) and unsaturated cells 6/6 (3.72~MiB). Within-cohort LOCO hits \TcsvtVal{c2LocoHits} (\TcsvtVal{c2LocoMed}~MiB MedAE) overall and eliminates the 7B bias (\textbf{\TcsvtVal{c2LocoLargeHits}, \TcsvtVal{c2LocoLargeMed}~MiB MedAE}).
+\item \textbf{Controlled Schedule-Only Causal Flips:} Varying only synthetic QA cutoffs $(t, Q)$ on fixed pixels of clips 245 and 408 (\texttt{0.5B/F=16/16K/all}) switches the measured winner between \texttt{chunk\_prefill} ($2,431.34 / 2,433.13$~MiB) and \texttt{qa\_decode} ($2,470.86 / 2,473.02$~MiB) in \textbf{\TcsvtVal{c2FlipsAcc} (100\%)} cases under both raw and calibrated predictions.
+\end{itemize}
+
+\begin{figure*}[!t]
+\centering
+\includegraphics[width=7.16in]{fig3_c2_generalization.pdf}
+\caption{Stage~C2 generalization (72 unseen cells, 24 new clips): (a) predicted vs.\ measured peak with \texttt{0.5B} inset (7.27~MiB MedAE), (b) margin-bin separation achieving 42/42 above 10~MiB vs.\ best baseline (54.2\%), and (c) 4/4 controlled schedule-only causal flips.}
+\label{fig:c2}
+\end{figure*}
+
+\input{tables/tab3_c2_generalization}
+
+\subsection{Stage~C3: Bounded-Capacity OOM \& Allocator Fragmentation}
+Stage~C3 tests 17 7B ($F{=}16$) configurations at 16~GiB and 24~GiB \texttt{set\_per\_process\_memory\_fraction} ceilings under \texttt{default} vs.\ \texttt{expandable\_segments:True} (34 runs; 12 repeat pairs vary by 0.00~MiB). Fig.~\ref{fig:c3} and Table~\ref{tab:c3_oom} show:
+\begin{itemize}
+\item \textbf{Hard Exceedances vs.\ Fragmentation Rescue:} Live allocated peaks exceeding the cap OOM \textbf{\TcsvtVal{c3Exceeds} (100\%)} regardless of allocator (\texttt{stage\_at\_oom} tracking \texttt{vision\_tower} vs.\ \texttt{chunk\_prefill}). Across the 8 runs inside the fragmentation zone (live peak below cap, \texttt{default} reserved above cap), \texttt{default} OOMs \textbf{\TcsvtVal{c3FragDefOom}} (\texttt{post\_qa} / \texttt{vision\_tower}), whereas \texttt{expandable\_segments:True} succeeds \textbf{\TcsvtVal{c3FragExpOk}}, cutting $r/a$ from $1.047$--$1.079\times$ to $1.006$--$1.011\times$ (saving \TcsvtVal{c3Kv32SaveMiB}~MiB at 32K).
+\item \textbf{Pool Cap vs.\ Standalone Context Caveat:} Because \texttt{set\_per\_process\_memory\_fraction} bounds PyTorch's caching pool (16,384 / 24,576~MiB) while the \TcsvtVal{ctxMiB}~MiB CUDA driver context sits outside that fraction, 7B at 50K fits the 24~GiB pool cap (24,295.94~MiB alloc / 24,556~MiB res.) only when combining interventions (\texttt{all}) and \texttt{expandable\_segments:True}, whereas \texttt{kv48000-all} (24,188~MiB res.) conservatively clears the standalone context-adjusted \TcsvtVal{effCapLargeMiB}~MiB ceiling.
+\end{itemize}
+
+\begin{figure*}[!t]
+\centering
+\includegraphics[width=7.16in]{fig4_c3_oom_allocator.pdf}
+\caption{Stage~C3 controlled OOM and allocator trials (7B, $F{=}16$, clip~245) at 16~GiB and 24~GiB ceilings, showing both the PyTorch pool cap (solid line) and the 257.12~MiB context-adjusted standalone-GPU usable ceiling (dashed line).}
+\label{fig:c3}
+\end{figure*}
+
+\input{tables/tab4_c3_oom_summary}
+
+\begin{figure*}[!t]
+\centering
+\includegraphics[width=7.16in]{fig5_c1_c4_runtime_arch.pdf}
+\caption{Stages~C1 \& C4 (\texttt{transformers==4.57.1}): (a) removing $-4qV$ FP32 logits and $-2\kappa B$ tuple-KV duplication collapses large naive errors across OneVision and InternVL3; (b) \texttt{InternVL3-1B/8B-hf} preregistered zero-calibration (14/16) vs.\ zero-parameter post-hoc \texttt{4.57.1} diff (16/16), with 1B zoom inset.}
+\label{fig:c1c4}
+\end{figure*}
+
+\subsection{Stages~C1 \& C4: Cross-Runtime \& Cross-Architecture Accounting}
+\input{tables/tab5_c1_c4_transfer}
+Evaluating our \texttt{4.45} equations directly inside \texttt{venv\_modern} (\texttt{transformers==4.57.1}, \texttt{bfloat16}/SDPA) refutes naive cross-runtime transfer: on OneVision (C1, 10 cells), preregistered transfer drops to \TcsvtVal{c1CalHits} (642.88~MiB MedAE, 4,389.67~MiB MaxAE), and on \texttt{InternVL3-1B/8B-hf}~\cite{zhu2025internvl3,yang2024qwen25} (C4, 16 cells, zero calibration), zero-cal transfer scores \TcsvtVal{c4RawHits} (\TcsvtVal{c4RawPct}\%) with \TcsvtVal{c4RawMed}~MiB MedAE (0.19~MiB on 8B/784-\texttt{all}, 8.96--12.04~MiB on 1B/16K) yet 4,025.63~MiB MaxAE at 8B/50K (Table~\ref{tab:c1_c4}, Fig.~\ref{fig:c1c4}).
+
+A \textbf{strictly post-hoc, zero-parameter lifecycle-diff audit} subtracting only the two exact \texttt{4.57.1} lifecycle changes---(1) removed FP32 logit upcast ($-4qV$ on native \texttt{chunk\_prefill}) and (2) mutable \texttt{DynamicCache} replacing immutable tuple KV duplication ($-\kappa \cdot \text{physical}$ in prefill/compression and $-2\kappa \cdot \text{physical}$ in decode)---restores stage accuracy to \textbf{\TcsvtVal{c1DiffHits}} (\TcsvtVal{c1DiffMed}~MiB MedAE) on C1 and \textbf{\TcsvtVal{c4DiffHits}} (\TcsvtVal{c4DiffMed}~MiB MedAE) on C4. Explicitly, at high KV budgets (16K--50K), unmodeled residuals remain on \texttt{chunk\_prefill} ($+375.4$~MiB at 0.5B/50K; $+165.5$ and $+548.3$~MiB at 7B/16K and 50K; $+175.6$--$+178.7$ and $+422.3$~MiB on 1B/16K and 50K; $+131.1$ and $+696.6$~MiB on 8B/16K and 50K) alongside negative \texttt{qa\_decode} residuals ($-141.8$ to $-598.0$~MiB at 50K), matching causal-mask/per-layer \texttt{DynamicCache} concatenation scaling and the absence of eager $4\kappa d$ attention buffers at $q{=}1$.
+
+\section{Limitations \& Conclusion}
+\label{sec:conclusion}
+\textbf{Scope \& Limitations.} First, both LLaVA-OneVision (Qwen2) and \texttt{InternVL3} (Qwen2.5) belong to the same GQA decoder family; non-Qwen decoders (Llama-3) exceeded 8K position context limits at 16K--50K KV. Second, the 32~GiB RTX 4080 SUPER is a non-retail cloud-SKU VRAM variant verified via \texttt{nvidia-smi -q}. Third, Algorithm~\ref{alg:screen} conservatively abstains below device capacity rather than fitting target-GPU reserved margins ($m_{\mathrm{safe}}$), and our C3 trials highlight the \TcsvtVal{ctxMiB}~MiB CUDA context offset separating \texttt{pool\_cap} (24,576~MiB) from standalone-GPU ceilings (24,318.88~MiB). Finally, \texttt{shared\_rope} is tailored to legacy \texttt{4.45} eager RoPE buffers, whereas \texttt{4.57.1} eliminates RoPE and tuple-KV duplication natively.
+
+\textbf{Conclusion.} Modeling stage-wise tensor lifetimes---rather than counting persistent KV cache bytes alone---predicts peak memory and bottleneck transitions across unseen clips (90.3\%, 7.27~MiB MedAE), isolates allocator-sensitive capacity boundaries (\texttt{expandable\_segments:True} rescuing 4/4 fragmentation OOMs), and turns cross-runtime discrepancies into exact byte-level diagnostics.
+
+\section*{Acknowledgment}
+The authors thank the maintainers of LLaVA-OneVision, InternVL3, StreamingBench, and HERMES. During manuscript and artifact preparation, the authors used ChatGPT, OpenAI Codex, Gemini, and Google Antigravity for verification-script authoring, LaTeX formatting, and language editing; all mathematical derivations, code, experimental logs, and text were reviewed, verified, and edited by the authors, who take full responsibility for the content.
+
+\bibliographystyle{IEEEtran}
+\bibliography{references_tcsvt}
+
+\begin{IEEEbiographynophoto}{Mohammad Hamim}
+received the B.Sc.\ degree in Software Engineering from Zhengzhou University, Zhengzhou, China, in 2026. He is currently pursuing the M.S.\ degree in Computer Science and Technology at Beijing Institute of Technology, Beijing, China. His research interests include multimodal large language models, streaming video understanding, and GPU memory optimization.
+\end{IEEEbiographynophoto}
+
+\begin{IEEEbiographynophoto}{Diwei Su}
+is a research assistant affiliated with Beijing Normal University, Beijing, China, collaborating on streaming video-language model inference (ORCID: 0000-0002-2503-4202).
+\end{IEEEbiographynophoto}
+
+\begin{IEEEbiographynophoto}{Xiuxing Li}
+received the Ph.D.\ degree from the Department of Computer Science and Technology, Tsinghua University, Beijing, China. He is an Associate Research Fellow with the School of Computer Science and Technology, Beijing Institute of Technology, Beijing, China. His research interests include large language models, data mining, knowledge bases, information retrieval, and multimodal learning.
+\end{IEEEbiographynophoto}
+
+\end{document}

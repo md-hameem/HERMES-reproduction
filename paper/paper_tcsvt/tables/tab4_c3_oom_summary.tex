@@ -3,7 +3,7 @@
 \caption{Controlled Capacity-Boundary Trials (Stage~C3, 7B, $F{=}16$, Clip~245): Allocator Fragmentation vs.\ CUDA Context Caveat.}
 \label{tab:c3_oom}
 \scriptsize
-\setlength{\tabcolsep}{4pt}
+\setlength{\tabcolsep}{3pt}
 \begin{tabular}{@{}lllrrl@{}}
 \toprule
 Target Cap & $B$ / Arm & Cal.\ Pred.\ (MiB) & Default Alloc.\ (Stage at OOM) & \texttt{expandable\_segments} (Res., $r/a$) & Pool vs.\ Ctx-Adj.\ Fit \\
@@ -19,7 +19,7 @@ Target Cap & $B$ / Arm & Cal.\ Pred.\ (MiB) & Default Alloc.\ (Stage at OOM) & \
 24~GiB & 50,000 / all & 24,322.7 & OOM (\texttt{post\_qa}) & OK (24,556) (1.011$\times$) & $\le$Pool / $>$Usable \\
 24~GiB & 50,000 / native & 25,023.4 & OOM (\texttt{chunk\_prefill}) & OOM (\texttt{chunk\_prefill}) (1.015$\times$) & $>$Pool / $>$Usable \\
 \midrule
-\multicolumn{6}{@{}p{0.96\linewidth}@{}}{\footnotesize \texttt{set\_per\_process\_memory\_fraction} bounds PyTorch's caching pool at 16,384 / 24,576~MiB while the 257.12~MiB CUDA driver context resides outside it (standalone usable cap: 16,126.88 / 24,318.88~MiB). Hence \texttt{kv50000-all} (24,556~MiB res.) clears the 24,576~MiB pool cap, whereas \texttt{kv48000-all} (24,188~MiB res.) clears the standalone context-adjusted 24~GiB ceiling. Repeated boundary pairs ($n{=}8$) varied by 0.00~MiB.} \\
+\multicolumn{6}{@{}p{0.96\textwidth}@{}}{\footnotesize \texttt{set\_per\_process\_memory\_fraction} bounds PyTorch's caching pool at 16,384 / 24,576~MiB while the 257.12~MiB CUDA driver context resides outside it (standalone usable cap: 16,126.88 / 24,318.88~MiB). Hence \texttt{kv50000-all} (24,556~MiB res.) clears the 24,576~MiB pool cap, whereas \texttt{kv48000-all} (24,188~MiB res.) clears the standalone context-adjusted 24~GiB ceiling. Repeated boundary pairs ($n{=}12$) varied by 0.00~MiB.} \\
 \bottomrule
 \end{tabular}
 \end{table*}

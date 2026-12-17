@@ -29,3 +29,12 @@ Thumbs.db
 /paper/main.pdf
 /paper/submission_package/em_source/main.pdf
 /paper/submission_package/em_source/main.bbl
+/paper/paper_tcsvt/*.aux
+/paper/paper_tcsvt/*.bbl
+/paper/paper_tcsvt/*.blg
+/paper/paper_tcsvt/*.log
+/paper/paper_tcsvt/*.out
+/paper/paper_tcsvt/*.toc
+/paper/paper_tcsvt/*.fls
+/paper/paper_tcsvt/*.fdb_latexmk
+/paper/paper_tcsvt/*.synctex.gz

@@ -517,19 +517,19 @@ def write_tables(lock: dict) -> list[pathlib.Path]:
 \caption{Unified Execution Matrix Across the Baseline Suite and Path~C Validation on a 32~GiB RTX~4080~SUPER Cloud SKU.}
 \label{tab:study_matrix}
 \scriptsize
-\setlength{\tabcolsep}{4pt}
+\setlength{\tabcolsep}{2.5pt}
 \begin{tabular}{@{}llllrll@{}}
 \toprule
 Track / Stage & Backbones & Runtime & Clips / Scope & Cells (Runs) & Bottleneck Span & Outcome / Status \\
 \midrule
-StreamingBench Replay & OneVision 0.5B & \texttt{4.45.0.dev0} & 498 videos, 2,495 QA & -- (2,495 QA) & FIFO-784 parity & $p=0.439$ (95.71\% agree) \\
-Anchor \& Clip-245 Sweep & OneVision 0.5B, 7B & \texttt{4.45.0.dev0} & Clips 453 + 245 & 21 (21) & VT / CP / QD & Raw 16/16; Cal 16/16 \\
-Transition Bracket Suite & OneVision 0.5B, 7B & \texttt{4.45.0.dev0} & 6 held-out schedules & 14 (14) & VT / CP / QD & Raw 13/14; Cal 14/14 \\
-Interventions \& Latency & OneVision 0.5B, 7B & \texttt{4.45.0.dev0} & 50 QA @ 4K; 5 QA $\times$ 12 & 120 parity pairs & \texttt{all} vs.\ \texttt{native} & 100/100 + 120/120 parity \\
-Path~C Stage~C2 (Unseen) & OneVision 0.5B, 7B & \texttt{4.45.0.dev0} & 24 unseen + 2 causal pairs & 76 (152) & VT / CP / QD & Cal 65/72; Flips 4/4 \\
-Path~C Stage~C3 (OOM) & OneVision 7B ($F{=}16$) & \texttt{4.45.0.dev0} & Clip 245, 16/24~GiB caps & 17 cfg $\times$ 2 alloc (34) & VT / CP / \texttt{post\_qa} & 10 OK / 24 OOM (0.00 diff) \\
-Path~C Stage~C1 (Runtime) & OneVision 0.5B, 7B & \texttt{4.57.1} & Clip 245, $J{=}0$ RoPE & 10 (20) & VT / CP & Naive 7/10; Diff 10/10 \\
-Path~C Stage~C4 (Cross-VLM) & InternVL3 1B, 8B (\texttt{bf16}) & \texttt{4.57.1} & Clips 453, 245, 408, 227 & 16 (32) & VT / CP & Zero-cal 14/16; Diff 16/16 \\
+StreamingBench Replay & OV 0.5B & \texttt{4.45.0.dev0} & 498 videos, 2,495 QA & -- (2,495 QA) & FIFO-784 parity & $p=0.439$ (95.71\% agree) \\
+Anchor \& Clip-245 Sweep & OV 0.5B, 7B & \texttt{4.45.0.dev0} & Clips 453 + 245 & 21 (21) & VT / CP / QD & Raw 16/16; Cal 16/16 \\
+Transition Bracket Suite & OV 0.5B, 7B & \texttt{4.45.0.dev0} & 6 held-out schedules & 14 (14) & VT / CP / QD & Raw 13/14; Cal 14/14 \\
+Interventions \& Latency & OV 0.5B, 7B & \texttt{4.45.0.dev0} & 50 QA @ 4K; 5 QA $\times$ 12 & 120 pairs & \texttt{all} vs.\ \texttt{native} & 100/100 + 120/120 parity \\
+Path~C Stage~C2 (Unseen) & OV 0.5B, 7B & \texttt{4.45.0.dev0} & 24 unseen + 2 causal pairs & 76 (152) & VT / CP / QD & Cal 65/72; Flips 4/4 \\
+Path~C Stage~C3 (OOM) & OV 7B ($F{=}16$) & \texttt{4.45.0.dev0} & Clip 245, 16/24~GiB caps & 17 $\times$ 2 (34) & VT / CP / \texttt{post\_qa} & 10 OK / 24 OOM (0.00 diff) \\
+Path~C Stage~C1 (Runtime) & OV 0.5B, 7B & \texttt{4.57.1} & Clip 245, $J{=}0$ RoPE & 10 (20) & VT / CP & Naive 7/10; Diff 10/10 \\
+Path~C Stage~C4 (Cross-VLM) & IV3 1B, 8B (\texttt{bf16}) & \texttt{4.57.1} & Clips 453, 245, 408, 227 & 16 (32) & VT / CP & Zero-cal 14/16; Diff 16/16 \\
 \bottomrule
 \end{tabular}
 \end{table*}
@@ -542,11 +542,11 @@ Path~C Stage~C4 (Cross-VLM) & InternVL3 1B, 8B (\texttt{bf16}) & \texttt{4.57.1}
     anchors = {a["arm"]: a for a in b["merged"]["anchors"]}
     t2_lines = []
     for arm, lbl in [
-        ("native", "Native baseline"),
-        ("logits16", "\\texttt{logits16} (FP16 visual logits)"),
-        ("capture", r"\texttt{capture\_mode} (1-layer ViT)"),
-        ("share_rope", r"\texttt{shared\_rope} (24L->1 buffer)"),
-        ("all", "\\texttt{all} combined"),
+        ("native", "Native"),
+        ("logits16", r"\texttt{logits16}"),
+        ("capture", r"\texttt{capture\_mode}"),
+        ("share_rope", r"\texttt{shared\_rope}"),
+        ("all", r"\texttt{all} stack"),
     ]:
         a = anchors[arm]
         t2_lines.append(
@@ -559,16 +559,16 @@ Path~C Stage~C4 (Cross-VLM) & InternVL3 1B, 8B (\texttt{bf16}) & \texttt{4.57.1}
 \caption{Anchor (0.5B, $F{=}16$, $B{=}784$, Clip~453) Memory Reduction Across Orthogonal Interventions.}
 \label{tab:mitigations}
 \scriptsize
-\setlength{\tabcolsep}{4pt}
+\setlength{\tabcolsep}{1.6pt}
 \begin{tabular}{@{}lrrrl@{}}
 \toprule
-Arm & Alloc.\ (MiB) & Res.\ (MiB) & Reduction & Peak Stage \\
+Arm & Alloc. & Res. & Save & Stage \\
 \midrule
 """
         + "\n".join(t2_lines)
         + r"""
 \midrule
-\multicolumn{5}{@{}p{0.96\linewidth}@{}}{\footnotesize Parity: 100/100 exact greedy match (50 QA @ 4K, 0.5B/7B) and 120/120 across 10 pairs $\times$ 12 repeats. Host stream TTFT delta (12 pooled pairs): $-68.64$~ms at 0.5B ($p=0.0024$) and $-211.91$~ms at 7B ($p=0.0010$).} \\
+\multicolumn{5}{@{}p{0.96\columnwidth}@{}}{\footnotesize Memory in MiB. Parity: 100/100 exact greedy match (50 QA @ 4K, 0.5B/7B) and 120/120 across 10 pairs $\times$ 12 repeats. Host stream TTFT delta (12 pooled pairs): $-68.64$~ms at 0.5B ($p=0.0024$) and $-211.91$~ms at 7B ($p=0.0010$).} \\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -606,26 +606,26 @@ Arm & Alloc.\ (MiB) & Res.\ (MiB) & Reduction & Peak Stage \\
 \caption{{Path~C Stage~C2 Generalization on 72 Unseen Stratified Cells (24 New Clips) vs.\ Preregistered Baselines.}}
 \label{{tab:c2_generalization}}
 \scriptsize
-\setlength{{\tabcolsep}}{{3.5pt}}
+\setlength{{\tabcolsep}}{{2.0pt}}
 \begin{{tabular}}{{@{{}}llrrr@{{}}}}
 \toprule
-Method / Cohort & Scope ($n$) & Stage Acc.\ (95\% CI) & MedAE (MiB) & MaxAE (MiB) \\
+Method / Cohort & Scope & Stage Acc.\ (95\% CI) & MedAE & MaxAE \\
 \midrule
-Majority class & 72 unseen & {bl['majority_class']['stage_acc']} (31.0--53.2\%) & -- & -- \\
-Heuristic stage rule & 72 unseen & {bl['heuristic_stage_rule']['stage_acc']} (42.7--65.2\%) & -- & -- \\
-Clip-245 lookup rule & 72 unseen & {bl['clip_245_lookup']['stage_acc']} (41.4--63.9\%) & {bl['clip_245_lookup']['median_abs_err_mib']:.2f} & {bl['clip_245_lookup']['max_abs_err_mib']:.2f} \\
-$W{{+}}\kappa B{{+}}\text{{vis.\ logits}}{{+}}\delta$ & 72 unseen & -- & {bl['weights_kv_visual_logits_offset']['median_abs_err_mib']:.2f} & {bl['weights_kv_visual_logits_offset']['max_abs_err_mib']:.2f} \\
-\texttt{{FakeTensor}} (1-fwd) & 72 unseen & -- & {bl['faketensor_single_forward']['median_abs_err_mib']:.2f} & {bl['faketensor_single_forward']['max_abs_err_mib']:.2f} \\
+Majority class & 72 cells & {bl['majority_class']['stage_acc']} (31.0--53.2\%) & -- & -- \\
+Heuristic rule & 72 cells & {bl['heuristic_stage_rule']['stage_acc']} (42.7--65.2\%) & -- & -- \\
+Clip-245 lookup & 72 cells & {bl['clip_245_lookup']['stage_acc']} (41.4--63.9\%) & {bl['clip_245_lookup']['median_abs_err_mib']:.2f} & {bl['clip_245_lookup']['max_abs_err_mib']:.2f} \\
+$W{{+}}\kappa B{{+}}\text{{vis.}}{{+}}\delta$ & 72 cells & -- & {bl['weights_kv_visual_logits_offset']['median_abs_err_mib']:.2f} & {bl['weights_kv_visual_logits_offset']['max_abs_err_mib']:.2f} \\
+\texttt{{FakeTensor}} (1-fwd) & 72 cells & -- & {bl['faketensor_single_forward']['median_abs_err_mib']:.2f} & {bl['faketensor_single_forward']['max_abs_err_mib']:.2f} \\
 \midrule
-\textbf{{Ours (Raw, $\delta_s{{=}}0$)}} & 72 unseen & {c2['raw_stage_acc']} ({100*raw_ci[0]:.1f}--{100*raw_ci[1]:.1f}\%) & {c2['raw_median_abs_err_mib']:.2f} & {c2['raw_max_abs_err_mib']:.2f} \\
-\textbf{{Ours (Frozen Cal.)}} & 72 unseen & \textbf{{{c2['cal_stage_acc']}}} ({100*cal_ci[0]:.1f}--{100*cal_ci[1]:.1f}\%) & \textbf{{{c2['cal_median_abs_err_mib']:.2f}}} & \textbf{{{c2['cal_max_abs_err_mib']:.2f}}} \\
-Ours (Margin $\ge 10$~MiB) & {len(ge10)} unseen & \textbf{{{ge10_hits}/{len(ge10)}}} ({100*max(0,c_ge10-h_ge10):.1f}--{100*min(1,c_ge10+h_ge10):.1f}\%) & {ge10_med:.2f}$^\dagger$ & {ge10_max:.2f} \\
-Ours (LOCO, overall) & 72 unseen & {loco['loco_stage_acc']} ({100*loco_ci[0]:.1f}--{100*loco_ci[1]:.1f}\%) & {loco['loco_median_abs_err_mib']:.2f} & {loco['loco_max_abs_err_mib']:.2f} \\
-Ours (LOCO, \texttt{{7B/all}}) & 16 unseen & \textbf{{16/16}} (80.6--100\%) & \textbf{{{loco['per_cohort']['7b/all']['loco_median_abs_err_mib']:.2f}}} & {loco['per_cohort']['7b/all']['loco_max_abs_err_mib']:.2f} \\
+\textbf{{Ours (Raw, $\delta_s{{=}}0$)}} & 72 cells & {c2['raw_stage_acc']} ({100*raw_ci[0]:.1f}--{100*raw_ci[1]:.1f}\%) & {c2['raw_median_abs_err_mib']:.2f} & {c2['raw_max_abs_err_mib']:.2f} \\
+\textbf{{Ours (Frozen Cal.)}} & 72 cells & \textbf{{{c2['cal_stage_acc']}}} ({100*cal_ci[0]:.1f}--{100*cal_ci[1]:.1f}\%) & \textbf{{{c2['cal_median_abs_err_mib']:.2f}}} & \textbf{{{c2['cal_max_abs_err_mib']:.2f}}} \\
+Ours ($\ge 10$~MiB) & {len(ge10)} cells & \textbf{{{ge10_hits}/{len(ge10)}}} ({100*max(0,c_ge10-h_ge10):.1f}--{100*min(1,c_ge10+h_ge10):.1f}\%) & {ge10_med:.2f}$^\dagger$ & {ge10_max:.2f} \\
+Ours (LOCO, all) & 72 cells & {loco['loco_stage_acc']} ({100*loco_ci[0]:.1f}--{100*loco_ci[1]:.1f}\%) & {loco['loco_median_abs_err_mib']:.2f} & {loco['loco_max_abs_err_mib']:.2f} \\
+Ours (LOCO, \texttt{{7B/all}}) & 16 cells & \textbf{{16/16}} (80.6--100\%) & \textbf{{{loco['per_cohort']['7b/all']['loco_median_abs_err_mib']:.2f}}} & {loco['per_cohort']['7b/all']['loco_max_abs_err_mib']:.2f} \\
 \midrule
-Schedule-only flips & 4 (245/408) & \textbf{{4/4}} (raw \& cal) & {flip_med:.2f} & {flip_max:.2f} \\
+Schedule flips & 4 (245/408) & \textbf{{4/4}} (raw \& cal) & {flip_med:.2f} & {flip_max:.2f} \\
 \midrule
-\multicolumn{{5}}{{@{{}}p{{0.96\linewidth}}@{{}}}}{{\footnotesize $^\dagger$Margin bin MedAEs (Cal): $[0,10)$~MiB $=4.55$ (23/30), $[10,25)=10.49$ (14/14), $[25,50)=29.28$ (5/5), $\ge 50=29.71$ (23/23). Clip-clustered cal.\ mean acc.\ $86.67\%$, median err.\ $7.27$~MiB. On Clip-245/Extra 32G suites, calibrated schedule-aware \texttt{{FakeTensor}} achieves {ft_sa_s['cal_stage_acc']} ({ft_sa_s['cal_median_abs_err_mib']:.2f}~MiB) and {ft_sa_e['cal_stage_acc']} ({ft_sa_e['cal_median_abs_err_mib']:.2f}~MiB) at $\sim 15.4$--$15.9$~s vs.\ $0.29$--$0.35$~ms analytical.}} \\
+\multicolumn{{5}}{{@{{}}p{{0.96\columnwidth}}@{{}}}}{{\footnotesize Errors in MiB. $^\dagger$Margin bin MedAEs (Cal): $[0,10)=4.55$ (23/30), $[10,25)=10.49$ (14/14), $[25,50)=29.28$ (5/5), $\ge 50=29.71$ (23/23). Clip-clustered cal.\ mean acc.\ $86.67\%$, median err.\ $7.27$~MiB. On Clip-245/Extra 32G suites, calibrated schedule-aware \texttt{{FakeTensor}} achieves {ft_sa_s['cal_stage_acc']} ({ft_sa_s['cal_median_abs_err_mib']:.2f}~MiB) and {ft_sa_e['cal_stage_acc']} ({ft_sa_e['cal_median_abs_err_mib']:.2f}~MiB) at $\sim 15.4$--$15.9$~s vs.\ $0.29$--$0.35$~ms analytical.}} \\
 \bottomrule
 \end{{tabular}}
 \end{{table}}
@@ -670,7 +670,7 @@ Schedule-only flips & 4 (245/408) & \textbf{{4/4}} (raw \& cal) & {flip_med:.2f}
 \caption{Controlled Capacity-Boundary Trials (Stage~C3, 7B, $F{=}16$, Clip~245): Allocator Fragmentation vs.\ CUDA Context Caveat.}
 \label{tab:c3_oom}
 \scriptsize
-\setlength{\tabcolsep}{4pt}
+\setlength{\tabcolsep}{3pt}
 \begin{tabular}{@{}lllrrl@{}}
 \toprule
 Target Cap & $B$ / Arm & Cal.\ Pred.\ (MiB) & Default Alloc.\ (Stage at OOM) & \texttt{expandable\_segments} (Res., $r/a$) & Pool vs.\ Ctx-Adj.\ Fit \\
@@ -679,7 +679,7 @@ Target Cap & $B$ / Arm & Cal.\ Pred.\ (MiB) & Default Alloc.\ (Stage at OOM) & \
         + "\n".join(c3_lines)
         + r"""
 \midrule
-\multicolumn{6}{@{}p{0.96\linewidth}@{}}{\footnotesize \texttt{set\_per\_process\_memory\_fraction} bounds PyTorch's caching pool at 16,384 / 24,576~MiB while the 257.12~MiB CUDA driver context resides outside it (standalone usable cap: 16,126.88 / 24,318.88~MiB). Hence \texttt{kv50000-all} (24,556~MiB res.) clears the 24,576~MiB pool cap, whereas \texttt{kv48000-all} (24,188~MiB res.) clears the standalone context-adjusted 24~GiB ceiling. Repeated boundary pairs ($n{=}8$) varied by 0.00~MiB.} \\
+\multicolumn{6}{@{}p{0.96\textwidth}@{}}{\footnotesize \texttt{set\_per\_process\_memory\_fraction} bounds PyTorch's caching pool at 16,384 / 24,576~MiB while the 257.12~MiB CUDA driver context resides outside it (standalone usable cap: 16,126.88 / 24,318.88~MiB). Hence \texttt{kv50000-all} (24,556~MiB res.) clears the 24,576~MiB pool cap, whereas \texttt{kv48000-all} (24,188~MiB res.) clears the standalone context-adjusted 24~GiB ceiling. Repeated boundary pairs ($n{=}12$) varied by 0.00~MiB.} \\
 \bottomrule
 \end{tabular}
 \end{table*}
@@ -700,19 +700,19 @@ Target Cap & $B$ / Arm & Cal.\ Pred.\ (MiB) & Default Alloc.\ (Stage at OOM) & \
 \caption{{Modern Runtime (C1) and Cross-VLM (C4) Evaluation on \texttt{{transformers==4.57.1}}: Preregistered Transfer vs.\ Zero-Parameter Post-Hoc Lifecycle Diff.}}
 \label{{tab:c1_c4}}
 \scriptsize
-\setlength{{\tabcolsep}}{{3.5pt}}
+\setlength{{\tabcolsep}}{{2.0pt}}
 \begin{{tabular}}{{@{{}}llrrr@{{}}}}
 \toprule
 Suite & Protocol & Stage Acc. & MedAE & MaxAE \\
 \midrule
-C1: OneVision (10 cells) & Prereg.\ 4.45 Raw & {c1_s['raw_stage_acc']} & {c1_s['raw_median_abs_err_mib']:.2f} & {c1_s['raw_max_abs_err_mib']:.2f} \\
-C1: OneVision (10 cells) & Prereg.\ 4.45 Cal. & {c1_s['cal_stage_acc']} & {c1_s['cal_median_abs_err_mib']:.2f} & {c1_s['cal_max_abs_err_mib']:.2f} \\
-\textbf{{C1: OneVision (10 cells)}} & \textbf{{Post-Hoc 4.57 Diff ($0$ param)}} & \textbf{{{c1_ph['stage_acc']}}} & \textbf{{{c1_ph['median_abs_err_mib']:.2f}}} & {c1_ph['max_abs_err_mib']:.2f} \\
+C1: OV (10) & Prereg.\ 4.45 Raw & {c1_s['raw_stage_acc']} & {c1_s['raw_median_abs_err_mib']:.2f} & {c1_s['raw_max_abs_err_mib']:.2f} \\
+C1: OV (10) & Prereg.\ 4.45 Cal. & {c1_s['cal_stage_acc']} & {c1_s['cal_median_abs_err_mib']:.2f} & {c1_s['cal_max_abs_err_mib']:.2f} \\
+\textbf{{C1: OV (10)}} & \textbf{{Post-Hoc Diff ($0$p)}} & \textbf{{{c1_ph['stage_acc']}}} & \textbf{{{c1_ph['median_abs_err_mib']:.2f}}} & {c1_ph['max_abs_err_mib']:.2f} \\
 \midrule
-C4: InternVL3 (16 cells) & Prereg.\ Zero-Cal & {c4_s['raw_stage_acc']} & {c4_s['raw_median_abs_err_mib']:.2f} & {c4_s['raw_max_abs_err_mib']:.2f} \\
-\textbf{{C4: InternVL3 (16 cells)}} & \textbf{{Post-Hoc 4.57 Diff ($0$ param)}} & \textbf{{{c4_ph['stage_acc']}}} & \textbf{{{c4_ph['median_abs_err_mib']:.2f}}} & {c4_ph['max_abs_err_mib']:.2f} \\
+C4: IV3 (16) & Prereg.\ Zero-Cal & {c4_s['raw_stage_acc']} & {c4_s['raw_median_abs_err_mib']:.2f} & {c4_s['raw_max_abs_err_mib']:.2f} \\
+\textbf{{C4: IV3 (16)}} & \textbf{{Post-Hoc Diff ($0$p)}} & \textbf{{{c4_ph['stage_acc']}}} & \textbf{{{c4_ph['median_abs_err_mib']:.2f}}} & {c4_ph['max_abs_err_mib']:.2f} \\
 \midrule
-\multicolumn{{5}}{{@{{}}p{{0.96\linewidth}}@{{}}}}{{\footnotesize Post-hoc diff removes only $-4qV$ (FP32 logit cast in native \texttt{{chunk\_prefill}}) and $-\kappa B$/$-2\kappa B$ (immutable tuple KV duplication replaced by \texttt{{DynamicCache}}). Remaining \texttt{{chunk\_prefill}} residuals at 16K/50K (+131.1 to +696.6~MiB) reflect unmodeled \texttt{{4.57.1}} mask/per-layer concat scaling.}} \\
+\multicolumn{{5}}{{@{{}}p{{0.96\columnwidth}}@{{}}}}{{\footnotesize Errors in MiB. Post-hoc diff removes only $-4qV$ (FP32 logit cast in native \texttt{{chunk\_prefill}}) and $-\kappa B$/$-2\kappa B$ (immutable tuple KV duplication replaced by \texttt{{DynamicCache}}). Remaining \texttt{{chunk\_prefill}} residuals at 16K/50K (+131.1 to +696.6~MiB) reflect unmodeled \texttt{{4.57.1}} mask/per-layer concat scaling.}} \\
 \bottomrule
 \end{{tabular}}
 \end{{table}}
@@ -735,12 +735,13 @@ C4: InternVL3 (16 cells) & Prereg.\ Zero-Cal & {c4_s['raw_stage_acc']} & {c4_s['
         )
     supp_c2.write_text(
         "% Extended C2 72-cell unseen-clip ledger (Supplementary Material)\n"
+        "{\\scriptsize\\setlength{\\tabcolsep}{3pt}\n"
         "\\begin{longtable}{@{}lcrrlrl@{}}\n"
         "\\caption{Complete C2 Unseen-Clip Generalization Ledger (72 Cells Across 24 Held-Out Clips).}\\\\\n"
         "\\toprule\nCell & Sat. & Meas. (MiB) & Meas. Stage & Cal. (MiB) & Cal. Stage & $|\\text{Err}|$ \\\\\n\\midrule\n\\endfirsthead\n"
         "\\toprule\nCell & Sat. & Meas. (MiB) & Meas. Stage & Cal. (MiB) & Cal. Stage & $|\\text{Err}|$ \\\\\n\\midrule\n\\endhead\n"
         + "\n".join(c2_lines)
-        + "\n\\bottomrule\n\\end{longtable}\n",
+        + "\n\\bottomrule\n\\end{longtable}}\n",
         encoding="utf-8",
     )
     paths.append(supp_c2)
@@ -792,10 +793,10 @@ C4: InternVL3 (16 cells) & Prereg.\ Zero-Cal & {c4_s['raw_stage_acc']} & {c4_s['
         )
     supp_cos.write_text(
         "% Live cos_cached 1-ULP guard forensics (Supplementary Material)\n"
-        "\\begin{table}[!t]\n\\centering\n\\caption{Fail-Closed \\texttt{cos\\_cached} Guard Forensics Across Stage~C2 (2 of 152 Workers).}\n\\scriptsize\n"
+        "\\begin{table*}[!t]\n\\centering\n\\caption{Fail-Closed \\texttt{cos\\_cached} Guard Forensics Across Stage~C2 (3 of 152 Workers, Attempt~1).}\n\\scriptsize\n"
         "\\setlength{\\tabcolsep}{3pt}\n\\begin{tabular}{@{}lrrrrlrl@{}}\n\\toprule\nWorker & Mismatch Layers & First Layer & Diff Bytes & First Coord & $|\\Delta|$ (1-ULP) & Dtype & Retry \\\\\n\\midrule\n"
         + "\n".join(cos_lines)
-        + "\n\\bottomrule\n\\end{tabular}\n\\end{table}\n",
+        + "\n\\bottomrule\n\\end{tabular}\n\\end{table*}\n",
         encoding="utf-8",
     )
     paths.append(supp_cos)
