@@ -47,11 +47,14 @@ def run_real(job):
     import torch
 
     hw = frozen.hardware(torch)
-    c.check_runtime_env("c2", strict=True)
+    prov = c.gpu_provenance()
+    c.check_runtime_env(job["stage"], strict=True)
+    forensics = {}
     try:
-        with torch.inference_mode():
+        with c.capture_rope_guard_forensics(forensics), torch.inference_mode():
             out = frozen.replay(torch, job)
         out["hardware"] = hw
+        out["gpu_provenance"] = prov
         out["dry"] = False
         return out
     except torch.OutOfMemoryError as exc:
@@ -62,12 +65,13 @@ def run_real(job):
             peak_allocated_MiB=torch.cuda.max_memory_allocated() / MIB,
             peak_reserved_MiB=torch.cuda.max_memory_reserved() / MIB,
             hardware=hw,
+            gpu_provenance=prov,
             dry=False,
         )
     except ValueError as exc:
-        if str(exc) != c.GUARD:
+        if "Shared RoPE requires identical" not in str(exc):
             raise
-        return dict(status="guard", error=str(exc), dry=False)
+        return dict(status="guard", error=str(exc), hardware=hw, gpu_provenance=prov, **forensics, dry=False)
 
 
 def main():

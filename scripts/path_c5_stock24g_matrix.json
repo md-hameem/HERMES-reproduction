@@ -1,0 +1,355 @@
+{
+  "cell_count": 10,
+  "cells": [
+    {
+      "arm": "all",
+      "budget": 784,
+      "cal_peak_mib": 16077.64,
+      "cal_stage": "chunk_prefill",
+      "cell": "245-7b-f16-kv784-all",
+      "frames": 16,
+      "measured_32g_allocated_mib": 16125.74,
+      "measured_32g_reserved_mib": 16744.0,
+      "model": "7b",
+      "modes": [
+        "lean"
+      ],
+      "rationale": "7b_16k_boundary_base_in_24g",
+      "raw_peak_mib": 16034.55,
+      "raw_stage": "chunk_prefill",
+      "sample": 245,
+      "stages_cal_mib": {
+        "chunk_prefill": 16077.64,
+        "compression": 15640.47,
+        "projector_pool": 15615.36,
+        "qa_decode": 15577.36,
+        "qa_prefill": 15543.14,
+        "vision_tower": 15698.72
+      },
+      "stages_raw_mib": {
+        "chunk_prefill": 16034.55,
+        "compression": 15605.22,
+        "projector_pool": 15576.77,
+        "qa_decode": 15540.91,
+        "qa_prefill": 15507.6,
+        "vision_tower": 15634.43
+      }
+    },
+    {
+      "arm": "all",
+      "budget": 16000,
+      "cal_peak_mib": 18278.83,
+      "cal_stage": "qa_decode",
+      "cell": "245-7b-f16-kv16000-all",
+      "frames": 16,
+      "measured_32g_allocated_mib": 18309.04,
+      "measured_32g_reserved_mib": 19190.0,
+      "model": "7b",
+      "modes": [
+        "lean"
+      ],
+      "rationale": "7b_in_bounds_qa_decode",
+      "raw_peak_mib": 18242.38,
+      "raw_stage": "qa_decode",
+      "sample": 245,
+      "stages_cal_mib": {
+        "chunk_prefill": 17841.42,
+        "compression": 17510.89,
+        "projector_pool": 16450.74,
+        "qa_decode": 18278.83,
+        "qa_prefill": 17353.66,
+        "vision_tower": 16534.09
+      },
+      "stages_raw_mib": {
+        "chunk_prefill": 17798.33,
+        "compression": 17475.65,
+        "projector_pool": 16412.14,
+        "qa_decode": 18242.38,
+        "qa_prefill": 17318.13,
+        "vision_tower": 16469.81
+      }
+    },
+    {
+      "arm": "all",
+      "budget": 45000,
+      "cal_peak_mib": 23430.5,
+      "cal_stage": "qa_decode",
+      "cell": "245-7b-f16-kv45000-all",
+      "frames": 16,
+      "measured_32g_allocated_mib": null,
+      "measured_32g_reserved_mib": null,
+      "model": "7b",
+      "modes": [
+        "lean"
+      ],
+      "rationale": "7b_24g_reserved_boundary_step1",
+      "raw_peak_mib": 23394.05,
+      "raw_stage": "qa_decode",
+      "sample": 245,
+      "stages_cal_mib": {
+        "chunk_prefill": 21630.1,
+        "compression": 21082.37,
+        "projector_pool": 18049.53,
+        "qa_decode": 23430.5,
+        "qa_prefill": 20935.61,
+        "vision_tower": 18132.88
+      },
+      "stages_raw_mib": {
+        "chunk_prefill": 21587.0,
+        "compression": 21047.13,
+        "projector_pool": 18010.93,
+        "qa_decode": 23394.05,
+        "qa_prefill": 20900.08,
+        "vision_tower": 18068.6
+      }
+    },
+    {
+      "arm": "all",
+      "budget": 48000,
+      "cal_peak_mib": 23965.81,
+      "cal_stage": "qa_decode",
+      "cell": "245-7b-f16-kv48000-all",
+      "frames": 16,
+      "measured_32g_allocated_mib": null,
+      "measured_32g_reserved_mib": null,
+      "model": "7b",
+      "modes": [
+        "lean"
+      ],
+      "rationale": "7b_24g_reserved_boundary_step2",
+      "raw_peak_mib": 23929.36,
+      "raw_stage": "qa_decode",
+      "sample": 245,
+      "stages_cal_mib": {
+        "chunk_prefill": 22026.68,
+        "compression": 21452.61,
+        "projector_pool": 18215.62,
+        "qa_decode": 23965.81,
+        "qa_prefill": 21307.21,
+        "vision_tower": 18298.97
+      },
+      "stages_raw_mib": {
+        "chunk_prefill": 21983.58,
+        "compression": 21417.37,
+        "projector_pool": 18177.02,
+        "qa_decode": 23929.36,
+        "qa_prefill": 21271.67,
+        "vision_tower": 18234.68
+      }
+    },
+    {
+      "arm": "all",
+      "budget": 50000,
+      "cal_peak_mib": 24322.69,
+      "cal_stage": "qa_decode",
+      "cell": "245-7b-f16-kv50000-all",
+      "frames": 16,
+      "measured_32g_allocated_mib": 24353.28,
+      "measured_32g_reserved_mib": 27272.0,
+      "model": "7b",
+      "modes": [
+        "lean"
+      ],
+      "rationale": "7b_24g_physical_boundary_24.35G_alloc_27.27G_res",
+      "raw_peak_mib": 24286.23,
+      "raw_stage": "qa_decode",
+      "sample": 245,
+      "stages_cal_mib": {
+        "chunk_prefill": 22290.05,
+        "compression": 21699.43,
+        "projector_pool": 18325.42,
+        "qa_decode": 24322.69,
+        "qa_prefill": 21554.94,
+        "vision_tower": 18408.77
+      },
+      "stages_raw_mib": {
+        "chunk_prefill": 22246.95,
+        "compression": 21664.19,
+        "projector_pool": 18286.82,
+        "qa_decode": 24286.23,
+        "qa_prefill": 21519.4,
+        "vision_tower": 18344.48
+      }
+    },
+    {
+      "arm": "native",
+      "budget": 50000,
+      "cal_peak_mib": 25023.38,
+      "cal_stage": "qa_decode",
+      "cell": "245-7b-f16-kv50000-native",
+      "frames": 16,
+      "measured_32g_allocated_mib": 25052.53,
+      "measured_32g_reserved_mib": 26292.0,
+      "model": "7b",
+      "modes": [
+        "lean"
+      ],
+      "rationale": "7b_24g_physical_exceeds_control_25.05G_alloc",
+      "raw_peak_mib": 24986.93,
+      "raw_stage": "qa_decode",
+      "sample": 245,
+      "stages_cal_mib": {
+        "chunk_prefill": 24504.43,
+        "compression": 22400.13,
+        "projector_pool": 19689.41,
+        "qa_decode": 25023.38,
+        "qa_prefill": 22255.63,
+        "vision_tower": 19721.5
+      },
+      "stages_raw_mib": {
+        "chunk_prefill": 24461.34,
+        "compression": 22364.89,
+        "projector_pool": 19650.81,
+        "qa_decode": 24986.93,
+        "qa_prefill": 22220.1,
+        "vision_tower": 19657.21
+      }
+    },
+    {
+      "arm": "all",
+      "budget": 16000,
+      "cal_peak_mib": 2442.13,
+      "cal_stage": "qa_decode",
+      "cell": "408-0.5b-f16-kv16000-all",
+      "frames": 16,
+      "measured_32g_allocated_mib": null,
+      "measured_32g_reserved_mib": null,
+      "model": "0.5b",
+      "modes": [
+        "lean",
+        "attribution"
+      ],
+      "rationale": "fixed_config_clip408_qa_decode",
+      "raw_peak_mib": 2405.68,
+      "raw_stage": "qa_decode",
+      "sample": 408,
+      "stages_cal_mib": {
+        "chunk_prefill": 2421.78,
+        "compression": 2235.55,
+        "projector_pool": 2020.97,
+        "qa_decode": 2442.13,
+        "qa_prefill": 2231.72,
+        "vision_tower": 2223.93
+      },
+      "stages_raw_mib": {
+        "chunk_prefill": 2378.68,
+        "compression": 2200.31,
+        "projector_pool": 1982.37,
+        "qa_decode": 2405.68,
+        "qa_prefill": 2196.18,
+        "vision_tower": 2159.64
+      }
+    },
+    {
+      "arm": "all",
+      "budget": 16000,
+      "cal_peak_mib": 2422.02,
+      "cal_stage": "chunk_prefill",
+      "cell": "227-0.5b-f16-kv16000-all",
+      "frames": 16,
+      "measured_32g_allocated_mib": null,
+      "measured_32g_reserved_mib": null,
+      "model": "0.5b",
+      "modes": [
+        "lean",
+        "attribution"
+      ],
+      "rationale": "fixed_config_clip227_chunk_prefill",
+      "raw_peak_mib": 2378.93,
+      "raw_stage": "chunk_prefill",
+      "sample": 227,
+      "stages_cal_mib": {
+        "chunk_prefill": 2422.02,
+        "compression": 2235.64,
+        "projector_pool": 2021.1,
+        "qa_decode": 2409.71,
+        "qa_prefill": 2184.63,
+        "vision_tower": 2224.05
+      },
+      "stages_raw_mib": {
+        "chunk_prefill": 2378.93,
+        "compression": 2200.4,
+        "projector_pool": 1982.5,
+        "qa_decode": 2373.25,
+        "qa_prefill": 2149.1,
+        "vision_tower": 2159.77
+      }
+    },
+    {
+      "arm": "all",
+      "budget": 16000,
+      "cal_peak_mib": 2422.74,
+      "cal_stage": "chunk_prefill",
+      "cell": "ctrl1-245-0.5b-f16-kv16000-all-cp",
+      "frames": 16,
+      "measured_32g_allocated_mib": null,
+      "measured_32g_reserved_mib": null,
+      "model": "0.5b",
+      "modes": [
+        "lean",
+        "attribution"
+      ],
+      "rationale": "controlled_schedule_only_same_clip_245_causal_flip",
+      "raw_peak_mib": 2379.65,
+      "raw_stage": "chunk_prefill",
+      "sample": 245,
+      "stages_cal_mib": {
+        "chunk_prefill": 2422.74,
+        "compression": 2235.79,
+        "projector_pool": 2021.24,
+        "qa_decode": 2376.83,
+        "qa_prefill": 2182.13,
+        "vision_tower": 2224.19
+      },
+      "stages_raw_mib": {
+        "chunk_prefill": 2379.65,
+        "compression": 2200.54,
+        "projector_pool": 1982.64,
+        "qa_decode": 2340.38,
+        "qa_prefill": 2146.59,
+        "vision_tower": 2159.91
+      }
+    },
+    {
+      "arm": "all",
+      "budget": 16000,
+      "cal_peak_mib": 2467.86,
+      "cal_stage": "qa_decode",
+      "cell": "ctrl1-245-0.5b-f16-kv16000-all-qd",
+      "frames": 16,
+      "measured_32g_allocated_mib": null,
+      "measured_32g_reserved_mib": null,
+      "model": "0.5b",
+      "modes": [
+        "lean",
+        "attribution"
+      ],
+      "rationale": "controlled_schedule_only_same_clip_245_causal_flip",
+      "raw_peak_mib": 2431.41,
+      "raw_stage": "qa_decode",
+      "sample": 245,
+      "stages_cal_mib": {
+        "chunk_prefill": 2422.74,
+        "compression": 2235.79,
+        "projector_pool": 2021.24,
+        "qa_decode": 2467.86,
+        "qa_prefill": 2269.06,
+        "vision_tower": 2224.19
+      },
+      "stages_raw_mib": {
+        "chunk_prefill": 2379.65,
+        "compression": 2200.54,
+        "projector_pool": 1982.64,
+        "qa_decode": 2431.41,
+        "qa_prefill": 2233.52,
+        "vision_tower": 2159.91
+      }
+    }
+  ],
+  "description": "Optional 10-cell / 14-worker (~15 min) stock-24 GiB RTX 4090 replication spec with frozen forecasts and zero refitting",
+  "optional_hardware_replication": true,
+  "target_gpu": "Stock retail 24 GiB NVIDIA GeForce RTX 4090 (24,564-24,576 MiB)",
+  "total_workers": 14,
+  "venv": "/root/autodl-tmp/gate0_venv",
+  "workstream": "C5"
+}

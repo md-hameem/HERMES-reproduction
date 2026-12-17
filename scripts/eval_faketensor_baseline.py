@@ -304,6 +304,7 @@ def trace_schedule_aware(lock_path: Path = LOCK, prepared_path: Path = PREPARED)
                 stage_peaks = dict.fromkeys(smm.STAGES, 0.0)
                 physical, logical, cursor = prefix, prefix, 0
                 uncached_ms = 0.0
+                seen_sigs: dict[tuple, float] = {}
                 t_sched_start = time.perf_counter()
 
                 for cutoff, q_tokens in schedule:
@@ -311,37 +312,50 @@ def trace_schedule_aware(lock_path: Path = LOCK, prepared_path: Path = PREPARED)
                     while cursor < stop:
                         f = min(cell.frames, stop - cursor)
                         q = 196 * f
-                        v_delta, p_delta, dt = _run_event(ctx, (cell.model, "vision_proj", f, capture_flag))
+                        sig_vp = (cell.model, "vision_proj", f, capture_flag)
+                        v_delta, p_delta, dt = _run_event(ctx, sig_vp)
                         base_mib = (ctx[5] + ctx[1].kv * physical) / smm.MIB
                         stage_peaks["vision_tower"] = max(stage_peaks["vision_tower"], base_mib + v_delta)
                         stage_peaks["projector_pool"] = max(stage_peaks["projector_pool"], base_mib + p_delta)
                         uncached_ms += dt
+                        seen_sigs.setdefault(sig_vp, dt)
 
-                        cp, dt = _run_event(ctx, (cell.model, "lm", physical, q, logits_flag, 0))
+                        sig_cp = (cell.model, "lm", physical, q, logits_flag, 0)
+                        cp, dt = _run_event(ctx, sig_cp)
                         stage_peaks["chunk_prefill"] = max(stage_peaks["chunk_prefill"], cp)
                         uncached_ms += dt
+                        seen_sigs.setdefault(sig_cp, dt)
 
                         k = physical + q
                         logical += q
                         retained = min(k, prefix + cell.budget)
                         reset = k > retained and logical - 1 > 31744
-                        comp, dt = _run_event(ctx, (cell.model, "compression", k, retained, prefix, cell.budget, reset))
+                        sig_cmp = (cell.model, "compression", k, retained, prefix, cell.budget, reset)
+                        comp, dt = _run_event(ctx, sig_cmp)
                         stage_peaks["compression"] = max(stage_peaks["compression"], comp)
                         uncached_ms += dt
+                        seen_sigs.setdefault(sig_cmp, dt)
 
                         logical = retained if reset else logical
                         physical = retained
                         cursor += f
 
-                    qp, dt = _run_event(ctx, (cell.model, "lm", physical, q_tokens, False, 0))
+                    sig_qp = (cell.model, "lm", physical, q_tokens, False, 0)
+                    qp, dt = _run_event(ctx, sig_qp)
                     stage_peaks["qa_prefill"] = max(stage_peaks["qa_prefill"], qp)
                     uncached_ms += dt
-                    dp0, dt0 = _run_event(ctx, (cell.model, "lm", physical + q_tokens, 1, True, q_tokens))
-                    dp15, dt15 = _run_event(ctx, (cell.model, "lm", physical + q_tokens + 15, 1, True, 1))
+                    seen_sigs.setdefault(sig_qp, dt)
+                    sig_d0 = (cell.model, "lm", physical + q_tokens, 1, True, q_tokens)
+                    sig_d15 = (cell.model, "lm", physical + q_tokens + 15, 1, True, 1)
+                    dp0, dt0 = _run_event(ctx, sig_d0)
+                    dp15, dt15 = _run_event(ctx, sig_d15)
                     stage_peaks["qa_decode"] = max(stage_peaks["qa_decode"], dp0, dp15)
                     uncached_ms += dt0 + 15.0 * dt15
+                    seen_sigs.setdefault(sig_d0, dt0)
+                    seen_sigs.setdefault(sig_d15, dt15)
 
                 cached_ms = (time.perf_counter() - t_sched_start) * 1000.0
+                standalone_memo_ms = sum(seen_sigs.values())
                 win_stage = max(stage_peaks, key=stage_peaks.get)
                 return dict(
                     stages_mib=stage_peaks,
@@ -349,6 +363,7 @@ def trace_schedule_aware(lock_path: Path = LOCK, prepared_path: Path = PREPARED)
                     raw_stage=win_stage,
                     naive_raw_mib=(ctx[1].weights + ctx[1].kv * (prefix + cell.budget)) / smm.MIB,
                     cached_ms=round(cached_ms, 3),
+                    standalone_memo_ms=round(standalone_memo_ms, 1),
                     uncached_ms=round(uncached_ms, 1),
                 )
 
@@ -367,11 +382,17 @@ def trace_schedule_aware(lock_path: Path = LOCK, prepared_path: Path = PREPARED)
                 for r in anchor_rows
             )
 
-            def score_suite(rows):
+            def score_suite(rows, suite_name: str):
+                from collections import Counter
+
                 out_cells = []
                 raw_errs, cal_errs = [], []
                 raw_hits, cal_hits = 0, 0
-                cached_times, uncached_times = [], []
+                cached_times, memo_times, uncached_times = [], [], []
+                obs_stages_list = []
+                cal_frozen = lock["merged"]["calibration_offsets_mib"]
+                b245_errs, b245_hits, rule_hits = [], 0, 0
+                an_raw_errs, an_cal_errs, an_raw_hits, an_cal_hits, an_times = [], [], 0, 0, []
                 for row in rows:
                     key = row["cell"]
                     cell = smm.Cell(int(key.split("-")[0]), row["model"], row["frames"],
@@ -383,6 +404,7 @@ def trace_schedule_aware(lock_path: Path = LOCK, prepared_path: Path = PREPARED)
                     if obs_st is None:
                         obs_stages = row["observed_stages_mib"]
                         obs_st = max(obs_stages, key=obs_stages.get)
+                    obs_stages_list.append(obs_st)
                     cal_stages = {st: ev["stages_mib"][st] + offsets[st] for st in smm.STAGES}
                     cal_win = max(cal_stages, key=cal_stages.get)
                     cal_peak = cal_stages[cal_win]
@@ -394,7 +416,30 @@ def trace_schedule_aware(lock_path: Path = LOCK, prepared_path: Path = PREPARED)
                     raw_hits += int(ev["raw_stage"] == obs_st)
                     cal_hits += int(cal_win == obs_st)
                     cached_times.append(ev["cached_ms"])
+                    memo_times.append(ev["standalone_memo_ms"])
                     uncached_times.append(ev["uncached_ms"])
+
+                    # Analytical timings & comparator metrics (like-for-like)
+                    t_an = time.perf_counter()
+                    for _ in range(5):
+                        an_raw = smm.prediction(cell, sp["schedule"], sp["prefix"], smm.ZERO)
+                        an_cal = smm.prediction(cell, sp["schedule"], sp["prefix"], cal_frozen)
+                    an_ms = ((time.perf_counter() - t_an) * 1000.0) / 10.0
+                    an_times.append(an_ms)
+                    an_raw_errs.append(abs(an_raw["predicted_peak_MiB"] - meas))
+                    an_cal_errs.append(abs(an_cal["predicted_peak_MiB"] - meas))
+                    an_raw_hits += int(an_raw["predicted_winning_stage"] == obs_st)
+                    an_cal_hits += int(an_cal["predicted_winning_stage"] == obs_st)
+
+                    sp245 = prep[cell.model]["245"]
+                    p245 = smm.prediction(smm.Cell(245, cell.model, cell.frames, cell.budget, cell.arm),
+                                          sp245["schedule"], sp245["prefix"], cal_frozen)
+                    b245_errs.append(abs(p245["predicted_peak_MiB"] - meas))
+                    b245_hits += int(p245["predicted_winning_stage"] == obs_st)
+                    rule = ("chunk_prefill" if cell.arm == "native" else "qa_decode" if cell.budget >= 16000
+                            else "vision_tower" if cell.model == "0.5b" else "chunk_prefill")
+                    rule_hits += int(rule == obs_st)
+
                     out_cells.append(dict(
                         cell=key,
                         measured_allocated_mib=round(meas, 2),
@@ -406,9 +451,48 @@ def trace_schedule_aware(lock_path: Path = LOCK, prepared_path: Path = PREPARED)
                         cal_stage=cal_win,
                         cal_abs_err_mib=round(c_err, 2),
                         cached_ms=ev["cached_ms"],
+                        standalone_memo_ms=ev["standalone_memo_ms"],
                         uncached_ms=ev["uncached_ms"],
                     ))
                 n = len(out_cells)
+                maj_st, maj_hits = Counter(obs_stages_list).most_common(1)[0]
+                an_med_ms = median(an_times)
+                diag_grp = lock["diagnostics"]["sweep" if suite_name == "sweep" else "extra"]
+                baselines = dict(
+                    majority_class=dict(stage=maj_st, stage_acc=f"{maj_hits}/{n}"),
+                    heuristic_stage_rule=dict(stage_acc=f"{rule_hits}/{n}"),
+                    clip_245_lookup=dict(
+                        stage_acc=f"{b245_hits}/{n}",
+                        median_abs_err_mib=round(median(b245_errs), 2),
+                        max_abs_err_mib=round(max(b245_errs), 2),
+                    ),
+                    best_scalar_adjusted=dict(
+                        median_abs_err_mib=round(diag_grp["errors"]["adjusted"][0], 2),
+                        max_abs_err_mib=round(diag_grp["errors"]["adjusted"][1], 2),
+                    ),
+                    faketensor_schedule_aware_raw=dict(
+                        stage_acc=f"{raw_hits}/{n}",
+                        median_abs_err_mib=round(median(raw_errs), 2),
+                        max_abs_err_mib=round(max(raw_errs), 2),
+                    ),
+                    faketensor_schedule_aware_self_cal=dict(
+                        stage_acc=f"{cal_hits}/{n}",
+                        median_abs_err_mib=round(median(cal_errs), 2),
+                        max_abs_err_mib=round(max(cal_errs), 2),
+                    ),
+                    analytical_raw=dict(
+                        stage_acc=f"{an_raw_hits}/{n}",
+                        median_abs_err_mib=round(median(an_raw_errs), 2),
+                        max_abs_err_mib=round(max(an_raw_errs), 2),
+                    ),
+                    analytical_frozen_cal=dict(
+                        stage_acc=f"{an_cal_hits}/{n}",
+                        median_abs_err_mib=round(median(an_cal_errs), 2),
+                        max_abs_err_mib=round(max(an_cal_errs), 2),
+                    ),
+                )
+                med_memo = median(memo_times)
+                med_uncached = median(uncached_times)
                 return dict(
                     summary=dict(
                         count=n,
@@ -419,18 +503,24 @@ def trace_schedule_aware(lock_path: Path = LOCK, prepared_path: Path = PREPARED)
                         cal_median_abs_err_mib=round(median(cal_errs), 2),
                         cal_max_abs_err_mib=round(max(cal_errs), 2),
                         median_cached_ms=round(median(cached_times), 3),
-                        median_uncached_ms=round(median(uncached_times), 1),
+                        median_standalone_memo_ms=round(med_memo, 1),
+                        median_uncached_ms=round(med_uncached, 1),
+                        analytical_median_ms=round(an_med_ms, 3),
+                        speedup_vs_standalone_memo=round(med_memo / an_med_ms, 0),
+                        speedup_vs_uncached=round(med_uncached / an_med_ms, 0),
                     ),
+                    baselines=baselines,
                     cells=out_cells,
                 )
 
-            sweep_res = score_suite(sweep_rows)
-            extra_res = score_suite(extra_rows)
+            sweep_res = score_suite(sweep_rows, "sweep")
+            extra_res = score_suite(extra_rows, "extra")
     finally:
         torch.set_default_dtype(old_dtype)
 
     return dict(
         method="FakeTensorMode schedule-aware replay (submodules + DynamicCache KV + step-by-step schedule)",
+        calibration_protocol="Self-calibrated 7 per-stage median residuals fit from FakeTensorMode replay on the 5 clip-453 anchor arms",
         versions=dict(torch=torch.__version__, transformers=__import__("transformers").__version__),
         unique_fake_events=len(cache_memo),
         offsets_mib={k: round(v, 4) for k, v in offsets.items()},

@@ -1,8 +1,8 @@
-# Path C CPU Preregistration Report (Workstreams C0–C4)
+# Path C CPU Preregistration Report (Workstreams C0–C5)
 
-**Date:** 2026-12-17 (updated pre-execution audit closure)  
+**Date:** 2026-12-17 (pre-launch hardening & audit closure)  
 **Branch:** `exp/path-c-v3` (forked cleanly from `main` at `6cfe4db`)  
-**Protected baselines (unchanged):** `v1.0-experiments-frozen` (`1db4bc1`), `v1.0-path-a-paper-ready` (`4d879de`), `v2.0-paper-submission` (`cb78c91`), `paper/`, `calibration.json`, `evidence/`, and `scripts/streaming_memory_model.py`
+**Protected baselines (unchanged):** `v1.0-experiments-frozen` (`1db4bc1`), `v1.0-path-a-paper-ready` (`4d879de`), `v2.0-paper-submission` (`cb78c91`), `paper/`, `calibration.json`, `evidence/`, `scripts/streaming_memory_model.py`, and `results/faketensor_baseline.json`
 
 ---
 
@@ -10,90 +10,107 @@
 
 | Artifact | Bytes | SHA-256 | Role |
 |---|---:|---|---|
-| `scripts/path_c1_matrix.json` | 10,308 | `9f9d8da4bb6942867dcf39724dda59a78a4a18bca6e1ebfb909fdd65ef2c4cf3` | C1 dynamic-RoPE ($J=0$) matrix (`10` cells, `20` workers) |
-| `scripts/path_c2_matrix.json` | 91,857 | `5cd25a8d77e0e759d76f31f36acc8360193e61ba0a4c2b6285fe46fab83ccdb2` | C2 threshold-targeted 24-unseen-clip matrix (`72` cells, `144` workers) |
-| `scripts/path_c3_oom_matrix.json` | 25,794 | `0b2672787ff3d605d9972fd93592cf58585f1c4897a1d9527e6a352f3e01fcc5` | C3 margin-spaced 16/24 GiB OOM matrix (`11` pairs + boundary repeats = `34` workers) |
-| `scripts/path_c4_matrix.json` | 21,846 | `264f8a465e931018cf7478c6b1f88235142d91f4192d4ca546d2fc55d1643400` | C4 `InternVL3-1B-hf` + `8B-hf` matrix (`16` cells, `32` workers) |
-| `results/faketensor_baseline.json` | 11,500 | `693c8c4e8620ddd13d448b8219f79efbd6097d9d69cdde06a842bcff45e299a3` | C0 isolated single-forward `FakeTensorMode` baseline (frozen for `numbers_lock.json --check`) |
-| `results/faketensor_schedule_aware.json` | — | generated via `--schedule-aware` | C0 schedule-aware `FakeTensorMode` baseline (`768` canonical events across Tables 6 & 10) |
+| `scripts/path_c1_matrix.json` | 10,590 | `5f067ca2d9ffe1e5b1a2baf32585fa6cf3d2c37e82242066b1037a3b24d1e0aa` | C1 dynamic-RoPE ($J=0$, `transformers==4.57.1`) (`10` cells, `20` workers) |
+| `scripts/path_c2_matrix.json` | 122,397 | `f2674102f2c5ae0726490e50287dd4c5c81290941e39bdef42cb9982af4b0f6d` | C2 `72` untargeted (`24` unseen clips) + `4` controlled pairs (`152` workers) |
+| `scripts/path_c3_oom_matrix.json` | 35,192 | `78cf8afaaf089515c93cb40a89638a131efa162ee46dff3272de0801eb04fba3` | C3 margin-spaced 16/24 GiB OOM matrix (`11` cells, `34` workers) |
+| `scripts/path_c4_matrix.json` | 28,611 | `f1718cfed4642bd10d36ca3989251652f3f0c0c9773b0b20d0a9cd594a8429ff` | C4 `InternVL3-1B-hf` + `8B-hf` (`16` cells, `32` workers, Lemma 1 tagged) |
+| `scripts/path_c5_stock24g_matrix.json` | 10,240 | `cf77c3d16646a871947e66029d41c3472552094ca699cabcb74285c30f384af4` | C5 optional retail 24 GiB RTX 4090 replication (`10` cells, `14` workers) |
+| `results/faketensor_baseline.json` | 11,500 | `693c8c4e8620ddd13d448b8219f79efbd6097d9d69cdde06a842bcff45e299a3` | C0 isolated single-forward `FakeTensorMode` baseline (frozen) |
+| `results/faketensor_schedule_aware.json` | 17,989 | `6c2988e2d30a437375a34994ad154ca3477913c61e3c447dc9e67fce2075fbe2` | C0 schedule-aware self-calibrated `FakeTensorMode` + 5 baselines |
 
 ---
 
-## 2. Workstream C0: Schedule-Aware `FakeTensor` vs. Analytical Model (CPU Head-to-Head) [VERIFIED]
+## 2. Workstream C0: Self-Calibrated Schedule-Aware `FakeTensor` vs. 5 Baselines & Analytical Model [VERIFIED]
 
-Evaluated cleanly on CPU across all `16` Table 6 sweep cells and all `14` Table 10 extra-schedule cells (`torch==2.12.0+cpu`, `transformers==5.10.2`), comparing isolated single-forward `FakeTensorMode`, **schedule-aware `FakeTensorMode`** (step-by-step chunk + compression + QA prefill + QA decode `step=0/15` replay with `DynamicCache`, evaluated both raw and with 7 clip-453 anchor offsets), and our analytical equations (`scripts/streaming_memory_model.py`). Note: `results/faketensor_baseline.json` stays untouched on `exp/path-c-v3` so `paper/numbers_lock.json` and `lock_paper_numbers.py --check` remain valid; schedule-aware results are stored in `results/faketensor_schedule_aware.json`.
+`eval_faketensor_baseline.py --schedule-aware` fits `FakeTensorMode`'s **own** 7 per-stage median residuals on the 5 clip-453 anchor arms (`vision_tower: +251.01`, `projector_pool: +30.58`, `chunk_prefill: +272.76`, `compression: +248.62`, `qa_prefill: +272.31`, `qa_decode: +264.45`, `naive: +968.87 MiB`), leaving `results/faketensor_baseline.json` untouched. Both **standalone intra-replay memoized time** (summing unique event times per config, order-independent) and **uncached replay time** are reported against our analytical equations measured on the exact same CPU session (`0.288 ms` median on Table 6, `0.348 ms` on Table 10):
 
-| Method | Table 6 Stage Acc. | Table 6 MedAE / MaxAE (MiB) | Table 10 Stage Acc. | Table 10 MedAE / MaxAE (MiB) | CPU Latency / Config |
-|---|---|---|---|---|---|
-| `FakeTensor (single forward)` | — (no QA/KV states) | `1,911.14` / `8,610.66` | — (no QA/KV states) | `440.09` / `1,441.33` | ~`1,977 ms` (`11.86 s / 6`) |
-| `FakeTensor (schedule-aware, raw δ_s=0)` | **`10/16`** | `963.18` / `3,113.61` | **`7/14`** | `108.42` / `445.39` | `61.4–66.4 s` uncached (`8.5–10.1 s` memoized) |
-| `FakeTensor (schedule-aware + clip-453 offsets)` | **`10/16`** | `676.73` / `2,827.16` | **`7/14`** | `178.02` / `204.41` | `61.4–66.4 s` uncached (`8.5–10.1 s` memoized) |
-| **Analytical model (raw `δ_s = 0`)** | **`16/16`** | **`66.86`** / `106.98` | **`13/14`** | **`49.47`** / `104.27` | **`0.258 ms`** median (`0.232–0.563 ms`) |
-| **Analytical model (frozen clip-453 offsets)** | **`16/16`** | **`26.56`** / `63.88` | **`14/14`** | **`8.27`** / `61.17` | **`0.258 ms`** median (`0.232–0.563 ms`) |
-
-Why generic schedule-aware `FakeTensorMode` still misses `6/16` Table 6 and `7/14` Table 10 stage winners (`2.8 GiB` max error on Table 6 even after clip-453 offset calibration): generic `Qwen2ForCausalLM` tracing lacks pinned `4.45.0.dev0` `32,768 × J` `cos_cached`/`sin_cached` persistence, caller-side KV tuple coexistence (`2× KV` during chunk prefill and `3× KV` + `qa_prefill` logits during `qa_decode` step 0), and 8-byte aligned mask buffers, while taking **`~240,000×`** more CPU time uncached (`~35,000×` even with cross-call event memoization).
-
----
-
-## 3. Workstream C3: Policy Lock, Synthetic Smoke Test & Margin-Spaced Matrix (`34` Workers) [VERIFIED]
-
-- **Policy Lock:** **`PROJECTED SAFE` is permanently removed from Algorithm 1.** C3 does not revive `PROJECTED SAFE`; instead, it empirically validates **`EXCEEDS`** (`\hat{M} > C_{\text{dev}}`) and characterizes the physical **reserved-vs.-allocated OOM boundary** under `default` vs. `PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True`.
-- **Pool vs. Effective Cap Semantics:** Each worker strictly computes `fraction = (target_capacity_mib * 2**20) / torch.cuda.get_device_properties(0).total_memory` prior to tensor allocations (never using `mem_get_info` in the fraction numerator), and records **both** `target_pool_cap_mib` and `effective_usable_cap_mib = target_pool_cap_mib - init_context_overhead_mib` from `cuda.mem_get_info(0)`. Lightweight zero-allocation pre-hooks record **`stage_at_oom`** without touching `reset_peak_memory_stats()`.
-- **Pre-Replay Smoke Test:** `scripts/path_c_c3_worker.py --smoke-test --target-mib 2048` runs in Cell 4 under both `default` and `expandable_segments:True` to confirm PyTorch traps synthetic `OutOfMemoryError` cleanly before running GPU studies.
-- **Clip-245 Saturation Check (`F = 16`):** Clip 245 has `278` frames (`556.0 s`) = `54,501` total tokens (`13` prefix + `54,488` visual), so none of the budgets below (`<= 50,000`) saturate. Boundary cells within **`±350 MiB`** of `16,384` or `24,576 MiB` run **`2` repeats** per allocator (`6` boundary cells × `4` + `5` exterior cells × `2` = **`34` lean workers**).
-
-| Cell (`clip 245, 7B, F=16`) | Cap | Raw $\hat{M}$ (MiB) | Cal. $\hat{M}$ (MiB) | Headroom (MiB) | Pred. Stage | Repeats × Alloc | Rationale |
-|---|---:|---:|---:|---:|---|---:|---|
-| `245-7b-f16-kv784-all` | 16 GiB | 16,034.55 | 16,077.64 | `+306.36` | `chunk_prefill` | `2 × 2 = 4` | Table 8 16 GiB straddler (`±350` boundary) |
-| `245-7b-f16-kv2000-all` | 16 GiB | 16,175.08 | 16,218.18 | `+165.82` | `chunk_prefill` | `2 × 2 = 4` | Margin step (`±350` boundary) |
-| `245-7b-f16-kv3000-all` | 16 GiB | 16,290.65 | 16,333.75 | `+50.25` | `chunk_prefill` | `2 × 2 = 4` | Tight positive margin (`±350` boundary) |
-| `245-7b-f16-kv3500-all` | 16 GiB | 16,348.46 | 16,391.55 | `-7.55` | `chunk_prefill` | `2 × 2 = 4` | Near-zero crossover (`±350` boundary) |
-| `245-7b-f16-kv4000-all` | 16 GiB | 16,406.22 | 16,449.32 | `-65.32` | `chunk_prefill` | `2 × 2 = 4` | Negative alloc exceeder (`±350` boundary) |
-| `245-7b-f16-kv784-native` | 16 GiB | 18,812.98 | 18,856.08 | `-2,472.08` | `chunk_prefill` | `1 × 2 = 2` | Positive `EXCEEDS` control |
-| `245-7b-f16-kv32000-all` | 24 GiB | 21,089.86 | 21,126.31 | `+3,449.69` | `qa_decode` | `1 × 2 = 2` | Comfortable fit step |
-| `245-7b-f16-kv45000-all` | 24 GiB | 23,394.05 | 23,430.50 | `+1,145.50` | `qa_decode` | `1 × 2 = 2` | Reserved-ratio step (`>24 GiB` if `res/alloc > 1.05x`) |
-| `245-7b-f16-kv48000-all` | 24 GiB | 23,929.36 | 23,965.81 | `+610.19` | `qa_decode` | `1 × 2 = 2` | `+610 MiB` upper step below 50K |
-| `245-7b-f16-kv50000-all` | 24 GiB | 24,286.23 | 24,322.69 | `+253.31` | `qa_decode` | `2 × 2 = 4` | Table 8 24 GiB straddler (`±350` boundary) |
-| `245-7b-f16-kv50000-native` | 24 GiB | 24,986.93 | 25,023.38 | `-447.38` | `qa_decode` | `1 × 2 = 2` | Unambiguous `EXCEEDS` control |
+| Method / Baseline | Table 6 Stage Acc. | Table 6 MedAE / MaxAE (MiB) | Table 10 Stage Acc. | Table 10 MedAE / MaxAE (MiB) | CPU Latency / Speedup |
+|---|---:|---:|---:|---:|---|
+| 1. Majority class (`chunk_prefill` / `qa_decode`) | `8/16` | — | `7/14` | — | — |
+| 2. Heuristic stage rule | `15/16` | — | `7/14` | — | — |
+| 3. Clip-245 lookup rule (frozen offsets) | `16/16` *(same clip)* | `26.56` / `63.88` | `13/14` | `8.90` / `61.08` | — |
+| 4. Best scalar (`W + KV + logits + offset`) | — | `314.52` / `5,751.70` | — | `287.12` / `916.20` | — |
+| 5a. `FakeTensor (single forward)` | — | `1,911.14` / `8,610.66` | — | `440.09` / `1,441.33` | ~`1,977 ms` (`11.86 s / 6`) |
+| 5b. `FakeTensor (schedule-aware, raw δ=0)` | `11/16` | `934.83` / `3,113.61` | `7/14` | `140.54` / `445.39` | `15,393.5` / `15,934.0 ms` memo (`70.5–78.9 s` uncached) |
+| 5c. `FakeTensor (schedule-aware, self-cal.)` | **`11/16`** | `662.07` / `2,840.85` | **`7/14`** | `137.73` / `200.07` | **`53,402×` / `45,759×` slower** memoized (`244,477×` / `226,568×` uncached) |
+| **Analytical model (raw `δ_s = 0`)** | **`16/16`** | **`66.86`** / `106.98` | **`13/14`** | **`49.47`** / `104.27` | **`0.288 ms`** (T6) / **`0.348 ms`** (T10) |
+| **Analytical model (frozen clip-453 offsets)** | **`16/16`** | **`26.56`** / `63.88` | **`14/14`** | **`8.27`** / `61.17` | **`0.288 ms`** (T6) / **`0.348 ms`** (T10) |
 
 ---
 
-## 4. Workstream C2: Threshold-Targeted `72`-Cell Untargeted Design (`144` Workers) & Preregistered Analysis Rules [VERIFIED]
+## 2b. Crossover Math & Active Slope Branch Audit (`F1` / `F2`, Clip 245 `all` Arm) [VERIFIED]
 
-- **Strict Unseen Draw (`seed = 20261217`):** All **`24 / 24`** sampled clips (`6` per `[60,180)`, `[180,300)`, `[300,600)`, `[600,10000)` s stratum: `[1, 3, 9, 158, 161, 376, 22, 41, 207, 213, 342, 500, 83, 181, 226, 333, 404, 429, 112, 113, 130, 132, 194, 282]`) have **`0` overlap** with the 10 parity `HOLDOUT` clips (`245, 255, 228, 111, 227, 127, 193, 408, 16, 415`) and **`0` overlap** with the 8 Path B clips (`453, 245, 227, 16, 193, 408, 228, 111`). `overlap_parity = []`, `overlap_path_b = []`, `unseen_clip_count = 24`. MP4 total = `3.74 GiB` (`4,019,102,911` bytes).
-- **Threshold-Targeted Sub-Arms (`72` cells × `2` modes = `144` workers):**
+Direct inspection of Eqs. (3)–(9) on clip `245` confirms every discrete model-implied crossover `B*` (`4,529`, `16,335`, `3,774`, `8,904`) and reveals which branch of `max(attention, mlp, projection, mask_copy)` actually governs the crossover slope:
 
-| Sub-Arm | Clips | Raw ($\delta_s=0$) Pred. Split | Frozen-Cal Pred. Split | Purpose |
-|---|---:|---|---|---|
-| `0.5b, F=8, KV=4,000, Full stack` | 24 | `20 qa_decode / 4 chunk_prefill` | **`12 vision_tower / 8 qa_decode / 4 chunk_prefill`** | Straddles clip 245 `4,529` threshold; tests 3-way split & offset shift |
-| `0.5b, F=16, KV=16,000, Full stack` | 24 | `15 qa_decode / 9 chunk_prefill` | **`13 qa_decode / 11 chunk_prefill`** | Cross-duration `chunk_prefill` vs. `qa_decode` flip |
-| `7b, F=16, KV=8,000, Full stack` | 8 (`2`/stratum) | `7 chunk_prefill / 1 qa_decode` | `7 chunk_prefill / 1 qa_decode` | Just below clip 245's `8,904` 7B threshold |
-| `7b, F=16, KV=9,500, Full stack` | 8 (`2`/stratum) | `8 qa_decode` | `8 qa_decode` | Crosses above clip 245's `8,904` 7B threshold |
-| `0.5b, F=16, KV=16,000, Native` | 8 (`2`/stratum) | `8 chunk_prefill` | `8 chunk_prefill` | Covers `Native` (unmodified logits/RoPE/ViT) untargeted error |
+| Scale, $F$ | `first_qd` | Sustained $B^*$ | Active Branches at $B^*$ | Exact 8-Slot-Aligned Slope Gap (QD $-$ CP) | `|QD - CP| <= 8.27 MiB` Span (Intervals) | `|QD - CP| <= 26.56 MiB` Span (Intervals) |
+|---|---:|---:|---|---:|---|---|
+| `0.5B, F=8` | `4,529` | **`4,529`** | `QD = alpha`, `CP = growth_1` | **`9,152 B/slot`** | `[3,583, 5,477]` (`1`, `1,895` slots) | `[797, 7,573]` (`1`, `6,777` slots) |
+| `0.5B, F=16` | `16,330` | **`16,335`** | `QD = alpha`, `CP = growth_1` | **`6,016 B/slot`** *(Prop. 1 min = `3,328`)* | `[14,890, 18,173]` (`52`; contig `[14,989, 17,777]`) | `[11,704, 20,000]` (`2`; contig `[11,708, 20,000]`) |
+| `7B, F=8` | `3,774` | **`3,774`** | `QD = alpha`, **`CP = beta`** | **`68,544 B/slot`** ($\kappa+4d-2q$) | `[3,647, 3,899]` (`1`, `253` slots) | `[3,367, 4,179]` (`1`, `813` slots) |
+| `7B, F=16` | `8,904` | **`8,904`** | `QD = alpha`, **`CP = beta`** | **`65,408 B/slot`** ($\kappa+4d-2q$, not `51,072`) | `[8,772, 9,036]` (`1`, `265` slots) | **`[8,478, 9,329]`** (`1`, `852` slots) |
 
-- **Preregistered Statistical & Baseline Protocol (`scripts/validate_path_c_evidence.py`):**
-  1. Fixed margin bins: **`[0, 10)`**, **`[10, 25)`**, **`[25, 50)`**, **`>= 50 MiB`** (reported for both raw and calibrated predicted margins).
-  2. Exact **Wilson 95% CIs** for stage accuracy across full C2, per-subarm, and per-margin bin.
-  3. **Clip-clustered accuracy & error (`10,000`-draw clip-cluster bootstrap, `seed=20261217`)** across the 24 independent clips.
-  4. Strict separation between **frozen transfer** (`calibration.json`, zero target fitting) and **LOCO** (`24`-fold leave-one-clip-out).
-  5. Mandatory C2 comparators: **`clip-245 lookup rule`**, **`FakeTensor` (single-forward)**, and **`Weights + KV + visual logits + naive offset`**.
+Note for post-Path-C `IEEEtran` writeup: at `7B, F=16, B*=8,904`, `k <= 12,053 < 24,864`, so MLP branch `beta` still exceeds attention branch `alpha`; therefore the local active slope gap is **`65,408 B/slot`** ($\kappa + 4d - 2q$), whereas `51,072 B/slot` ($\kappa - 2q$) is the large-$k$ asymptotic attention slope. Both C2 `7B` budgets (`8,000` and `9,500`) sit strictly outside `[8,478, 9,329]`, and all discrete `B*` values remain exact.
 
 ---
 
-## 5. Workstream C1 (`transformers==4.57.1` Dynamic RoPE, `J=0`) & C4 (`InternVL` / Non-Qwen2 Audit) [VERIFIED]
+## 3. Workstream C3: Policy Lock, Measured Headroom & Falsifiable Outcome Rule (`34` Workers) [VERIFIED]
 
-- **C1 Matrix (`scripts/path_c1_matrix.json`, SHA-256 `9f9d8da4...`):** `10` clip-245 cells × `2` modes = `20` workers (`0.5B`/`7B`, `F∈{8,16}`, `KV∈{784,4K,16K,50K}`, `native` & `all`). Verified via `15`-second `path_c_modern_runtime.py --smoke-test` in `venv_modern`.
-- **C4 Non-Qwen2 Decoder Check (Zero Weight Downloads):**
-  - `OpenGVLab/InternVL3-9B-hf`: **`HTTP Error 401: Unauthorized`** (not publicly available).
-  - `llava-hf/llama3-llava-next-8b-hf`: Public (`LlavaNextForConditionalGeneration`, `F16` `8,355,276,800` params = `15.56 GiB`, `Llama-3-8B` decoder `vocab=128,320, kv_heads=8, intermediate=14,336, tie=False`, `CLIP ViT-L/336` `576` tokens/tile, `5` `image_grid_pinpoints` requiring 1-tile bypass). Critically, **`max_position_embeddings = 8,192`**: `F=16` single chunk (`9,216` tokens) and `KV=16K/50K` exceed native Llama-3 RoPE context unless modified!
-  - `OpenGVLab/InternVL3-1B-hf` & `8B-hf`: Confirmed `text_config.model_type = qwen2`, `InternVLVisionAttention` uses PyTorch **`sdpa`**, `256` tokens/frame (`448×448` + `pixel_shuffle` `0.5`). Checkpoint safetensors store distinct `language_model.lm_head.weight` and `language_model.model.embed_tokens.weight` tensors (`1B` = `1,876,386,048` B / `1,789.46 MiB`; `8B` = `15,888,747,520` B / `15,152.69 MiB`), and in target `transformers==4.57.1` `PreTrainedModel.tie_embeddings_and_encoder_decoder` checks `config.get_text_config(decoder=True).tie_word_embeddings` (`Qwen2Config` defaults `False`), so `from_pretrained` leaves both tensors untied in VRAM (`+259.21 MiB` on `1B`, `+1,036.84 MiB` on `8B` over `meta` tied init). `INTERNVL_MODELS` in `scripts/path_c_memory_models.py` and `scripts/path_c4_matrix.json` were updated accordingly before GPU execution, and `path_c_c4_worker.py` still logs exact runtime `deduped_param_bytes`.
-- **Locked C4 Decision:** Per decision rule (`InternVL3-9B-hf` unavailable), C4 stays locked on **`OpenGVLab/InternVL3-1B-hf` + `OpenGVLab/InternVL3-8B-hf`** (`16` cells / `32` workers, SHA-256 `264f8a46...`), scoping C4 cleanly to **two vision stacks (`SigLIP` 196 tok vs. `InternViT-300M` + `pixel_shuffle` 256 tok) and two runtimes (`4.45.0.dev0` vs. `4.57.1`)**, while presenting `llama3-llava-next-8b-hf` (`8,192` RoPE ceiling) clearly for optional user sign-off.
+- **Policy Lock:** `PROJECTED SAFE` is permanently removed from Algorithm 1. Future manuscript prose will not call $\widehat{M}$ "conservative" unless an explicit upper-bound estimator is validated. Every worker computes `fraction = (target_capacity_mib * 2**20) / torch.cuda.get_device_properties(0).total_memory`, logs both `target_pool_cap_mib` and `effective_usable_cap_mib = target_pool_cap_mib - init_context_overhead_mib`, records `stage_at_oom` without `reset_peak_memory_stats()`, and records `nvidia-smi -q` hardware provenance + `cos_cached` guard forensics.
+- **Falsifiable C3 Decision Rule:**
+  1. Every `EXCEEDS` cell ($\widehat{M}_{\mathrm{cal}} > C_{\mathrm{pool}}$) whose true allocated peak exceeds `effective_usable_cap_mib` must trigger `OutOfMemoryError` under both `default` and `expandable_segments:True` (zero false-negative safe predictions).
+  2. Any `ABSTAIN` cell ($\widehat{M}_{\mathrm{cal}} \le C_{\mathrm{pool}}$) whose measured 32 GiB `default`-allocator reserved peak exceeds `target_pool_cap_mib` (`784-all` `16,744 > 16,384` MiB; `50K-all` `27,272 > 24,576` MiB) tests `default` OOM vs. `expandable_segments:True` behavior.
+
+| Cell (`clip 245, 7B, F=16`) | Cap | Decision | Raw / Cal $\widehat{M}$ (MiB) | Headroom vs. Cal (MiB) | Meas. 32G Alloc / Res (MiB) | Headroom vs. Meas. Alloc / Res (MiB) | Rep × Alloc |
+|---|---:|---|---:|---:|---:|---:|---:|
+| `245-7b-f16-kv784-all` | 16G | `ABSTAIN` | `16,034.55` / `16,077.64` | `+306.36` | `16,125.74` / `16,744.0` | `+258.26` / `-360.0` | `2×2=4` |
+| `245-7b-f16-kv2000-all` | 16G | `ABSTAIN` | `16,175.08` / `16,218.18` | `+165.82` | `—` | `—` | `2×2=4` |
+| `245-7b-f16-kv3000-all` | 16G | `ABSTAIN` | `16,290.65` / `16,333.75` | `+50.25` | `—` | `—` | `2×2=4` |
+| `245-7b-f16-kv3500-all` | 16G | `EXCEEDS` | `16,348.46` / `16,391.55` | `-7.55` | `—` | `—` | `2×2=4` |
+| `245-7b-f16-kv4000-all` | 16G | `EXCEEDS` | `16,406.22` / `16,449.32` | `-65.32` | `16,501.96` / `16,812.0` | `-117.96` / `-428.0` | `2×2=4` |
+| `245-7b-f16-kv784-native` | 16G | `EXCEEDS` | `18,812.98` / `18,856.08` | `-2,472.08` | `18,906.53` / `20,976.0` | `-2,522.53` / `-4,592.0` | `1×2=2` |
+| `245-7b-f16-kv32000-all` | 24G | `ABSTAIN` | `21,089.86` / `21,126.31` | `+3,449.69` | `—` | `—` | `1×2=2` |
+| `245-7b-f16-kv45000-all` | 24G | `ABSTAIN` | `23,394.05` / `23,430.50` | `+1,145.50` | `—` | `—` | `1×2=2` |
+| `245-7b-f16-kv48000-all` | 24G | `ABSTAIN` | `23,929.36` / `23,965.81` | `+610.19` | `—` | `—` | `1×2=2` |
+| `245-7b-f16-kv50000-all` | 24G | `ABSTAIN` | `24,286.23` / `24,322.69` | `+253.31` | `24,353.28` / `27,272.0` | `+222.72` / `-2,696.0` | `2×2=4` |
+| `245-7b-f16-kv50000-native` | 24G | `EXCEEDS` | `24,986.93` / `25,023.38` | `-447.38` | `25,052.53` / `26,292.0` | `-476.53` / `-1,716.0` | `1×2=2` |
 
 ---
 
-## 6. Execution Sequence (`hermes-path-c-v3.ipynb`) & Resource Budget
+## 4. Workstream C2: Untargeted Cohort (`72` Cells), Saturation Split, Same-Clip Causal Pairs (`4` Cells) & LOCO (`152` Workers) [VERIFIED]
 
-Locked hardware target: **32 GiB NVIDIA GeForce RTX 4080 SUPER** (`>= 65 GiB` free on `/root/autodl-tmp`, with `CLEAR_ONEVISION_AFTER_C2` toggle if needed). Execution order: **Cell 4 (`C3` synthetic OOM smoke test) -> Cell 5 (`C1`: `20` workers) -> Cell 6 (`C2`: `144` workers) -> Cell 7 (`C3`: `34` workers) -> Cell 8 (`C4`: `32` workers) -> Cell 9 (`validate_path_c_evidence.py`)**.
+- **Stratum & Saturation Definition:** Strata group clips strictly by `final_question_cutoff_end_time_s` (`max_end_time_s = schedule[-1][0]`). KV-fill cutoff time is `(B / 196) * 2.0` s (`40.82 s` for `4K`; `81.63 s` for `8K`; `96.94 s` for `9.5K`; `163.27 s` for `16K`), yielding `is_saturated = (ceil(max_end_time_s / 2) * 196 > B)`:
+  - `0.5b_f8_kv4k_all` (`24` clips): **`24 sat / 0 unsat`** (cal split: `12 vision_tower / 8 qa_decode / 4 chunk_prefill`).
+  - `0.5b_f16_kv16k_all` (`24` clips): **`19 sat / 5 unsat`** (cal split: `13 qa_decode / 11 chunk_prefill`).
+  - `7b_f16_kv8k_all` (`8` clips): **`8 sat / 0 unsat`** (cal split: `7 chunk_prefill / 1 qa_decode`).
+  - `7b_f16_kv9.5k_all` (`8` clips): **`8 sat / 0 unsat`** (cal split: `8 qa_decode`).
+  - `0.5b_f16_kv16k_native` (`8` clips): **`7 sat / 1 unsat`** (cal split: `8 chunk_prefill`).
+  - **All `24 / 24` untargeted clips** have `0` overlap with `HOLDOUT` (`overlap_parity = []`) and `0` overlap with Path B (`overlap_path_b = []`), totaling **`66` saturated / `6` unsaturated** untargeted cells.
+- **Controlled Schedule-Only Causal Pairs (`2` pairs / `4` cells / `8` workers, reported separately):** At fixed `0.5B, F=16, KV=16,000, all` on identical video pixels and identical `max_t` (`556.0 s` on clip `245`, `702.0 s` on clip `408`), only `(t, Q)` varies cleanly using Qwen2-tokenizer-verified MCQ prompts (`Q_cp = 11`, `Q_qd = 161`):
+  - `ctrl1-245-*-cp` (`t = [10, 20, 30, 40, 556]`, `Q=11`): `chunk_prefill`, `QD - CP = -39.27 MiB` raw / **`-45.91 MiB` cal**.
+  - `ctrl1-245-*-qd` (`t = [180, 260, 340, 420, 556]`, `Q=161`): `qa_decode`, `QD - CP = +51.76 MiB` raw / **`+45.12 MiB` cal**.
+  - `ctrl2-408-*-cp` (`t = [10, 20, 30, 40, 702]`, `Q=11`): `chunk_prefill`, `QD - CP = -39.27 MiB` raw / **`-45.91 MiB` cal**.
+  - `ctrl2-408-*-qd` (`t = [180, 260, 340, 420, 702]`, `Q=161`): `qa_decode`, `QD - CP = +51.76 MiB` raw / **`+45.12 MiB` cal**.
+- **LOCO & Analysis Lock (`validate_path_c_evidence.py`):** Within each `(model, arm)` C2 untargeted cohort, fit per-stage median residuals on the remaining `N - 1` clips and evaluate on held-out clip `i`; report `raw (delta=0)`, `frozen clip-453 transfer`, and `within-(model,arm) LOCO` in three separate rows alongside Wilson 95% CIs, `[0,10)/[10,25)/[25,50)/>=50` margin bins, saturation split, unique trace counts, clip-clustered bootstrap CIs, and all 5 baselines.
 
-- **Total Path C Workers:** **`230` workers** (`20` C1 + `144` C2 + `34` C3 + `32` C4) across **`28` unique MP4s (`4.85 GiB`)**.
-- **Estimated RTX 4080 SUPER Runtime:** ~`115–165 min` (`~12–18 min` C1 + `~55–80 min` C2 + `~23–32 min` C3 + `~25–35 min` C4) `[HYPOTHESIS]`.
+---
+
+## 5. Workstream C1 & C4 Prospective Model Equations & Lemma 1 Check [VERIFIED]
+
+- **What Transfers vs. Changes (`C1` & `C4`):**
+  - *Verbatim transfer:* 6-stage replay structure, physical KV bytes (`4*L*H_kv*d_h`), position arrays (`8*L*n`), sliding-window compaction & 1D RoPE delta rerotation workspace (`2r(d + 12d_h + 3H_kv d_h)`), 8-element aligned SDPA causal mask buffers, `qa_prefill`, and 16-step `qa_decode`.
+  - *Changed for C1 (`transformers==4.57.1` dynamic RoPE):* Removes static $32{,}768 \times J$ RoPE tables (`J=0`), shrinks persistent `inv_freq` to one shared buffer (`2*d_h` B), and models `Qwen2RotaryEmbedding.forward` explicit float32 transient workspace (`max(18*q*d_h, 4*q*d_h + max(alpha, beta, lambda, mask_copy))`).
+  - *Changed for C4 (`OpenGVLab/InternVL3-1B-hf` + `8B-hf`):* Replaces `SigLIP-384` (196 tok/frame) with `InternViT-300M-448` + `pixel_shuffle(0.5)` (`256` tok/frame, `a_v = 2*f*1025*1024`, `mlp_v = 2*f*1025*4096`, `a_grid = 2*f*1024*1024`), removes `25a` tuples because `vision_feature_layer == -1` omits `hidden_states`, uses untied BF16 `lm_head` + `embed_tokens` weights (`1,876,386,048` B for `1B`, `15,888,747,520` B for `8B`) because `Qwen2Config.tie_word_embeddings == False` in `4.57.1`, reports **raw (`δ=0`) first** (with optional 1B clip-453 anchor-only calibration), and scopes C4 explicitly as **one Qwen2/Qwen2.5 decoder family across two vision stacks, two dtypes, and two runtimes**.
+- **Lemma 1 / Proposition 1 Slope Audit on C4:**
+  - `InternVL3-1B-hf` at `F=8` (`q=2,048`): `4q - 4d = 4,608 < kappa = 12,288` -> **`all_hold = True`**.
+  - `InternVL3-1B-hf` at **`F=16`** (`q=4,096`, `9` cells): **`4q - 4d = 12,800 > kappa = 12,288` -> `chunk_slope_ok = False` (`all_hold = False`)**, which explains why `1b-f16-kv50000-all` stays on `chunk_prefill` (`3,890.69` vs `3,778.77 MiB`).
+  - `InternVL3-8B-hf` (`F=8` and `F=16`, `6` cells): `4q - 4d = -6,144` / `2,048 < kappa = 57,344` -> **`all_hold = True`**.
+
+---
+
+## 6. Optional Stock-`24 GiB` RTX 4090 Spec (`C5`), Hardware Provenance & Execution Budget [VERIFIED]
+
+- **Optional `--stage c5` (`scripts/path_c5_stock24g_matrix.json`, `10` cells / `14` workers, ~`15` min on retail 24 GiB RTX 4090):** Tests `6` physical `24 GiB` clip-245 `7B` lean runs (`784-all`, `16K-all`, `45K-all`, `48K-all`, `50K-all` [`24.35G` alloc / `27.27G` res], `50K-native` [`25.05G` alloc]), `2` fixed-config `408`/`227` flip cells (`lean + attr`), and `2` controlled `245` schedule-only cells (`lean + attr`), with zero refitting.
+- **Hardware Provenance & Guard Forensics:** `gpu_provenance()` logs `nvidia-smi -q` (`VBIOS`, `PCI Device Id`, `PCI Sub System Id`, `Driver Version`, `FB Memory Total`) into every manifest and worker JSON; `capture_rope_guard_forensics()` logs failing layer, buffer name, byte-diff count, first byte offset, and tensor element coordinates on any `cos_cached` guard rejection without touching frozen `inference/`.
+- **32 GiB RTX 4080 SUPER AutoDL Execution Plan (`hermes-path-c-v3.ipynb`, `11` cells):**
+  - Sequence: `Cell 1 (prov & sync) -> Cell 2 (venvs + 15s 4.57.1 meta smoke) -> Cell 3 (fetch 28 MP4s / 4.85 GiB + 4 checkpoints) -> Cell 4 (C3 synthetic OOM smoke) -> Cell 4b (1x 7B timing pilot) -> Cell 5 (C1: 20w) -> Cell 6 (C2: 152w) -> Cell 7 (C3: 34w) -> Cell 8 (C4: 32w) -> Cell 9 (validate & pack)`.
+  - **Total Path C Workers (32 GiB):** **`238` workers** (`20` C1 + `152` C2 + `34` C3 + `32` C4); optional `--stage c5` adds `14` workers on a retail 24 GiB RTX 4090. Estimated 32 GiB runtime: ~`120–170 min` `[HYPOTHESIS]`.

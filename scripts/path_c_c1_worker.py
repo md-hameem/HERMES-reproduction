@@ -136,6 +136,7 @@ def run_real(job):
         with torch.inference_mode():
             out = run_modern_replay(torch, driver, frames, job, gate_fn)
         out["hardware"] = dict(hw, gpu=torch.cuda.get_device_name(0))
+        out["gpu_provenance"] = c.gpu_provenance()
         return out
     except torch.OutOfMemoryError as exc:
         torch.cuda.synchronize()
@@ -145,6 +146,7 @@ def run_real(job):
             peak_allocated_MiB=torch.cuda.max_memory_allocated() / MIB,
             peak_reserved_MiB=torch.cuda.max_memory_reserved() / MIB,
             hardware=dict(hw, gpu=torch.cuda.get_device_name(0)),
+            gpu_provenance=c.gpu_provenance(),
             dry=False,
         )
 

@@ -1,4 +1,5 @@
 {
+  "calibration_note": "Primary reporting is raw zero-offset (delta=0); optional secondary calibration uses 1B clip-453 anchor only.",
   "cell_count": 16,
   "cells": [
     {
@@ -7,18 +8,32 @@
       "cell": "iv3-453-1b-f16-kv784-native",
       "frames": 16,
       "group": "anchor",
+      "lemma1_slope_check": {
+        "all_hold": false,
+        "chunk_slope_ok": false,
+        "comp_bound": 4672,
+        "comp_slope_ok": true,
+        "four_Q_minus_4d": -3284,
+        "four_q_minus_4d": 12800,
+        "kappa": 12288,
+        "kappa_plus_4d": 15872,
+        "max_q_tokens": 75,
+        "q": 4096,
+        "qa_slope_ok": true,
+        "two_q": 8192
+      },
       "model": "1b",
       "naive_raw_mib": 1798.81,
       "raw_margin_mib": 3299.9,
-      "raw_peak_mib": 5437.55,
+      "raw_peak_mib": 5437.54,
       "raw_stage": "chunk_prefill",
       "repo": "OpenGVLab/InternVL3-1B-hf",
       "sample": 453,
       "stages_raw_mib": {
-        "chunk_prefill": 5437.55,
+        "chunk_prefill": 5437.54,
         "compression": 1861.37,
         "projector_pool": 1913.37,
-        "qa_decode": 1865.84,
+        "qa_decode": 1865.83,
         "qa_prefill": 1874.44,
         "vision_tower": 2137.65
       }
@@ -29,6 +44,20 @@
       "cell": "iv3-453-1b-f16-kv784-all",
       "frames": 16,
       "group": "anchor",
+      "lemma1_slope_check": {
+        "all_hold": false,
+        "chunk_slope_ok": false,
+        "comp_bound": 4672,
+        "comp_slope_ok": true,
+        "four_Q_minus_4d": -3284,
+        "four_q_minus_4d": 12800,
+        "kappa": 12288,
+        "kappa_plus_4d": 15872,
+        "max_q_tokens": 75,
+        "q": 4096,
+        "qa_slope_ok": true,
+        "two_q": 8192
+      },
       "model": "1b",
       "naive_raw_mib": 1798.81,
       "raw_margin_mib": 88.71,
@@ -40,7 +69,7 @@
         "chunk_prefill": 2048.94,
         "compression": 1861.37,
         "projector_pool": 1913.37,
-        "qa_decode": 1865.84,
+        "qa_decode": 1865.83,
         "qa_prefill": 1874.44,
         "vision_tower": 2137.65
       }
@@ -51,20 +80,34 @@
       "cell": "iv3-245-1b-f8-kv784-all",
       "frames": 8,
       "group": "sweep",
+      "lemma1_slope_check": {
+        "all_hold": true,
+        "chunk_slope_ok": true,
+        "comp_bound": 4672,
+        "comp_slope_ok": true,
+        "four_Q_minus_4d": -3208,
+        "four_q_minus_4d": 4608,
+        "kappa": 12288,
+        "kappa_plus_4d": 15872,
+        "max_q_tokens": 94,
+        "q": 2048,
+        "qa_slope_ok": true,
+        "two_q": 4096
+      },
       "model": "1b",
       "naive_raw_mib": 1798.81,
       "raw_margin_mib": 47.68,
-      "raw_peak_mib": 1968.31,
+      "raw_peak_mib": 1968.3,
       "raw_stage": "vision_tower",
       "repo": "OpenGVLab/InternVL3-1B-hf",
       "sample": 245,
       "stages_raw_mib": {
-        "chunk_prefill": 1920.63,
+        "chunk_prefill": 1920.62,
         "compression": 1836.62,
         "projector_pool": 1856.16,
         "qa_decode": 1877.34,
-        "qa_prefill": 1891.2,
-        "vision_tower": 1968.31
+        "qa_prefill": 1891.19,
+        "vision_tower": 1968.3
       }
     },
     {
@@ -73,19 +116,33 @@
       "cell": "iv3-245-1b-f16-kv784-native",
       "frames": 16,
       "group": "sweep",
+      "lemma1_slope_check": {
+        "all_hold": false,
+        "chunk_slope_ok": false,
+        "comp_bound": 4672,
+        "comp_slope_ok": true,
+        "four_Q_minus_4d": -3208,
+        "four_q_minus_4d": 12800,
+        "kappa": 12288,
+        "kappa_plus_4d": 15872,
+        "max_q_tokens": 94,
+        "q": 4096,
+        "qa_slope_ok": true,
+        "two_q": 8192
+      },
       "model": "1b",
       "naive_raw_mib": 1798.81,
       "raw_margin_mib": 3299.9,
-      "raw_peak_mib": 5437.55,
+      "raw_peak_mib": 5437.54,
       "raw_stage": "chunk_prefill",
       "repo": "OpenGVLab/InternVL3-1B-hf",
       "sample": 245,
       "stages_raw_mib": {
-        "chunk_prefill": 5437.55,
+        "chunk_prefill": 5437.54,
         "compression": 1861.37,
         "projector_pool": 1913.37,
         "qa_decode": 1877.34,
-        "qa_prefill": 1891.2,
+        "qa_prefill": 1891.19,
         "vision_tower": 2137.65
       }
     },
@@ -95,6 +152,20 @@
       "cell": "iv3-245-1b-f16-kv784-all",
       "frames": 16,
       "group": "sweep",
+      "lemma1_slope_check": {
+        "all_hold": false,
+        "chunk_slope_ok": false,
+        "comp_bound": 4672,
+        "comp_slope_ok": true,
+        "four_Q_minus_4d": -3208,
+        "four_q_minus_4d": 12800,
+        "kappa": 12288,
+        "kappa_plus_4d": 15872,
+        "max_q_tokens": 94,
+        "q": 4096,
+        "qa_slope_ok": true,
+        "two_q": 8192
+      },
       "model": "1b",
       "naive_raw_mib": 1798.81,
       "raw_margin_mib": 88.71,
@@ -107,7 +178,7 @@
         "compression": 1861.37,
         "projector_pool": 1913.37,
         "qa_decode": 1877.34,
-        "qa_prefill": 1891.2,
+        "qa_prefill": 1891.19,
         "vision_tower": 2137.65
       }
     },
@@ -117,20 +188,34 @@
       "cell": "iv3-245-1b-f16-kv4000-all",
       "frames": 16,
       "group": "sweep",
+      "lemma1_slope_check": {
+        "all_hold": false,
+        "chunk_slope_ok": false,
+        "comp_bound": 4672,
+        "comp_slope_ok": true,
+        "four_Q_minus_4d": -3208,
+        "four_q_minus_4d": 12800,
+        "kappa": 12288,
+        "kappa_plus_4d": 15872,
+        "max_q_tokens": 94,
+        "q": 4096,
+        "qa_slope_ok": true,
+        "two_q": 8192
+      },
       "model": "1b",
       "naive_raw_mib": 1836.5,
       "raw_margin_mib": 25.9,
-      "raw_peak_mib": 2175.93,
+      "raw_peak_mib": 2175.92,
       "raw_stage": "vision_tower",
       "repo": "OpenGVLab/InternVL3-1B-hf",
       "sample": 245,
       "stages_raw_mib": {
-        "chunk_prefill": 2150.03,
+        "chunk_prefill": 2150.02,
         "compression": 1951.66,
         "projector_pool": 1951.64,
         "qa_decode": 1995.93,
         "qa_prefill": 1958.34,
-        "vision_tower": 2175.93
+        "vision_tower": 2175.92
       }
     },
     {
@@ -139,6 +224,20 @@
       "cell": "iv3-245-1b-f16-kv16000-all",
       "frames": 16,
       "group": "sweep",
+      "lemma1_slope_check": {
+        "all_hold": false,
+        "chunk_slope_ok": false,
+        "comp_bound": 4672,
+        "comp_slope_ok": true,
+        "four_Q_minus_4d": -3208,
+        "four_q_minus_4d": 12800,
+        "kappa": 12288,
+        "kappa_plus_4d": 15872,
+        "max_q_tokens": 94,
+        "q": 4096,
+        "qa_slope_ok": true,
+        "two_q": 8192
+      },
       "model": "1b",
       "naive_raw_mib": 1977.13,
       "raw_margin_mib": 95.32,
@@ -148,9 +247,9 @@
       "sample": 245,
       "stages_raw_mib": {
         "chunk_prefill": 2556.34,
-        "compression": 2288.58,
-        "projector_pool": 2094.47,
-        "qa_decode": 2461.02,
+        "compression": 2288.57,
+        "projector_pool": 2094.46,
+        "qa_decode": 2461.01,
         "qa_prefill": 2241.79,
         "vision_tower": 2318.75
       }
@@ -161,6 +260,20 @@
       "cell": "iv3-245-1b-f16-kv50000-all",
       "frames": 16,
       "group": "sweep",
+      "lemma1_slope_check": {
+        "all_hold": false,
+        "chunk_slope_ok": false,
+        "comp_bound": 4672,
+        "comp_slope_ok": true,
+        "four_Q_minus_4d": -3208,
+        "four_q_minus_4d": 12800,
+        "kappa": 12288,
+        "kappa_plus_4d": 15872,
+        "max_q_tokens": 94,
+        "q": 4096,
+        "qa_slope_ok": true,
+        "two_q": 8192
+      },
       "model": "1b",
       "naive_raw_mib": 2375.56,
       "raw_margin_mib": 111.93,
@@ -170,10 +283,10 @@
       "sample": 245,
       "stages_raw_mib": {
         "chunk_prefill": 3890.69,
-        "compression": 3243.17,
+        "compression": 3243.16,
         "projector_pool": 2499.13,
-        "qa_decode": 3778.77,
-        "qa_prefill": 3151.54,
+        "qa_decode": 3778.76,
+        "qa_prefill": 3151.53,
         "vision_tower": 2723.41
       }
     },
@@ -183,19 +296,33 @@
       "cell": "iv3-245-8b-f8-kv784-all",
       "frames": 8,
       "group": "sweep",
+      "lemma1_slope_check": {
+        "all_hold": true,
+        "chunk_slope_ok": true,
+        "comp_bound": 13984,
+        "comp_slope_ok": true,
+        "four_Q_minus_4d": -13960,
+        "four_q_minus_4d": -6144,
+        "kappa": 57344,
+        "kappa_plus_4d": 71680,
+        "max_q_tokens": 94,
+        "q": 2048,
+        "qa_slope_ok": true,
+        "two_q": 4096
+      },
       "model": "8b",
       "naive_raw_mib": 15196.33,
       "raw_margin_mib": 271.61,
-      "raw_peak_mib": 15637.46,
+      "raw_peak_mib": 15637.45,
       "raw_stage": "chunk_prefill",
       "repo": "OpenGVLab/InternVL3-8B-hf",
       "sample": 245,
       "stages_raw_mib": {
-        "chunk_prefill": 15637.46,
-        "compression": 15363.67,
-        "projector_pool": 15265.71,
+        "chunk_prefill": 15637.45,
+        "compression": 15363.66,
+        "projector_pool": 15265.7,
         "qa_decode": 15360.76,
-        "qa_prefill": 15327.58,
+        "qa_prefill": 15327.57,
         "vision_tower": 15365.85
       }
     },
@@ -205,6 +332,20 @@
       "cell": "iv3-245-8b-f16-kv784-native",
       "frames": 16,
       "group": "sweep",
+      "lemma1_slope_check": {
+        "all_hold": true,
+        "chunk_slope_ok": true,
+        "comp_bound": 13984,
+        "comp_slope_ok": true,
+        "four_Q_minus_4d": -13960,
+        "four_q_minus_4d": 2048,
+        "kappa": 57344,
+        "kappa_plus_4d": 71680,
+        "max_q_tokens": 94,
+        "q": 4096,
+        "qa_slope_ok": true,
+        "two_q": 8192
+      },
       "model": "8b",
       "naive_raw_mib": 15196.33,
       "raw_margin_mib": 3532.19,
@@ -214,11 +355,11 @@
       "sample": 245,
       "stages_raw_mib": {
         "chunk_prefill": 19067.38,
-        "compression": 15476.54,
+        "compression": 15476.53,
         "projector_pool": 15334.91,
         "qa_decode": 15360.76,
-        "qa_prefill": 15327.58,
-        "vision_tower": 15535.2
+        "qa_prefill": 15327.57,
+        "vision_tower": 15535.19
       }
     },
     {
@@ -227,6 +368,20 @@
       "cell": "iv3-245-8b-f16-kv784-all",
       "frames": 16,
       "group": "sweep",
+      "lemma1_slope_check": {
+        "all_hold": true,
+        "chunk_slope_ok": true,
+        "comp_bound": 13984,
+        "comp_slope_ok": true,
+        "four_Q_minus_4d": -13960,
+        "four_q_minus_4d": 2048,
+        "kappa": 57344,
+        "kappa_plus_4d": 71680,
+        "max_q_tokens": 94,
+        "q": 4096,
+        "qa_slope_ok": true,
+        "two_q": 8192
+      },
       "model": "8b",
       "naive_raw_mib": 15196.33,
       "raw_margin_mib": 515.58,
@@ -236,11 +391,11 @@
       "sample": 245,
       "stages_raw_mib": {
         "chunk_prefill": 16050.77,
-        "compression": 15476.54,
+        "compression": 15476.53,
         "projector_pool": 15334.91,
         "qa_decode": 15360.76,
-        "qa_prefill": 15327.58,
-        "vision_tower": 15535.2
+        "qa_prefill": 15327.57,
+        "vision_tower": 15535.19
       }
     },
     {
@@ -249,20 +404,34 @@
       "cell": "iv3-245-8b-f16-kv4000-all",
       "frames": 16,
       "group": "sweep",
+      "lemma1_slope_check": {
+        "all_hold": true,
+        "chunk_slope_ok": true,
+        "comp_bound": 13984,
+        "comp_slope_ok": true,
+        "four_Q_minus_4d": -13960,
+        "four_q_minus_4d": 2048,
+        "kappa": 57344,
+        "kappa_plus_4d": 71680,
+        "max_q_tokens": 94,
+        "q": 4096,
+        "qa_slope_ok": true,
+        "two_q": 8192
+      },
       "model": "8b",
       "naive_raw_mib": 15372.21,
       "raw_margin_mib": 502.31,
-      "raw_peak_mib": 16428.34,
+      "raw_peak_mib": 16428.33,
       "raw_stage": "chunk_prefill",
       "repo": "OpenGVLab/InternVL3-8B-hf",
       "sample": 245,
       "stages_raw_mib": {
-        "chunk_prefill": 16428.34,
-        "compression": 15871.87,
-        "projector_pool": 15511.48,
-        "qa_decode": 15926.03,
-        "qa_prefill": 15670.72,
-        "vision_tower": 15711.76
+        "chunk_prefill": 16428.33,
+        "compression": 15871.86,
+        "projector_pool": 15511.47,
+        "qa_decode": 15926.02,
+        "qa_prefill": 15670.71,
+        "vision_tower": 15711.75
       }
     },
     {
@@ -271,20 +440,34 @@
       "cell": "iv3-245-8b-f16-kv16000-all",
       "frames": 16,
       "group": "sweep",
+      "lemma1_slope_check": {
+        "all_hold": true,
+        "chunk_slope_ok": true,
+        "comp_bound": 13984,
+        "comp_slope_ok": true,
+        "four_Q_minus_4d": -13960,
+        "four_q_minus_4d": 2048,
+        "kappa": 57344,
+        "kappa_plus_4d": 71680,
+        "max_q_tokens": 94,
+        "q": 4096,
+        "qa_slope_ok": true,
+        "two_q": 8192
+      },
       "model": "8b",
       "naive_raw_mib": 16028.46,
       "raw_margin_mib": 224.25,
-      "raw_peak_mib": 18061.4,
+      "raw_peak_mib": 18061.39,
       "raw_stage": "qa_decode",
       "repo": "OpenGVLab/InternVL3-8B-hf",
       "sample": 245,
       "stages_raw_mib": {
-        "chunk_prefill": 17837.15,
-        "compression": 17346.97,
-        "projector_pool": 16170.29,
-        "qa_decode": 18061.4,
-        "qa_prefill": 17136.7,
-        "vision_tower": 16370.57
+        "chunk_prefill": 17837.14,
+        "compression": 17346.96,
+        "projector_pool": 16170.28,
+        "qa_decode": 18061.39,
+        "qa_prefill": 17136.69,
+        "vision_tower": 16370.56
       }
     },
     {
@@ -293,6 +476,20 @@
       "cell": "iv3-245-8b-f16-kv50000-all",
       "frames": 16,
       "group": "sweep",
+      "lemma1_slope_check": {
+        "all_hold": true,
+        "chunk_slope_ok": true,
+        "comp_bound": 13984,
+        "comp_slope_ok": true,
+        "four_Q_minus_4d": -13960,
+        "four_q_minus_4d": 2048,
+        "kappa": 57344,
+        "kappa_plus_4d": 71680,
+        "max_q_tokens": 94,
+        "q": 4096,
+        "qa_slope_ok": true,
+        "two_q": 8192
+      },
       "model": "8b",
       "naive_raw_mib": 17887.83,
       "raw_margin_mib": 1987.06,
@@ -302,11 +499,11 @@
       "sample": 245,
       "stages_raw_mib": {
         "chunk_prefill": 22124.57,
-        "compression": 21526.41,
-        "projector_pool": 18036.93,
+        "compression": 21526.4,
+        "projector_pool": 18036.92,
         "qa_decode": 24111.63,
-        "qa_prefill": 21333.0,
-        "vision_tower": 18237.21
+        "qa_prefill": 21332.99,
+        "vision_tower": 18237.2
       }
     },
     {
@@ -315,6 +512,20 @@
       "cell": "iv3-408-1b-f16-kv16000-all",
       "frames": 16,
       "group": "schedule_flip",
+      "lemma1_slope_check": {
+        "all_hold": false,
+        "chunk_slope_ok": false,
+        "comp_bound": 4672,
+        "comp_slope_ok": true,
+        "four_Q_minus_4d": -3104,
+        "four_q_minus_4d": 12800,
+        "kappa": 12288,
+        "kappa_plus_4d": 15872,
+        "max_q_tokens": 120,
+        "q": 4096,
+        "qa_slope_ok": true,
+        "two_q": 8192
+      },
       "model": "1b",
       "naive_raw_mib": 1977.13,
       "raw_margin_mib": 73.52,
@@ -324,8 +535,8 @@
       "sample": 408,
       "stages_raw_mib": {
         "chunk_prefill": 2556.34,
-        "compression": 2288.58,
-        "projector_pool": 2094.47,
+        "compression": 2288.57,
+        "projector_pool": 2094.46,
         "qa_decode": 2482.82,
         "qa_prefill": 2273.53,
         "vision_tower": 2318.75
@@ -337,6 +548,20 @@
       "cell": "iv3-227-1b-f16-kv16000-all",
       "frames": 16,
       "group": "schedule_flip",
+      "lemma1_slope_check": {
+        "all_hold": false,
+        "chunk_slope_ok": false,
+        "comp_bound": 4672,
+        "comp_slope_ok": true,
+        "four_Q_minus_4d": -3316,
+        "four_q_minus_4d": 12800,
+        "kappa": 12288,
+        "kappa_plus_4d": 15872,
+        "max_q_tokens": 67,
+        "q": 4096,
+        "qa_slope_ok": true,
+        "two_q": 8192
+      },
       "model": "1b",
       "naive_raw_mib": 1977.13,
       "raw_margin_mib": 105.62,
@@ -346,8 +571,8 @@
       "sample": 227,
       "stages_raw_mib": {
         "chunk_prefill": 2556.34,
-        "compression": 2288.58,
-        "projector_pool": 2094.47,
+        "compression": 2288.57,
+        "projector_pool": 2094.46,
         "qa_decode": 2450.72,
         "qa_prefill": 2226.8,
         "vision_tower": 2318.75
@@ -361,6 +586,7 @@
     "lean",
     "attribution"
   ],
+  "scope_note": "One Qwen2/Qwen2.5 decoder family across two vision stacks (SigLIP 196 tok/frame vs InternViT-300M + pixel_shuffle 256 tok/frame), two dtypes (FP16 vs BF16), and two Transformers runtimes (4.45.0.dev0 vs 4.57.1) -- not an independent non-Qwen2 decoder test. vision_feature_layer=-1 skips hidden_states tuples.",
   "specs": {
     "227": {
       "filename": "sample_227_real.mp4",

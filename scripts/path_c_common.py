@@ -5,7 +5,9 @@ import hashlib
 import json
 import os
 import re
+import subprocess
 from collections import defaultdict
+from contextlib import contextmanager
 from pathlib import Path
 from zipfile import ZipFile
 
@@ -18,6 +20,121 @@ DEFAULT = Path("/root/autodl-tmp")
 STAGES = m.STAGES
 GUARD = "Shared RoPE requires identical cos_cached buffers across layers"
 
+
+def parse_nvidia_smi_q(text: str) -> dict:
+    """Extract GPU hardware provenance fields (VBIOS, PCI IDs, driver, FB total) from `nvidia-smi -q`."""
+    def _first(pat: str):
+        match = re.search(pat, text, re.MULTILINE)
+        return match.group(1).strip() if match else None
+
+    return dict(
+        available=True,
+        product_name=_first(r"^\s*Product Name\s*:\s*(.+)$"),
+        product_architecture=_first(r"^\s*Product Architecture\s*:\s*(.+)$"),
+        vbios_version=_first(r"^\s*VBIOS Version\s*:\s*(.+)$"),
+        driver_version=_first(r"^\s*Driver Version\s*:\s*(.+)$"),
+        cuda_version=_first(r"^\s*CUDA Version\s*:\s*(.+)$"),
+        pci_bus_id=_first(r"^\s*Bus Id\s*:\s*(.+)$"),
+        pci_device_id=_first(r"^\s*Device Id\s*:\s*(.+)$"),
+        pci_subsystem_id=_first(r"^\s*Sub System Id\s*:\s*(.+)$"),
+        fb_memory_total=_first(r"FB Memory Usage[\s\S]*?^\s*Total\s*:\s*(.+)$"),
+        raw_sha256=hashlib.sha256(text.encode("utf-8")).hexdigest(),
+    )
+
+
+def gpu_provenance() -> dict:
+    """Capture `nvidia-smi -q` hardware provenance without requiring CUDA Python imports."""
+    try:
+        raw = subprocess.check_output(["nvidia-smi", "-q"], text=True, stderr=subprocess.STDOUT, timeout=10)
+        return parse_nvidia_smi_q(raw)
+    except Exception as exc:
+        return dict(available=False, error=str(exc))
+
+
+def inspect_rope_mismatch(model) -> dict | None:
+    """Inspect Qwen2 rotary buffers across layers to localize any byte-guard divergence."""
+    import torch
+
+    layers = getattr(model.language_model.model, "layers", ())
+    rotaries = [getattr(layer.self_attn, "rotary_emb", None) for layer in layers]
+    if not rotaries:
+        return None
+    ref = rotaries[0]
+    mismatches = []
+    for layer_idx, rot in enumerate(rotaries[1:], start=1):
+        for name in ("inv_freq", "cos_cached", "sin_cached"):
+            rb = getattr(ref, name, None)
+            cb = getattr(rot, name, None)
+            if rb is None or cb is None:
+                mismatches.append(dict(layer=layer_idx, buffer=name, reason="missing_buffer"))
+                continue
+            if rb.shape != cb.shape or rb.dtype != cb.dtype or rb.device != cb.device:
+                mismatches.append(dict(
+                    layer=layer_idx,
+                    buffer=name,
+                    reason="metadata_mismatch",
+                    ref_shape=list(rb.shape),
+                    buf_shape=list(cb.shape),
+                    ref_dtype=str(rb.dtype),
+                    buf_dtype=str(cb.dtype),
+                    ref_device=str(rb.device),
+                    buf_device=str(cb.device),
+                ))
+                continue
+            ru8 = rb.contiguous().view(torch.uint8).reshape(-1)
+            cu8 = cb.contiguous().view(torch.uint8).reshape(-1)
+            if not torch.equal(ru8, cu8):
+                diff_idx = int((ru8 != cu8).nonzero(as_tuple=False)[0].item())
+                elem_idx = diff_idx // max(1, rb.element_size())
+                coord = []
+                rem = elem_idx
+                for dim_sz in reversed(rb.shape):
+                    coord.append(rem % dim_sz)
+                    rem //= dim_sz
+                coord.reverse()
+                ref_flat = rb.contiguous().reshape(-1)
+                buf_flat = cb.contiguous().reshape(-1)
+                ref_val = float(ref_flat[elem_idx].item())
+                buf_val = float(buf_flat[elem_idx].item())
+                mismatches.append(dict(
+                    layer=layer_idx,
+                    buffer=name,
+                    reason="byte_mismatch",
+                    shape=list(rb.shape),
+                    dtype=str(rb.dtype),
+                    differing_bytes=int((ru8 != cu8).sum().item()),
+                    first_diff_byte_offset=diff_idx,
+                    first_diff_coord=coord,
+                    ref_value=ref_val,
+                    buf_value=buf_val,
+                    abs_diff=abs(ref_val - buf_val),
+                ))
+                break
+    return dict(mismatch_count=len(mismatches), first=mismatches[0] if mismatches else None, mismatches=mismatches[:8])
+
+
+@contextmanager
+def capture_rope_guard_forensics(out_dict: dict):
+    """Wrap frozen LlavaOneVision_Hermes._share_qwen2_rope_tables in-memory to log mismatch forensics."""
+    from inference.llavaov_hermes import LlavaOneVision_Hermes
+
+    orig = LlavaOneVision_Hermes._share_qwen2_rope_tables
+
+    def wrapped(self):
+        try:
+            return orig(self)
+        except ValueError as exc:
+            if "Shared RoPE requires identical" in str(exc):
+                out_dict["guard_forensics"] = inspect_rope_mismatch(self)
+                out_dict["guard_error"] = str(exc)
+            raise
+
+    LlavaOneVision_Hermes._share_qwen2_rope_tables = wrapped
+    try:
+        yield
+    finally:
+        LlavaOneVision_Hermes._share_qwen2_rope_tables = orig
+
 REALTIME_JSON = ROOT / "data/streamingbench/streamingbench_realtime.json"
 RUN_ZIP = ROOT / "evidence/archives/streaming-memory-32g-2026-12-11/run.zip"
 PARENT_PREPARED_JSON = ROOT / "evidence/archives/streaming-memory-32g-2026-12-11/prepared.json"
@@ -28,6 +145,7 @@ MATRICES = {
     "c2": Path(__file__).with_name("path_c2_matrix.json"),
     "c1": Path(__file__).with_name("path_c1_matrix.json"),
     "c4": Path(__file__).with_name("path_c4_matrix.json"),
+    "c5": Path(__file__).with_name("path_c5_stock24g_matrix.json"),
 }
 
 ARCHIVES = {
@@ -35,6 +153,7 @@ ARCHIVES = {
     "c2": "path_c2_untargeted.zip",
     "c1": "path_c1_modern_rope.zip",
     "c4": "path_c4_internvl.zip",
+    "c5": "path_c5_stock24g.zip",
 }
 
 ENV_KIND = {
@@ -42,6 +161,7 @@ ENV_KIND = {
     "c2": "pinned",
     "c1": "modern",
     "c4": "modern",
+    "c5": "pinned",
 }
 
 LLAVA_REPOS = {
@@ -206,26 +326,68 @@ def jobs(stage):
     if stage == "c2":
         by_sid = realtime_by_sample()
         clips_by_sid = {int(c["sample"]): c for c in plan["clips"]}
-        sample_order = [int(c["sample"]) for c in plan["clips"]]
+        sample_order = list(dict.fromkeys(
+            [int(c["sample"]) for c in plan["clips"]] + [int(r["sample"]) for r in plan["cells"]]
+        ))
         cells_by_sample = defaultdict(list)
         for row in plan["cells"]:
             cells_by_sample[int(row["sample"])].append(row)
         out = []
         for sid in sample_order:
-            clip = clips_by_sid[sid]
-            prompts, questions, convs, prefix = _clip_spec_from_realtime(sid, by_sid, prefix=plan["prefix"])
-            require([q["end_time"] for q in convs] == [s[0] for s in clip["schedule"]], f"Schedule mismatch {sid}")
+            clip = clips_by_sid.get(sid)
+            if clip is not None:
+                prompts, questions, convs, prefix = _clip_spec_from_realtime(sid, by_sid, prefix=plan["prefix"])
+                require([q["end_time"] for q in convs] == [s[0] for s in clip["schedule"]], f"Schedule mismatch {sid}")
             for row in cells_by_sample[sid]:
+                if row.get("cohort") == "controlled_schedule_flip":
+                    r_prompts = row["prompts"]
+                    r_questions = row["questions"]
+                    r_sched = row["schedule"]
+                    r_prefix = plan["prefix"]
+                else:
+                    r_prompts, r_questions, r_sched, r_prefix = prompts, questions, clip["schedule"], prefix
                 for mode in plan["modes"]:
                     out.append(dict(
                         row,
                         id=f"c2-{row['cell']}-{mode}",
                         stage="c2",
                         mode=mode,
-                        prefix=prefix,
-                        prompts=prompts,
-                        questions=questions,
-                        schedule=clip["schedule"],
+                        prefix=r_prefix,
+                        prompts=r_prompts,
+                        questions=r_questions,
+                        schedule=r_sched,
+                    ))
+        return out
+
+    if stage == "c5":
+        parent = read(PARENT_PREPARED_JSON)
+        c2_plan = read(MATRICES["c2"])
+        ctrl_by_cell = {r["cell"]: r for r in c2_plan["cells"] if r.get("cohort") == "controlled_schedule_flip"}
+        cells_by_sample = defaultdict(list)
+        sample_order = []
+        for row in plan["cells"]:
+            sid = int(row["sample"])
+            if sid not in cells_by_sample:
+                sample_order.append(sid)
+            cells_by_sample[sid].append(row)
+        out = []
+        for sid in sample_order:
+            for row in cells_by_sample[sid]:
+                if row["cell"] in ctrl_by_cell:
+                    cr = ctrl_by_cell[row["cell"]]
+                    spec = dict(prefix=c2_plan["prefix"], prompts=cr["prompts"], questions=cr["questions"], schedule=cr["schedule"])
+                else:
+                    spec = parent["models"][row["model"]][str(sid)]
+                for mode in row["modes"]:
+                    out.append(dict(
+                        row,
+                        id=f"c5-{row['cell']}-{mode}",
+                        stage="c5",
+                        mode=mode,
+                        prefix=spec["prefix"],
+                        prompts=spec["prompts"],
+                        questions=spec["questions"],
+                        schedule=spec["schedule"],
                     ))
         return out
 
@@ -274,6 +436,8 @@ def jobs(stage):
 
 
 def worker_script_for_stage(stage):
+    if stage == "c5":
+        return Path(__file__).with_name("path_c_c2_worker.py")
     return Path(__file__).with_name(f"path_c_{stage}_worker.py")
 
 

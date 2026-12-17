@@ -1,4 +1,4 @@
-"""Generate the 10-cell resumable Path C AutoDL execution notebook."""
+"""Generate the 11-cell resumable Path C AutoDL execution notebook."""
 from __future__ import annotations
 
 import json
@@ -29,13 +29,14 @@ def build_notebook() -> dict:
             "markdown",
             """# Path C · Generalization, Controlled OOM, and Cross-Architecture Port (`exp/path-c-v3`)
 
-Runs all 4 preregistered Path C workstreams resumably on a **32 GiB NVIDIA GeForce RTX 4080 SUPER** AutoDL instance (**230 workers total**):
+Runs all 4 preregistered Path C workstreams resumably on a **32 GiB NVIDIA GeForce RTX 4080 SUPER** AutoDL instance (**238 workers total**; optional retail 24 GiB RTX 4090 `--stage c5` adds 10 cells / 14 workers via CLI):
 - **Cell 4 — C3 Smoke Test:** 5-second synthetic OOM trap verification under `set_per_process_memory_fraction` (`default` + `expandable_segments:True`).
+- **Cell 4b — 7B Single-Worker Timing Pilot:** Times one standalone `245-7b-f16-kv16000-all` lean replay (`~30 s`) to verify actual container throughput before launching Stages 1–4.
 - **Cell 5 — Stage 1 / C1 (20 workers, `venv_modern`):** LLaVA-OneVision (`0.5B`/`7B`) under `transformers==4.57.1` dynamic RoPE (`J=0`) (`path_c1_modern_rope.zip`).
-- **Cell 6 — Stage 2 / C2 (144 workers, `gate0_venv`):** 24 strictly unseen stratified StreamingBench clips (`72` threshold-targeted cells incl. Native) + LOCO (`path_c2_untargeted.zip`).
+- **Cell 6 — Stage 2 / C2 (152 workers, `gate0_venv`):** 24 strictly unseen stratified StreamingBench clips (`72` threshold-targeted cells incl. Native) + `4` same-clip controlled schedule-only flip cells + LOCO (`path_c2_untargeted.zip`).
 - **Cell 7 — Stage 3 / C3 (34 workers, `gate0_venv`):** Controlled 16/24 GiB OOM & `expandable_segments:True` margin-spaced trials (`path_c3_oom.zip`).
 - **Cell 8 — Stage 4 / C4 (32 workers, `venv_modern`):** `InternVL3-1B-hf` + `InternVL3-8B-hf` cross-architecture FIFO port (`path_c4_internvl.zip`).
-- **Cell 9 — Full Validation:** Computes Wilson 95% CIs, clip-clustered CIs, margin bins, baselines, LOCO, and ZIP SHA-256 manifests.
+- **Cell 9 — Full Validation:** Computes Wilson 95% CIs, clip-clustered CIs, margin bins, saturation split, 5 baselines, LOCO, and ZIP SHA-256 manifests.
 
 Every worker uses an atomic `receipt.json`; re-running any cell resumes cleanly without losing completed work.""",
             "c0000000",
@@ -78,7 +79,11 @@ else:
     subprocess.check_call(["git", "-C", str(REPO), "pull", "--ff-only", "origin", BRANCH])
 
 head = subprocess.check_output(["git", "-C", str(REPO), "rev-parse", "--short", "HEAD"], text=True).strip()
-print(f"Repo synced cleanly at {BRANCH} @ {head}")""",
+print(f"Repo synced cleanly at {BRANCH} @ {head}")
+import sys
+sys.path.insert(0, str(REPO / "scripts"))
+from path_c_common import gpu_provenance
+print("GPU provenance:", gpu_provenance())""",
             "c0000001",
         ),
         _cell(
@@ -204,6 +209,60 @@ for alloc_conf in (None, "expandable_segments:True"):
         ),
         _cell(
             "code",
+            """# Cell 4b: Single-worker 7B timing pilot (measures real decode + 7B replay seconds/worker cleanly)
+import json
+import os
+import shutil
+import subprocess
+import sys
+import time
+from pathlib import Path
+
+ROOT = Path("/root/autodl-tmp")
+REPO = ROOT / "HERMES"
+PY_PINNED = ROOT / "gate0_venv/bin/python"
+PILOT_DIR = ROOT / "path-c-scratch/timing_pilot"
+PILOT_DIR.mkdir(parents=True, exist_ok=True)
+sys.path.insert(0, str(REPO / "scripts"))
+from run_streaming_gate1 import stage_clip
+
+prep245 = json.loads((REPO / "evidence/archives/streaming-memory-32g-2026-12-11/prepared.json").read_text())["models"]["7b"]["245"]
+t0 = time.perf_counter()
+stage_clip(ROOT / "memory-study/media/sample_245_real.mp4", PILOT_DIR, prep245["schedule"][-1][0])
+t_decode = time.perf_counter() - t0
+
+pilot_job = {
+    "id": "pilot-245-7b-f16-kv16000-all-lean",
+    "stage": "c2",
+    "cell": "245-7b-f16-kv16000-all",
+    "sample": 245,
+    "model": "7b",
+    "frames": 16,
+    "budget": 16000,
+    "arm": "all",
+    "mode": "lean",
+    "dry": False,
+    "checkpoint": str(ROOT / "memory-study/models/7b"),
+    "frames_path": str(PILOT_DIR / "frames.npy"),
+    "prefix": prep245["prefix"],
+    "prompts": prep245["prompts"],
+    "questions": prep245["questions"],
+    "schedule": prep245["schedule"],
+}
+job_json = PILOT_DIR / "job.json"
+out_json = PILOT_DIR / "result.json"
+job_json.write_text(json.dumps(pilot_job, indent=2))
+t1 = time.perf_counter()
+env = dict(os.environ, HF_HUB_OFFLINE="1", TRANSFORMERS_OFFLINE="1", TOKENIZERS_PARALLELISM="false")
+subprocess.check_call([str(PY_PINNED), "-u", "-B", str(REPO / "scripts/path_c_c2_worker.py"), str(job_json), str(out_json)], cwd=REPO, env=env)
+t_gpu = time.perf_counter() - t1
+res = json.loads(out_json.read_text())
+shutil.rmtree(PILOT_DIR, ignore_errors=True)
+print(f"TIMING PILOT OK: decode={t_decode:.1f}s, 7B replay={t_gpu:.1f}s, status={res['status']}, peak_alloc={res['peak_allocated_MiB']:.2f} MiB, peak_res={res['peak_reserved_MiB']:.2f} MiB")""",
+            "c0000004b",
+        ),
+        _cell(
+            "code",
             """# Cell 5: Stage 1 — C1 Modern Transformers Dynamic RoPE J=0 (venv_modern, 20 workers)
 import os
 import subprocess
@@ -223,7 +282,7 @@ subprocess.check_call(
         ),
         _cell(
             "code",
-            """# Cell 6: Stage 2 — C2 24 Strictly Unseen Stratified Clips + LOCO (gate0_venv, 144 workers)
+            """# Cell 6: Stage 2 — C2 24 Strictly Unseen Clips + 4 Controlled Pairs + LOCO (gate0_venv, 152 workers)
 import os
 import shutil
 import subprocess

@@ -32,6 +32,52 @@ INTERNVL_REPOS = {
 }
 
 
+def lemma1_check(m: Backbone, frames: int, tokens_per_frame: int, max_q_tokens: int) -> dict:
+    """Check Proposition 1 / Lemma 1 attention-active decode slope dominance conditions."""
+    q = tokens_per_frame * frames
+    d = m.hidden
+    k = m.kv
+    reset_workspace = 2 * (d + 12 * m.dim + 3 * m.kv_heads * m.dim)
+    chunk_ceils = (2 * q, 4 * q - 4 * d)
+    qa_ceils = (2 * max_q_tokens, 4 * max_q_tokens - 4 * d)
+    comp_bound = 24 * m.layers + reset_workspace
+    chunk_ok = k > max(chunk_ceils)
+    qa_ok = k > max(qa_ceils)
+    comp_ok = (k + 4 * d) > comp_bound
+    return dict(
+        q=q,
+        max_q_tokens=max_q_tokens,
+        kappa=k,
+        two_q=2 * q,
+        four_q_minus_4d=4 * q - 4 * d,
+        four_Q_minus_4d=4 * max_q_tokens - 4 * d,
+        kappa_plus_4d=k + 4 * d,
+        comp_bound=comp_bound,
+        chunk_slope_ok=chunk_ok,
+        qa_slope_ok=qa_ok,
+        comp_slope_ok=comp_ok,
+        all_hold=chunk_ok and qa_ok and comp_ok,
+    )
+
+
+def _dynamic_forward_bytes(m: Backbone, base: int, c: int, q: int, overhead: int, logit_rows: int) -> int:
+    """Peak bytes for one Qwen2ForCausalLM forward under dynamic RoPE (J=0, transformers>=4.57).
+
+    Inside Qwen2RotaryEmbedding.forward, float32 freqs/emb/cos/sin peak at 18*q*d_h bytes
+    with overhead live before returning (cos, sin) of 4*q*d_h bytes held across attention/MLP/lm_head.
+    """
+    k = c + q
+    raw_mask = 2 * q * (k + 1) if q > 1 and c else 0
+    mask = 2 * q * ((k + 8) // 8) * 8 if raw_mask else 0
+    dyn_rope_out = 4 * q * m.dim
+    dyn_rope_fwd = 18 * q * m.dim
+    attention = 4 * q * m.hidden + 4 * k * m.hidden + mask
+    mlp = 4 * q * m.hidden + 6 * q * m.mlp + mask
+    projection = 6 * m.vocab * logit_rows
+    mask_copy = raw_mask + mask if mask != raw_mask else mask
+    return base + overhead + max(dyn_rope_fwd, dyn_rope_out + max(attention, mlp, projection, mask_copy))
+
+
 def stage_bytes_dynamic(cell: Cell, schedule, prefix: int):
     """LLaVA-OneVision stage peaks under transformers>=4.57 dynamic RoPE (J=0)."""
     m = MODELS[cell.model]
@@ -42,21 +88,13 @@ def stage_bytes_dynamic(cell: Cell, schedule, prefix: int):
     def positions(n):
         return 8 * m.layers * n
 
-    base = m.weights + 2 * m.layers * m.dim + 8 * 729
+    base = m.weights + 2 * m.dim + 8 * 729
 
     def record(stage, value):
         widths[stage] = max(widths[stage], value)
 
     def forward(stage, c, q, overhead, logit_rows):
-        k = c + q
-        raw_mask = 2 * q * (k + 1) if q > 1 and c else 0
-        mask = 2 * q * ((k + 8) // 8) * 8 if raw_mask else 0
-        dyn_rope = 4 * q * m.dim
-        attention = 4 * q * m.hidden + 4 * k * m.hidden + mask
-        mlp = 4 * q * m.hidden + 6 * q * m.mlp + mask
-        projection = 6 * m.vocab * logit_rows
-        mask_copy = raw_mask + mask if mask != raw_mask else mask
-        record(stage, base + overhead + dyn_rope + max(attention, mlp, projection, mask_copy))
+        record(stage, _dynamic_forward_bytes(m, base, c, q, overhead, logit_rows))
 
     for cutoff, question_tokens in schedule:
         stop = ceil(cutoff / 2)
@@ -118,21 +156,13 @@ def internvl_stage_bytes(cell: Cell, schedule, prefix: int):
     def positions(n):
         return 8 * m.layers * n
 
-    base = m.weights + 2 * m.layers * m.dim
+    base = m.weights + 2 * m.dim
 
     def record(stage, value):
         widths[stage] = max(widths[stage], value)
 
     def forward(stage, c, q, overhead, logit_rows):
-        k = c + q
-        raw_mask = 2 * q * (k + 1) if q > 1 and c else 0
-        mask = 2 * q * ((k + 8) // 8) * 8 if raw_mask else 0
-        dyn_rope = 4 * q * m.dim
-        attention = 4 * q * m.hidden + 4 * k * m.hidden + mask
-        mlp = 4 * q * m.hidden + 6 * q * m.mlp + mask
-        projection = 6 * m.vocab * logit_rows
-        mask_copy = raw_mask + mask if mask != raw_mask else mask
-        record(stage, base + overhead + dyn_rope + max(attention, mlp, projection, mask_copy))
+        record(stage, _dynamic_forward_bytes(m, base, c, q, overhead, logit_rows))
 
     for cutoff, question_tokens in schedule:
         stop = ceil(cutoff / 2)

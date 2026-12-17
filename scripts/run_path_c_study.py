@@ -13,6 +13,7 @@ from pathlib import Path
 import path_c_common as c
 
 STAGE_ORDER = ("c3", "c2", "c1", "c4")
+ALL_STAGE_CHOICES = (*STAGE_ORDER, "c5", "all")
 
 
 def _venv_python(venv_dir: Path) -> Path:
@@ -54,6 +55,7 @@ def _preflight(stage: str, args) -> dict:
     c.calibration_offsets()
     if args.dry_run:
         hw = {"gpu": "SIMULATED", "env": "dry-run"}
+        prov = {"available": False, "dry": True}
         py = sys.executable
     else:
         venv_dir = args.venv_pinned if c.ENV_KIND[stage] == "pinned" else args.venv_modern
@@ -67,6 +69,7 @@ def _preflight(stage: str, args) -> dict:
         c.require(len(lines) == 1, f"Expected single visible GPU, got {lines}")
         name, mem = lines[0].rsplit(",", 1)
         hw = {"gpu": name.strip(), "total_MiB": float(mem.strip())}
+        prov = c.gpu_provenance()
         prep = root / "path_c_prepared.json"
         if prep.is_file():
             manifest = c.read(prep)
@@ -76,6 +79,7 @@ def _preflight(stage: str, args) -> dict:
         dry=args.dry_run,
         python=py,
         hardware=hw,
+        gpu_provenance=prov,
         scripts=c.script_hashes(),
         calibration_sha256=c.CAL_SHA256,
         plan_sha256=c.fingerprint(plan),
@@ -203,7 +207,7 @@ def run_stage(stage: str, args):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--stage", required=True, choices=(*STAGE_ORDER, "all"))
+    parser.add_argument("--stage", required=True, choices=ALL_STAGE_CHOICES)
     parser.add_argument("--root", type=Path, default=c.DEFAULT)
     parser.add_argument("--venv-pinned", type=Path, default=None)
     parser.add_argument("--venv-modern", type=Path, default=None)

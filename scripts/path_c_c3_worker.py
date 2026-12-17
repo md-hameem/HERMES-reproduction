@@ -146,7 +146,9 @@ def run_real(job):
     fraction = target_bytes / total_prop
     torch.cuda.set_per_process_memory_fraction(fraction, 0)
 
+    prov = c.gpu_provenance()
     state = {"stage": "init"}
+    forensics = {}
     meta = dict(
         target_pool_cap_mib=job["target_capacity_mib"],
         effective_usable_cap_mib=effective_cap_mib,
@@ -158,10 +160,11 @@ def run_real(job):
         init_free_mib=free_init_mib,
         init_context_overhead_mib=round(context_overhead_mib, 2),
         hardware=hw,
+        gpu_provenance=prov,
         dry=False,
     )
     try:
-        with track_stage_at_oom(state), torch.inference_mode():
+        with track_stage_at_oom(state), c.capture_rope_guard_forensics(forensics), torch.inference_mode():
             out = frozen.replay(torch, job)
         out.update(stage_at_oom=None, **meta)
         return out
@@ -176,6 +179,10 @@ def run_real(job):
             peak_reserved_MiB=torch.cuda.max_memory_reserved() / MIB,
             **meta,
         )
+    except ValueError as exc:
+        if "Shared RoPE requires identical" not in str(exc):
+            raise
+        return dict(status="guard", error=str(exc), **forensics, **meta)
 
 
 def run_smoke_test(target_mib: int = 2048, dry_run: bool = False) -> dict:

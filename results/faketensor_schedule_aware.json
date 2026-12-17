@@ -1,5 +1,6 @@
 {
   "method": "FakeTensorMode schedule-aware replay (submodules + DynamicCache KV + step-by-step schedule)",
+  "calibration_protocol": "Self-calibrated 7 per-stage median residuals fit from FakeTensorMode replay on the 5 clip-453 anchor arms",
   "versions": {
     "torch": "2.12.0+cpu",
     "transformers": "5.10.2"
@@ -8,37 +9,80 @@
   "offsets_mib": {
     "vision_tower": 251.0085,
     "projector_pool": 30.5837,
-    "chunk_prefill": 286.4436,
-    "compression": 248.5266,
-    "qa_prefill": 272.9455,
-    "qa_decode": 263.3798,
+    "chunk_prefill": 272.7607,
+    "compression": 248.6239,
+    "qa_prefill": 272.3076,
+    "qa_decode": 264.4459,
     "naive": 968.8705
   },
   "sweep": {
     "summary": {
       "count": 16,
-      "raw_stage_acc": "10/16",
-      "raw_median_abs_err_mib": 963.18,
+      "raw_stage_acc": "11/16",
+      "raw_median_abs_err_mib": 934.83,
       "raw_max_abs_err_mib": 3113.61,
-      "cal_stage_acc": "10/16",
-      "cal_median_abs_err_mib": 676.73,
-      "cal_max_abs_err_mib": 2827.16,
-      "median_cached_ms": 8542.234,
-      "median_uncached_ms": 61356.6
+      "cal_stage_acc": "11/16",
+      "cal_median_abs_err_mib": 662.07,
+      "cal_max_abs_err_mib": 2840.85,
+      "median_cached_ms": 9605.766,
+      "median_standalone_memo_ms": 15393.5,
+      "median_uncached_ms": 70471.8,
+      "analytical_median_ms": 0.288,
+      "speedup_vs_standalone_memo": 53402.0,
+      "speedup_vs_uncached": 244477.0
+    },
+    "baselines": {
+      "majority_class": {
+        "stage": "chunk_prefill",
+        "stage_acc": "8/16"
+      },
+      "heuristic_stage_rule": {
+        "stage_acc": "15/16"
+      },
+      "clip_245_lookup": {
+        "stage_acc": "16/16",
+        "median_abs_err_mib": 26.56,
+        "max_abs_err_mib": 63.88
+      },
+      "best_scalar_adjusted": {
+        "median_abs_err_mib": 314.52,
+        "max_abs_err_mib": 5751.7
+      },
+      "faketensor_schedule_aware_raw": {
+        "stage_acc": "11/16",
+        "median_abs_err_mib": 934.83,
+        "max_abs_err_mib": 3113.61
+      },
+      "faketensor_schedule_aware_self_cal": {
+        "stage_acc": "11/16",
+        "median_abs_err_mib": 662.07,
+        "max_abs_err_mib": 2840.85
+      },
+      "analytical_raw": {
+        "stage_acc": "16/16",
+        "median_abs_err_mib": 66.86,
+        "max_abs_err_mib": 106.98
+      },
+      "analytical_frozen_cal": {
+        "stage_acc": "16/16",
+        "median_abs_err_mib": 26.56,
+        "max_abs_err_mib": 63.88
+      }
     },
     "cells": [
       {
         "cell": "245-0.5b-f8-kv784-native",
         "measured_allocated_mib": 3348.09,
         "measured_stage": "chunk_prefill",
-        "raw_peak_mib": 2195.41,
+        "raw_peak_mib": 2194.84,
         "raw_stage": "chunk_prefill",
-        "raw_abs_err_mib": 1152.67,
-        "cal_peak_mib": 2481.86,
+        "raw_abs_err_mib": 1153.25,
+        "cal_peak_mib": 2467.6,
         "cal_stage": "chunk_prefill",
-        "cal_abs_err_mib": 866.23,
-        "cached_ms": 9371.385,
-        "uncached_ms": 71281.7
+        "cal_abs_err_mib": 880.49,
+        "cached_ms": 10911.688,
+        "standalone_memo_ms": 14353.8,
+        "uncached_ms": 86062.3
       },
       {
         "cell": "245-0.5b-f8-kv784-all",
@@ -50,21 +94,23 @@
         "cal_peak_mib": 2111.91,
         "cal_stage": "vision_tower",
         "cal_abs_err_mib": 200.46,
-        "cached_ms": 2182.208,
-        "uncached_ms": 69054.8
+        "cached_ms": 2639.867,
+        "standalone_memo_ms": 13700.6,
+        "uncached_ms": 82144.2
       },
       {
         "cell": "245-0.5b-f16-kv784-native",
         "measured_allocated_mib": 4752.68,
         "measured_stage": "chunk_prefill",
-        "raw_peak_mib": 2623.01,
-        "raw_stage": "vision_tower",
-        "raw_abs_err_mib": 2129.68,
-        "cal_peak_mib": 2874.02,
-        "cal_stage": "vision_tower",
-        "cal_abs_err_mib": 1878.67,
-        "cached_ms": 1029.372,
-        "uncached_ms": 55605.0
+        "raw_peak_mib": 2666.84,
+        "raw_stage": "chunk_prefill",
+        "raw_abs_err_mib": 2085.84,
+        "cal_peak_mib": 2939.6,
+        "cal_stage": "chunk_prefill",
+        "cal_abs_err_mib": 1813.08,
+        "cached_ms": 1436.783,
+        "standalone_memo_ms": 13922.7,
+        "uncached_ms": 62847.3
       },
       {
         "cell": "245-0.5b-f16-kv784-all",
@@ -76,21 +122,23 @@
         "cal_peak_mib": 2258.92,
         "cal_stage": "vision_tower",
         "cal_abs_err_mib": 191.94,
-        "cached_ms": 905.966,
-        "uncached_ms": 53515.3
+        "cached_ms": 973.352,
+        "standalone_memo_ms": 12970.8,
+        "uncached_ms": 60338.6
       },
       {
         "cell": "245-0.5b-f16-kv4000-native",
         "measured_allocated_mib": 4836.55,
         "measured_stage": "chunk_prefill",
-        "raw_peak_mib": 2739.43,
+        "raw_peak_mib": 2741.17,
         "raw_stage": "chunk_prefill",
-        "raw_abs_err_mib": 2097.13,
-        "cal_peak_mib": 3025.87,
+        "raw_abs_err_mib": 2095.38,
+        "cal_peak_mib": 3013.93,
         "cal_stage": "chunk_prefill",
-        "cal_abs_err_mib": 1810.68,
-        "cached_ms": 9383.239,
-        "uncached_ms": 56056.3
+        "cal_abs_err_mib": 1822.62,
+        "cached_ms": 10466.202,
+        "standalone_memo_ms": 14027.7,
+        "uncached_ms": 61822.1
       },
       {
         "cell": "245-0.5b-f16-kv4000-all",
@@ -102,34 +150,37 @@
         "cal_peak_mib": 2296.61,
         "cal_stage": "vision_tower",
         "cal_abs_err_mib": 191.34,
-        "cached_ms": 2365.612,
-        "uncached_ms": 53913.0
+        "cached_ms": 2570.777,
+        "standalone_memo_ms": 13137.5,
+        "uncached_ms": 59314.4
       },
       {
         "cell": "245-0.5b-f8-kv16000-all",
         "measured_allocated_mib": 2423.41,
         "measured_stage": "qa_decode",
-        "raw_peak_mib": 2179.81,
+        "raw_peak_mib": 2222.63,
         "raw_stage": "chunk_prefill",
-        "raw_abs_err_mib": 243.6,
-        "cal_peak_mib": 2466.26,
+        "raw_abs_err_mib": 200.78,
+        "cal_peak_mib": 2495.39,
         "cal_stage": "chunk_prefill",
-        "cal_abs_err_mib": 42.85,
-        "cached_ms": 12282.691,
-        "uncached_ms": 68561.1
+        "cal_abs_err_mib": 71.98,
+        "cached_ms": 16553.802,
+        "standalone_memo_ms": 20880.9,
+        "uncached_ms": 96847.1
       },
       {
         "cell": "245-0.5b-f16-kv50000-all",
         "measured_allocated_mib": 3729.39,
         "measured_stage": "qa_decode",
-        "raw_peak_mib": 3438.5,
+        "raw_peak_mib": 3516.42,
         "raw_stage": "chunk_prefill",
-        "raw_abs_err_mib": 290.89,
-        "cal_peak_mib": 3724.94,
+        "raw_abs_err_mib": 212.98,
+        "cal_peak_mib": 3789.18,
         "cal_stage": "chunk_prefill",
-        "cal_abs_err_mib": 4.45,
-        "cached_ms": 13143.792,
-        "uncached_ms": 52844.1
+        "cal_abs_err_mib": 59.78,
+        "cached_ms": 15718.437,
+        "standalone_memo_ms": 22865.5,
+        "uncached_ms": 66436.4
       },
       {
         "cell": "245-7b-f16-kv784-native",
@@ -138,89 +189,96 @@
         "raw_peak_mib": 16476.88,
         "raw_stage": "chunk_prefill",
         "raw_abs_err_mib": 2429.65,
-        "cal_peak_mib": 16763.32,
+        "cal_peak_mib": 16749.64,
         "cal_stage": "chunk_prefill",
-        "cal_abs_err_mib": 2143.21,
-        "cached_ms": 13426.66,
-        "uncached_ms": 63031.4
+        "cal_abs_err_mib": 2156.89,
+        "cached_ms": 16252.363,
+        "standalone_memo_ms": 16251.0,
+        "uncached_ms": 75261.8
       },
       {
         "cell": "245-7b-f16-kv784-all",
         "measured_allocated_mib": 16125.74,
         "measured_stage": "chunk_prefill",
-        "raw_peak_mib": 15966.11,
+        "raw_peak_mib": 15955.12,
         "raw_stage": "chunk_prefill",
-        "raw_abs_err_mib": 159.62,
-        "cal_peak_mib": 16252.56,
+        "raw_abs_err_mib": 170.62,
+        "cal_peak_mib": 16227.88,
         "cal_stage": "chunk_prefill",
-        "cal_abs_err_mib": 126.82,
-        "cached_ms": 4801.11,
-        "uncached_ms": 61493.0
+        "cal_abs_err_mib": 102.14,
+        "cached_ms": 5355.079,
+        "standalone_memo_ms": 15196.8,
+        "uncached_ms": 73068.7
       },
       {
         "cell": "245-7b-f16-kv4000-native",
         "measured_allocated_mib": 19272.4,
         "measured_stage": "chunk_prefill",
-        "raw_peak_mib": 16809.99,
+        "raw_peak_mib": 16803.5,
         "raw_stage": "chunk_prefill",
-        "raw_abs_err_mib": 2462.41,
-        "cal_peak_mib": 17096.43,
+        "raw_abs_err_mib": 2468.89,
+        "cal_peak_mib": 17076.26,
         "cal_stage": "chunk_prefill",
-        "cal_abs_err_mib": 2175.96,
-        "cached_ms": 10821.318,
-        "uncached_ms": 62217.5
+        "cal_abs_err_mib": 2196.13,
+        "cached_ms": 12173.591,
+        "standalone_memo_ms": 15590.2,
+        "uncached_ms": 70566.7
       },
       {
         "cell": "245-7b-f16-kv4000-all",
         "measured_allocated_mib": 16501.96,
         "measured_stage": "chunk_prefill",
-        "raw_peak_mib": 16170.66,
+        "raw_peak_mib": 16284.12,
         "raw_stage": "chunk_prefill",
-        "raw_abs_err_mib": 331.3,
-        "cal_peak_mib": 16457.1,
+        "raw_abs_err_mib": 217.85,
+        "cal_peak_mib": 16556.88,
         "cal_stage": "chunk_prefill",
-        "cal_abs_err_mib": 44.86,
-        "cached_ms": 2757.582,
-        "uncached_ms": 61379.0
+        "cal_abs_err_mib": 54.91,
+        "cached_ms": 3197.74,
+        "standalone_memo_ms": 15142.8,
+        "uncached_ms": 70376.8
       },
       {
         "cell": "245-7b-f16-kv16000-native",
         "measured_allocated_mib": 20569.48,
         "measured_stage": "chunk_prefill",
-        "raw_peak_mib": 18003.55,
+        "raw_peak_mib": 17984.85,
         "raw_stage": "chunk_prefill",
-        "raw_abs_err_mib": 2565.92,
-        "cal_peak_mib": 18290.0,
+        "raw_abs_err_mib": 2584.62,
+        "cal_peak_mib": 18257.61,
         "cal_stage": "chunk_prefill",
-        "cal_abs_err_mib": 2279.48,
-        "cached_ms": 10918.258,
-        "uncached_ms": 61798.8
+        "cal_abs_err_mib": 2311.86,
+        "cached_ms": 12500.151,
+        "standalone_memo_ms": 18206.1,
+        "uncached_ms": 69352.7
       },
       {
         "cell": "245-7b-f16-kv16000-all",
         "measured_allocated_mib": 18309.04,
         "measured_stage": "qa_decode",
-        "raw_peak_mib": 17535.36,
+        "raw_peak_mib": 17592.63,
         "raw_stage": "chunk_prefill",
-        "raw_abs_err_mib": 773.68,
-        "cal_peak_mib": 17821.8,
+        "raw_abs_err_mib": 716.41,
+        "cal_peak_mib": 17865.39,
         "cal_stage": "chunk_prefill",
-        "cal_abs_err_mib": 487.24,
-        "cached_ms": 4451.264,
-        "uncached_ms": 60948.2
+        "cal_abs_err_mib": 443.65,
+        "cached_ms": 5427.03,
+        "standalone_memo_ms": 17952.5,
+        "uncached_ms": 68837.6
       },
       {
         "cell": "245-7b-f16-kv50000-all",
         "measured_allocated_mib": 24353.28,
         "measured_stage": "qa_decode",
-        "raw_peak_mib": 21883.78,
+        "raw_peak_mib": 21783.22,
         "raw_stage": "chunk_prefill",
-        "raw_abs_err_mib": 2469.5,
-        "cal_peak_mib": 22170.22,
+        "raw_abs_err_mib": 2570.07,
+        "cal_peak_mib": 22055.98,
         "cal_stage": "chunk_prefill",
-        "cal_abs_err_mib": 2183.06,
-        "cached_ms": 12844.708,
-        "uncached_ms": 60808.8
+        "cal_abs_err_mib": 2297.31,
+        "cached_ms": 16059.878,
+        "standalone_memo_ms": 25778.2,
+        "uncached_ms": 73081.4
       },
       {
         "cell": "245-7b-f16-kv50000-native",
@@ -229,11 +287,12 @@
         "raw_peak_mib": 21938.93,
         "raw_stage": "chunk_prefill",
         "raw_abs_err_mib": 3113.61,
-        "cal_peak_mib": 22225.37,
+        "cal_peak_mib": 22211.69,
         "cal_stage": "chunk_prefill",
-        "cal_abs_err_mib": 2827.16,
-        "cached_ms": 7713.083,
-        "uncached_ms": 61334.2
+        "cal_abs_err_mib": 2840.85,
+        "cached_ms": 8745.33,
+        "standalone_memo_ms": 25029.1,
+        "uncached_ms": 72743.7
       }
     ]
   },
@@ -241,13 +300,55 @@
     "summary": {
       "count": 14,
       "raw_stage_acc": "7/14",
-      "raw_median_abs_err_mib": 108.42,
+      "raw_median_abs_err_mib": 140.54,
       "raw_max_abs_err_mib": 445.39,
       "cal_stage_acc": "7/14",
-      "cal_median_abs_err_mib": 178.02,
-      "cal_max_abs_err_mib": 204.41,
-      "median_cached_ms": 10137.791,
-      "median_uncached_ms": 66424.6
+      "cal_median_abs_err_mib": 137.73,
+      "cal_max_abs_err_mib": 200.07,
+      "median_cached_ms": 11615.582,
+      "median_standalone_memo_ms": 15934.0,
+      "median_uncached_ms": 78894.5,
+      "analytical_median_ms": 0.348,
+      "speedup_vs_standalone_memo": 45759.0,
+      "speedup_vs_uncached": 226568.0
+    },
+    "baselines": {
+      "majority_class": {
+        "stage": "qa_decode",
+        "stage_acc": "7/14"
+      },
+      "heuristic_stage_rule": {
+        "stage_acc": "7/14"
+      },
+      "clip_245_lookup": {
+        "stage_acc": "13/14",
+        "median_abs_err_mib": 8.9,
+        "max_abs_err_mib": 61.08
+      },
+      "best_scalar_adjusted": {
+        "median_abs_err_mib": 287.12,
+        "max_abs_err_mib": 916.2
+      },
+      "faketensor_schedule_aware_raw": {
+        "stage_acc": "7/14",
+        "median_abs_err_mib": 140.54,
+        "max_abs_err_mib": 445.39
+      },
+      "faketensor_schedule_aware_self_cal": {
+        "stage_acc": "7/14",
+        "median_abs_err_mib": 137.73,
+        "max_abs_err_mib": 200.07
+      },
+      "analytical_raw": {
+        "stage_acc": "13/14",
+        "median_abs_err_mib": 49.47,
+        "max_abs_err_mib": 104.27
+      },
+      "analytical_frozen_cal": {
+        "stage_acc": "14/14",
+        "median_abs_err_mib": 8.27,
+        "max_abs_err_mib": 61.17
+      }
     },
     "cells": [
       {
@@ -260,21 +361,23 @@
         "cal_peak_mib": 2137.88,
         "cal_stage": "vision_tower",
         "cal_abs_err_mib": 200.07,
-        "cached_ms": 10591.94,
-        "uncached_ms": 75887.7
+        "cached_ms": 12970.768,
+        "standalone_memo_ms": 15408.2,
+        "uncached_ms": 93429.9
       },
       {
         "cell": "227-0.5b-f8-kv6000-all",
         "measured_allocated_mib": 2032.19,
         "measured_stage": "qa_decode",
-        "raw_peak_mib": 1927.37,
+        "raw_peak_mib": 1925.71,
         "raw_stage": "chunk_prefill",
-        "raw_abs_err_mib": 104.82,
-        "cal_peak_mib": 2213.81,
+        "raw_abs_err_mib": 106.48,
+        "cal_peak_mib": 2198.47,
         "cal_stage": "chunk_prefill",
-        "cal_abs_err_mib": 181.62,
-        "cached_ms": 10306.612,
-        "uncached_ms": 75053.6
+        "cal_abs_err_mib": 166.28,
+        "cached_ms": 11425.432,
+        "standalone_memo_ms": 14962.5,
+        "uncached_ms": 86177.9
       },
       {
         "cell": "16-0.5b-f8-kv3000-all",
@@ -286,60 +389,65 @@
         "cal_peak_mib": 2137.88,
         "cal_stage": "vision_tower",
         "cal_abs_err_mib": 200.07,
-        "cached_ms": 7978.064,
-        "uncached_ms": 75696.8
+        "cached_ms": 8874.389,
+        "standalone_memo_ms": 14313.1,
+        "uncached_ms": 90795.4
       },
       {
         "cell": "16-0.5b-f8-kv6000-all",
         "measured_allocated_mib": 2041.48,
         "measured_stage": "qa_decode",
-        "raw_peak_mib": 1927.37,
+        "raw_peak_mib": 1925.71,
         "raw_stage": "chunk_prefill",
-        "raw_abs_err_mib": 114.11,
-        "cal_peak_mib": 2213.81,
+        "raw_abs_err_mib": 115.77,
+        "cal_peak_mib": 2198.47,
         "cal_stage": "chunk_prefill",
-        "cal_abs_err_mib": 172.33,
-        "cached_ms": 5486.752,
-        "uncached_ms": 75243.6
+        "cal_abs_err_mib": 156.99,
+        "cached_ms": 6069.045,
+        "standalone_memo_ms": 14606.3,
+        "uncached_ms": 86376.7
       },
       {
         "cell": "193-7b-f16-kv7500-all",
         "measured_allocated_mib": 16914.91,
         "measured_stage": "chunk_prefill",
-        "raw_peak_mib": 16675.62,
+        "raw_peak_mib": 16643.77,
         "raw_stage": "chunk_prefill",
-        "raw_abs_err_mib": 239.29,
-        "cal_peak_mib": 16962.06,
+        "raw_abs_err_mib": 271.14,
+        "cal_peak_mib": 16916.53,
         "cal_stage": "chunk_prefill",
-        "cal_abs_err_mib": 47.15,
-        "cached_ms": 12593.077,
-        "uncached_ms": 78102.1
+        "cal_abs_err_mib": 1.62,
+        "cached_ms": 13960.87,
+        "standalone_memo_ms": 14860.3,
+        "uncached_ms": 88644.4
       },
       {
         "cell": "193-7b-f16-kv10500-all",
         "measured_allocated_mib": 17318.45,
         "measured_stage": "qa_decode",
-        "raw_peak_mib": 16916.6,
+        "raw_peak_mib": 16912.23,
         "raw_stage": "chunk_prefill",
-        "raw_abs_err_mib": 401.86,
-        "cal_peak_mib": 17203.04,
+        "raw_abs_err_mib": 406.22,
+        "cal_peak_mib": 17184.99,
         "cal_stage": "chunk_prefill",
-        "cal_abs_err_mib": 115.41,
-        "cached_ms": 6253.604,
-        "uncached_ms": 77408.1
+        "cal_abs_err_mib": 133.46,
+        "cached_ms": 7295.725,
+        "standalone_memo_ms": 15695.7,
+        "uncached_ms": 90085.5
       },
       {
         "cell": "408-7b-f16-kv7500-all",
         "measured_allocated_mib": 16912.97,
         "measured_stage": "chunk_prefill",
-        "raw_peak_mib": 16675.62,
+        "raw_peak_mib": 16643.77,
         "raw_stage": "chunk_prefill",
-        "raw_abs_err_mib": 237.35,
-        "cal_peak_mib": 16962.06,
+        "raw_abs_err_mib": 269.2,
+        "cal_peak_mib": 16916.53,
         "cal_stage": "chunk_prefill",
-        "cal_abs_err_mib": 49.09,
-        "cached_ms": 12794.982,
-        "uncached_ms": 66490.8
+        "cal_abs_err_mib": 3.56,
+        "cached_ms": 15259.077,
+        "standalone_memo_ms": 17959.5,
+        "uncached_ms": 79463.9
       },
       {
         "cell": "408-7b-f16-kv10500-all",
@@ -348,89 +456,96 @@
         "raw_peak_mib": 16912.23,
         "raw_stage": "chunk_prefill",
         "raw_abs_err_mib": 445.39,
-        "cal_peak_mib": 17198.68,
+        "cal_peak_mib": 17184.99,
         "cal_stage": "chunk_prefill",
-        "cal_abs_err_mib": 158.95,
-        "cached_ms": 9477.482,
-        "uncached_ms": 66358.4
+        "cal_abs_err_mib": 172.63,
+        "cached_ms": 11159.683,
+        "standalone_memo_ms": 18740.3,
+        "uncached_ms": 78325.2
       },
       {
         "cell": "228-0.5b-f16-kv13000-all",
         "measured_allocated_mib": 2320.76,
         "measured_stage": "chunk_prefill",
-        "raw_peak_mib": 2237.22,
+        "raw_peak_mib": 2184.98,
         "raw_stage": "chunk_prefill",
-        "raw_abs_err_mib": 83.54,
-        "cal_peak_mib": 2523.66,
+        "raw_abs_err_mib": 135.78,
+        "cal_peak_mib": 2457.74,
         "cal_stage": "chunk_prefill",
-        "cal_abs_err_mib": 202.9,
-        "cached_ms": 11509.876,
-        "uncached_ms": 56857.5
+        "cal_abs_err_mib": 136.98,
+        "cached_ms": 13800.234,
+        "standalone_memo_ms": 16172.2,
+        "uncached_ms": 68419.9
       },
       {
         "cell": "228-0.5b-f16-kv20000-all",
         "measured_allocated_mib": 2578.39,
         "measured_stage": "qa_decode",
-        "raw_peak_mib": 2474.07,
+        "raw_peak_mib": 2479.72,
         "raw_stage": "chunk_prefill",
-        "raw_abs_err_mib": 104.32,
-        "cal_peak_mib": 2760.51,
+        "raw_abs_err_mib": 98.67,
+        "cal_peak_mib": 2752.48,
         "cal_stage": "chunk_prefill",
-        "cal_abs_err_mib": 182.12,
-        "cached_ms": 8875.595,
-        "uncached_ms": 56456.6
+        "cal_abs_err_mib": 174.09,
+        "cached_ms": 10044.427,
+        "standalone_memo_ms": 17471.5,
+        "uncached_ms": 67153.2
       },
       {
         "cell": "111-0.5b-f16-kv13000-all",
         "measured_allocated_mib": 2319.25,
         "measured_stage": "chunk_prefill",
-        "raw_peak_mib": 2237.22,
+        "raw_peak_mib": 2184.98,
         "raw_stage": "chunk_prefill",
-        "raw_abs_err_mib": 82.04,
-        "cal_peak_mib": 2523.66,
+        "raw_abs_err_mib": 134.28,
+        "cal_peak_mib": 2457.74,
         "cal_stage": "chunk_prefill",
-        "cal_abs_err_mib": 204.41,
-        "cached_ms": 9968.97,
-        "uncached_ms": 62206.9
+        "cal_abs_err_mib": 138.49,
+        "cached_ms": 11805.732,
+        "standalone_memo_ms": 15513.0,
+        "uncached_ms": 73360.2
       },
       {
         "cell": "111-0.5b-f16-kv20000-all",
         "measured_allocated_mib": 2586.48,
         "measured_stage": "qa_decode",
-        "raw_peak_mib": 2461.44,
+        "raw_peak_mib": 2398.8,
         "raw_stage": "chunk_prefill",
-        "raw_abs_err_mib": 125.03,
-        "cal_peak_mib": 2747.89,
+        "raw_abs_err_mib": 187.67,
+        "cal_peak_mib": 2671.56,
         "cal_stage": "chunk_prefill",
-        "cal_abs_err_mib": 161.41,
-        "cached_ms": 7726.288,
-        "uncached_ms": 63004.1
+        "cal_abs_err_mib": 85.09,
+        "cached_ms": 8967.619,
+        "standalone_memo_ms": 16788.3,
+        "uncached_ms": 72052.8
       },
       {
         "cell": "408-0.5b-f16-kv16000-all",
         "measured_allocated_mib": 2446.18,
         "measured_stage": "qa_decode",
-        "raw_peak_mib": 2334.16,
+        "raw_peak_mib": 2254.49,
         "raw_stage": "chunk_prefill",
-        "raw_abs_err_mib": 112.02,
-        "cal_peak_mib": 2620.61,
+        "raw_abs_err_mib": 191.69,
+        "cal_peak_mib": 2527.25,
         "cal_stage": "chunk_prefill",
-        "cal_abs_err_mib": 174.43,
-        "cached_ms": 11116.63,
-        "uncached_ms": 57963.5
+        "cal_abs_err_mib": 81.08,
+        "cached_ms": 13014.723,
+        "standalone_memo_ms": 17055.9,
+        "uncached_ms": 66632.8
       },
       {
         "cell": "227-0.5b-f16-kv16000-all",
         "measured_allocated_mib": 2431.16,
         "measured_stage": "chunk_prefill",
-        "raw_peak_mib": 2334.16,
+        "raw_peak_mib": 2285.86,
         "raw_stage": "chunk_prefill",
-        "raw_abs_err_mib": 97.0,
-        "cal_peak_mib": 2620.61,
+        "raw_abs_err_mib": 145.3,
+        "cal_peak_mib": 2558.62,
         "cal_stage": "chunk_prefill",
-        "cal_abs_err_mib": 189.45,
-        "cached_ms": 11700.452,
-        "uncached_ms": 55137.0
+        "cal_abs_err_mib": 127.46,
+        "cached_ms": 13843.796,
+        "standalone_memo_ms": 17940.5,
+        "uncached_ms": 66017.0
       }
     ]
   }

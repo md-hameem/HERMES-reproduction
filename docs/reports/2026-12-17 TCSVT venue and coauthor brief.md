@@ -1,0 +1,69 @@
+# IEEE TCSVT Venue Pivot, Co-Author Directives & Free-Route Specification (Planning Brief)
+
+**Date:** 2026-12-17  
+**Branch / Scope:** `exp/path-c-v3` (docs-only record; `paper/`, `calibration.json`, `evidence/`, `main`, and protected tags untouched)  
+**Target Post-Path-C Venue:** **IEEE Transactions on Circuits and Systems for Video Technology (`IEEE TCSVT`)** *(pending final co-author sign-off)*
+
+---
+
+## 1. Venue Pivot & Target Ranking
+
+- **Co-Author Directive (`Diwei Su` + `Prof. Xiuxing Li`):** Target a stronger multimodal/AI/video journal with **IF > 10** instead of *Neurocomputing*, and perform one larger narrative reconstruction directly into the final venue format once Path C completes (do not rewrite `paper/main.tex` twice).
+- **Hard Venue Exclusion — Exclude IEEE TMM:** Prof. Xiuxing Li's group has already submitted several manuscripts to *IEEE Transactions on Multimedia* (`IEEE TMM`) in this calendar year, increasing editorial-volume rejection risk for the corresponding author.
+- **Leading Target (`IEEE TCSVT`):**
+  - Web of Science / 2025 JCR IF ~10.8 (some trackers/Wikipedia cite 11.1; Scopus impact score ~11.15), Q1, ISSN `1051-8215` (print) / `1558-2205` (online), EiC Shan Liu (Tencent), single-blind review, aligned with video understanding, storage, and hardware/software video systems `[HYPOTHESIS: external Web of Science / Scopus metadata to be re-verified at submission]`.
+  - **Backup candidates noted for Diwei Su / Prof. Li:** *Information Fusion*, *IEEE TKDE*, *IEEE TCYB* (*Pattern Recognition* noted as ~9.1 and less systems-aligned).
+- **Local LaTeX Template & Toolchain Readiness `[VERIFIED]`:**
+  - `C:\Users\Hamim\Downloads\IEEE-Transactions-LaTeX2e-templates-and-instructions.zip` (`607,664` bytes) contains `IEEEtran.cls`, `bare_jrnl_new_sample4.tex`, `bare_jrnl_new_sample4.pdf`, `New_IEEEtran_how-to.tex`, `New_IEEEtran_how-to.pdf`, and `fig1.png`.
+  - `kpsewhich IEEEtran.bst` resolves locally to `C:/Users/Hamim/AppData/Local/Programs/MiKTeX/bibtex/bst/ieeetran/IEEEtran.bst`.
+  - Local IEEE PDF references saved in `Downloads/`: `Guidelines for Authors _ IEEE CASS.pdf` (`792,387` B) and `TCSVT Manuscript Submission Guide _ IEEE CASS.pdf` (`433,267` B).
+  - **Do NOT unpack into `paper/`** until Path C experiments finish and co-authors confirm TCSVT.
+
+---
+
+## 2. Strict `$0` Free Publication Route & TCSVT Desk-Gate Constraints
+
+- **Publishing & Color Options (`$0` Fee Route):**
+  - Select **traditional subscription publishing** (`$0` Open-Access APC; decline Hybrid OA — 2027 APC is US `$2,995`, no student discounts).
+  - Select **online-only color** (grayscale print; decline print color fees `$1,045–$3,135 + $62.50/image` and optional print reprints). Rebuild all vector PDF figures cleanly for exact IEEE column widths (`3.5 in` single-column / `7.16 in` double-column), verify grayscale legibility, and validate through the IEEE Graphics Checker Tool.
+- **Page Limit & Free-Page Cutoff Discrepancy (Confirm by Email Before Final Layout):**
+  - Hard cap: **14 pages** two-column `IEEEtran` (including figures, tables, references, biographies, and portraits).
+  - **Discrepancy to confirm in writing with the TCSVT editorial office before layout freeze:** IEEE CASS guidelines state over-length charges begin on **Page 12**, the Transactions Paper policy also references **$175/page in excess of 9 pages** if voluntary page charges are declined, and a Sept 2026 special-section CFP references **beyond Page 10**.
+  - **Target length:** **9–11 pages** in `IEEEtran` (ideally ≤ 10–11 pages pending written editorial confirmation), moving secondary tables/artifacts (e.g., `Table 2` HERMES-vs.-FIFO reproduction, extended per-clip logs, full raw tables) into Supplementary Material. Confirm whether a separate supplementary PDF is accepted on `https://ieee.atyponrex.com/journal/TCSVT`.
+- **Abstract & Structure Rules:**
+  - Single paragraph, **150–200 words** target (IEEE general guide: 150–250 words), self-contained, **zero abbreviations/acronyms, zero footnotes, zero citations, zero displayed equations, zero tables**; include 3–4 non-repeating EDICS / index keywords.
+  - Explicitly address TCSVT's four mandatory contribution dimensions in the Introduction/Method: (1) problem & contribution, (2) why novel, (3) closest literature, and (4) exact technical distinction (cite 2–3 verified 2025–2026 TCSVT VLM-efficiency papers only after direct reading—zero fabricated citations).
+- **CrossRef Similarity Check (`<= 30%`):**
+  - Audit self-overlap against public GitHub `README.md` / `OUTLINE.md` / Zenodo `v2.0` text (`"Preprint submitted to Elsevier"` footer must be removed cleanly; keep single-blind repo disclosure `HERMES-reproduction` consistent).
+- **AI Disclosure Placement:**
+  - Per IEEE CASS policy, move the generative-AI disclosure into **Acknowledgments**, naming exact systems (`ChatGPT`, `OpenAI Codex`, `Gemini`, `Google Antigravity`), sections touched, and level of use (editing/grammar vs. code/draft assistance).
+
+---
+
+## 3. Co-Author Feedback & Exact PDF Annotations (`manuscript_preview_v2.pdf`)
+
+### WeChat Directives (`Diwei Su` & `Prof. Xiuxing Li`)
+1. **Reply #1 (`Diwei Su`):** Approved running Path C GPU experiments; noted the current draft reads **fragmented**; requested a **larger narrative reconstruction** organized cleanly around the core innovation (**schedule-aware tensor-lifecycle model -> efficiency**) before final polishing.
+2. **Reply #2 (`Diwei Su` + `Prof. Xiuxing Li`):** Aim for an IF > 10 journal (e.g., TCSVT, PR, etc.), **exclude TMM**, and execute one unified reconstruction directly into `IEEEtran` after Path C finishes.
+
+### Exact Page-1 PDF Annotations by `苏迪威` (2026-12-16, on `manuscript_preview_v2.pdf`)
+1. **Abstract (224-word v2 abstract at review time):** Reorganize into a crisp **4-part arc**: (1) 1 sentence context -> (2) 1–2 sentences prior limitations -> (3) 2–3 sentences core idea -> (4) concise advantages/efficiency gains; cut dense metric overload.
+2. **Introduction ¶1 end** (*"Peak allocated memory depends on the point in the replay where the largest set of live tensors coexists."*): Abrupt transition — merge ¶1 and ¶2 into one cohesive problem paragraph.
+3. **Introduction ¶2 start** (*"Consider changing only the number of visual logit rows written by the language model."*): Connection between KV-cache budgeting and our tensor-lifecycle contribution is unclear; rephrase concisely as problem framing before specifics.
+
+---
+
+## 4. Live-Repo Sanity Check & Pending Human Action Items
+
+- **Live `paper/` State Read-Only Audit `[VERIFIED]` (`main` @ `6cfe4db` / `exp/path-c-v3`):**
+  - `paper/submission_package/manuscript_preview.pdf`: **`25` pages** compiled from `paper/main.tex` (`694` lines).
+  - `PROJECTED SAFE`: **0 matches** in `paper/main.tex` (Algorithm 1 returns `BOUNDARY ABSTAIN (target-device allocator verification required)` whenever $\widehat{M} \le C_{\mathrm{dev}}$, matching line 649).
+  - Post-hoc `>= 25 MiB` cutoff: **0 matches** in `paper/main.tex` (lines 75 & 662 report the three `0.5B` cells whose measured leads fell below worst-case residuals directly).
+  - Unnumbered tensor-lifetime table (`Stage tensor-lifetime accounting (pinned runtime 66bc4def)`): **present** in Section 4.2 (`paper/main.tex:318-334`).
+  - Current abstract (`paper/abstract.tex`): **`239` words** / dense Path A+B summary in `cas-sc` format (still awaits post-Path-C `IEEEtran` 4-part rewrite).
+- **Pending Human / Co-Author Gates (Tracked in `author_checklist.md`):**
+  1. Final confirmation of **`IEEE TCSVT`** as target venue (Diwei Su + Prof. Xiuxing Li) and written editorial clarification on `9/10/12`-page over-length cutoff & supplementary PDF support.
+  2. **Diwei Su:** BNU school/department name, postal code, updated 50–70 word IEEE bio, and high-res portrait `.jpg`.
+  3. **Mohammad Hamim:** High-res portrait `.jpg` and confirmation of `B.Sc.` graduation year **`2026`** in [vitae.txt](../paper/submission_package/vitae.txt#L2).
+  4. **Prof. Xiuxing Li:** High-res portrait `.jpg` and final submission sign-off.
+  5. **Post-Path-C Archive Minting:** Mint Zenodo `v3.0` (`10.5281/zenodo.25161133` currently 2-author `v2.0`) and sync 3-author `CITATION.cff` + Reference `[35]` only during the post-Path-C manuscript merge.
