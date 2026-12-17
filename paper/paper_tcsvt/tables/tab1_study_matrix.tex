@@ -3,19 +3,19 @@
 \caption{Unified Execution Matrix Across the Baseline Suite and Path~C Validation on a 32~GiB RTX~4080~SUPER Cloud SKU.}
 \label{tab:study_matrix}
 \scriptsize
-\setlength{\tabcolsep}{2.5pt}
+\setlength{\tabcolsep}{1.8pt}
 \begin{tabular}{@{}llllrll@{}}
 \toprule
-Track / Stage & Backbones & Runtime & Clips / Scope & Cells (Runs) & Bottleneck Span & Outcome / Status \\
+Track / Stage & Backbones & Runtime & Clips / Scope & Cells (Runs) & Bottleneck & Outcome / Status \\
 \midrule
-StreamingBench Replay & OV 0.5B & \texttt{4.45.0.dev0} & 498 videos, 2,495 QA & -- (2,495 QA) & FIFO-784 parity & $p=0.439$ (95.71\% agree) \\
-Anchor \& Clip-245 Sweep & OV 0.5B, 7B & \texttt{4.45.0.dev0} & Clips 453 + 245 & 21 (21) & VT / CP / QD & Raw 16/16; Cal 16/16 \\
-Transition Bracket Suite & OV 0.5B, 7B & \texttt{4.45.0.dev0} & 6 held-out schedules & 14 (14) & VT / CP / QD & Raw 13/14; Cal 14/14 \\
-Interventions \& Latency & OV 0.5B, 7B & \texttt{4.45.0.dev0} & 50 QA @ 4K; 5 QA $\times$ 12 & 120 pairs & \texttt{all} vs.\ \texttt{native} & 100/100 + 120/120 parity \\
-Path~C Stage~C2 (Unseen) & OV 0.5B, 7B & \texttt{4.45.0.dev0} & 24 unseen + 2 causal pairs & 76 (152) & VT / CP / QD & Cal 65/72; Flips 4/4 \\
-Path~C Stage~C3 (OOM) & OV 7B ($F{=}16$) & \texttt{4.45.0.dev0} & Clip 245, 16/24~GiB caps & 17 $\times$ 2 (34) & VT / CP / \texttt{post\_qa} & 10 OK / 24 OOM (0.00 diff) \\
-Path~C Stage~C1 (Runtime) & OV 0.5B, 7B & \texttt{4.57.1} & Clip 245, $J{=}0$ RoPE & 10 (20) & VT / CP & Naive 7/10; Diff 10/10 \\
-Path~C Stage~C4 (Cross-VLM) & IV3 1B, 8B (\texttt{bf16}) & \texttt{4.57.1} & Clips 453, 245, 408, 227 & 16 (32) & VT / CP & Zero-cal 14/16; Diff 16/16 \\
+StreamingBench Replay & OV 0.5B & \texttt{4.45.0.dev0} & 498 vids (4K) + 60 QA (784) & -- (2,495+60) & 4K FIFO / 784 & 4K $p{=}0.439$; 784 $-38.27$~MiB \\
+Anchor \& Clip-245 Sweep & OV 0.5B, 7B & \texttt{4.45.0.dev0} & Clips 453 + 245 & 21 (21) & VT / CP / QD & Raw 16/16; Cal 16/16 (26.56) \\
+Transition Bracket Suite & OV 0.5B, 7B & \texttt{4.45.0.dev0} & 6 held-out schedules & 14 (14) & VT / CP / QD & Raw 13/14; Cal 14/14 (8.27) \\
+Interventions \& Latency & OV 0.5B, 7B & \texttt{4.45.0.dev0} & 50 QA @ 4K; 5 QA $\times$ 12 & 120 pairs & \texttt{all} vs.\ \texttt{nat.} & 100/100, 120/120; 7B $p{=}0.0010$ \\
+Path~C Stage~C2 (Unseen) & OV 0.5B, 7B & \texttt{4.45.0.dev0} & 24 unseen + 2 flips & 76 (152) & VT / CP / QD & Raw 53/72; Cal 65/72; Flips 4/4 \\
+Path~C Stage~C3 (OOM) & OV 7B ($F{=}16$) & \texttt{4.45.0.dev0} & Clip 245, 16/24~GiB caps & 17 $\times$ 2 (34) & VT/CP/\texttt{post\_qa} & 10 OK / 24 OOM (0.00 diff) \\
+Path~C Stage~C1 (Runtime) & OV 0.5B, 7B & \texttt{4.57.1} & Clip 245, $J{=}0$ RoPE & 10 (20) & VT / CP & 7/10; Diff 10/10 (77.42~MiB) \\
+Path~C Stage~C4 (Cross-VLM) & IV3 1B, 8B (\texttt{bf16}) & \texttt{4.57.1} & Clips 453, 245, 408, 227 & 16 (32) & VT / CP & 14/16; Diff 16/16 (114.98~MiB) \\
 \bottomrule
 \end{tabular}
 \end{table*}

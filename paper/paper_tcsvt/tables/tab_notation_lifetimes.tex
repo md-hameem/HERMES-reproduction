@@ -1,0 +1,21 @@
+\begin{table*}[!t]
+\centering
+\caption{Core Notation and Pinned Tensor-Lifetime Object Map (\texttt{Transformers 4.45.0.dev0}, Revision \texttt{66bc4def}).}
+\label{tab:notation_lifetimes}
+\scriptsize
+\setlength{\tabcolsep}{1.6pt}
+\begin{tabular}{@{}llllL{2.05in}@{}}
+\toprule
+Symbol / Term & Stage / Eq. & Exact Meaning / PyTorch Object & Shape / Formula & Allocation \& Release \\
+\midrule
+$W, L, d, d_h, d_{\mathrm{ff}}, V$ & All, Eq.~(1) & Weights, layers, width, head, FFN, vocab & 0.5B/7B: $24/28, 896/3584, 64/128$ & Static; $d_{\mathrm{ff}}{=}4864/18944$, $V{\approx}152\text{K}$ \\
+$\kappa = 4 L H_{\mathrm{kv}} d_h$ & All, Eq.~(1) & FP16/BF16 K+V cache bytes per slot & 0.5B: 12,288~B; 7B: 57,344~B & Persistent stream ($c \le p_0{+}B$) \\
+$P, J, \rho(s){=}8Ls$ & All, Eq.~(1) & RoPE len ($P_0{=}32768$), copies ($J{\in}\{1,L,0\}$) & Step growth per layer ($J{=}L$) & Static (\texttt{4.45}) vs.\ $J{=}0$ (\texttt{4.57.1}) \\
+$25a + 2a + 2m_v$ & Vision, Eq.~(3) & \texttt{hidden\_states[0..25]} + res.\ + FFN & $a{=}2f{\cdot}729{\cdot}1152$, $m_v{=}2f{\cdot}729{\cdot}4304$ & Dropped if $\sigma_{\mathrm{cap}}{=}1$; freed at \texttt{v\_out} \\
+$28a$ vs.\ $2a$ & Vision, Eq.~(3) & 27-layer tuple + post-norm vs.\ pre-norm & 28 vs.\ $2{\times}(f,729,1152)$ FP16 & Held across ViT until slice \texttt{[-2]} \\
+$27a$ & Proj., Eq.~(4) & Unfreed ViT tuple + sliced vs.\ 1 tensor & $27{\times}(f,729,1152)$ FP16 & Freed after 2$\times$2 spatial pool \\
+$q, n_{\mathrm{vis}}, \mu_0, \mu_1$ & Prefill, Eq.~(2) & Chunk tokens ($196F$ OV, $256F$ IV3), mask & $\mu_0{=}2q(k{+}1)$, $\mu_1{=}16q\lceil\frac{k{+}1}{8}\rceil$ & $\sigma_{\mathrm{log}}{=}1{\Rightarrow}n_{\mathrm{vis}}{=}1$; \texttt{4.57.1} drops $4qV$ \\
+$31{,}744;\; 2r(\dots)$ & Comp., Eq.~(6) & \texttt{max\_pos\_emb}$-1024$; rerotate buffers & $2r(d{+}12d_h{+}3H_{\mathrm{kv}}d_h)$ FP16 & Triggered $\ell{-}1>31744$; per layer \\
+\bottomrule
+\end{tabular}
+\end{table*}

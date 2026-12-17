@@ -4148,3 +4148,27 @@ The CPU test replayed all 25 sample 423 FIFO 784 chunks with the archived frame 
 **Open hypotheses and blockers [HYPOTHESIS]** — Remaining pre-portal human items before IEEE TCSVT submission: author portrait photos (`\begin{IEEEbiographynophoto}` used until `.jpg`/`.png` portraits are provided), Diwei Su's BNU school/department & postcode, Hamim's B.Sc. year confirmation (`2026` currently listed in `vitae.txt`), editorial-office reply on free-page cutoff (`9/10/12`) & supplementary PDF policy, and post-Path-C Zenodo DOI sync (`10.5281/zenodo.25161133`).
 
 **Next gate/action** — Co-author review of [main.pdf](../paper/paper_tcsvt/main.pdf) (`8` pages) and [supplementary.pdf](../paper/paper_tcsvt/supplementary.pdf) (`3` pages).
+
+## 186. Comprehensive Q1 IEEE TCSVT upgrade (`10`-page manuscript + `3`-page supplement, Commit 7)
+
+**Date** — 2026-12-18
+
+**Trigger/objective** — Execute Commit 7 on `exp/path-c-v3` reconciling `paper/paper_tcsvt/` against the 25-page hardened Neurocomputing baseline (`paper/main.tex` / `paper/numbers_lock.json`) and Path C (`path_c_numbers_lock.json`): fix 4 factual regressions (`4K` vs `784` StreamingBench scope, `tab2` cumulative labels/pairs, `capture_mode`/`0.5B` latency wording, `7B` slope gap `51,072` vs `65,408` + dynamic `tab1` C1/C4 MedAEs), restore all 7 high-value technical/provenance components inside the free `<= 11`-page IEEE TCSVT envelope, upgrade `fig1` (`3`-band) & `fig2` (dual-panel `7B` crossover + `408`/`227` flip), expand `supplementary.tex` Table I provenance, and verify zero floats after Conclusion, zero split bios, zero warnings/overfulls `> 2 pt`, and zero Type 3 fonts. *(Protected `main`, frozen `paper/` baseline, `evidence/archives/streaming-memory-32g-2026-12-11/`, `scripts/streaming_memory_*.py`, `results/faketensor_baseline.json`, and protected tags untouched.)*
+
+**Files** —
+- [build_tcsvt_assets.py](../paper/paper_tcsvt/scripts/build_tcsvt_assets.py): upgraded `fig1_lifecycle_overview.pdf` (`7.160 × 2.550 in` 3-band schematic) and `fig2_stage_crossover_mitigations.pdf` (`7.160 × 2.550 in` dual-panel with `[8,478, 9,330]` `7B` band + `Clip 408` vs `Clip 227` flip with `±8.27 MiB` band), fixed `tab1_study_matrix.tex` (`4K`+`784` scope and dynamic `77.42`/`114.98 MiB` C1/C4 MedAEs) and `tab2_calibration_mitigations.tex` (`Pairs` column `24/24/24/1/1`, cumulative note), and added `tab_notation_lifetimes.tex` + `tab_ablation_suite.tex` (`11` tables total).
+- [build_tcsvt_values.py](../paper/paper_tcsvt/scripts/build_tcsvt_values.py) & [study_values_tcsvt.tex](../paper/paper_tcsvt/study_values_tcsvt.tex) (`12,258` B): added locked macros for HERMES preflight, `split8`/`logits16`/capture timing, global offset (`37.06 MiB`), `408/227` flip margins, HF revisions, 2-driver provenance, and split-half SHA-256 checksums.
+- [references_tcsvt.bib](../paper/paper_tcsvt/references_tcsvt.bib): added `@IEEEtranBSTCTL{IEEEexample:BSTcontrol}` (`max 6 authors + et al.`).
+- [main.tex](../paper/paper_tcsvt/main.tex) -> [main.pdf](../paper/paper_tcsvt/main.pdf) (**`10` pages**) & [supplementary.tex](../paper/paper_tcsvt/supplementary.tex) -> [supplementary.pdf](../paper/paper_tcsvt/supplementary.pdf) (**`3` pages**).
+- Sync docs: [PROJECT_STATUS.md](PROJECT_STATUS.md) and [research_log.md](research_log.md) (this entry).
+
+**Verified commands and results [VERIFIED]** —
+- **PDF Builds & Typography (`pdflatex -> bibtex -> pdflatex -> pdflatex` & `pdflatex -> pdflatex`):**
+  - [main.pdf](../paper/paper_tcsvt/main.pdf): **`10` pages** (`<= 11`-page `$0` fee cap), `0` floats after Section VII/Conclusion (`Conclusion` p. 8, `REFERENCES` pp. 8–10, all 3 bios together on p. 10 col 2 via `\IEEEtriggeratref{36}`), **`0` LaTeX/BibTeX warnings**, **`0` undefined references/citations**, **`0` overfull hboxes `> 2 pt`** (`max 1.71 pt`), **`0` Type 3 fonts**.
+  - [supplementary.pdf](../paper/paper_tcsvt/supplementary.pdf): **`3` pages**, captions strictly above all 5 tables, expanded Table I (all `7` frozen Clip-453 offsets, global offset `37.06 MiB`, exact HF revisions, drivers `595.71.05`/`620.73.04`, all `7` archive SHA-256s), **`0` warnings**, **`0` overfull hboxes `> 2 pt`** (`max 1.57 pt`), **`0` Type 3 fonts**.
+- **Deterministic Locks & Invariants:** `scripts/lock_paper_numbers.py --check`, `paper/paper_tcsvt/scripts/build_tcsvt_lock.py --check`, and `paper/paper_tcsvt/scripts/build_tcsvt_values.py --check` all PASS; `PROTECTED_DIFF_COUNT=0`. Visual inspection of PDF-rendered PNGs (`fig1`, `fig2`, `supp_p1`, `main_p1/4/5/6/7/8/9/10`) confirmed crisp zero-overlap typography.
+
+**Open hypotheses and blockers [HYPOTHESIS]** — Unchanged human pre-portal items (portrait JPGs, Diwei BNU school/postcode, `2026` B.Sc. year confirmation, TCSVT editorial-office page-cutoff reply, and Zenodo `v2.1`/`v3.0` sync on `10.5281/zenodo.25161133`).
+
+**Next gate/action** — Circulate [main.pdf](../paper/paper_tcsvt/main.pdf) (`10` pp.) and [supplementary.pdf](../paper/paper_tcsvt/supplementary.pdf) (`3` pp.) to Diwei Su and Prof. Xiuxing Li for sign-off ahead of IEEE TCSVT submission.
+

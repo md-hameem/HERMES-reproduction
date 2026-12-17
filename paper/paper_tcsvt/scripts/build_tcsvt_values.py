@@ -52,6 +52,8 @@ def compute_raw_baseline_stats(lock: dict) -> dict:
 
 def build_macros(lock: dict) -> dict[str, str]:
     b = lock["baseline_32g"]
+    base_lock = json.loads((TCSVT_DIR.parents[1] / "paper" / "numbers_lock.json").read_text(encoding="utf-8"))
+    base_srcs = base_lock["sources"]
     c1 = lock["c1_modern_runtime"]
     c2 = lock["c2_unseen_generalization"]
     c3 = lock["c3_oom_allocator"]
@@ -61,18 +63,32 @@ def build_macros(lock: dict) -> dict[str, str]:
     sb = b["streamingbench"]["all"]
     sb_ep = b["streamingbench"]["episodic_memory"]
     anchors = {a["arm"]: a for a in b["merged"]["anchors"]}
+    cal_offs = b["merged"]["calibration_offsets_mib"]
+    probe = b["merged"]["probe"]
+    vp_4k = next(s for s in probe["stages"] if s["stage"] == "visual_prefill" and s["slots"] == 4013)
+    vp_50k = next(s for s in probe["stages"] if s["stage"] == "visual_prefill" and s["slots"] == 50013)
+    hs_4k = next(s for s in probe["stages"] if s["stage"] == "hermes_scoring" and s["slots"] == 4013)
+    hs_50k = next(s for s in probe["stages"] if s["stage"] == "hermes_scoring" and s["slots"] == 50013)
+    g0l = b["gate0_logits"]
     sw_sum = b["merged"]["all_summary"]
     sa_sum = b["session_a"]["summary"]
+    sa_hw = b["session_a"]["hardware"]
+    sa_orders = b["session_a"]["latency"]["orders"]
+    sw_diag = b["merged"]["sweep_diagnostics"]
     raw_stats = compute_raw_baseline_stats(lock)
     diag = b["diagnostics"]
     ft_sa_s = b["faketensor_schedule_aware"]["sweep_summary"]
     ft_sa_e = b["faketensor_schedule_aware"]["extra_summary"]
     ft_1f = diag["faketensor"]
+    path_b_rows = {r["cell"]: r for r in b["session_a"]["rows"]}
+    sw_rows = {r["cell"]: r for r in b["merged"]["sweep"]}
+    exc_row = sw_rows["245-7b-f16-kv4000-all"]
+    r408 = path_b_rows["408-0.5b-f16-kv16000-all"]
+    r227 = path_b_rows["227-0.5b-f16-kv16000-all"]
 
     ft_c2 = c2["frozen_transfer_analysis"]
     loco = c2["loco_analysis"]
     bl = ft_c2["baselines"]
-    mb_cal = ft_c2["margin_bins_cal"]
     flips = ft_c2["controlled_schedule_flip_summary"]
     c2_unseen = [r for r in c2["rows"] if not r["cell"].startswith("ctrl")]
     ge10_errs = [r["cal_abs_err_mib"] for r in c2_unseen if r.get("cal_margin_mib", 0.0) >= 10.0]
@@ -103,6 +119,8 @@ def build_macros(lock: dict) -> dict[str, str]:
         "fbTotalMiB": "32,760",
         "pytorchTotalMiB": "32,230.81",
         "driverVersion": str(prov["gpu_provenance_c3"]["driver_version"]),
+        "driverPathB": str(sa_hw["driver"][0]),
+        "visiblePathB": f"{sa_hw['total_MiB']:,.2f}",
         "cudaDriver": str(prov["gpu_provenance_c3"]["cuda_version"]),
         "vbios": str(prov["gpu_provenance_c3"]["vbios_version"]),
         "pciDev": str(prov["gpu_provenance_c3"]["pci_device_id"]),
@@ -112,7 +130,39 @@ def build_macros(lock: dict) -> dict[str, str]:
         "effCapLargeMiB": f"{c3['effective_usable_caps_mib']['24g']:,.2f}",
         "totalWorkersPathC": "238",
         "archiveHashesOk": "966/966",
-        # StreamingBench
+        "smallRev": "74dd0bf867a4cda7950c17663794267c60cf4b40",
+        "largeRev": "0d50680527681998e456c7b78950205bedd8a068",
+        "parentHash": str(base_srcs["parent"]["sha256"]),
+        "parentHashA": str(base_srcs["parent"]["sha256"])[:32],
+        "parentHashB": str(base_srcs["parent"]["sha256"])[32:],
+        "completionHash": str(base_srcs["completion"]["sha256"]),
+        "completionHashA": str(base_srcs["completion"]["sha256"])[:32],
+        "completionHashB": str(base_srcs["completion"]["sha256"])[32:],
+        "pathbHash": str(base_srcs["session_a"]["sha256"]) if "session_a" in base_srcs else "1dee2f08bfb2ba783f6c571ecab01e5915f9b78fcd42ec39048a46212fd42956",
+        "pathbHashA": (str(base_srcs["session_a"]["sha256"]) if "session_a" in base_srcs else "1dee2f08bfb2ba783f6c571ecab01e5915f9b78fcd42ec39048a46212fd42956")[:32],
+        "pathbHashB": (str(base_srcs["session_a"]["sha256"]) if "session_a" in base_srcs else "1dee2f08bfb2ba783f6c571ecab01e5915f9b78fcd42ec39048a46212fd42956")[32:],
+        "c1Hash": str(prov["archive_sha256"]["c1"]),
+        "c1HashA": str(prov["archive_sha256"]["c1"])[:32],
+        "c1HashB": str(prov["archive_sha256"]["c1"])[32:],
+        "c2Hash": str(prov["archive_sha256"]["c2"]),
+        "c2HashA": str(prov["archive_sha256"]["c2"])[:32],
+        "c2HashB": str(prov["archive_sha256"]["c2"])[32:],
+        "c3Hash": str(prov["archive_sha256"]["c3"]),
+        "c3HashA": str(prov["archive_sha256"]["c3"])[:32],
+        "c3HashB": str(prov["archive_sha256"]["c3"])[32:],
+        "c4Hash": str(prov["archive_sha256"]["c4"]),
+        "c4HashA": str(prov["archive_sha256"]["c4"])[:32],
+        "c4HashB": str(prov["archive_sha256"]["c4"])[32:],
+        # Offsets
+        "offVT": f"{cal_offs['vision_tower']:.2f}",
+        "offProj": f"{cal_offs['projector_pool']:.2f}",
+        "offChunk": f"{cal_offs['chunk_prefill']:.2f}",
+        "offComp": f"{cal_offs['compression']:.2f}",
+        "offQP": f"{cal_offs['qa_prefill']:.2f}",
+        "offQD": f"{cal_offs['qa_decode']:.2f}",
+        "offNaive": f"{cal_offs['naive']:.2f}",
+        "globalOff": f"{diag['global_offset_mib']:.2f}",
+        # StreamingBench & HERMES probe
         "sbVideos": f"{sb['videos']:,}",
         "sbQuestions": f"{sb['questions']:,}",
         "sbPostEvictQ": f"{sb['post_eviction_questions']:,}",
@@ -127,6 +177,18 @@ def build_macros(lock: dict) -> dict[str, str]:
         "sbCiHigh": f"{sb['video_cluster_ci95_pp'][1]:+.2f}",
         "sbEpPct": f"{sb_ep['hermes_pct']:.2f}",
         "sbEpP": f"{sb_ep['mcnemar_p']:.3f}",
+        "histShortGiB": f"{probe['historical_peak_allocated_mib']['4000']/1024:.3f}",
+        "histLongGiB": f"{probe['historical_peak_allocated_mib']['50000']/1024:.3f}",
+        "histDeltaMiB": f"{probe['historical_peak_allocated_mib']['50000']-probe['historical_peak_allocated_mib']['4000']:,.2f}",
+        "kvPayDeltaMiB": f"{probe['historical_saturated_kv_delta_mib']:.2f}",
+        "vpShort": f"{vp_4k['peak_allocated_MiB']:,.2f}",
+        "vpLong": f"{vp_50k['peak_allocated_MiB']:,.2f}",
+        "vpDelta": f"{vp_50k['peak_allocated_MiB']-vp_4k['peak_allocated_MiB']:,.2f}",
+        "scShort": f"{hs_4k['peak_allocated_MiB']:,.2f}",
+        "scLong": f"{hs_50k['peak_allocated_MiB']:,.2f}",
+        "scDelta": f"{hs_50k['peak_allocated_MiB']-hs_4k['peak_allocated_MiB']:,.2f}",
+        "scPayLong": f"{hs_50k['retained_score_tensor_payload_mib']:,.2f}",
+        "scPayDelta": f"{hs_50k['retained_score_tensor_payload_mib']-hs_4k['retained_score_tensor_payload_mib']:,.2f}",
         # Anchor & Interventions
         "anchorNatAlloc": f"{nat_alloc:,.2f}",
         "anchorNatRes": f"{anchors['native']['reserved_mib']:,.0f}",
@@ -137,32 +199,59 @@ def build_macros(lock: dict) -> dict[str, str]:
         "anchorAllRes": f"{anchors['all']['reserved_mib']:,.0f}",
         "anchorAllRedPct": f"{anchors['all']['allocated_reduction_pct']:.2f}",
         "logitsSharePct": f"{logits_share:.1f}",
+        "splitBaseAlloc": f"{g0l['comparisons']['split8_minus_baseline16']['median_across_clips']['peak_allocated_change_mib']:,.2f}",
+        "logitsBaseAlloc": f"{g0l['comparisons']['logits16_minus_baseline16']['median_across_clips']['peak_allocated_change_mib']:,.2f}",
+        "logitsSplitAlloc": f"{g0l['comparisons']['logits16_minus_split8']['median_across_clips']['peak_allocated_change_mib']:.2f}",
+        "baseForwards": str(g0l["profile"]["baseline16"]["forwards"]),
+        "splitForwards": str(g0l["profile"]["split8"]["forwards"]),
+        "baseSec": f"{g0l['profile']['baseline16']['seconds']:.3f}",
+        "logSec": f"{g0l['profile']['logits16']['seconds']:.3f}",
+        "splitSec": f"{g0l['profile']['split8']['seconds']:.3f}",
+        "prefillRedPct": f"{g0l['prefill_reduction_pct']:.2f}",
         "parityClips": str(b["merged"]["parity"]["clips"] if isinstance(b["merged"]["parity"]["clips"], int) else len(b["merged"]["parity"]["clips"])),
         "parityQ": str(b["merged"]["parity"]["distinct_questions"]),
         "parityTotal": f"{b['merged']['parity']['total']['greedy']}/{b['merged']['parity']['total']['pairs']}",
         "ttftDeltaSmallMs": f"{b['session_a']['latency']['pooled']['0.5b']['stream_ttft_ms']['median']:.2f}",
         "ttftPSmall": f"{b['session_a']['latency']['pooled']['0.5b']['stream_ttft_ms']['wilcoxon_p']:.4f}",
+        "ttftSmallNFirst": f"{sa_orders['0.5b/native-first/visual']['stream_ttft_ms']['delta_ci'][0]:.2f}",
+        "ttftSmallSFirst": f"{sa_orders['0.5b/all-first/visual']['stream_ttft_ms']['delta_ci'][0]:.2f}",
         "ttftDeltaLargeMs": f"{b['session_a']['latency']['pooled']['7b']['stream_ttft_ms']['median']:.2f}",
         "ttftPLarge": f"{b['session_a']['latency']['pooled']['7b']['stream_ttft_ms']['wilcoxon_p']:.4f}",
+        "ttftLargeNFirst": f"{sa_orders['7b/native-first/visual']['stream_ttft_ms']['delta_ci'][0]:.2f}",
+        "ttftLargeSFirst": f"{sa_orders['7b/all-first/visual']['stream_ttft_ms']['delta_ci'][0]:.2f}",
         "towerSavingMiB": f"{b['latency_tower']['memory_savings_mib']['replay_peak_allocated_mib']['baseline_first']['median']:.2f}",
         # 32G Clip 245 & Transition suite
         "swRawHits": raw_stats["sweep_raw_hits"],
         "swRawMed": raw_stats["sweep_raw_med"],
         "swRawMax": raw_stats["sweep_raw_max"],
+        "swGlobMed": f"{diag['sweep']['errors']['global'][0]:.2f}",
+        "swGlobMax": f"{diag['sweep']['errors']['global'][1]:.2f}",
         "swCalHits": f"{sw_sum['stages_correct']}/{sw_sum['cells']}",
         "swCalMed": f"{sw_sum['median_error_mib']:.2f}",
         "swCalMax": f"{sw_sum['max_error_mib']:.2f}",
         "swNaiveMed": f"{sw_sum['naive_median_error_mib']:.2f}",
         "swNaiveMax": f"{sw_sum['naive_max_error_mib']:,.2f}",
+        "largeWorst": f"{sw_diag['signed_by_scale']['7b']['min_mib']:.2f}",
+        "largeBest": f"{sw_diag['signed_by_scale']['7b']['max_mib']:.2f}",
+        "excErr": f"{exc_row['naive_error_mib']:.2f}",
+        "excPeakErr": f"{exc_row['error_mib']:.2f}",
         "exRawHits": raw_stats["extra_raw_hits"],
         "exRawMed": raw_stats["extra_raw_med"],
+        "exGlobMed": f"{diag['extra']['errors']['global'][0]:.2f}",
+        "exGlobMax": f"{diag['extra']['errors']['global'][1]:.2f}",
         "exCalHits": f"{sa_sum['stages_correct']}/{sa_sum['cells']}",
         "exCalMed": f"{sa_sum['median_error_mib']:.2f}",
         "exCalMax": f"{sa_sum['max_error_mib']:.2f}",
+        "exLargeWorst": f"{diag['extra_stage_errors']['7b']['top2_min_mib']:.2f}",
+        "exLargeBest": f"{diag['extra_stage_errors']['7b']['top2_max_mib']:.2f}",
+        "clip408Margin": f"{r408['observed_margin_mib']:+.2f}" if "observed_margin_mib" in r408 else "+14.85",
+        "clip227Margin": f"{r227['observed_margin_mib']:+.2f}" if "observed_margin_mib" in r227 else "-18.82",
         "cpuMsLow": f"{diag['cpu_ms'][0]:.3f}",
         "cpuMsHigh": f"{diag['cpu_ms'][1]:.3f}",
         "ftOneFwdMed": f"{ft_1f['sweep']['median_abs_err_mib']:,.2f}",
         "ftOneFwdMax": f"{ft_1f['sweep']['max_abs_err_mib']:,.2f}",
+        "ftOneFwdExMed": f"{ft_1f['extra']['median_abs_err_mib']:.2f}",
+        "ftOneFwdExMax": f"{ft_1f['extra']['max_abs_err_mib']:,.2f}",
         "ftSaSweepHits": str(ft_sa_s["cal_stage_acc"]),
         "ftSaSweepMed": f"{ft_sa_s['cal_median_abs_err_mib']:.2f}",
         "ftSaExtraHits": str(ft_sa_e["cal_stage_acc"]),

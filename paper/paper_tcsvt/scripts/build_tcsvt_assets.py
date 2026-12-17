@@ -3,8 +3,11 @@
 from __future__ import annotations
 
 import json
-import pathlib
 import math
+import pathlib
+import sys
+import zipfile
+from types import SimpleNamespace
 
 import matplotlib
 matplotlib.use("Agg")
@@ -13,6 +16,9 @@ import matplotlib.patches as patches
 import numpy as np
 
 TCSVT_DIR = pathlib.Path(__file__).resolve().parents[1]
+REPO_ROOT = TCSVT_DIR.parents[1]
+sys.path.insert(0, str(REPO_ROOT / "scripts"))
+import streaming_memory_model as smm
 LOCK_PATH = TCSVT_DIR / "path_c_numbers_lock.json"
 FIG_DIR = TCSVT_DIR / "figures"
 TAB_DIR = TCSVT_DIR / "tables"
@@ -91,74 +97,80 @@ def tex_escape(s: str) -> str:
 # ---------------------------------------------------------------------------
 
 def build_fig1_lifecycle_overview() -> pathlib.Path:
-    """7.16 x 2.10 in double-col architectural timeline comparing legacy 4.45 vs 4.57.1."""
-    fig, ax = plt.subplots(figsize=(7.16, 2.10))
-    fig.subplots_adjust(left=0.008, right=0.992, top=0.98, bottom=0.02)
+    """7.16 x 2.55 in double-col 3-band schematic (stages, runtime state, predictor/gate)."""
+    fig, ax = plt.subplots(figsize=(7.16, 2.55))
+    fig.subplots_adjust(left=0.006, right=0.994, top=0.98, bottom=0.02)
     ax.set_xlim(0, 100)
-    ax.set_ylim(0, 40)
+    ax.set_ylim(0, 48)
     ax.axis("off")
 
+    ax.text(
+        50, 46.0,
+        "Streaming VLM Tensor-Lifecycle Accounting \u2192 Pre-Replay Bottleneck & Exceedance Screening \u2192 Guarded Interventions",
+        ha="center", va="center", fontsize=8.4, fontweight="bold", color=C_DARK
+    )
+
+    # Top Band headers
+    ax.annotate("", xy=(1.0, 40.3), xytext=(67.3, 40.3),
+                arrowprops=dict(arrowstyle="<->", color=C_GRAY, lw=1.0, ls="--"))
+    ax.text(34.1, 42.6, "Visual Ingestion Chunk Loop ($f \\leq F$, $q = 196F / 256F$, FIFO budget $B$)",
+            ha="center", va="center", fontsize=7.6, color=C_DARK, fontweight="bold")
+    ax.annotate("", xy=(69.3, 40.3), xytext=(98.8, 40.3),
+                arrowprops=dict(arrowstyle="<->", color=C_DARK, lw=1.0, ls="-"))
+    ax.text(84.0, 42.6, "Question Answering Path", ha="center", va="center",
+            fontsize=7.6, color=C_DARK, fontweight="bold")
+
     stages = [
-        ("1. Vision\nTower", 0.8, 14.2, C_BLUE, "25a + 2a ViT\n(no vision capture)"),
-        ("2. Projector\n& Pool", 16.8, 13.0, C_AMBER, "2x2 grid pool\n$\\rightarrow\\, d_{\\mathrm{model}}$"),
-        ("3. Chunk\nPrefill", 31.6, 19.2, C_ORANGE, "4.45: +4qV FP32\n+tuple KV; 4.57:\n-4qV, Dynamic"),
-        ("4. KV\nCompress", 52.6, 14.8, C_SKY, "FIFO evict;\n31,744 RoPE reset"),
-        ("5. QA\nPrefill", 69.2, 13.0, C_PURPLE, "Prompt + Q\ninto KV"),
-        ("6. QA\nDecode", 84.0, 15.0, C_GREEN, "4.45: 3x KV\n4.57: Dyn. Cache"),
+        ("1. Vision\nTower", 0.8, 14.3, C_BLUE, "25a history tuple\ncapture: 27a \u2192 2a"),
+        ("2. Projector\n& Pool", 16.8, 13.0, C_AMBER, "2x2 pool \u2192 d\ncapture drops 27a"),
+        ("3. Chunk\nPrefill", 31.5, 19.3, C_ORANGE, "n_vis=1 (logits16)\n4.57 removes 4qV"),
+        ("4. KV\nCompress", 52.5, 15.0, C_SKY, "FIFO evict to B\nreset >31,744"),
+        ("5. QA\nPrefill", 69.2, 13.3, C_PURPLE, "Q-token fwd\n+ local KV"),
+        ("6. QA\nDecode", 84.2, 15.0, C_GREEN, "4.45: 3x KV\n4.57: DynCache"),
     ]
-
-    pers = patches.FancyBboxPatch(
-        (0.8, 1.5), 98.2, 6.4, boxstyle="round,pad=0.3",
-        facecolor="#F2F2F2", edgecolor=C_GRAY, linewidth=0.9
-    )
-    ax.add_patch(pers)
-    ax.text(
-        49.9, 4.7,
-        "Persistent State: Weights $W$ + KV Cache ($\\kappa B$) + RoPE Buffers ($(L-1)\\times$ legacy vs. $1\\times$ shared / dynamic)",
-        ha="center", va="center", fontsize=7.6, fontweight="bold", color=C_DARK
-    )
-
-    ax.annotate(
-        "", xy=(1.2, 31.8), xytext=(67.0, 31.8),
-        arrowprops=dict(arrowstyle="<->", color=C_GRAY, lw=1.0, ls="--")
-    )
-    ax.text(
-        34.1, 34.4,
-        "Per-Chunk Streaming Loop ($F$ frames, $q = 196F / 256F$ tokens, FIFO capacity $B$)",
-        ha="center", va="center", fontsize=7.8, color=C_DARK, fontweight="bold"
-    )
-
-    ax.annotate(
-        "", xy=(69.8, 31.8), xytext=(98.6, 31.8),
-        arrowprops=dict(arrowstyle="<->", color=C_DARK, lw=1.0, ls="-")
-    )
-    ax.text(84.2, 34.4, "Question Answering", ha="center", va="center", fontsize=7.8, color=C_DARK, fontweight="bold")
-
     for i, (title, x, w, col, desc) in enumerate(stages):
-        box = patches.FancyBboxPatch(
-            (x, 10.8), w, 18.4, boxstyle="round,pad=0.28",
-            facecolor="white", edgecolor=col, linewidth=1.35
-        )
+        box = patches.FancyBboxPatch((x, 20.6), w, 17.5, boxstyle="round,pad=0.25",
+                                     facecolor="white", edgecolor=col, linewidth=1.3)
         ax.add_patch(box)
-        hdr = patches.FancyBboxPatch(
-            (x, 23.0), w, 6.2, boxstyle="round,pad=0.22",
-            facecolor=col, edgecolor=col, linewidth=0.8
-        )
+        hdr = patches.FancyBboxPatch((x, 32.1), w, 6.0, boxstyle="round,pad=0.20",
+                                     facecolor=col, edgecolor=col, linewidth=0.8)
         ax.add_patch(hdr)
-        ax.text(x + w / 2, 26.1, title, ha="center", va="center", fontsize=7.7, color="white", fontweight="bold")
-        ax.text(x + w / 2, 16.9, desc, ha="center", va="center", fontsize=7.5, color=C_DARK, linespacing=1.18)
+        ax.text(x + w / 2, 35.1, title, ha="center", va="center", fontsize=7.5, color="white", fontweight="bold")
+        ax.text(x + w / 2, 26.2, desc, ha="center", va="center", fontsize=7.2, color=C_DARK, linespacing=1.18)
         if i < len(stages) - 1:
             nx = stages[i + 1][1]
-            ax.annotate(
-                "", xy=(nx - 0.15, 20.0), xytext=(x + w + 0.15, 20.0),
-                arrowprops=dict(arrowstyle="->", color=C_DARK, lw=1.1, shrinkA=1, shrinkB=1)
-            )
+            ax.annotate("", xy=(nx - 0.15, 29.2), xytext=(x + w + 0.15, 29.2),
+                        arrowprops=dict(arrowstyle="->", color=C_DARK, lw=1.05, shrinkA=1, shrinkB=1))
 
-    ax.text(
-        50, 38.0,
-        "Schedule-Aware Tensor-Lifecycle Stages \u2192 Pre-Replay Peak & Stage Prediction \u2192 Interventions & Allocator Guard",
-        ha="center", va="center", fontsize=8.5, fontweight="bold", color=C_DARK
-    )
+    # Middle Band: Persistent State & Runtime Diffs
+    pers = patches.FancyBboxPatch((0.8, 10.6), 98.4, 8.0, boxstyle="round,pad=0.25",
+                                  facecolor="#F4F6F8", edgecolor=C_GRAY, linewidth=0.9)
+    ax.add_patch(pers)
+    ax.text(50.0, 14.6,
+            "Persistent State: Weights $W$ + Physical KV ($\\kappa c$)\n"
+            "Pinned 4.45: static RoPE ($J \\in \\{1,L\\}$) + tuple KV  |  "
+            "Modern 4.57.1: dynamic RoPE ($J{=}0$) + mutable DynamicCache",
+            ha="center", va="center", fontsize=7.2, fontweight="bold", color=C_DARK, linespacing=1.28)
+
+    # Bottom Band: Predictor -> Alg. 1 -> Allocator Guard (3 linked boxes)
+    bottom_boxes = [
+        (0.8, 30.8, C_BLUE, "0.26-0.67 ms CPU Recurrence",
+         "Schedule-aware Eqs. (1)-(10) track stage highs"),
+        (33.6, 33.4, C_DARK, "Alg. 1: Stage Target & Exceedance Screen",
+         "$\\widehat{M} > C_{\\mathrm{dev}}$ \u2192 EXCEEDS + stage; else ABSTAIN"),
+        (69.0, 30.2, C_GREEN, "Allocator & Runtime Interventions",
+         "expandable_segments (r/a 1.01x) + 3 controls"),
+    ]
+    for i, (bx, bw, col, ttl, sub) in enumerate(bottom_boxes):
+        bpatch = patches.FancyBboxPatch((bx, 1.5), bw, 7.6, boxstyle="round,pad=0.25",
+                                        facecolor="white", edgecolor=col, linewidth=1.15)
+        ax.add_patch(bpatch)
+        ax.text(bx + bw / 2, 6.5, ttl, ha="center", va="center", fontsize=7.5, fontweight="bold", color=col)
+        ax.text(bx + bw / 2, 3.4, sub, ha="center", va="center", fontsize=7.1, color=C_DARK)
+        if i < len(bottom_boxes) - 1:
+            nx = bottom_boxes[i + 1][0]
+            ax.annotate("", xy=(nx - 0.15, 5.3), xytext=(bx + bw + 0.15, 5.3),
+                        arrowprops=dict(arrowstyle="->", color=C_DARK, lw=1.05))
 
     out = FIG_DIR / "fig1_lifecycle_overview.pdf"
     fig.savefig(out, bbox_inches=None)
@@ -167,50 +179,101 @@ def build_fig1_lifecycle_overview() -> pathlib.Path:
 
 
 def build_fig2_crossover_mitigations(lock: dict) -> pathlib.Path:
-    """3.50 x 2.65 in single-col compact crossover + mitigation reduction on 7B clip 245 (F=16)."""
-    sweep = lock["baseline_32g"]["merged"]["sweep"]
-    rows_7b_nat = sorted(
-        [r for r in sweep if r["model"] == "7b" and r["arm"] == "native"],
-        key=lambda x: x["kv_budget"]
+    """7.16 x 2.55 in double-col 2-panel crossover: (a) 7B F=16 Clip 245, (b) Clip 408 vs 227 margin flip."""
+    b32 = lock["baseline_32g"]["merged"]
+    cal = b32["calibration_offsets_mib"]
+    sweep = b32["sweep"]
+    rows_7b_nat = sorted([r for r in sweep if r["model"] == "7b" and r["arm"] == "native"], key=lambda x: x["kv_budget"])
+    rows_7b_all = sorted([r for r in sweep if r["model"] == "7b" and r["arm"] == "all"], key=lambda x: x["kv_budget"])
+
+    # Load exact clip schedules from archives for smooth theoretical curves
+    with zipfile.ZipFile(REPO_ROOT / "evidence/archives/streaming-memory-32g-2026-12-11/run.zip") as zf:
+        j245 = json.loads(zf.read("run/cells/245-7b-f16-kv16000-all/attribution/job.json"))
+    with zipfile.ZipFile(REPO_ROOT / "evidence/archives/path-b-32g-2026-12-13/path_b_32g_run.zip") as zf:
+        j408 = json.loads(zf.read("408-0.5b-f16-kv16000-all-attribution/job.json"))
+        a408 = json.loads(zf.read("408-0.5b-f16-kv16000-all-attribution/attempt1.json"))
+        j227 = json.loads(zf.read("227-0.5b-f16-kv16000-all-attribution/job.json"))
+        a227 = json.loads(zf.read("227-0.5b-f16-kv16000-all-attribution/attempt1.json"))
+
+    s245 = [tuple(x) for x in j245["schedule"]]
+    p245 = int(j245["prefix"])
+    b_grid_a = np.unique(np.concatenate([
+        np.geomspace(784, 50000, 60).astype(int),
+        np.array([784, 4000, 8478, 8904, 9330, 16000, 50000])
+    ]))
+    vt_a, cp_a, qd_a = [], [], []
+    for bv in b_grid_a:
+        st = smm.stage_bytes(SimpleNamespace(model="7b", frames=16, budget=int(bv), arm="all"), s245, p245)
+        vt_a.append((st["vision_tower"] / 2**20 + cal["vision_tower"]) / 1024.0)
+        cp_a.append((st["chunk_prefill"] / 2**20 + cal["chunk_prefill"]) / 1024.0)
+        qd_a.append((st["qa_decode"] / 2**20 + cal["qa_decode"]) / 1024.0)
+
+    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(7.16, 2.55))
+    fig.subplots_adjust(left=0.075, right=0.985, top=0.86, bottom=0.18, wspace=0.26)
+
+    # Panel (a): 7B F=16 Clip 245 Crossover + Sensitivity Band
+    ax1.axvspan(8478, 9330, color=C_SKY, alpha=0.28, label=r"$\pm 26.56$ MiB $B^*$ band (8.48K-9.33K)")
+    ax1.axvline(8904, color=C_GRAY, ls=":", lw=0.9)
+    b_meas = [r["kv_budget"] for r in rows_7b_all]
+    ax1.plot(b_meas, [r["allocated_mib"] / 1024.0 for r in rows_7b_nat], color=C_GRAY, ls=":", marker="X", ms=5.0, label="Meas. (Native 4.45)")
+    ax1.plot(b_grid_a, vt_a, color=C_BLUE, ls="--", lw=1.25, label="Pred. Vision Tower (All)")
+    ax1.plot(b_grid_a, cp_a, color=C_ORANGE, ls="-.", lw=1.25, label="Pred. Chunk Prefill (All)")
+    ax1.plot(b_grid_a, qd_a, color=C_GREEN, ls="-", lw=1.35, label="Pred. QA Decode (All)")
+    ax1.scatter(b_meas, [r["allocated_mib"] / 1024.0 for r in rows_7b_all], color=C_DARK, marker="*", s=56, zorder=6, label="Meas. Peak (All)")
+
+    ax1.annotate(
+        "CP \u2192 QD\n($B^*=8.90$K)",
+        xy=(8904, 16.62), xytext=(14500, 14.45),
+        arrowprops=dict(arrowstyle="->", color=C_DARK, lw=0.85),
+        fontsize=7.3, color=C_DARK,
+        bbox=dict(boxstyle="round,pad=0.20", fc="white", ec=C_GRAY, lw=0.6)
     )
-    rows_7b_all = sorted(
-        [r for r in sweep if r["model"] == "7b" and r["arm"] == "all"],
-        key=lambda x: x["kv_budget"]
-    )
+    ax1.set_xscale("log")
+    ax1.set_xticks([784, 4000, 8904, 16000, 50000])
+    ax1.set_xticklabels(["0.78K", "4K", "8.9K", "16K", "50K"])
+    ax1.minorticks_off()
+    ax1.set_xlim(650, 62000)
+    ax1.set_ylim(14.0, 26.2)
+    ax1.set_xlabel("FIFO KV Budget $B$ (log scale, slots)")
+    ax1.set_ylabel("Peak Allocated Memory (GiB)")
+    ax1.set_title("(a) 7B (F=16, Clip 245): Stage Crossover", fontsize=8.4, fontweight="bold")
+    ax1.grid(axis="y", linestyle=":", alpha=0.45)
+    ax1.legend(loc="upper left", frameon=True, framealpha=0.94, fontsize=6.7, handlelength=1.5, borderpad=0.25, labelspacing=0.22)
 
-    fig, ax = plt.subplots(figsize=(3.50, 2.65))
-    fig.subplots_adjust(left=0.175, right=0.965, top=0.885, bottom=0.175)
-    budgets = [r["kv_budget"] / 1000.0 for r in rows_7b_all]
-    x_pos = np.arange(len(budgets))
+    # Panel (b): Schedule-Driven Flip (Clip 408 vs Clip 227, 0.5B F=16 All)
+    s408 = [tuple(x) for x in j408["schedule"]]
+    s227 = [tuple(x) for x in j227["schedule"]]
+    # Sample odd budgets (1 slot away from 8-aligned mask dips) for clean smooth unaligned curve
+    b_grid_b = np.arange(4001, 22000, 128, dtype=int)
+    m408, m227 = [], []
+    for bv in b_grid_b:
+        st4 = smm.stage_bytes(SimpleNamespace(model="0.5b", frames=16, budget=int(bv), arm="all"), s408, int(j408["prefix"]))
+        st2 = smm.stage_bytes(SimpleNamespace(model="0.5b", frames=16, budget=int(bv), arm="all"), s227, int(j227["prefix"]))
+        m408.append((st4["qa_decode"] / 2**20 + cal["qa_decode"]) - (st4["chunk_prefill"] / 2**20 + cal["chunk_prefill"]))
+        m227.append((st2["qa_decode"] / 2**20 + cal["qa_decode"]) - (st2["chunk_prefill"] / 2**20 + cal["chunk_prefill"]))
 
-    vt = [r["stages_MiB"]["vision_tower"] / 1024.0 for r in rows_7b_all]
-    cp = [r["stages_MiB"]["chunk_prefill"] / 1024.0 for r in rows_7b_all]
-    qd = [r["stages_MiB"]["qa_decode"] / 1024.0 for r in rows_7b_all]
-    meas_all = [r["allocated_mib"] / 1024.0 for r in rows_7b_all]
-    meas_nat = [r["allocated_mib"] / 1024.0 for r in rows_7b_nat]
+    ax2.axhspan(-8.27, 8.27, color=C_SKY, alpha=0.25, label=r"$\pm 8.27$ MiB median err. band")
+    ax2.axhline(0.0, color=C_DARK, ls="--", lw=0.85)
+    ax2.plot(b_grid_b / 1000.0, m408, color=C_GREEN, lw=1.5, label="Clip 408 model ($\\hat{M}_{\\mathrm{QD}}-\\hat{M}_{\\mathrm{CP}}$)")
+    ax2.plot(b_grid_b / 1000.0, m227, color=C_ORANGE, lw=1.5, ls="-.", label="Clip 227 model ($\\hat{M}_{\\mathrm{QD}}-\\hat{M}_{\\mathrm{CP}}$)")
 
-    ax.plot(x_pos, meas_nat, color=C_GRAY, ls=":", marker="X", ms=5.2, label="Meas. (Native 4.45)")
-    ax.plot(x_pos, vt, color=C_BLUE, ls="--", marker="^", ms=4.4, label="Pred. Vision Tower (All)")
-    ax.plot(x_pos, cp, color=C_ORANGE, ls="-.", marker="s", ms=4.4, label="Pred. Chunk Prefill (All)")
-    ax.plot(x_pos, qd, color=C_GREEN, ls="-", marker="o", ms=4.4, label="Pred. QA Decode (All)")
-    ax.scatter(x_pos, meas_all, color=C_DARK, marker="*", s=58, zorder=6, label="Meas. Peak (All)")
+    meas_408 = a408["stages"]["qa_decode"]["peak_allocated_MiB"] - a408["stages"]["chunk_prefill"]["peak_allocated_MiB"]
+    meas_227 = a227["stages"]["qa_decode"]["peak_allocated_MiB"] - a227["stages"]["chunk_prefill"]["peak_allocated_MiB"]
+    ax2.scatter([16.0, 16.0], [meas_408, meas_227], color=[C_GREEN, C_ORANGE], edgecolors=C_DARK, s=48, zorder=6, label="Measured at $B=16$K")
+    ax2.annotate(f"Clip 408: +{meas_408:.2f}\n(QD wins)", xy=(16.0, meas_408), xytext=(7.2, 24.0),
+                 arrowprops=dict(arrowstyle="->", color=C_DARK, lw=0.8), fontsize=7.2, color=C_GREEN, fontweight="bold")
+    ax2.annotate(f"Clip 227: {meas_227:.2f}\n(CP wins)", xy=(16.0, meas_227), xytext=(15.5, -45.5),
+                 arrowprops=dict(arrowstyle="->", color=C_DARK, lw=0.8), fontsize=7.2, color=C_ORANGE, fontweight="bold", ha="center")
+    ax2.axvline(18.908, color=C_GRAY, ls=":", lw=0.8)
+    ax2.text(19.2, -19.0, "$B^*_{227}$\n$=18.9$K", fontsize=7.0, color=C_GRAY, ha="left", va="top", linespacing=1.05)
 
-    ax.annotate(
-        "CP \u2192 QD crossover\n($B^* = 8.9$K, 4.45)",
-        xy=(1.45, 16.70), xytext=(1.88, 14.28),
-        arrowprops=dict(arrowstyle="->", color=C_DARK, lw=0.9),
-        fontsize=7.5, color=C_DARK,
-        bbox=dict(boxstyle="round,pad=0.22", fc="white", ec=C_GRAY, lw=0.6)
-    )
-
-    ax.set_xticks(x_pos)
-    ax.set_xticklabels(["0.78K", "4K", "16K", "50K"])
-    ax.set_xlabel("FIFO KV Budget $B$ (visual slots)", labelpad=4)
-    ax.set_ylabel("Peak Allocated Memory (GiB)", labelpad=4)
-    ax.set_title("7B (F=16, Clip 245): Bottleneck Shifts & Mitigations", fontsize=8.5, fontweight="bold", pad=6)
-    ax.set_ylim(14.0, 26.3)
-    ax.grid(axis="y", linestyle=":", alpha=0.45)
-    ax.legend(loc="upper left", frameon=True, framealpha=0.95, fontsize=7.5, handlelength=1.8, borderpad=0.3)
+    ax2.set_xlim(4.0, 22.0)
+    ax2.set_ylim(-112, 52)
+    ax2.set_xlabel("FIFO KV Budget $B$ (thousands of slots)")
+    ax2.set_ylabel("QA Decode \u2212 Chunk Prefill (MiB)")
+    ax2.set_title("(b) Fixed 0.5B (F=16, All): Clip Flip at 16K", fontsize=8.4, fontweight="bold")
+    ax2.grid(axis="y", linestyle=":", alpha=0.45)
+    ax2.legend(loc="lower right", frameon=True, framealpha=0.94, fontsize=6.7, handlelength=1.5, borderpad=0.25, labelspacing=0.22)
 
     out = FIG_DIR / "fig2_stage_crossover_mitigations.pdf"
     fig.savefig(out, bbox_inches=None)
@@ -512,27 +575,27 @@ def write_tables(lock: dict) -> list[pathlib.Path]:
     # tab1_study_matrix.tex
     tab1 = TAB_DIR / "tab1_study_matrix.tex"
     tab1.write_text(
-        r"""\begin{table*}[!t]
+        rf"""\begin{{table*}}[!t]
 \centering
-\caption{Unified Execution Matrix Across the Baseline Suite and Path~C Validation on a 32~GiB RTX~4080~SUPER Cloud SKU.}
-\label{tab:study_matrix}
+\caption{{Unified Execution Matrix Across the Baseline Suite and Path~C Validation on a 32~GiB RTX~4080~SUPER Cloud SKU.}}
+\label{{tab:study_matrix}}
 \scriptsize
-\setlength{\tabcolsep}{2.5pt}
-\begin{tabular}{@{}llllrll@{}}
+\setlength{{\tabcolsep}}{{1.8pt}}
+\begin{{tabular}}{{@{{}}llllrll@{{}}}}
 \toprule
-Track / Stage & Backbones & Runtime & Clips / Scope & Cells (Runs) & Bottleneck Span & Outcome / Status \\
+Track / Stage & Backbones & Runtime & Clips / Scope & Cells (Runs) & Bottleneck & Outcome / Status \\
 \midrule
-StreamingBench Replay & OV 0.5B & \texttt{4.45.0.dev0} & 498 videos, 2,495 QA & -- (2,495 QA) & FIFO-784 parity & $p=0.439$ (95.71\% agree) \\
-Anchor \& Clip-245 Sweep & OV 0.5B, 7B & \texttt{4.45.0.dev0} & Clips 453 + 245 & 21 (21) & VT / CP / QD & Raw 16/16; Cal 16/16 \\
-Transition Bracket Suite & OV 0.5B, 7B & \texttt{4.45.0.dev0} & 6 held-out schedules & 14 (14) & VT / CP / QD & Raw 13/14; Cal 14/14 \\
-Interventions \& Latency & OV 0.5B, 7B & \texttt{4.45.0.dev0} & 50 QA @ 4K; 5 QA $\times$ 12 & 120 pairs & \texttt{all} vs.\ \texttt{native} & 100/100 + 120/120 parity \\
-Path~C Stage~C2 (Unseen) & OV 0.5B, 7B & \texttt{4.45.0.dev0} & 24 unseen + 2 causal pairs & 76 (152) & VT / CP / QD & Cal 65/72; Flips 4/4 \\
-Path~C Stage~C3 (OOM) & OV 7B ($F{=}16$) & \texttt{4.45.0.dev0} & Clip 245, 16/24~GiB caps & 17 $\times$ 2 (34) & VT / CP / \texttt{post\_qa} & 10 OK / 24 OOM (0.00 diff) \\
-Path~C Stage~C1 (Runtime) & OV 0.5B, 7B & \texttt{4.57.1} & Clip 245, $J{=}0$ RoPE & 10 (20) & VT / CP & Naive 7/10; Diff 10/10 \\
-Path~C Stage~C4 (Cross-VLM) & IV3 1B, 8B (\texttt{bf16}) & \texttt{4.57.1} & Clips 453, 245, 408, 227 & 16 (32) & VT / CP & Zero-cal 14/16; Diff 16/16 \\
+StreamingBench Replay & OV 0.5B & \texttt{{4.45.0.dev0}} & 498 vids (4K) + 60 QA (784) & -- (2,495+60) & 4K FIFO / 784 & 4K $p{{=}}0.439$; 784 $-38.27$~MiB \\
+Anchor \& Clip-245 Sweep & OV 0.5B, 7B & \texttt{{4.45.0.dev0}} & Clips 453 + 245 & 21 (21) & VT / CP / QD & Raw 16/16; Cal 16/16 (26.56) \\
+Transition Bracket Suite & OV 0.5B, 7B & \texttt{{4.45.0.dev0}} & 6 held-out schedules & 14 (14) & VT / CP / QD & Raw 13/14; Cal 14/14 (8.27) \\
+Interventions \& Latency & OV 0.5B, 7B & \texttt{{4.45.0.dev0}} & 50 QA @ 4K; 5 QA $\times$ 12 & 120 pairs & \texttt{{all}} vs.\ \texttt{{nat.}} & 100/100, 120/120; 7B $p{{=}}0.0010$ \\
+Path~C Stage~C2 (Unseen) & OV 0.5B, 7B & \texttt{{4.45.0.dev0}} & 24 unseen + 2 flips & 76 (152) & VT / CP / QD & Raw 53/72; Cal {c2['cal_stage_acc']}; Flips 4/4 \\
+Path~C Stage~C3 (OOM) & OV 7B ($F{{=}}16$) & \texttt{{4.45.0.dev0}} & Clip 245, 16/24~GiB caps & 17 $\times$ 2 (34) & VT/CP/\texttt{{post\_qa}} & {c3['summary']['ok_runs']} OK / {c3['summary']['oom_runs']} OOM (0.00 diff) \\
+Path~C Stage~C1 (Runtime) & OV 0.5B, 7B & \texttt{{4.57.1}} & Clip 245, $J{{=}}0$ RoPE & 10 (20) & VT / CP & {c1['summary']['cal_stage_acc']}; Diff {c1['post_hoc_457_lifecycle_diff']['stage_acc']} ({c1['post_hoc_457_lifecycle_diff']['median_abs_err_mib']:.2f}~MiB) \\
+Path~C Stage~C4 (Cross-VLM) & IV3 1B, 8B (\texttt{{bf16}}) & \texttt{{4.57.1}} & Clips 453, 245, 408, 227 & 16 (32) & VT / CP & {c4['summary']['raw_stage_acc']}; Diff {c4['post_hoc_457_lifecycle_diff']['stage_acc']} ({c4['post_hoc_457_lifecycle_diff']['median_abs_err_mib']:.2f}~MiB) \\
 \bottomrule
-\end{tabular}
-\end{table*}
+\end{{tabular}}
+\end{{table*}}
 """,
         encoding="utf-8",
     )
@@ -541,34 +604,34 @@ Path~C Stage~C4 (Cross-VLM) & IV3 1B, 8B (\texttt{bf16}) & \texttt{4.57.1} & Cli
     # tab2_calibration_mitigations.tex
     anchors = {a["arm"]: a for a in b["merged"]["anchors"]}
     t2_lines = []
-    for arm, lbl in [
-        ("native", "Native"),
-        ("logits16", r"\texttt{logits16}"),
-        ("capture", r"\texttt{capture\_mode}"),
-        ("share_rope", r"\texttt{shared\_rope}"),
-        ("all", r"\texttt{all} stack"),
+    for arm, lbl, pairs in [
+        ("native", "Native", 24),
+        ("logits16", r"Logits (\texttt{logits16})", 24),
+        ("capture", r"Logits + capture", 24),
+        ("share_rope", r"Logits + shared RoPE", 1),
+        ("all", r"Full stack (\texttt{all})", 1),
     ]:
         a = anchors[arm]
         t2_lines.append(
-            f"{lbl} & {a['allocated_mib']:,.2f} & {a['reserved_mib']:,.0f} & {a['allocated_reduction_pct']:.2f}\\% & \\texttt{{{tex_escape(a['stage'])}}} \\\\"
+            f"{lbl} & {a['allocated_mib']:,.2f} & {a['reserved_mib']:,.0f} & {a['allocated_reduction_pct']:.2f}\\% & \\texttt{{{tex_escape(a['stage'])}}} & {pairs} \\\\"
         )
     tab2 = TAB_DIR / "tab2_calibration_mitigations.tex"
     tab2.write_text(
         r"""\begin{table}[!t]
 \centering
-\caption{Anchor (0.5B, $F{=}16$, $B{=}784$, Clip~453) Memory Reduction Across Orthogonal Interventions.}
+\caption{Anchor (0.5B, $F{=}16$, $B{=}784$, Clip~453) Memory Reduction Across Cumulative Interventions.}
 \label{tab:mitigations}
 \scriptsize
-\setlength{\tabcolsep}{1.6pt}
-\begin{tabular}{@{}lrrrl@{}}
+\setlength{\tabcolsep}{1.5pt}
+\begin{tabular}{@{}lrrr@{\hspace{5pt}}lr@{}}
 \toprule
-Arm & Alloc. & Res. & Save & Stage \\
+Arm & Alloc. & Res. & Save & Stage & Pairs \\
 \midrule
 """
         + "\n".join(t2_lines)
         + r"""
 \midrule
-\multicolumn{5}{@{}p{0.96\columnwidth}@{}}{\footnotesize Memory in MiB. Parity: 100/100 exact greedy match (50 QA @ 4K, 0.5B/7B) and 120/120 across 10 pairs $\times$ 12 repeats. Host stream TTFT delta (12 pooled pairs): $-68.64$~ms at 0.5B ($p=0.0024$) and $-211.91$~ms at 7B ($p=0.0010$).} \\
+\multicolumn{6}{@{}p{0.96\columnwidth}@{}}{\footnotesize Memory in MiB; Pairs = distinct RoPE \texttt{cos}/\texttt{sin} table pairs across 24 layers. Capture and RoPE sharing are evaluated cumulatively atop \texttt{logits16}. Exact 4K parity: 100/100 (50 QA $\times$ 2 scales) and 120/120 (10 deterministic pairs $\times$ 12). Full-stack streaming TTFT: 7B clears both orders ($-211.91 / -198.69$~ms, $p{=}0.0010$), whereas 0.5B fails the two-order rule ($-53.25~[-83.86, +12.65]$ vs.\ $-83.03$~ms, pooled $p{=}0.0024$).} \\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -576,6 +639,73 @@ Arm & Alloc. & Res. & Save & Stage \\
         encoding="utf-8",
     )
     paths.append(tab2)
+
+    # tab_notation_lifetimes.tex (Core notation & pinned 66bc4def tensor-lifetime map)
+    tab_not = TAB_DIR / "tab_notation_lifetimes.tex"
+    tab_not.write_text(
+        r"""\begin{table*}[!t]
+\centering
+\caption{Core Notation and Pinned Tensor-Lifetime Object Map (\texttt{Transformers 4.45.0.dev0}, Revision \texttt{66bc4def}).}
+\label{tab:notation_lifetimes}
+\scriptsize
+\setlength{\tabcolsep}{1.6pt}
+\begin{tabular}{@{}llllL{2.05in}@{}}
+\toprule
+Symbol / Term & Stage / Eq. & Exact Meaning / PyTorch Object & Shape / Formula & Allocation \& Release \\
+\midrule
+$W, L, d, d_h, d_{\mathrm{ff}}, V$ & All, Eq.~(1) & Weights, layers, width, head, FFN, vocab & 0.5B/7B: $24/28, 896/3584, 64/128$ & Static; $d_{\mathrm{ff}}{=}4864/18944$, $V{\approx}152\text{K}$ \\
+$\kappa = 4 L H_{\mathrm{kv}} d_h$ & All, Eq.~(1) & FP16/BF16 K+V cache bytes per slot & 0.5B: 12,288~B; 7B: 57,344~B & Persistent stream ($c \le p_0{+}B$) \\
+$P, J, \rho(s){=}8Ls$ & All, Eq.~(1) & RoPE len ($P_0{=}32768$), copies ($J{\in}\{1,L,0\}$) & Step growth per layer ($J{=}L$) & Static (\texttt{4.45}) vs.\ $J{=}0$ (\texttt{4.57.1}) \\
+$25a + 2a + 2m_v$ & Vision, Eq.~(3) & \texttt{hidden\_states[0..25]} + res.\ + FFN & $a{=}2f{\cdot}729{\cdot}1152$, $m_v{=}2f{\cdot}729{\cdot}4304$ & Dropped if $\sigma_{\mathrm{cap}}{=}1$; freed at \texttt{v\_out} \\
+$28a$ vs.\ $2a$ & Vision, Eq.~(3) & 27-layer tuple + post-norm vs.\ pre-norm & 28 vs.\ $2{\times}(f,729,1152)$ FP16 & Held across ViT until slice \texttt{[-2]} \\
+$27a$ & Proj., Eq.~(4) & Unfreed ViT tuple + sliced vs.\ 1 tensor & $27{\times}(f,729,1152)$ FP16 & Freed after 2$\times$2 spatial pool \\
+$q, n_{\mathrm{vis}}, \mu_0, \mu_1$ & Prefill, Eq.~(2) & Chunk tokens ($196F$ OV, $256F$ IV3), mask & $\mu_0{=}2q(k{+}1)$, $\mu_1{=}16q\lceil\frac{k{+}1}{8}\rceil$ & $\sigma_{\mathrm{log}}{=}1{\Rightarrow}n_{\mathrm{vis}}{=}1$; \texttt{4.57.1} drops $4qV$ \\
+$31{,}744;\; 2r(\dots)$ & Comp., Eq.~(6) & \texttt{max\_pos\_emb}$-1024$; rerotate buffers & $2r(d{+}12d_h{+}3H_{\mathrm{kv}}d_h)$ FP16 & Triggered $\ell{-}1>31744$; per layer \\
+\bottomrule
+\end{tabular}
+\end{table*}
+""",
+        encoding="utf-8",
+    )
+    paths.append(tab_not)
+
+    # tab_ablation_suite.tex (Baseline 32G Estimator & FakeTensor Ablations)
+    diag = b["diagnostics"]
+    sw_d = diag["sweep"]
+    ex_d = diag["extra"]
+    ft_sa_s = b["faketensor_schedule_aware"]["sweep_summary"]
+    ft_sa_e = b["faketensor_schedule_aware"]["extra_summary"]
+    tab_abl = TAB_DIR / "tab_ablation_suite.tex"
+    tab_abl.write_text(
+        rf"""\begin{{table}}[!t]
+\centering
+\caption{{Retrospective Estimator \& \texttt{{FakeTensor}} Ablation on 32~GiB Suites (Clip~245 Sweep and 6 Transition Schedules).}}
+\label{{tab:ablations_32g}}
+\scriptsize
+\setlength{{\tabcolsep}}{{1.5pt}}
+\begin{{tabular}}{{@{{}}lrrrrrr@{{}}}}
+\toprule
+& \multicolumn{{3}}{{c}}{{Clip 245 (16 cells)}} & \multicolumn{{3}}{{c}}{{Transition (14 cells)}} \\
+\cmidrule(lr){{2-4}}\cmidrule(lr){{5-7}}
+Estimator & Stage & Med. & Max. & Stage & Med. & Max. \\
+\midrule
+\texttt{{FakeTensor}} (1-fwd) & -- & {sw_d['errors']['faketensor'][0]:,.2f} & {sw_d['errors']['faketensor'][1]:,.2f} & -- & {ex_d['errors']['faketensor'][0]:.2f} & {ex_d['errors']['faketensor'][1]:,.2f} \\
+\texttt{{FakeTensor}} (sched.\ raw) & {ft_sa_s['raw_stage_acc']} & {ft_sa_s['raw_median_abs_err_mib']:.2f} & {ft_sa_s['raw_max_abs_err_mib']:.2f} & {ft_sa_e['raw_stage_acc']} & {ft_sa_e['raw_median_abs_err_mib']:.2f} & {ft_sa_e['raw_max_abs_err_mib']:.2f} \\
+\texttt{{FakeTensor}} (sched.\ cal.) & {ft_sa_s['cal_stage_acc']} & {ft_sa_s['cal_median_abs_err_mib']:.2f} & {ft_sa_s['cal_max_abs_err_mib']:.2f} & {ft_sa_e['cal_stage_acc']} & {ft_sa_e['cal_median_abs_err_mib']:.2f} & {ft_sa_e['cal_max_abs_err_mib']:.2f} \\
+$W+\kappa(p_0+B)+\delta_{{\mathrm{{base}}}}$ & -- & {sw_d['errors']['naive'][0]:.2f} & {sw_d['errors']['naive'][1]:,.2f} & -- & {ex_d['errors']['naive'][0]:.2f} & {ex_d['errors']['naive'][1]:.2f} \\
+$W+\kappa B+\text{{vis.\ logits}}+\delta$ & -- & {sw_d['errors']['adjusted'][0]:.2f} & {sw_d['errors']['adjusted'][1]:,.2f} & -- & {ex_d['errors']['adjusted'][0]:.2f} & {ex_d['errors']['adjusted'][1]:.2f} \\
+Heuristic rule & {sw_d['hits']['rule']}/16 & -- & -- & {ex_d['hits']['rule']}/14 & -- & -- \\
+\midrule
+Lifetime ($\delta_s=0$, raw) & {sw_d['hits']['raw']}/16 & {sw_d['errors']['raw'][0]:.2f} & {sw_d['errors']['raw'][1]:.2f} & {ex_d['hits']['raw']}/14 & {ex_d['errors']['raw'][0]:.2f} & {ex_d['errors']['raw'][1]:.2f} \\
+Lifetime (global {diag['global_offset_mib']:.2f}) & {sw_d['hits']['global']}/16 & {sw_d['errors']['global'][0]:.2f} & {sw_d['errors']['global'][1]:.2f} & {ex_d['hits']['global']}/14 & {ex_d['errors']['global'][0]:.2f} & {ex_d['errors']['global'][1]:.2f} \\
+\textbf{{Lifetime (frozen $\delta_s$)}} & \textbf{{{sw_d['hits']['frozen']}/16}} & \textbf{{{sw_d['errors']['frozen'][0]:.2f}}} & \textbf{{{sw_d['errors']['frozen'][1]:.2f}}} & \textbf{{{ex_d['hits']['frozen']}/14}} & \textbf{{{ex_d['errors']['frozen'][0]:.2f}}} & \textbf{{{ex_d['errors']['frozen'][1]:.2f}}} \\
+\bottomrule
+\end{{tabular}}
+\end{{table}}
+""",
+        encoding="utf-8",
+    )
+    paths.append(tab_abl)
 
     # tab3_c2_generalization.tex
     bl = ft["baselines"]

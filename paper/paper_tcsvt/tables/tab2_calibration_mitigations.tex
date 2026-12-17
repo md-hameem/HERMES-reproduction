@@ -1,20 +1,20 @@
 \begin{table}[!t]
 \centering
-\caption{Anchor (0.5B, $F{=}16$, $B{=}784$, Clip~453) Memory Reduction Across Orthogonal Interventions.}
+\caption{Anchor (0.5B, $F{=}16$, $B{=}784$, Clip~453) Memory Reduction Across Cumulative Interventions.}
 \label{tab:mitigations}
 \scriptsize
-\setlength{\tabcolsep}{1.6pt}
-\begin{tabular}{@{}lrrrl@{}}
+\setlength{\tabcolsep}{1.5pt}
+\begin{tabular}{@{}lrrr@{\hspace{5pt}}lr@{}}
 \toprule
-Arm & Alloc. & Res. & Save & Stage \\
+Arm & Alloc. & Res. & Save & Stage & Pairs \\
 \midrule
-Native & 4,750.68 & 6,016 & 0.00\% & \texttt{chunk\_prefill} \\
-\texttt{logits16} & 2,876.37 & 3,326 & 39.45\% & \texttt{vision\_tower} \\
-\texttt{capture\_mode} & 2,262.83 & 2,558 & 52.37\% & \texttt{vision\_tower} \\
-\texttt{shared\_rope} & 2,682.76 & 3,148 & 43.53\% & \texttt{vision\_tower} \\
-\texttt{all} stack & 2,067.30 & 2,284 & 56.48\% & \texttt{vision\_tower} \\
+Native & 4,750.68 & 6,016 & 0.00\% & \texttt{chunk\_prefill} & 24 \\
+Logits (\texttt{logits16}) & 2,876.37 & 3,326 & 39.45\% & \texttt{vision\_tower} & 24 \\
+Logits + capture & 2,262.83 & 2,558 & 52.37\% & \texttt{vision\_tower} & 24 \\
+Logits + shared RoPE & 2,682.76 & 3,148 & 43.53\% & \texttt{vision\_tower} & 1 \\
+Full stack (\texttt{all}) & 2,067.30 & 2,284 & 56.48\% & \texttt{vision\_tower} & 1 \\
 \midrule
-\multicolumn{5}{@{}p{0.96\columnwidth}@{}}{\footnotesize Memory in MiB. Parity: 100/100 exact greedy match (50 QA @ 4K, 0.5B/7B) and 120/120 across 10 pairs $\times$ 12 repeats. Host stream TTFT delta (12 pooled pairs): $-68.64$~ms at 0.5B ($p=0.0024$) and $-211.91$~ms at 7B ($p=0.0010$).} \\
+\multicolumn{6}{@{}p{0.96\columnwidth}@{}}{\footnotesize Memory in MiB; Pairs = distinct RoPE \texttt{cos}/\texttt{sin} table pairs across 24 layers. Capture and RoPE sharing are evaluated cumulatively atop \texttt{logits16}. Exact 4K parity: 100/100 (50 QA $\times$ 2 scales) and 120/120 (10 deterministic pairs $\times$ 12). Full-stack streaming TTFT: 7B clears both orders ($-211.91 / -198.69$~ms, $p{=}0.0010$), whereas 0.5B fails the two-order rule ($-53.25~[-83.86, +12.65]$ vs.\ $-83.03$~ms, pooled $p{=}0.0024$).} \\
 \bottomrule
 \end{tabular}
 \end{table}

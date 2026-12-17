@@ -5,6 +5,7 @@
 \usepackage{array}
 \usepackage{longtable}
 \usepackage{url}
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
 
 \input{study_values_tcsvt}
 
@@ -34,20 +35,31 @@ Under \texttt{Transformers 4.57.1} (\texttt{C1}/\texttt{C4}), the post-hoc zero-
 
 \begin{table}[!t]
 \centering
-\caption{Hardware, Cloud-SKU, and Software Runtime Provenance.}
+\caption{Hardware, Cloud-SKU, Calibration Offsets, Model Revisions, and Archive SHA-256 Provenance.}
 \label{tab:supp_prov}
 \scriptsize
-\setlength{\tabcolsep}{2.5pt}
-\begin{tabular}{@{}lp{0.62\columnwidth}@{}}
+\setlength{\tabcolsep}{1.8pt}
+\begin{tabular}{@{}lL{0.58\columnwidth}@{}}
 \toprule
 Item & Verified Value / Identifier \\
 \midrule
-Host GPU & \TcsvtVal{gpuName} (\TcsvtVal{fbTotalMiB}~MiB VBIOS; \TcsvtVal{pytorchTotalMiB}~MiB PyTorch) \\
-Driver / CUDA & Driver \TcsvtVal{driverVersion}, CUDA \TcsvtVal{cudaDriver}/12.8, VBIOS \TcsvtVal{vbios}, \TcsvtVal{pciDev}/\TcsvtVal{pciSub} \\
+Host GPU & \TcsvtVal{gpuName} (\TcsvtVal{fbTotalMiB}~MiB VBIOS; Path~B: \TcsvtVal{visiblePathB}~MiB on \TcsvtVal{driverPathB}; Parent/Path~C: \TcsvtVal{pytorchTotalMiB}~MiB on \TcsvtVal{driverVersion}) \\
+CUDA / PCI & CUDA \TcsvtVal{cudaDriver}/12.8, VBIOS \TcsvtVal{vbios}, \TcsvtVal{pciDev}/\TcsvtVal{pciSub} \\
 Context (C3) & \TcsvtVal{ctxMiB}~MiB (usable: \TcsvtVal{effCapSmallMiB} / \TcsvtVal{effCapLargeMiB}~MiB) \\
-Pinned (\texttt{gate0}) & \texttt{torch 2.10.0+cu128}, \texttt{transformers 4.45.0.dev0} (\texttt{66bc4def}) \\
-Modern (\texttt{C1/C4}) & \texttt{torch 2.10.0+cu128}, \texttt{transformers 4.57.1}, \texttt{torchvision 0.25.0} \\
-Archive Check & \TcsvtVal{totalWorkersPathC}/\TcsvtVal{totalWorkersPathC} Path~C workers; \TcsvtVal{archiveHashesOk} SHA-256 \\
+Pinned Runtime & \texttt{torch 2.10.0+cu128}, \texttt{transformers 4.45.0.dev0} (\texttt{66bc4def}) \\
+Modern Runtime & \texttt{torch 2.10.0+cu128}, \texttt{transformers 4.57.1}, \texttt{torchvision 0.25.0} \\
+OV Checkpoints & \texttt{llava-hf/llava-onevision-}\allowbreak\texttt{qwen2-0.5b-ov-hf} (\texttt{74dd0bf8...}), \texttt{-7b-ov-hf} (\texttt{0d506805...}) \\
+IV3 Checkpoints & \texttt{OpenGVLab/InternVL3-1B-hf}, \texttt{InternVL3-8B-hf} (\texttt{bf16}) \\
+Frozen Offsets & VT \TcsvtVal{offVT}, PP \TcsvtVal{offProj}, CP \TcsvtVal{offChunk}, Comp \TcsvtVal{offComp}, QP \TcsvtVal{offQP}, QD \TcsvtVal{offQD}, Naive \TcsvtVal{offNaive}; Global \TcsvtVal{globalOff}~MiB \\
+Archive Check & \TcsvtVal{totalWorkersPathC}/\TcsvtVal{totalWorkersPathC} Path~C workers; \TcsvtVal{archiveHashesOk} internal SHA-256s \\
+\midrule
+\texttt{run.zip} & {\scriptsize\texttt{\TcsvtVal{parentHashA}\newline\TcsvtVal{parentHashB}}} \\
+\texttt{completion\_run.zip} & {\scriptsize\texttt{\TcsvtVal{completionHashA}\newline\TcsvtVal{completionHashB}}} \\
+\texttt{path\_b\_32g\_run.zip} & {\scriptsize\texttt{\TcsvtVal{pathbHashA}\newline\TcsvtVal{pathbHashB}}} \\
+\texttt{path\_c1\_modern\_rope.zip} & {\scriptsize\texttt{\TcsvtVal{c1HashA}\newline\TcsvtVal{c1HashB}}} \\
+\texttt{path\_c2\_untargeted.zip} & {\scriptsize\texttt{\TcsvtVal{c2HashA}\newline\TcsvtVal{c2HashB}}} \\
+\texttt{path\_c3\_oom.zip} & {\scriptsize\texttt{\TcsvtVal{c3HashA}\newline\TcsvtVal{c3HashB}}} \\
+\texttt{path\_c4\_internvl.zip} & {\scriptsize\texttt{\TcsvtVal{c4HashA}\newline\TcsvtVal{c4HashB}}} \\
 \bottomrule
 \end{tabular}
 \end{table}
