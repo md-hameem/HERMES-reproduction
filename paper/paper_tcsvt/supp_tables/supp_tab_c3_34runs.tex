@@ -1,0 +1,46 @@
+% Extended C3 34-run OOM & Allocator ledger (Supplementary Material)
+\begin{table*}[!t]
+\centering
+\caption{Complete 34-Run Stage~C3 OOM and Allocator Trial Matrix.}
+\scriptsize
+\begin{tabular}{@{}lclllrrr@{}}
+\toprule
+Run ID & Cap & Allocator & Status & Stage at OOM & Alloc. (MiB) & Res. (MiB) & $r/a$ \\
+\midrule
+\texttt{245-7b-f16-kv784-all-cap16g-def-r1} & 16G & \texttt{default} & OOM & \texttt{vision\_tower} & 16,039.80 & 16,344 & 1.019 \\
+\texttt{245-7b-f16-kv784-all-cap16g-exp-r1} & 16G & \texttt{expandable\_segments:True} & OK & \texttt{--} & 16,065.90 & 16,250 & 1.011 \\
+\texttt{245-7b-f16-kv784-all-cap16g-def-r2} & 16G & \texttt{default} & OOM & \texttt{vision\_tower} & 16,039.80 & 16,344 & 1.019 \\
+\texttt{245-7b-f16-kv784-all-cap16g-exp-r2} & 16G & \texttt{expandable\_segments:True} & OK & \texttt{--} & 16,065.90 & 16,250 & 1.011 \\
+\texttt{245-7b-f16-kv2000-all-cap16g-def-r1} & 16G & \texttt{default} & OOM & \texttt{vision\_tower} & 16,039.80 & 16,344 & 1.019 \\
+\texttt{245-7b-f16-kv2000-all-cap16g-exp-r1} & 16G & \texttt{expandable\_segments:True} & OK & \texttt{--} & 16,206.44 & 16,308 & 1.006 \\
+\texttt{245-7b-f16-kv2000-all-cap16g-def-r2} & 16G & \texttt{default} & OOM & \texttt{vision\_tower} & 16,039.80 & 16,344 & 1.019 \\
+\texttt{245-7b-f16-kv2000-all-cap16g-exp-r2} & 16G & \texttt{expandable\_segments:True} & OK & \texttt{--} & 16,206.44 & 16,308 & 1.006 \\
+\texttt{245-7b-f16-kv3000-all-cap16g-def-r1} & 16G & \texttt{default} & OOM & \texttt{vision\_tower} & 16,039.80 & 16,344 & 1.019 \\
+\texttt{245-7b-f16-kv3000-all-cap16g-exp-r1} & 16G & \texttt{expandable\_segments:True} & OOM & \texttt{chunk\_prefill} & 16,297.13 & 16,366 & 1.004 \\
+\texttt{245-7b-f16-kv3000-all-cap16g-def-r2} & 16G & \texttt{default} & OOM & \texttt{vision\_tower} & 16,039.80 & 16,344 & 1.019 \\
+\texttt{245-7b-f16-kv3000-all-cap16g-exp-r2} & 16G & \texttt{expandable\_segments:True} & OOM & \texttt{chunk\_prefill} & 16,297.13 & 16,366 & 1.004 \\
+\texttt{245-7b-f16-kv3500-all-cap16g-def-r1} & 16G & \texttt{default} & OOM & \texttt{vision\_tower} & 16,039.80 & 16,344 & 1.019 \\
+\texttt{245-7b-f16-kv3500-all-cap16g-exp-r1} & 16G & \texttt{expandable\_segments:True} & OOM & \texttt{chunk\_prefill} & 16,288.04 & 16,368 & 1.005 \\
+\texttt{245-7b-f16-kv3500-all-cap16g-def-r2} & 16G & \texttt{default} & OOM & \texttt{vision\_tower} & 16,039.80 & 16,344 & 1.019 \\
+\texttt{245-7b-f16-kv3500-all-cap16g-exp-r2} & 16G & \texttt{expandable\_segments:True} & OOM & \texttt{chunk\_prefill} & 16,288.04 & 16,368 & 1.005 \\
+\texttt{245-7b-f16-kv4000-all-cap16g-def-r1} & 16G & \texttt{default} & OOM & \texttt{vision\_tower} & 16,039.80 & 16,344 & 1.019 \\
+\texttt{245-7b-f16-kv4000-all-cap16g-exp-r1} & 16G & \texttt{expandable\_segments:True} & OOM & \texttt{chunk\_prefill} & 16,325.01 & 16,386 & 1.004 \\
+\texttt{245-7b-f16-kv4000-all-cap16g-def-r2} & 16G & \texttt{default} & OOM & \texttt{vision\_tower} & 16,039.80 & 16,344 & 1.019 \\
+\texttt{245-7b-f16-kv4000-all-cap16g-exp-r2} & 16G & \texttt{expandable\_segments:True} & OOM & \texttt{chunk\_prefill} & 16,325.01 & 16,386 & 1.004 \\
+\texttt{245-7b-f16-kv784-native-cap16g-def-r1} & 16G & \texttt{default} & OOM & \texttt{vision\_tower} & 16,113.51 & 16,358 & 1.015 \\
+\texttt{245-7b-f16-kv784-native-cap16g-exp-r1} & 16G & \texttt{expandable\_segments:True} & OOM & \texttt{vision\_tower} & 16,338.56 & 16,384 & 1.003 \\
+\texttt{245-7b-f16-kv32000-all-cap24g-def-r1} & 24G & \texttt{default} & OK & \texttt{--} & 21,157.52 & 22,830 & 1.079 \\
+\texttt{245-7b-f16-kv32000-all-cap24g-exp-r1} & 24G & \texttt{expandable\_segments:True} & OK & \texttt{--} & 21,099.72 & 21,320 & 1.010 \\
+\texttt{245-7b-f16-kv45000-all-cap24g-def-r1} & 24G & \texttt{default} & OOM & \texttt{post\_qa} & 23,109.84 & 24,564 & 1.063 \\
+\texttt{245-7b-f16-kv45000-all-cap24g-exp-r1} & 24G & \texttt{expandable\_segments:True} & OK & \texttt{--} & 23,403.76 & 23,666 & 1.011 \\
+\texttt{245-7b-f16-kv48000-all-cap24g-def-r1} & 24G & \texttt{default} & OOM & \texttt{post\_qa} & 23,431.87 & 24,564 & 1.048 \\
+\texttt{245-7b-f16-kv48000-all-cap24g-exp-r1} & 24G & \texttt{expandable\_segments:True} & OK & \texttt{--} & 23,939.07 & 24,188 & 1.010 \\
+\texttt{245-7b-f16-kv50000-all-cap24g-def-r1} & 24G & \texttt{default} & OOM & \texttt{post\_qa} & 23,470.75 & 24,568 & 1.047 \\
+\texttt{245-7b-f16-kv50000-all-cap24g-exp-r1} & 24G & \texttt{expandable\_segments:True} & OK & \texttt{--} & 24,295.94 & 24,556 & 1.011 \\
+\texttt{245-7b-f16-kv50000-all-cap24g-def-r2} & 24G & \texttt{default} & OOM & \texttt{post\_qa} & 23,470.75 & 24,568 & 1.047 \\
+\texttt{245-7b-f16-kv50000-all-cap24g-exp-r2} & 24G & \texttt{expandable\_segments:True} & OK & \texttt{--} & 24,295.94 & 24,556 & 1.011 \\
+\texttt{245-7b-f16-kv50000-native-cap24g-def-r1} & 24G & \texttt{default} & OOM & \texttt{chunk\_prefill} & 23,406.51 & 24,460 & 1.045 \\
+\texttt{245-7b-f16-kv50000-native-cap24g-exp-r1} & 24G & \texttt{expandable\_segments:True} & OOM & \texttt{chunk\_prefill} & 24,224.47 & 24,576 & 1.015 \\
+\bottomrule
+\end{tabular}
+\end{table*}

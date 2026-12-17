@@ -1,0 +1,25 @@
+\begin{table*}[!t]
+\centering
+\caption{Controlled Capacity-Boundary Trials (Stage~C3, 7B, $F{=}16$, Clip~245): Allocator Fragmentation vs.\ CUDA Context Caveat.}
+\label{tab:c3_oom}
+\scriptsize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}lllrrl@{}}
+\toprule
+Target Cap & $B$ / Arm & Cal.\ Pred.\ (MiB) & Default Alloc.\ (Stage at OOM) & \texttt{expandable\_segments} (Res., $r/a$) & Pool vs.\ Ctx-Adj.\ Fit \\
+\midrule
+16~GiB & 784 / all & 16,077.6 & OOM (\texttt{vision\_tower}) & OK (16,250) (1.011$\times$) & $\le$Pool / $>$Usable \\
+16~GiB & 2,000 / all & 16,218.2 & OOM (\texttt{vision\_tower}) & OK (16,308) (1.006$\times$) & $\le$Pool / $>$Usable \\
+16~GiB & 3,000 / all & 16,333.8 & OOM (\texttt{vision\_tower}) & OOM (\texttt{chunk\_prefill}) (1.004$\times$) & $>$Pool / $>$Usable \\
+16~GiB & 4,000 / all & 16,449.3 & OOM (\texttt{vision\_tower}) & OOM (\texttt{chunk\_prefill}) (1.004$\times$) & $>$Pool / $>$Usable \\
+16~GiB & 784 / native & 18,856.1 & OOM (\texttt{vision\_tower}) & OOM (\texttt{vision\_tower}) (1.003$\times$) & $>$Pool / $>$Usable \\
+24~GiB & 32,000 / all & 21,126.3 & OK (22,830) & OK (21,320) (1.010$\times$) & $\le$Pool / $\le$Usable \\
+24~GiB & 45,000 / all & 23,430.5 & OOM (\texttt{post\_qa}) & OK (23,666) (1.011$\times$) & $\le$Pool / $\le$Usable \\
+24~GiB & 48,000 / all & 23,965.8 & OOM (\texttt{post\_qa}) & OK (24,188) (1.010$\times$) & $\le$Pool / $\le$Usable \\
+24~GiB & 50,000 / all & 24,322.7 & OOM (\texttt{post\_qa}) & OK (24,556) (1.011$\times$) & $\le$Pool / $>$Usable \\
+24~GiB & 50,000 / native & 25,023.4 & OOM (\texttt{chunk\_prefill}) & OOM (\texttt{chunk\_prefill}) (1.015$\times$) & $>$Pool / $>$Usable \\
+\midrule
+\multicolumn{6}{@{}p{0.96\linewidth}@{}}{\footnotesize \texttt{set\_per\_process\_memory\_fraction} bounds PyTorch's caching pool at 16,384 / 24,576~MiB while the 257.12~MiB CUDA driver context resides outside it (standalone usable cap: 16,126.88 / 24,318.88~MiB). Hence \texttt{kv50000-all} (24,556~MiB res.) clears the 24,576~MiB pool cap, whereas \texttt{kv48000-all} (24,188~MiB res.) clears the standalone context-adjusted 24~GiB ceiling. Repeated boundary pairs ($n{=}8$) varied by 0.00~MiB.} \\
+\bottomrule
+\end{tabular}
+\end{table*}

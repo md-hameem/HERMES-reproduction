@@ -1,0 +1,28 @@
+\begin{table}[!t]
+\centering
+\caption{Path~C Stage~C2 Generalization on 72 Unseen Stratified Cells (24 New Clips) vs.\ Preregistered Baselines.}
+\label{tab:c2_generalization}
+\scriptsize
+\setlength{\tabcolsep}{3.5pt}
+\begin{tabular}{@{}llrrr@{}}
+\toprule
+Method / Cohort & Scope ($n$) & Stage Acc.\ (95\% CI) & MedAE (MiB) & MaxAE (MiB) \\
+\midrule
+Majority class & 72 unseen & 30/72 (31.0--53.2\%) & -- & -- \\
+Heuristic stage rule & 72 unseen & 39/72 (42.7--65.2\%) & -- & -- \\
+Clip-245 lookup rule & 72 unseen & 38/72 (41.4--63.9\%) & 11.83 & 332.93 \\
+$W{+}\kappa B{+}\text{vis.\ logits}{+}\delta$ & 72 unseen & -- & 455.27 & 771.66 \\
+\texttt{FakeTensor} (1-fwd) & 72 unseen & -- & 431.63 & 2473.05 \\
+\midrule
+\textbf{Ours (Raw, $\delta_s{=}0$)} & 72 unseen & 53/72 (62.4--82.4\%) & 46.40 & 94.87 \\
+\textbf{Ours (Frozen Cal.)} & 72 unseen & \textbf{65/72} (81.3--95.2\%) & \textbf{7.27} & \textbf{51.77} \\
+Ours (Margin $\ge 10$~MiB) & 42 unseen & \textbf{42/42} (91.6--100.0\%) & 19.23$^\dagger$ & 51.77 \\
+Ours (LOCO, overall) & 72 unseen & 64/72 (79.6--94.3\%) & 3.72 & 15.32 \\
+Ours (LOCO, \texttt{7B/all}) & 16 unseen & \textbf{16/16} (80.6--100\%) & \textbf{1.60} & 3.56 \\
+\midrule
+Schedule-only flips & 4 (245/408) & \textbf{4/4} (raw \& cal) & 6.88 & 10.39 \\
+\midrule
+\multicolumn{5}{@{}p{0.96\linewidth}@{}}{\footnotesize $^\dagger$Margin bin MedAEs (Cal): $[0,10)$~MiB $=4.55$ (23/30), $[10,25)=10.49$ (14/14), $[25,50)=29.28$ (5/5), $\ge 50=29.71$ (23/23). Clip-clustered cal.\ mean acc.\ $86.67\%$, median err.\ $7.27$~MiB. On Clip-245/Extra 32G suites, calibrated schedule-aware \texttt{FakeTensor} achieves 11/16 (662.07~MiB) and 7/14 (137.73~MiB) at $\sim 15.4$--$15.9$~s vs.\ $0.29$--$0.35$~ms analytical.} \\
+\bottomrule
+\end{tabular}
+\end{table}

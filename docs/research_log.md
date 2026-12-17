@@ -4102,3 +4102,27 @@ The CPU test replayed all 25 sample 423 FIFO 784 chunks with the archived frame 
 **Open hypotheses and blockers [HYPOTHESIS]** — Phase 1 (`paper/paper_tcsvt/` template unpack, unified `path_c_numbers_lock.json`, per-stage `4.57.1` lifecycle-diff inspection on C1/C4, 5 TCSVT figures + 5 main tables + extended supplementary tables, and `references_tcsvt.bib` audit) executes next before any `main.tex` drafting.
 
 **Next gate/action** — Execute Step 2 (Phase 1) on `exp/path-c-v3` and push Commits 3–4 cleanly.
+
+## 184. Phase 1 IEEE TCSVT asset pipeline: template unpack, unified lock, `4.57.1` lifecycle diff, 5 figures, 9 tables, and BibTeX audit
+
+**Date** — 2026-12-18
+
+**Trigger/objective** — Complete Phase 1 on `exp/path-c-v3` ahead of IEEE TCSVT manuscript drafting: unpack the `IEEEtran` template package, inspect all 6 per-stage measured vs. predicted residuals across `C1` (`10` cells) and `C4` (`16` cells), generate the unified read-only lock [path_c_numbers_lock.json](../paper/paper_tcsvt/path_c_numbers_lock.json) (`--check`), generate 5 compact publication-grade vector figures + 5 main booktabs tables + 4 extended supplementary tables, visually inspect all rendered figure PNGs, and audit `references_tcsvt.bib`. *(Frozen `paper/` Neurocomputing files, `evidence/archives/*`, `scripts/streaming_memory_*.py`, `results/faketensor_baseline.json`, `main`, and protected tags untouched.)*
+
+**Files** —
+- [build_tcsvt_lock.py](../paper/paper_tcsvt/scripts/build_tcsvt_lock.py), [path_c_numbers_lock.json](../paper/paper_tcsvt/path_c_numbers_lock.json)
+- [build_tcsvt_assets.py](../paper/paper_tcsvt/scripts/build_tcsvt_assets.py)
+- Figures (`paper/paper_tcsvt/figures/`): `fig1_lifecycle_overview.pdf` (`6.35 × 1.81 in`), `fig2_stage_crossover_mitigations.pdf` (`3.17 × 2.52 in`), `fig3_c2_generalization.pdf` (`7.06 × 2.24 in`), `fig4_c3_oom_allocator.pdf` (`6.92 × 2.51 in`), `fig5_c1_c4_runtime_arch.pdf` (`7.01 × 2.32 in`)
+- Main tables (`paper/paper_tcsvt/tables/`): `tab1_study_matrix.tex`, `tab2_calibration_mitigations.tex`, `tab3_c2_generalization.tex`, `tab4_c3_oom_summary.tex`, `tab5_c1_c4_transfer.tex`
+- Supplementary tables (`paper/paper_tcsvt/supp_tables/`): `supp_tab_c2_72cells.tex`, `supp_tab_c3_34runs.tex`, `supp_tab_c1_c4_cells.tex`, `supp_tab_cos_cached.tex`
+- Template & BibTeX: `paper/paper_tcsvt/template/` (`IEEEtran.cls`, `bare_jrnl_new_sample4.tex`, `New_IEEEtran_how-to.pdf`, `fig1.png`), [references_tcsvt.bib](../paper/paper_tcsvt/references_tcsvt.bib)
+- Sync docs: `docs/PROJECT_STATUS.md`, `docs/research_log.md` (this entry)
+
+**Verified commands and results [VERIFIED]** —
+- **Per-stage `4.57.1` lifecycle-diff audit (zero fitted parameters):** Removing `-4qV` (FP32 logit cast in native `chunk_prefill`) and `-κB` / `-2κB` (legacy tuple KV duplication replaced by mutable `DynamicCache` across `chunk_prefill`, `compression`, `qa_prefill`, and `qa_decode`) restores **`10/10`** stage accuracy on C1 (`MedAE = 77.42 MiB`, `MaxAE = 548.32 MiB`, vs. `7/10`, `603.11 / 4,353.22 MiB` naive) and **`16/16`** stage accuracy on C4 (`MedAE = 114.98 MiB`, `MaxAE = 696.57 MiB`, vs. `14/16`, `114.99 / 4,025.63 MiB` preregistered zero-cal). Remaining high-KV `chunk_prefill` residuals at `16K/50K` (`+165.5` / `+548.3 MiB` on C1 7B, `+375.4 MiB` on C1 0.5B 50K, `+178.7` / `+422.3 MiB` on C4 1B, `+131.1` / `+696.6 MiB` on C4 8B) and `qa_decode` residuals (`-141.8` to `-598.0 MiB` at `50K`, consistent with unmodeled `4.57.1` mask/per-layer concat scaling and eager `4κd` absence) are explicitly preserved and quantified in `path_c_numbers_lock.json -> post_hoc_457_lifecycle_diff`.
+- **Verification checks:** `python -B paper/paper_tcsvt/scripts/build_tcsvt_lock.py --check` PASS (`489,276` B); `python -B scripts/lock_paper_numbers.py --check` PASS; MiKTeX `IEEEtran.cls` and `IEEEtran.bst` verified present; all 5 rendered figure PNGs visually inspected via `read_file` with zero overlapping labels, corrected Fig. 4 legend handle mapping, and clean `<= 7.16 in` / `<= 3.50 in` dimensions.
+- **BibTeX audit (`references_tcsvt.bib`):** Copied 35 verified entries from `paper/references.bib`; flagged missing entries for Phase 2 DOI verification: InternVL3 (`Zhu et al., 2025`), Qwen2.5, PyTorch CUDA allocator / `expandable_segments` & `FakeTensor`, Hugging Face `Transformers` / `DynamicCache`, and 2–3 verified 2025–2026 IEEE TCSVT video-LLM papers.
+
+**Open hypotheses and blockers [HYPOTHESIS]** — Ready for Phase 2 (`paper/paper_tcsvt/main.tex` single unified `IEEEtran` <= 11-page manuscript reconstruction + Supplementary PDF compilation) once missing BibTeX DOIs are verified and user approves Phase 2 start.
+
+**Next gate/action** — Commit Phase 1 on `exp/path-c-v3` (Commit 4), push `origin/exp/path-c-v3`, and deliver the 5-point Phase 1 checkpoint report before starting `main.tex`.

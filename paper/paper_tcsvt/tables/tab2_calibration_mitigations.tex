@@ -1,0 +1,20 @@
+\begin{table}[!t]
+\centering
+\caption{Anchor (0.5B, $F{=}16$, $B{=}784$, Clip~453) Memory Reduction Across Orthogonal Interventions.}
+\label{tab:mitigations}
+\scriptsize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}lrrrl@{}}
+\toprule
+Arm & Alloc.\ (MiB) & Res.\ (MiB) & Reduction & Peak Stage \\
+\midrule
+Native baseline & 4,750.68 & 6,016 & 0.00\% & \texttt{chunk\_prefill} \\
+\texttt{logits16} (FP16 visual logits) & 2,876.37 & 3,326 & 39.45\% & \texttt{vision\_tower} \\
+\texttt{capture\_mode} (1-layer ViT) & 2,262.83 & 2,558 & 52.37\% & \texttt{vision\_tower} \\
+\texttt{shared\_rope} (24L->1 buffer) & 2,682.76 & 3,148 & 43.53\% & \texttt{vision\_tower} \\
+\texttt{all} combined & 2,067.30 & 2,284 & 56.48\% & \texttt{vision\_tower} \\
+\midrule
+\multicolumn{5}{@{}p{0.96\linewidth}@{}}{\footnotesize Parity: 100/100 exact greedy match (50 QA @ 4K, 0.5B/7B) and 120/120 across 10 pairs $\times$ 12 repeats. Host stream TTFT delta (12 pooled pairs): $-68.64$~ms at 0.5B ($p=0.0024$) and $-211.91$~ms at 7B ($p=0.0010$).} \\
+\bottomrule
+\end{tabular}
+\end{table}
