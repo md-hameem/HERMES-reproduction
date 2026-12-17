@@ -4060,3 +4060,23 @@ The CPU test replayed all 25 sample 423 FIFO 784 chunks with the archived frame 
 **Open hypotheses and blockers [HYPOTHESIS]** — Ready for AutoDL execution of `notebooks/autodl/hermes-path-c-v3.ipynb` (`238` Path C workers on 32 GiB RTX 4080 SUPER; optional `--stage c5` adds `14` workers on retail 24 GiB RTX 4090) and written TCSVT editorial clarification on free-page cutoff / supplementary PDF upload prior to post-Path-C `IEEEtran` layout freeze.
 
 **Next gate/action** — Boot 32 GiB RTX 4080 SUPER AutoDL instance, run `hermes-path-c-v3.ipynb`, and validate `path_c3_oom.zip`, `path_c2_untargeted.zip`, `path_c1_modern_rope.zip`, and `path_c4_internvl.zip`.
+
+
+## 182. Path C GPU completion, archive provenance sync (`c22d658`), portability fixes, and `IEEE TCSVT` roadmap
+
+**Date** — 2026-12-18
+
+**Trigger/objective** — Verify and archive all 4 completed AutoDL Path C evidence ZIPs (`238/238` workers, `dry=false`) on `exp/path-c-v3` (Commit 1 preserving exact `c3/manifest.json` `15/15` script hashes), apply fresh-clone portability fixes in Commit 2 (`path_c_common.py` `sys.path` insertion, `torchvision==0.25.0+cu128` + `numpy==1.26.4` in `hermes-path-c-v3.ipynb`), and inventory existing `paper/` assets ahead of the `<= 11`-page `IEEE TCSVT` manuscript phase (`main` and protected tags untouched).
+
+**Files** — Commit 1 (`c22d6582fae6fd1395689206f24675f06e6a30d3`): [path_c_c3_worker.py](../scripts/path_c_c3_worker.py) and `evidence/archives/path-c-v3-2026-12-18/` (`path_c1_modern_rope.zip`, `path_c2_untargeted.zip`, `path_c3_oom.zip`, `path_c4_internvl.zip`, `hermes-path-c-v3-run.ipynb`, `ARCHIVE_SHA256SUMS.txt`). Commit 2: [path_c_common.py](../scripts/path_c_common.py), [make_path_c_notebook.py](../scripts/make_path_c_notebook.py), [hermes-path-c-v3.ipynb](../notebooks/autodl/hermes-path-c-v3.ipynb), [PROJECT_STATUS.md](PROJECT_STATUS.md), and this log.
+
+**Verified commands and results [VERIFIED]** —
+- **Archive & Script Provenance (`c22d658`):** `c3/manifest.json` matched `15/15` LF script SHA-256 hashes (incl. `path_c_c3_worker.py` `2c8a30d8...`). All 4 archives verified `966/966` (`82+616+138+130`, `bad=0`) on 32 GiB RTX 4080 SUPER (`fb_memory_total = 32,760 MiB`, driver `595.71.05`, CUDA `13.2`/`12.8`, VBIOS `95.03.44.00.02`, PCI `0x270210DE / 0x898610DE`).
+- **Stage C2 (`152` workers, `gate0_venv`):** `72` unseen cells (`24` clips): raw `53/72` (`[62.42%, 82.41%]`, MedAE `46.40`, MaxAE `94.87 MiB`), frozen cal **`65/72` (`90.3%`, `[81.26%, 95.21%]`)**, MedAE **`7.27`**, MaxAE `51.77 MiB`; clip-clustered cal `86.67%` (`[77.50%, 95.00%]`, `7.27` `[5.58, 10.57]`); `>= 10 MiB` margin = **`42/42` (`100%`)** (`23/30` in `[0,10)`); saturated `59/66` (`9.24 MiB`), unsaturated `6/6` (`3.72 MiB`); same-clip schedule flips **`4/4` (`100%`)** (`2,431.34/2,433.13 -> 2,470.86/2,473.02 MiB`); LOCO `64/72` (`[79.58%, 94.26%]`, MedAE `3.72`, `7b/all` `16/16` `1.60 MiB`); beat all 5 baselines; `2/152` workers tripped `cos_cached` byte guard on `attempt1` via 1-ULP FP16 drift ($2^{-11}$) and passed on `attempt2`.
+- **Stage C3 (`34` workers, `gate0_venv`):** `10 OK / 24 OOM` (`0.00 MiB` repeat variance); hard `EXCEEDS` `12/12` (`100%`) OOM; fragmentation-abstain `4/4` OOM (`default`) vs. `4/4` OK (`expandable_segments:True`, `res/alloc` `1.047–1.079×` -> `1.006–1.011×`); `7B @ 50K KV` fits in `24 GiB` (`24,295.94` alloc / `24,556.0` res) only with `all` + `expandable_segments:True`.
+- **Stage C1 (`20` workers) & C4 (`32` workers, `venv_modern`, `4.57.1`):** Naive `4.45 -> 4.57.1` transfer gave `7/10` (`642.88 MiB` cal) in C1 and **`14/16` (`87.5%`, `[63.98%, 96.50%]`, MedAE `114.99 MiB` raw)** in C4 (`8B/16/784-all` `0.19 MiB` error); all large residuals match `-4qV` (FP32 logit upcast removed) and `-2κB` (mutable `DynamicCache` removing 3× KV duplication).
+- **CPU Verification:** `python -B -m unittest scripts/test_path_c_study.py -v` passed `7/7` (`99.728s`) on synced `path_c_c3_worker.py` prior to Commit 1 (`c22d658`), and passed `7/7` (`79.728s`) alongside `sys.path root OK: True` after Commit 2 portability edits.
+
+**Open hypotheses and blockers [HYPOTHESIS]** — Pending TCSVT editorial office email confirmation of free-page cutoff (`9/10/12`) & supplementary PDF policy, plus remaining co-author portraits/bio details before final portal upload.
+
+**Next gate/action** — User approves next phase: generate IEEE TCSVT figures/tables directly from archived `evidence/` bundles and construct the unified `<= 11`-page `IEEEtran` manuscript.

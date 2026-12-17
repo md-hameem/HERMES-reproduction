@@ -6,6 +6,7 @@ import json
 import os
 import re
 import subprocess
+import sys
 from collections import defaultdict
 from contextlib import contextmanager
 from pathlib import Path
@@ -16,6 +17,8 @@ import streaming_memory_model as m
 from streaming_memory_worker import write_json as write
 
 ROOT = Path(__file__).resolve().parents[1]
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
 DEFAULT = Path("/root/autodl-tmp")
 STAGES = m.STAGES
 GUARD = "Shared RoPE requires identical cos_cached buffers across layers"

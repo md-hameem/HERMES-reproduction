@@ -142,16 +142,17 @@ if not venv_ok(MODERN_VENV, "4.57."):
         "huggingface-hub==0.36.2",
         "accelerate==1.11.0",
         "decord==0.6.0",
-        "numpy>=2.0",
+        "numpy==1.26.4",
         "pillow",
         "requests",
         "safetensors",
     ]
+    torch_pkgs = ["torch==2.10.0+cu128", "torchvision==0.25.0+cu128"]
     if UV:
-        subprocess.check_call([UV, "pip", "install", "--python", py, "torch==2.10.0+cu128", "--index-url", "https://download.pytorch.org/whl/cu128"])
+        subprocess.check_call([UV, "pip", "install", "--python", py, *torch_pkgs, "--index-url", "https://download.pytorch.org/whl/cu128"])
         subprocess.check_call([UV, "pip", "install", "--python", py, *pkgs])
     else:
-        subprocess.check_call([py, "-m", "pip", "install", "torch==2.10.0+cu128", "--index-url", "https://download.pytorch.org/whl/cu128"])
+        subprocess.check_call([py, "-m", "pip", "install", *torch_pkgs, "--index-url", "https://download.pytorch.org/whl/cu128"])
         subprocess.check_call([py, "-m", "pip", "install", *pkgs])
     assert venv_ok(MODERN_VENV, "4.57."), "venv_modern setup failed"
 
