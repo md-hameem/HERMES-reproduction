@@ -2,84 +2,30 @@
 
 from __future__ import annotations
 
+import argparse
 import json
 import math
 import pathlib
 import sys
-import zipfile
-from types import SimpleNamespace
 
-import matplotlib
-matplotlib.use("Agg")
-import matplotlib.pyplot as plt
-import matplotlib.patches as patches
 import numpy as np
 
 TCSVT_DIR = pathlib.Path(__file__).resolve().parents[1]
 REPO_ROOT = TCSVT_DIR.parents[1]
-sys.path.insert(0, str(REPO_ROOT / "scripts"))
-import streaming_memory_model as smm
+SCRIPTS_DIR = pathlib.Path(__file__).resolve().parent
+sys.path.insert(0, str(SCRIPTS_DIR))
+
+from make_fig1 import build_fig1
+from make_fig2 import build_fig2
+from make_fig3 import build_fig3
+from make_fig4 import build_fig4
+from make_fig5 import build_fig5
+from make_supp_fig1 import build_supp_fig1
+
 LOCK_PATH = TCSVT_DIR / "path_c_numbers_lock.json"
 FIG_DIR = TCSVT_DIR / "figures"
 TAB_DIR = TCSVT_DIR / "tables"
 SUPP_DIR = TCSVT_DIR / "supp_tables"
-
-# Colorblind-safe Okabe-Ito publication palette
-C_BLUE = "#0072B2"
-C_ORANGE = "#D55E00"
-C_GREEN = "#009E73"
-C_PURPLE = "#CC79A7"
-C_SKY = "#56B4E9"
-C_AMBER = "#E69F00"
-C_DARK = "#222222"
-C_GRAY = "#666666"
-C_LIGHT = "#EAEAEA"
-
-STAGE_COLORS = {
-    "vision_tower": C_BLUE,
-    "projector_pool": C_AMBER,
-    "chunk_prefill": C_ORANGE,
-    "compression": C_SKY,
-    "qa_prefill": C_PURPLE,
-    "qa_decode": C_GREEN,
-}
-STAGE_MARKERS = {
-    "vision_tower": "o",
-    "chunk_prefill": "s",
-    "qa_decode": "^",
-    "projector_pool": "D",
-    "compression": "v",
-    "qa_prefill": "P",
-}
-STAGE_SHORT = {
-    "vision_tower": "Vision Tower",
-    "projector_pool": "Proj./Pool",
-    "chunk_prefill": "Chunk Prefill",
-    "compression": "KV Compress",
-    "qa_prefill": "QA Prefill",
-    "qa_decode": "QA Decode",
-}
-
-
-def setup_mpl() -> None:
-    plt.rcParams.update({
-        "font.family": "sans-serif",
-        "font.sans-serif": ["Arial", "Helvetica", "DejaVu Sans"],
-        "mathtext.fontset": "dejavusans",
-        "font.size": 8.0,
-        "axes.titlesize": 8.5,
-        "axes.titleweight": "bold",
-        "axes.labelsize": 8.0,
-        "xtick.labelsize": 7.8,
-        "ytick.labelsize": 7.8,
-        "legend.fontsize": 7.8,
-        "axes.linewidth": 0.75,
-        "lines.linewidth": 1.35,
-        "pdf.fonttype": 42,
-        "ps.fonttype": 42,
-        "savefig.bbox": "standard",
-        "savefig.pad_inches": 0.0,
-    })
 
 
 def tex_escape(s: str) -> str:
@@ -90,524 +36,6 @@ def tex_escape(s: str) -> str:
         .replace("&", "\\&")
         .replace("#", "\\#")
     )
-
-
-# ---------------------------------------------------------------------------
-# Figures
-# ---------------------------------------------------------------------------
-
-def build_fig1_lifecycle_overview() -> pathlib.Path:
-    """7.16 x 2.55 in double-col 3-band schematic (stages, runtime state, predictor/gate)."""
-    fig, ax = plt.subplots(figsize=(7.16, 2.55))
-    fig.subplots_adjust(left=0.006, right=0.994, top=0.98, bottom=0.02)
-    ax.set_xlim(0, 100)
-    ax.set_ylim(0, 48)
-    ax.axis("off")
-
-    ax.text(
-        50, 46.0,
-        "Streaming VLM Tensor-Lifecycle Accounting \u2192 Pre-Replay Bottleneck & Exceedance Screening \u2192 Guarded Interventions",
-        ha="center", va="center", fontsize=8.4, fontweight="bold", color=C_DARK
-    )
-
-    # Top Band headers
-    ax.annotate("", xy=(1.0, 40.3), xytext=(67.3, 40.3),
-                arrowprops=dict(arrowstyle="<->", color=C_GRAY, lw=1.0, ls="--"))
-    ax.text(34.1, 42.6, "Visual Ingestion Chunk Loop ($f \\leq F$ frames/chunk, $q = t_f f$ tokens, FIFO budget $B$)",
-            ha="center", va="center", fontsize=7.6, color=C_DARK, fontweight="bold")
-    ax.annotate("", xy=(69.3, 40.3), xytext=(98.8, 40.3),
-                arrowprops=dict(arrowstyle="<->", color=C_DARK, lw=1.0, ls="-"))
-    ax.text(84.0, 42.6, "Question Answering Path", ha="center", va="center",
-            fontsize=7.6, color=C_DARK, fontweight="bold")
-
-    stages = [
-        ("1. Vision\nTower", 0.8, 14.3, C_BLUE, "25a history tuple\ncapture: 27a \u2192 2a"),
-        ("2. Projector\n& Pool", 16.8, 13.0, C_AMBER, "2x2 pool \u2192 d\ncapture drops 27a"),
-        ("3. Chunk\nPrefill", 31.5, 19.3, C_ORANGE, "$n_{\\mathrm{vis}}{=}1$ (logits16)\n4.57 removes 4qV"),
-        ("4. KV\nCompress", 52.5, 15.0, C_SKY, "FIFO evict to B\nreset >31,744"),
-        ("5. QA\nPrefill", 69.2, 13.3, C_PURPLE, "Q-token fwd\n+ local KV"),
-        ("6. QA\nDecode", 84.2, 15.0, C_GREEN, "Legacy 4.45: 3x KV\n4.57.1: DynCache"),
-    ]
-    for i, (title, x, w, col, desc) in enumerate(stages):
-        box = patches.FancyBboxPatch((x, 20.6), w, 17.5, boxstyle="round,pad=0.25",
-                                     facecolor="white", edgecolor=col, linewidth=1.3)
-        ax.add_patch(box)
-        hdr = patches.FancyBboxPatch((x, 32.1), w, 6.0, boxstyle="round,pad=0.20",
-                                     facecolor=col, edgecolor=col, linewidth=0.8)
-        ax.add_patch(hdr)
-        hdr_fg = C_DARK if col in (C_AMBER, C_SKY) else "white"
-        ax.text(x + w / 2, 35.1, title, ha="center", va="center", fontsize=7.6, color=hdr_fg, fontweight="bold")
-        ax.text(x + w / 2, 26.2, desc, ha="center", va="center", fontsize=7.4, color=C_DARK, linespacing=1.18)
-        if i < len(stages) - 1:
-            nx = stages[i + 1][1]
-            ax.annotate("", xy=(nx - 0.15, 29.2), xytext=(x + w + 0.15, 29.2),
-                        arrowprops=dict(arrowstyle="->", color=C_DARK, lw=1.05, shrinkA=1, shrinkB=1))
-
-    # Middle Band: Persistent State & Runtime Diffs
-    pers = patches.FancyBboxPatch((0.8, 10.6), 98.4, 8.0, boxstyle="round,pad=0.25",
-                                  facecolor="#F4F6F8", edgecolor=C_GRAY, linewidth=0.9)
-    ax.add_patch(pers)
-    ax.text(50.0, 14.6,
-            "Persistent State: Weights $W$ + Physical KV ($\\kappa c$)\n"
-            "Legacy 4.45: static RoPE ($J \\in \\{1,L\\}$) + tuple KV  |  "
-            "Modern 4.57.1: dynamic RoPE ($J{=}0$) + mutable DynamicCache",
-            ha="center", va="center", fontsize=7.4, fontweight="bold", color=C_DARK, linespacing=1.28)
-
-    # Bottom Band: Predictor -> Alg. 1 -> Allocator Guard (3 linked boxes)
-    bottom_boxes = [
-        (0.8, 30.8, C_BLUE, "0.26-0.67 ms CPU Recurrence",
-         "Schedule-aware Eqs. (1)-(8) track stage highs"),
-        (33.6, 33.4, C_DARK, "Alg. 1: Stage Target & Exceedance Screen",
-         "$\\widehat{M} > C_{\\mathrm{thresh}}$ \u2192 EXCEEDS + stage; else ABSTAIN"),
-        (69.0, 30.2, C_GREEN, "Allocator & Runtime Interventions",
-         "expandable segments (r/a 1.01x) + 3 controls"),
-    ]
-    for i, (bx, bw, col, ttl, sub) in enumerate(bottom_boxes):
-        bpatch = patches.FancyBboxPatch((bx, 1.5), bw, 7.6, boxstyle="round,pad=0.25",
-                                        facecolor="white", edgecolor=col, linewidth=1.15)
-        ax.add_patch(bpatch)
-        ax.text(bx + bw / 2, 6.5, ttl, ha="center", va="center", fontsize=7.5, fontweight="bold", color=col)
-        ax.text(bx + bw / 2, 3.4, sub, ha="center", va="center", fontsize=7.1, color=C_DARK)
-        if i < len(bottom_boxes) - 1:
-            nx = bottom_boxes[i + 1][0]
-            ax.annotate("", xy=(nx - 0.15, 5.3), xytext=(bx + bw + 0.15, 5.3),
-                        arrowprops=dict(arrowstyle="->", color=C_DARK, lw=1.05))
-
-    out = FIG_DIR / "fig1_lifecycle_overview.pdf"
-    fig.savefig(out, bbox_inches=None)
-    plt.close(fig)
-    return out
-
-
-def build_fig2_crossover_mitigations(lock: dict) -> pathlib.Path:
-    """7.16 x 2.55 in double-col 2-panel crossover: (a) 7B F=16 Clip 245, (b) Clip 408 vs 227 margin flip."""
-    b32 = lock["baseline_32g"]["merged"]
-    cal = b32["calibration_offsets_mib"]
-    sweep = b32["sweep"]
-    rows_7b_nat = sorted([r for r in sweep if r["model"] == "7b" and r["arm"] == "native"], key=lambda x: x["kv_budget"])
-    rows_7b_all = sorted([r for r in sweep if r["model"] == "7b" and r["arm"] == "all"], key=lambda x: x["kv_budget"])
-
-    # Load exact clip schedules from archives for smooth theoretical curves
-    with zipfile.ZipFile(REPO_ROOT / "evidence/archives/streaming-memory-32g-2026-12-11/run.zip") as zf:
-        j245 = json.loads(zf.read("run/cells/245-7b-f16-kv16000-all/attribution/job.json"))
-    with zipfile.ZipFile(REPO_ROOT / "evidence/archives/path-b-32g-2026-12-13/path_b_32g_run.zip") as zf:
-        j408 = json.loads(zf.read("408-0.5b-f16-kv16000-all-attribution/job.json"))
-        a408 = json.loads(zf.read("408-0.5b-f16-kv16000-all-attribution/attempt1.json"))
-        j227 = json.loads(zf.read("227-0.5b-f16-kv16000-all-attribution/job.json"))
-        a227 = json.loads(zf.read("227-0.5b-f16-kv16000-all-attribution/attempt1.json"))
-
-    s245 = [tuple(x) for x in j245["schedule"]]
-    p245 = int(j245["prefix"])
-    b_grid_a = np.unique(np.concatenate([
-        np.geomspace(784, 50000, 60).astype(int),
-        np.array([784, 4000, 8478, 8904, 9330, 16000, 50000])
-    ]))
-    vt_a, cp_a, qd_a = [], [], []
-    for bv in b_grid_a:
-        st = smm.stage_bytes(SimpleNamespace(model="7b", frames=16, budget=int(bv), arm="all"), s245, p245)
-        vt_a.append((st["vision_tower"] / 2**20 + cal["vision_tower"]) / 1024.0)
-        cp_a.append((st["chunk_prefill"] / 2**20 + cal["chunk_prefill"]) / 1024.0)
-        qd_a.append((st["qa_decode"] / 2**20 + cal["qa_decode"]) / 1024.0)
-
-    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(7.16, 2.65))
-    fig.subplots_adjust(left=0.075, right=0.985, top=0.85, bottom=0.175, wspace=0.26)
-
-    # Panel (a): 7B F=16 Clip 245 Crossover + Perturbation Sensitivity Band
-    ax1.axvspan(8478, 9330, color=C_SKY, alpha=0.28, label="Perturb. band ($\\pm 26.56$ MiB: 8.48K\u20139.33K)")
-    ax1.axvline(8904, color=C_GRAY, ls=":", lw=0.9)
-    b_meas = [r["kv_budget"] for r in rows_7b_all]
-    ax1.plot(b_meas, [r["allocated_mib"] / 1024.0 for r in rows_7b_nat], color=C_GRAY, ls=":", marker="X", ms=5.0, label="Meas. (Native 4.45)")
-    ax1.plot(b_grid_a, vt_a, color=C_BLUE, ls="--", lw=1.25, label="Pred. Vision Tower (All)")
-    ax1.plot(b_grid_a, cp_a, color=C_ORANGE, ls="-.", lw=1.25, label="Pred. Chunk Prefill (All)")
-    ax1.plot(b_grid_a, qd_a, color=C_GREEN, ls="-", lw=1.35, label="Pred. QA Decode (All)")
-    ax1.scatter(b_meas, [r["allocated_mib"] / 1024.0 for r in rows_7b_all], color=C_DARK, marker="*", s=56, zorder=6, label="Meas. Peak (All)")
-
-    ax1.annotate(
-        "CP \u2192 QD\n($B^*=8.90$K)",
-        xy=(8904, 16.62), xytext=(14500, 14.45),
-        arrowprops=dict(arrowstyle="->", color=C_DARK, lw=0.85),
-        fontsize=7.3, color=C_DARK,
-        bbox=dict(boxstyle="round,pad=0.20", fc="white", ec=C_GRAY, lw=0.6)
-    )
-    ax1.set_xscale("log")
-    ax1.set_xticks([784, 4000, 8904, 16000, 50000])
-    ax1.set_xticklabels(["0.78K", "4K", "8.9K", "16K", "50K"])
-    ax1.minorticks_off()
-    ax1.set_xlim(650, 62000)
-    ax1.set_ylim(14.0, 26.2)
-    ax1.set_xlabel("FIFO KV Budget $B$ (log scale, slots)")
-    ax1.set_ylabel("Peak Allocated Memory (GiB)")
-    ax1.set_title("(a) 7B (F=16, Clip 245): Stage Crossover", fontsize=8.4, fontweight="bold")
-    ax1.grid(axis="y", linestyle=":", alpha=0.45)
-    ax1.legend(loc="upper left", frameon=True, framealpha=0.94, fontsize=7.4, handlelength=1.4, borderpad=0.25, labelspacing=0.22)
-
-    # Panel (b): Schedule-Driven Flip (Clip 408 vs Clip 227, 0.5B F=16 All)
-    s408 = [tuple(x) for x in j408["schedule"]]
-    s227 = [tuple(x) for x in j227["schedule"]]
-    # Sample odd budgets (1 slot away from 8-aligned mask dips) for clean smooth unaligned curve
-    b_grid_b = np.arange(4001, 22000, 128, dtype=int)
-    m408, m227 = [], []
-    for bv in b_grid_b:
-        st4 = smm.stage_bytes(SimpleNamespace(model="0.5b", frames=16, budget=int(bv), arm="all"), s408, int(j408["prefix"]))
-        st2 = smm.stage_bytes(SimpleNamespace(model="0.5b", frames=16, budget=int(bv), arm="all"), s227, int(j227["prefix"]))
-        m408.append((st4["qa_decode"] / 2**20 + cal["qa_decode"]) - (st4["chunk_prefill"] / 2**20 + cal["chunk_prefill"]))
-        m227.append((st2["qa_decode"] / 2**20 + cal["qa_decode"]) - (st2["chunk_prefill"] / 2**20 + cal["chunk_prefill"]))
-
-    ax2.axhspan(-8.27, 8.27, color=C_SKY, alpha=0.25, label=r"Perturb. band ($\pm 8.27$ MiB med. err.)")
-    ax2.axhline(0.0, color=C_DARK, ls="--", lw=0.85)
-    ax2.plot(b_grid_b / 1000.0, m408, color=C_GREEN, lw=1.5, label="Clip 408 model ($\\hat{M}_{\\mathrm{QD}}-\\hat{M}_{\\mathrm{CP}}$)")
-    ax2.plot(b_grid_b / 1000.0, m227, color=C_ORANGE, lw=1.5, ls="-.", label="Clip 227 model ($\\hat{M}_{\\mathrm{QD}}-\\hat{M}_{\\mathrm{CP}}$)")
-
-    meas_408 = a408["stages"]["qa_decode"]["peak_allocated_MiB"] - a408["stages"]["chunk_prefill"]["peak_allocated_MiB"]
-    meas_227 = a227["stages"]["qa_decode"]["peak_allocated_MiB"] - a227["stages"]["chunk_prefill"]["peak_allocated_MiB"]
-    ax2.scatter([16.0, 16.0], [meas_408, meas_227], color=[C_GREEN, C_ORANGE], edgecolors=C_DARK, s=48, zorder=6, label="Measured at $B=16$K")
-    ax2.annotate(f"Clip 408: +{meas_408:.2f}\n(QD wins)", xy=(16.0, meas_408), xytext=(5.5, 25.5),
-                 arrowprops=dict(arrowstyle="->", color=C_DARK, lw=0.8), fontsize=7.8, color=C_GREEN, fontweight="bold")
-    ax2.annotate(f"Clip 227: {meas_227:.2f}\n(CP wins)", xy=(16.0, meas_227), xytext=(11.6, -53.5),
-                 arrowprops=dict(arrowstyle="->", color=C_DARK, lw=0.8), fontsize=7.8, color=C_ORANGE, fontweight="bold", ha="center",
-                 bbox=dict(boxstyle="round,pad=0.18", fc="white", ec="none", alpha=0.88))
-    ax2.axvline(18.908, color=C_GRAY, ls=":", lw=0.8)
-    ax2.text(19.2, -17.0, "$B^*_{227}$\n$=18.9$K", fontsize=7.6, color=C_GRAY, ha="left", va="top", linespacing=1.05)
-
-    ax2.set_xlim(4.0, 22.0)
-    ax2.set_ylim(-114, 52)
-    ax2.set_xlabel("FIFO KV Budget $B$ (thousands of slots)")
-    ax2.set_ylabel("QA Decode \u2212 Chunk Prefill (MiB)")
-    ax2.set_title("(b) Fixed 0.5B (F=16, All): Clip Flip at 16K", fontsize=8.4, fontweight="bold")
-    ax2.grid(axis="y", linestyle=":", alpha=0.45)
-    ax2.legend(loc="lower right", frameon=True, framealpha=0.94, fontsize=7.4, handlelength=1.4, borderpad=0.25, labelspacing=0.22)
-
-    out = FIG_DIR / "fig2_stage_crossover_mitigations.pdf"
-    fig.savefig(out, bbox_inches=None)
-    plt.close(fig)
-    return out
-
-
-def build_fig3_c2_generalization(lock: dict) -> pathlib.Path:
-    """7.16 x 2.55 in double-col 3-panel C2 generalization figure."""
-    c2 = lock["c2_unseen_generalization"]
-    ft = c2["frozen_transfer_analysis"]
-    rows = [r for r in c2["rows"] if not r["cell"].startswith("ctrl")]
-    flips = ft["controlled_schedule_flip_summary"]["rows"]
-
-    fig, (ax1, ax2, ax3) = plt.subplots(
-        1, 3, figsize=(7.16, 2.55), gridspec_kw={"width_ratios": [1.15, 1.05, 0.90]}
-    )
-    fig.subplots_adjust(left=0.070, right=0.988, top=0.875, bottom=0.220, wspace=0.34)
-
-    for st in ("vision_tower", "chunk_prefill", "qa_decode"):
-        sub = [r for r in rows if r["measured_stage"] == st]
-        if not sub:
-            continue
-        xs = [r["measured_peak_mib"] / 1024.0 for r in sub]
-        ys = [r["cal_pred_mib"] / 1024.0 for r in sub]
-        ax1.scatter(
-            xs, ys, c=STAGE_COLORS[st], marker=STAGE_MARKERS[st], s=20,
-            alpha=0.88, edgecolors="white", linewidths=0.4, label=STAGE_SHORT[st]
-        )
-    ax1.plot([1.4, 18.4], [1.4, 18.4], color=C_DARK, ls="--", lw=0.9, label="y = x")
-    ax1.set_xlim(1.3, 18.4)
-    ax1.set_ylim(1.3, 18.4)
-    ax1.set_xlabel("Measured Peak (GiB)", labelpad=4)
-    ax1.set_ylabel("Calibrated Pred. (GiB)", labelpad=4)
-    ax1.set_title("(a) 72 Unseen Cells (MedAE 7.27 MiB)", fontsize=8.5, fontweight="bold", pad=6)
-    ax1.grid(linestyle=":", alpha=0.4)
-    ax1.legend(loc="lower right", frameon=True, framealpha=0.94, fontsize=7.5, handletextpad=0.3, borderpad=0.28)
-
-    axins = ax1.inset_axes([0.11, 0.52, 0.44, 0.42])
-    for st in ("vision_tower", "chunk_prefill", "qa_decode"):
-        sub = [r for r in rows if r["measured_stage"] == st and r["measured_peak_mib"] < 5000]
-        if not sub:
-            continue
-        axins.scatter(
-            [r["measured_peak_mib"] / 1024.0 for r in sub],
-            [r["cal_pred_mib"] / 1024.0 for r in sub],
-            c=STAGE_COLORS[st], marker=STAGE_MARKERS[st], s=14, alpha=0.9
-        )
-    axins.plot([1.75, 3.85], [1.75, 3.85], color=C_DARK, ls="--", lw=0.7)
-    axins.set_xlim(1.75, 3.85)
-    axins.set_ylim(1.75, 3.85)
-    axins.set_xticks([2.0, 3.0])
-    axins.set_yticks([2.0, 3.0])
-    axins.tick_params(labelsize=6.8)
-    axins.set_title("0.5B zoom", fontsize=7.3, fontweight="bold", pad=1.5)
-
-    bins_order = ["[0, 10)", "[10, 25)", "[25, 50)", ">= 50"]
-    mb = c2["margin_bins_raw_on_cal_bins"]
-    cal_pcts, raw_pcts = [], []
-    labels = ["[0,10)\n(n=30)", "[10,25)\n(n=14)", "[25,50)\n(n=5)", "$\\geq 50$\n(n=23)"]
-    for b in bins_order:
-        cal_pcts.append(float(mb[b]["cal_pct"]))
-        raw_pcts.append(float(mb[b]["raw_pct"]))
-
-    xb = np.arange(len(bins_order))
-    w = 0.36
-    bars_r = ax2.bar(xb - w / 2, raw_pcts, w, color=C_LIGHT, edgecolor=C_GRAY, hatch="///", label="Raw (53/72)")
-    bars_c = ax2.bar(xb + w / 2, cal_pcts, w, color=C_BLUE, edgecolor=C_DARK, label="Cal. (65/72)")
-    ax2.text(bars_r[0].get_x() + bars_r[0].get_width() / 2, bars_r[0].get_height() + 2.5,
-             f"{raw_pcts[0]:.0f}%", ha="center", va="bottom", fontsize=7.0, color=C_GRAY, fontweight="bold")
-    for i, bar in enumerate(bars_c):
-        ax2.text(
-            bar.get_x() + bar.get_width() / 2, bar.get_height() + 2.5,
-            f"{cal_pcts[i]:.0f}%", ha="center", va="bottom", fontsize=7.5, fontweight="bold", color=C_DARK
-        )
-    ax2.axhline(54.2, color=C_ORANGE, ls="--", lw=1.0, label="Best base overall (54.2%)")
-    ax2.set_xticks(xb)
-    ax2.set_xticklabels(labels, fontsize=7.6)
-    ax2.set_yticks([0, 25, 50, 75, 100])
-    ax2.set_ylim(0, 166)
-    ax2.set_xlim(-0.55, 3.60)
-    ax2.set_xlabel("Common Cal.-Margin Bin (MiB)", labelpad=3)
-    ax2.set_ylabel("Stage Accuracy (%)", labelpad=4)
-    ax2.set_title("(b) Common Cal. Bins (42/42 $\\geq 10$)", fontsize=8.4, fontweight="bold", pad=6)
-    ax2.grid(axis="y", linestyle=":", alpha=0.4)
-    ax2.legend(loc="upper center", frameon=True, framealpha=0.95, fontsize=7.2, handlelength=1.2, ncol=2, borderpad=0.22, columnspacing=0.4)
-
-    pair_labels = ["245\nCP", "245\nQD", "408\nCP", "408\nQD"]
-    xc = np.arange(len(flips))
-    meas_f = [f["measured_peak_mib"] for f in flips]
-    cal_f = [f["cal_pred_mib"] for f in flips]
-    colors_f = [C_ORANGE if "cp" in f["cell"] else C_GREEN for f in flips]
-    wf = 0.36
-    ax3.bar(xc - wf / 2, cal_f, wf, color="white", edgecolor=colors_f, hatch="///", lw=1.1, label="Cal. Pred.")
-    ax3.bar(xc + wf / 2, meas_f, wf, color=colors_f, edgecolor=C_DARK, lw=0.7, label="Measured")
-    ax3.set_xticks(xc)
-    ax3.set_xticklabels(pair_labels, fontsize=7.5)
-    ax3.set_ylim(2380, 2514)
-    ax3.set_xlabel("Clip & Schedule", labelpad=4)
-    ax3.set_ylabel("Peak Alloc. (MiB)", labelpad=4)
-    ax3.set_title("(c) 2 Paired Switches (4/4)", fontsize=8.5, fontweight="bold", pad=6)
-    ax3.grid(axis="y", linestyle=":", alpha=0.4)
-    ax3.legend(loc="upper left", frameon=True, framealpha=0.95, fontsize=7.5, handlelength=1.3, borderpad=0.25)
-
-    out = FIG_DIR / "fig3_c2_generalization.pdf"
-    fig.savefig(out, bbox_inches=None)
-    plt.close(fig)
-    return out
-
-
-def build_fig4_c3_oom_allocator(lock: dict) -> pathlib.Path:
-    """7.16 x 2.75 in double-col 2-panel C3 OOM & expandable_segments rescue chart."""
-    rows = lock["c3_oom_allocator"]["rows"]
-    seen = {}
-    for r in rows:
-        k = (r["target_capacity_gib"], r["cell"], r["allocator_conf"])
-        if k not in seen:
-            seen[k] = r
-
-    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(7.16, 2.75))
-    fig.subplots_adjust(left=0.072, right=0.988, top=0.765, bottom=0.195, wspace=0.20)
-
-    specs = [
-        (
-            ax1, 16,
-            ["245-7b-f16-kv784-all", "245-7b-f16-kv2000-all", "245-7b-f16-kv3000-all",
-             "245-7b-f16-kv3500-all", "245-7b-f16-kv4000-all", "245-7b-f16-kv784-native"],
-            ["784\nall", "2K\nall", "3K\nall", "3.5K\nall", "4K\nall", "784\nnat."],
-            16384, 16126.88, (15.3, 19.3), "(a) 16 GiB Pool Cap Trials (7B, F=16)"
-        ),
-        (
-            ax2, 24,
-            ["245-7b-f16-kv32000-all", "245-7b-f16-kv45000-all", "245-7b-f16-kv48000-all",
-             "245-7b-f16-kv50000-all", "245-7b-f16-kv50000-native"],
-            ["32K\nall", "45K\nall", "48K\nall", "50K\nall", "50K\nnat."],
-            24576, 24318.88, (20.2, 26.3), "(b) 24 GiB Pool Cap Trials (7B, F=16)"
-        ),
-    ]
-
-    w = 0.26
-    legend_handles = None
-    for ax, gib, cells, xlabels, pool_mib, eff_mib, ylim, title in specs:
-        x = np.arange(len(cells))
-        cal_vals = [seen[(gib, c, "default")]["cal_peak_mib"] / 1024.0 for c in cells]
-        def_res = [seen[(gib, c, "default")]["peak_reserved_mib"] / 1024.0 for c in cells]
-        exp_res = [seen[(gib, c, "expandable_segments:True")]["peak_reserved_mib"] / 1024.0 for c in cells]
-        def_ok = [seen[(gib, c, "default")]["status"] == "ok" for c in cells]
-        exp_ok = [seen[(gib, c, "expandable_segments:True")]["status"] == "ok" for c in cells]
-
-        b_cal = ax.bar(x - w, cal_vals, w, color=C_LIGHT, edgecolor=C_GRAY, hatch="...")
-        b_def = ax.bar(x, def_res, w, color="#F0A868", edgecolor=C_DARK, hatch="///", lw=0.8)
-        b_exp = ax.bar(x + w, exp_res, w, color=C_GREEN, edgecolor=C_DARK, lw=0.8)
-
-        for i in range(len(cells)):
-            if not def_ok[i]:
-                b_def[i].set_linestyle("--")
-                b_def[i].set_linewidth(1.0)
-                ax.text(
-                    x[i], def_res[i] + 0.08, "OOM", ha="center", va="bottom",
-                    fontsize=7.3, color=C_ORANGE, fontweight="bold", rotation=90
-                )
-            else:
-                ax.text(
-                    x[i], def_res[i] + 0.08, "OK", ha="center", va="bottom",
-                    fontsize=7.5, color=C_DARK, fontweight="bold"
-                )
-            if not exp_ok[i]:
-                b_exp[i].set_linestyle("--")
-                b_exp[i].set_linewidth(1.0)
-                b_exp[i].set_hatch("xx")
-                ax.text(
-                    x[i] + w, exp_res[i] + 0.08, "OOM", ha="center", va="bottom",
-                    fontsize=7.3, color=C_ORANGE, fontweight="bold", rotation=90
-                )
-            else:
-                if gib == 24 and cells[i] == "245-7b-f16-kv48000-all":
-                    ax.text(
-                        x[i] + w, exp_res[i] - 0.16, "OK", ha="center", va="top",
-                        fontsize=7.5, color="white", fontweight="bold"
-                    )
-                else:
-                    ax.text(
-                        x[i] + w, exp_res[i] + 0.09, "OK", ha="center", va="bottom",
-                        fontsize=7.5, color=C_GREEN, fontweight="bold",
-                        bbox=dict(boxstyle="square,pad=0.05", fc="white", ec="none", alpha=0.85)
-                    )
-
-        l_pool = ax.axhline(pool_mib / 1024.0, color=C_DARK, ls="-", lw=1.1)
-        l_ctx = ax.axhline(eff_mib / 1024.0, color=C_BLUE, ls="--", lw=1.0)
-        if legend_handles is None:
-            legend_handles = [b_cal[0], b_def[0], b_exp[0], l_pool, l_ctx]
-        ax.set_xticks(x)
-        ax.set_xticklabels(xlabels, fontsize=7.5)
-        ax.set_ylim(*ylim)
-        ax.set_xlabel("KV Budget & Arm (OOM = censored peak at failure)", fontsize=7.6, labelpad=4)
-        ax.set_ylabel("Memory (GiB)", labelpad=4)
-        ax.set_title(title, fontsize=8.5, fontweight="bold", pad=6)
-        ax.grid(axis="y", linestyle=":", alpha=0.4)
-
-    fig.legend(
-        legend_handles,
-        [
-            "Cal. Alloc. Pred. (...)",
-            "Default Res. (///; -- OOM)",
-            "Expandable Res. (solid OK; xx OOM)",
-            "Pool cap (16 / 24 GiB)",
-            "Ctx-adj. usable (-257 MiB)",
-        ],
-        loc="upper center", bbox_to_anchor=(0.51, 0.99), ncol=3,
-        frameon=True, framealpha=0.95, fontsize=7.1, handlelength=1.4, columnspacing=0.9, borderpad=0.28
-    )
-    out = FIG_DIR / "fig4_c3_oom_allocator.pdf"
-    fig.savefig(out, bbox_inches=None)
-    plt.close(fig)
-    return out
-
-
-def build_supp_fig1_hermes_preflight(lock: dict) -> pathlib.Path:
-    """3.50 x 2.65 in single-col stage-isolated HERMES preflight (4K vs 50K)."""
-    stages = lock["baseline_32g"]["merged"]["probe"]["stages"]
-    by_key = {(s["slots"], s["stage"]): s for s in stages}
-    s4k = [by_key[(4013, k)] for k in ("visual_prefill", "hermes_scoring", "hermes_pruning")]
-    s50k = [by_key[(50013, k)] for k in ("visual_prefill", "hermes_scoring", "hermes_pruning")]
-
-    fig, ax = plt.subplots(figsize=(3.50, 2.72))
-    fig.subplots_adjust(left=0.165, right=0.975, top=0.695, bottom=0.175)
-
-    x = np.arange(3)
-    w = 0.34
-    v4k = [s["peak_allocated_MiB"] / 1024.0 for s in s4k]
-    v50k = [s["peak_allocated_MiB"] / 1024.0 for s in s50k]
-    pay4 = s4k[1]["retained_score_tensor_payload_mib"] / 1024.0
-    pay50 = s50k[1]["retained_score_tensor_payload_mib"] / 1024.0
-
-    ax.bar(x - w / 2, v4k, width=w, color=C_SKY, edgecolor=C_DARK, lw=0.75, label="4K (4,013 slots)")
-    ax.bar(x + w / 2, v50k, width=w, color=C_ORANGE, edgecolor=C_DARK, lw=0.75, label="50K (50,013 slots)")
-    # Hatched retained scorer payload overlay inside scoring bar
-    ax.bar([1 - w / 2], [pay4], width=w, color="none", edgecolor=C_DARK, hatch="///", lw=0.7)
-    ax.bar([1 + w / 2], [pay50], width=w, color="none", edgecolor=C_DARK, hatch="///", lw=0.7, label="Retained scorer payload")
-
-    for i, (a_v, b_v) in enumerate(zip(v4k, v50k)):
-        ax.text(i - w / 2, a_v + 0.25, f"{a_v:.2f}", ha="center", va="bottom", fontsize=7.8, color=C_DARK)
-        ax.text(i + w / 2, b_v + 0.25, f"{b_v:.2f}", ha="center", va="bottom", fontsize=7.8, fontweight="bold", color=C_DARK)
-
-    ax.annotate("8.37 GiB retained\n(8,574.73 MiB)", xy=(1 + w / 2, pay50 * 0.65), xytext=(-0.40, 9.5),
-                arrowprops=dict(arrowstyle="->", color=C_DARK, lw=0.75), fontsize=7.8, color=C_DARK,
-                bbox=dict(boxstyle="round,pad=0.18", fc="white", ec=C_GRAY, lw=0.5))
-
-    ax.set_xticks(x)
-    ax.set_xticklabels(["Visual\nPrefill", "HERMES\nScoring", "HERMES\nPruning"])
-    ax.set_ylabel("Peak Allocated Memory (GiB)")
-    ax.set_ylim(0, 14.5)
-    fig.suptitle("Stage-Isolated HERMES Preflight (0.5B)", x=0.56, y=0.96, fontsize=8.4, fontweight="bold")
-    ax.grid(axis="y", linestyle=":", alpha=0.45)
-    ax.legend(loc="lower center", bbox_to_anchor=(0.49, 1.03), ncol=2, frameon=True,
-              fontsize=7.6, handlelength=1.3, columnspacing=0.6, borderpad=0.22)
-
-    out = FIG_DIR / "supp_fig1_hermes_preflight.pdf"
-    fig.savefig(out, bbox_inches=None)
-    plt.close(fig)
-    return out
-
-
-def build_fig5_c1_c4_runtime_arch(lock: dict) -> pathlib.Path:
-    """7.16 x 2.55 in double-col 2-panel C1 & C4 preregistered + post-hoc 4.57.1 lifecycle diff."""
-    c1_ph = lock["c1_modern_runtime"]["post_hoc_457_lifecycle_diff"]["rows"]
-    c4_ph = lock["c4_internvl"]["post_hoc_457_lifecycle_diff"]["rows"]
-
-    fig, (ax1, ax2) = plt.subplots(
-        1, 2, figsize=(7.16, 2.55), gridspec_kw={"width_ratios": [1.05, 1.0]}
-    )
-    fig.subplots_adjust(left=0.092, right=0.988, top=0.880, bottom=0.195, wspace=0.26)
-
-    pick_c1 = {r["cell"]: r for r in c1_ph}
-    pick_c4 = {r["cell"]: r for r in c4_ph}
-    selected = [
-        ("OV 0.5B\n784 nat", pick_c1["245-0.5b-f16-kv784-native"]),
-        ("OV 7B\n784 nat", pick_c1["245-7b-f16-kv784-native"]),
-        ("IV3 1B\n784 nat", pick_c4["iv3-245-1b-f16-kv784-native"]),
-        ("IV3 8B\n784 nat", pick_c4["iv3-245-8b-f16-kv784-native"]),
-        ("OV 7B\n50K all", pick_c1["245-7b-f16-kv50000-all"]),
-        ("IV3 8B\n50K all", pick_c4["iv3-245-8b-f16-kv50000-all"]),
-    ]
-    x = np.arange(len(selected))
-    naive_err = [abs(r["naive_raw_pred_mib"] - r["measured_peak_mib"]) for _, r in selected]
-    post_err = [r["adj_abs_err_mib"] for _, r in selected]
-    w = 0.36
-    ax1.bar(x - w / 2, naive_err, w, color=C_LIGHT, edgecolor=C_GRAY, hatch="///", label="Prereg. 4.45 transfer |err|")
-    ax1.bar(x + w / 2, post_err, w, color=C_BLUE, edgecolor=C_DARK, label="Retrosp. 0-param 4.57.1 Diff")
-    for i in range(len(selected)):
-        ax1.text(x[i] - w / 2, naive_err[i] + 75, f"{naive_err[i]:.0f}", ha="center", va="bottom", fontsize=7.5, color=C_GRAY)
-        ax1.text(x[i] + w / 2, post_err[i] + 75, f"{post_err[i]:.0f}", ha="center", va="bottom", fontsize=7.5, color=C_DARK, fontweight="bold")
-    ax1.set_xticks(x)
-    ax1.set_xticklabels([lbl for lbl, _ in selected], fontsize=7.5)
-    ax1.set_ylim(0, 6100)
-    ax1.set_xlabel("Representative Cross-Runtime / Architecture Cells", labelpad=4)
-    ax1.set_ylabel("Peak Error |Pred \u2212 Meas| (MiB)", labelpad=4)
-    ax1.set_title("(a) Prereg. Transfer vs. Retrosp. 4.57.1 Diff", fontsize=8.3, fontweight="bold", pad=6)
-    ax1.grid(axis="y", linestyle=":", alpha=0.4)
-    ax1.legend(loc="upper left", frameon=True, framealpha=0.95, fontsize=7.6, handlelength=1.4, borderpad=0.28)
-
-    meas_c4 = [r["measured_peak_mib"] / 1024.0 for r in c4_ph]
-    raw_c4 = [r["naive_raw_pred_mib"] / 1024.0 for r in c4_ph]
-    adj_c4 = [r["adj_pred_mib"] / 1024.0 for r in c4_ph]
-
-    ax2.plot([1.5, 25.0], [1.5, 25.0], color=C_DARK, ls="--", lw=0.9, label="y = x")
-    ax2.scatter(meas_c4, raw_c4, c=C_ORANGE, marker="s", s=26, alpha=0.88, label="Prereg. Zero-Cal (14/16, 115 MiB)")
-    ax2.scatter(meas_c4, adj_c4, c=C_GREEN, marker="o", s=26, edgecolors=C_DARK, linewidths=0.4, label="Retrosp. 4.57.1 Diff (16/16)")
-    ax2.set_xlim(1.5, 25.0)
-    ax2.set_ylim(1.5, 25.0)
-    ax2.set_xlabel("Measured Peak (GiB)", labelpad=4)
-    ax2.set_ylabel("Predicted Peak (GiB)", labelpad=4)
-    ax2.set_title("(b) C4 InternVL3-1B/8B-hf (Prereg. vs. Retrosp.)", fontsize=8.2, fontweight="bold", pad=6)
-    ax2.grid(linestyle=":", alpha=0.4)
-    ax2.legend(loc="upper left", frameon=True, framealpha=0.95, fontsize=7.5, handletextpad=0.3, borderpad=0.3)
-
-    axins2 = ax2.inset_axes([0.55, 0.12, 0.41, 0.38])
-    idx_1b = [i for i, m in enumerate(meas_c4) if m < 5.0]
-    axins2.plot([1.7, 5.9], [1.7, 5.9], color=C_DARK, ls="--", lw=0.7)
-    axins2.scatter([meas_c4[i] for i in idx_1b], [raw_c4[i] for i in idx_1b], c=C_ORANGE, marker="s", s=15)
-    axins2.scatter([meas_c4[i] for i in idx_1b], [adj_c4[i] for i in idx_1b], c=C_GREEN, marker="o", s=15, edgecolors=C_DARK, lw=0.3)
-    axins2.set_xlim(1.7, 4.2)
-    axins2.set_ylim(1.7, 6.1)
-    axins2.set_xticks([2, 3, 4])
-    axins2.set_yticks([2, 4, 6])
-    axins2.tick_params(labelsize=6.8)
-    axins2.set_title("1B zoom", fontsize=7.3, fontweight="bold", pad=1.5)
-
-    out = FIG_DIR / "fig5_c1_c4_runtime_arch.pdf"
-    fig.savefig(out, bbox_inches=None)
-    plt.close(fig)
-    return out
 
 
 # ---------------------------------------------------------------------------
@@ -1386,22 +814,29 @@ Lean TTFT capture & $n{{=}}6$ Base./Cap.-first & Lean TTFT (ms) & $+44.97$ / $+5
 
 
 def main() -> None:
-    setup_mpl()
+    parser = argparse.ArgumentParser(description="Build IEEE TCSVT figures and booktabs tables.")
+    parser.add_argument(
+        "--skip-drawio",
+        action="store_true",
+        help="Preserve pre-exported fig1_lifecycle_overview.pdf instead of re-exporting via Draw.io.",
+    )
+    args = parser.parse_args()
+
     FIG_DIR.mkdir(parents=True, exist_ok=True)
     TAB_DIR.mkdir(parents=True, exist_ok=True)
     SUPP_DIR.mkdir(parents=True, exist_ok=True)
 
     lock = json.loads(LOCK_PATH.read_text(encoding="utf-8"))
     figs = [
-        build_fig1_lifecycle_overview(),
-        build_fig2_crossover_mitigations(lock),
-        build_fig3_c2_generalization(lock),
-        build_fig4_c3_oom_allocator(lock),
-        build_fig5_c1_c4_runtime_arch(lock),
-        build_supp_fig1_hermes_preflight(lock),
+        build_fig1(skip_drawio=args.skip_drawio),
+        build_fig2(),
+        build_fig3(),
+        build_fig4(),
+        build_fig5(),
+        build_supp_fig1(),
     ]
     tabs = write_tables(lock)
-    print(f"Generated {len(figs)} figures and {len(tabs)} tables:")
+    print(f"Generated/verified {len(figs)} figures and {len(tabs)} tables:")
     for p in [*figs, *tabs]:
         print(" ", p.relative_to(TCSVT_DIR))
 

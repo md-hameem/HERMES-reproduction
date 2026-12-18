@@ -4289,3 +4289,203 @@ The CPU test replayed all 25 sample 423 FIFO 784 chunks with the archived frame 
 - **Open Hypotheses & Blockers (`[HYPOTHESIS]`):**
   - Co-author sign-off and human-only portal items (Diwei Su BNU dept/postcode/bio, author portraits, Hamim `2026` B.Sc. confirmation, post-sign-off Zenodo `v3.0`, IEEE TCSVT Editorial Office free-route page confirmation, iThenticate `<= 30%`).
 - **Next Gate / Action:** Commit (`Commit 12`) cleanly on `exp/path-c-v3` and push to `origin/exp/path-c-v3`.
+
+---
+
+## 192. Figure Upgrade 1/6 — Publication-Grade Draw.io Architecture Diagram (`fig1_lifecycle_overview`)
+
+- **Date:** 2026-12-18
+- **Trigger / Objective:** Upgrade `paper/paper_tcsvt/figures/fig1_lifecycle_overview` into an IEEE TCSVT publication-grade 4-zone Draw.io architecture diagram with miniature tensor-shape graphics (`25a -> 2a`, `2x2 -> 1`, `[1,q,V] -> [1,1,V]`, `[p_0 | B | evict]`, `4.45` `3x KV` vs. `4.57.1` `DynCache`, `L -> 1 -> 0` RoPE) and updated Path C runtime/allocator gates (`C_thresh in {C_pool, C_usable}`, `expandable segments`), without touching `fig2`–`fig5`, `supp_fig1`, `main.tex`, `supplementary.tex`, or creating a commit yet.
+- **Files Created or Modified:**
+  - `paper/paper_tcsvt/figures/fig1_lifecycle_overview.drawio` (`76,907` B)
+  - `paper/paper_tcsvt/figures/fig1_lifecycle_overview.pdf`
+  - `docs/PROJECT_STATUS.md`, `docs/research_log.md`
+- **Verified Commands & Results (`[VERIFIED]`):**
+  - Exported `.drawio` via `C:\Program Files\draw.io\draw.io.exe --disable-gpu --export --format pdf --crop --border 4` and normalized vector page dimensions cleanly to **`7.160 x 3.402 in`** (`515.52 x 244.95 pt`) via `pymupdf.show_pdf_page`.
+  - Verified `pdffonts.exe`: **`Type3 = 0`** (`Arial-BoldMT`, `Arial-ItalicMT`, `ArialMT`, `Arial-BoldItalicMT`, `CambriaMath` — all `CID TrueType`, `emb=yes`).
+  - Visually inspected 250-dpi color and grayscale PNG previews (`scratch/fig1_preview_color.png`, `scratch/fig1_preview_gray.png`): zero text clipping, zero overlapping arrows, clean white-halo crossing, legible grayscale contrast.
+- **Open Hypotheses & Blockers (`[HYPOTHESIS]`):**
+  - Pending user visual sign-off on Figure 1 before upgrading Figures 2–6 and integrating into `main.tex` / `build_tcsvt_assets.py`.
+- **Next Gate / Action:** Await user visual review of `fig1_preview_color.png` / `fig1_preview_gray.png` / `fig1_lifecycle_overview.pdf`.
+
+---
+
+## 193. Figure 1 Polish — Six Visual and Notation Fixes
+
+- **Date:** 2026-12-18
+- **Trigger / Objective:** Apply all 6 visual/notation fixes to `paper/paper_tcsvt/figures/fig1_lifecycle_overview.drawio` and re-export `fig1_lifecycle_overview.pdf` at `7.160 in` width without modifying `fig2`–`fig5`, `supp_fig1`, `main.tex`, `supplementary.tex`, or creating a commit yet.
+- **Files Modified:**
+  - `paper/paper_tcsvt/figures/fig1_lifecycle_overview.drawio` (`76,889` B)
+  - `paper/paper_tcsvt/figures/fig1_lifecycle_overview.pdf`
+  - `docs/PROJECT_STATUS.md`, `docs/research_log.md`
+- **Verified Commands & Results (`[VERIFIED]`):**
+  - Moved `C_thresh in {C_pool, C_usable}` below the `Alg. 1 Gate` diamond, routed `Question Schedule -> 1. Schedule & Config` cleanly down an outer-left gutter (zero crossing of `(d)` header), updated shapes to `[f, 3, 384^2/448^2]` and `[f, 729, 1152]`, widened `J=1 guard` and removed redundant `"no dynamic shrink"` in Zone (c), added upward arrowheads on Zone (a) guard pills, and updated Zone (d) badge to `obs. r/a 1.006-1.011x`.
+  - Exported via `C:\Program Files\draw.io\draw.io.exe --disable-gpu --export --format pdf --crop --border 4` and scaled to **`7.160 x 3.446 in` (`515.52 x 248.09 pt`)**; `pdffonts.exe` confirmed **`Type3 = 0`**; inspected updated 250-dpi color & grayscale PNGs (`fig1_preview_color.png`, `fig1_preview_gray.png`) with zero overlaps.
+- **Open Hypotheses & Blockers (`[HYPOTHESIS]`):**
+  - Pending user sign-off on Figure 1 before upgrading Figures 2–6.
+- **Next Gate / Action:** Await user visual sign-off on the updated previews.
+
+---
+
+## 194. Figure Upgrade 2/6 — Shared IEEE TCSVT Plot Style & Editorial `fig2_stage_crossover_mitigations`
+
+- **Date:** 2026-12-18
+- **Trigger / Objective:** Create shared `tcsvt_plot_style.py` and rebuild `paper/paper_tcsvt/figures/fig2_stage_crossover_mitigations.pdf` via `make_fig2.py` at exact `7.160 x 2.800 in` matching Figure 1's editorial aesthetic without modifying Figure 1, `fig3`–`fig5`, `supp_fig1`, `main.tex`, `supplementary.tex`, or creating a commit yet.
+- **Files Created or Modified:**
+  - `paper/paper_tcsvt/scripts/tcsvt_plot_style.py`
+  - `paper/paper_tcsvt/scripts/make_fig2.py`
+  - `paper/paper_tcsvt/figures/fig2_stage_crossover_mitigations.pdf` (`82,695` B)
+  - `docs/PROJECT_STATUS.md`, `docs/research_log.md`
+- **Verified Commands & Results (`[VERIFIED]`):**
+  - Executed `python -B paper/paper_tcsvt/scripts/make_fig2.py`: produced **`7.160 x 2.800 in`** (`515.52 x 201.60 pt`) PDF strictly from `path_c_numbers_lock.json` and frozen `run.zip` / `path_b_32g_run.zip` clip schedules.
+  - Verified `pdffonts.exe`: **`Type3 = 0`** (`DejaVuSans-Oblique`, `DejaVuSans`, `ArialMT`, `Arial-BoldMT`, `Arial-ItalicMT`, all `CID TrueType`, `emb=yes`).
+  - Visually inspected 250-dpi color and grayscale PNGs rendered from the final PDF (`scratch/fig2_preview_color.png`, `scratch/fig2_preview_gray.png`): zero overlaps/clipping, clear `CP-dominant`/`QD-dominant` regimes, distinct `Clip 408` solid circle vs. `Clip 227` open triangle in grayscale, Unicode en-dash (`8.48K–9.33K`) and minus (`−18.82`).
+- **Open Hypotheses & Blockers (`[HYPOTHESIS]`):**
+  - Pending user visual sign-off on Figure 2 before upgrading Figures 3–6.
+- **Next Gate / Action:** Await user visual review of `fig2_preview_color.png` / `fig2_preview_gray.png`.
+
+---
+
+## 195. Figure 2 Polish — Four Layout and Callout Micro-Tweaks
+
+- **Date:** 2026-12-18
+- **Trigger / Objective:** Apply all 4 visual micro-tweaks to `paper/paper_tcsvt/scripts/make_fig2.py` and re-export `fig2_stage_crossover_mitigations.pdf` at `7.160 x 2.800 in` without modifying Figure 1, `fig3`–`fig5`, `supp_fig1`, `main.tex`, `supplementary.tex`, or creating a commit yet.
+- **Files Modified:**
+  - `paper/paper_tcsvt/scripts/make_fig2.py`
+  - `paper/paper_tcsvt/figures/fig2_stage_crossover_mitigations.pdf` (`82,577` B)
+  - `docs/PROJECT_STATUS.md`, `docs/research_log.md`
+- **Verified Commands & Results (`[VERIFIED]`):**
+  - Nudged Panel (a) `CP -> QD (B* = 8.90K)` box (`(17000, 14.22)`, `pad=0.18`) cleanly below the dashed `Vision Tower` curve; added curved `arc3,rad=0.16` arrow landing directly at the edge of the solid teal `Clip 408` circle `(16.0, +14.85)`; gave `Clip 227: −18.82 MiB (CP)` (`(16.8, -31.0)`) an opaque white halo (`alpha=0.95, pad=1.0`) above `ylim=(-124, 54)` with comfortable separation above Panel (b)'s legend; centered `B*_{227} = 18.9K` at `(19.22, 20.5)` and set integer x-ticks `[4, 8, 12, 16, 20]`.
+  - Confirmed **`7.160 x 2.800 in`** (`515.52 x 201.60 pt`), **`Type3 = 0`**, and visually verified 250-dpi color & grayscale PNG previews (`scratch/fig2_preview_color.png`, `scratch/fig2_preview_gray.png`) with zero overlaps.
+- **Open Hypotheses & Blockers (`[HYPOTHESIS]`):**
+  - Pending user visual sign-off on Figure 2 before upgrading Figures 3–6.
+- **Next Gate / Action:** Await user review of `fig2_preview_color.png` / `fig2_preview_gray.png`.
+
+---
+
+## 196. Figure Upgrade 3/6 — Editorial `fig3_c2_generalization` (`make_fig3.py`)
+
+- **Date:** 2026-12-18
+- **Trigger / Objective:** Rebuild `paper/paper_tcsvt/figures/fig3_c2_generalization.pdf` via `make_fig3.py` importing `tcsvt_plot_style.py` from `path_c_numbers_lock.json`, without touching `fig1`, `fig2`, `fig4`, `fig5`, `supp_fig1`, `main.tex`, `supplementary.tex`, or creating a commit yet.
+- **Files Created or Modified:**
+  - `paper/paper_tcsvt/scripts/make_fig3.py`
+  - `paper/paper_tcsvt/figures/fig3_c2_generalization.pdf` (`64,696` B)
+  - `docs/PROJECT_STATUS.md`, `docs/research_log.md`
+- **Verified Commands & Results (`[VERIFIED]`):**
+  - Ran `python -B paper/paper_tcsvt/scripts/make_fig3.py`: produced **`7.160 x 2.750 in`** (`515.52 x 198.00 pt`) vector PDF using `GridSpec(1, 3, width_ratios=[1.35, 1.15, 0.90])` across all 72 unseen C2 cells, common calibrated-margin bins (`Raw` `53/72` vs. `Cal.` `65/72`, `Heuristic` `54.2%`, `Sched.-blind` `81.9%`), and 2 paired `CP -> QD` schedule switches (`+39.5 / +39.9 MiB`, `4/4` endpoints).
+  - Verified `pdffonts.exe`: **`Type3 = 0`** (`ArialMT`, `Arial-BoldMT`; `CID TrueType`, `emb=yes`).
+  - Visually inspected 250-dpi color and grayscale PDF-direct PNG renders (`scratch/fig3_preview_color.png`, `scratch/fig3_preview_gray.png`): zero overlaps, zero clipping, distinct 7 hollow misses in (a), legible `k/n` counts in (b), clean `245`/`408`/`Cal.` trajectories in (c).
+- **Open Hypotheses & Blockers (`[HYPOTHESIS]`):**
+  - Pending user visual sign-off on Figure 3 before upgrading Figures 4–6.
+- **Next Gate / Action:** Await user visual review of `fig3_preview_color.png` / `fig3_preview_gray.png`.
+
+---
+
+## 197. Figure 3 Polish — Four Layout, Dodge, and Halo Tweaks
+
+- **Date:** 2026-12-18
+- **Trigger / Objective:** Apply the 4 visual micro-tweaks to `paper/paper_tcsvt/scripts/make_fig3.py` and re-export `fig3_c2_generalization.pdf` at `7.160 x 2.750 in` without modifying `fig1`, `fig2`, `fig4`, `fig5`, `supp_fig1`, `main.tex`, `supplementary.tex`, or creating a commit yet.
+- **Files Modified:**
+  - `paper/paper_tcsvt/scripts/make_fig3.py`
+  - `paper/paper_tcsvt/figures/fig3_c2_generalization.pdf` (`64,827` B)
+  - `docs/PROJECT_STATUS.md`, `docs/research_log.md`
+- **Verified Commands & Results (`[VERIFIED]`):**
+  - Switched Panel (a) x-tick labels to concise `0.5B\nF8/4K`..`7B\nF16/9.5K`; added opaque white halos (`alpha=0.94, pad=0.8`) behind `11/30` (`7.5 pt`, dodged slightly left) and `23/30` in Panel (b) with comfortable legend horizontal margins; separated Panel (c) trajectories horizontally (`Clip 245` solid `#1E293B` at `x-0.08`, `Clip 408` dash-dot `#3B6EA5` at `x+0.08`, `Cal. Pred.` centered dashed at `x=0,1`, `xlim=(-0.36, 1.38)`) and added opaque white halo (`alpha=0.92, pad=1.0`) on `+39.5 / +39.9 MiB (CP → QD)`.
+  - Confirmed **`7.160 x 2.750 in`** (`515.52 x 198.00 pt`), **`Type3 = 0`** (`ArialMT`, `Arial-BoldMT`), and visually verified updated 250-dpi color & grayscale PNG previews (`scratch/fig3_preview_color.png`, `scratch/fig3_preview_gray.png`).
+- **Open Hypotheses & Blockers (`[HYPOTHESIS]`):**
+  - Pending user visual sign-off on Figure 3 before upgrading Figures 4–6.
+- **Next Gate / Action:** Await user visual review of `fig3_preview_color.png` / `fig3_preview_gray.png`.
+
+---
+
+## 198. Figure Upgrade 4/6 — Editorial `fig4_c3_oom_allocator` (`make_fig4.py`)
+
+- **Date:** 2026-12-18
+- **Trigger / Objective:** Rebuild `paper/paper_tcsvt/figures/fig4_c3_oom_allocator.pdf` via `make_fig4.py` importing `tcsvt_plot_style.py` from `path_c_numbers_lock.json`, without editing `fig1`–`fig3`, `fig5`, `supp_fig1`, `main.tex`, `supplementary.tex`, or creating a commit yet.
+- **Files Created or Modified:**
+  - `paper/paper_tcsvt/scripts/make_fig4.py`
+  - `paper/paper_tcsvt/figures/fig4_c3_oom_allocator.pdf` (`87,620` B)
+  - `docs/PROJECT_STATUS.md`, `docs/research_log.md`
+- **Verified Commands & Results (`[VERIFIED]`):**
+  - Built all 11 distinct C3 configurations (`6` at 16 GiB: `784/all`..`784/nat.`; `5` at 24 GiB: `32K/all`..`50K/nat.`) at **`7.160 x 2.900 in`** (`515.52 x 208.80 pt`), shading the `257.12 MiB` CUDA context band (`#FEF3DC`), encoding `Cal. Pred.` (`...`), `Default` (`///` + `×` OOM / `OK`), and `Expandable` (solid `#1F7A68` `OK` / `xxx` + `×` OOM), placing an explicit `//` axis break + `18.41 GiB` callout on `784 nat.`, and positioning the `48K`/`50K` context callout cleanly in upper-left headroom (`ylim=(20.20, 25.65)`).
+  - Verified `pdffonts.exe`: **`Type3 = 0`** (`DejaVuSans-Oblique`, `DejaVuSans`, `ArialMT`, `Arial-BoldMT`; all `CID TrueType`, `emb=yes`).
+  - Visually inspected 250-dpi color and grayscale PDF-direct PNG renders (`scratch/fig4_preview_color.png`, `scratch/fig4_preview_gray.png`): zero margin clipping, zero overlapping markers/callouts, full grayscale distinctness.
+- **Open Hypotheses & Blockers (`[HYPOTHESIS]`):**
+  - Pending user visual sign-off on Figure 4 before upgrading Figures 5–6.
+- **Next Gate / Action:** Await user visual review of `fig4_preview_color.png` / `fig4_preview_gray.png`.
+
+---
+
+## 199. Figure Upgrade 5/6 — Editorial `fig5_c1_c4_runtime_arch` (`make_fig5.py`)
+
+- **Date:** 2026-12-18
+- **Trigger / Objective:** Rebuild `paper/paper_tcsvt/figures/fig5_c1_c4_runtime_arch.pdf` via `make_fig5.py` importing `tcsvt_plot_style.py` from `path_c_numbers_lock.json`, without editing `fig1`–`fig4`, `supp_fig1`, `main.tex`, `supplementary.tex`, or creating a commit yet.
+- **Files Created or Modified:**
+  - `paper/paper_tcsvt/scripts/make_fig5.py`
+  - `paper/paper_tcsvt/figures/fig5_c1_c4_runtime_arch.pdf` (`73,935` B)
+  - `docs/PROJECT_STATUS.md`, `docs/research_log.md`
+- **Verified Commands & Results (`[VERIFIED]`):**
+  - Generated **`7.160 x 2.850 in`** (`515.52 x 205.20 pt`) vector PDF using nested `GridSpec`: Panel (a) comparing 6 C1/C4 representative cells grouped under `FP32 logit removal (−4qV)` and `DynamicCache (−κc/−2κc)`; Panel (b) splitting `1B (10 cells)` (`[1.6, 4.1] x [1.6, 5.8]`) and `8B (6 cells)` (`[14.6, 21.4] x [14.6, 24.8]`) with open terracotta squares, solid sage-teal circles, `y = x` reference, and drop arrows (`784 nat.`, `50K all`).
+  - Verified `pdffonts.exe`: **`Type3 = 0`** (`ArialMT`, `Arial-BoldMT`, `Arial-ItalicMT`; all `CID TrueType`, `emb=yes`).
+  - Visually inspected 250-dpi color and grayscale PDF-direct PNG renders (`scratch/fig5_preview_color.png`, `scratch/fig5_preview_gray.png`): zero overlaps, zero dead whitespace, full grayscale legibility.
+- **Open Hypotheses & Blockers (`[HYPOTHESIS]`):**
+  - Pending user visual sign-off on Figure 5 before upgrading Supplementary Figure 1 and running final manuscript integration.
+- **Next Gate / Action:** Await user visual review of `fig5_preview_color.png` / `fig5_preview_gray.png`.
+
+
+## 200. Figure 5 Visual Polish (`make_fig5.py` -> `fig5_c1_c4_runtime_arch.pdf`)
+
+- **Date:** 2026-12-18
+- **Trigger / Objective:** Polish `paper/paper_tcsvt/figures/fig5_c1_c4_runtime_arch.pdf` via `make_fig5.py` so Panel (b) `8B` places its `lower right` legend cleanly in the empty wedge below `y = x` with zero overlap, Panel (a) legend clears the `x = 3.5` divider, and the top margin tightens cleanly without modifying `fig1`–`fig4`, `supp_fig1`, `main.tex`, `supplementary.tex`, or creating a commit.
+- **Files Created or Modified:**
+  - `paper/paper_tcsvt/scripts/make_fig5.py`
+  - `paper/paper_tcsvt/figures/fig5_c1_c4_runtime_arch.pdf` (`73,633` B)
+  - `docs/PROJECT_STATUS.md`, `docs/research_log.md`
+- **Verified Commands & Results (`[VERIFIED]`):**
+  - Tightened Panel (a) legend entries (`Prereg. 4.45 raw`, `Retrosp. 0-param 4.57.1 diff`), raised `top = 0.87`, updated `ax2_8b` bounds to `[14.6, 23.4] x [13.4, 24.8]` (`xticks/yticks=[15, 17, 19, 21, 23]`), shortened Panel (b) legend entries to `Prereg. (14/16)`, `Retro. (16/16)`, `y = x` at `loc="lower right"`, and placed `50K all` cleanly above the vertical drop arrow.
+  - Re-ran `python -B paper/paper_tcsvt/scripts/make_fig5.py`: generated **`7.160 x 2.750 in`** (`515.52 x 198.00 pt`, `73,633` B).
+  - Verified `pdffonts.exe`: **`Type3 = 0`** (`ArialMT`, `Arial-BoldMT`, `Arial-ItalicMT`; all `CID TrueType`, `emb=yes`).
+  - Visually inspected 250-dpi color and grayscale PDF-direct PNG renders (`scratch/fig5_preview_color.png`, `scratch/fig5_preview_gray.png`): zero overlap between the `8B` `lower right` legend, dashed `y = x` line, `16.3–16.7` / `19.6` markers, `50K all` arrow/label, or Panel (a) legend and `x = 3.5` divider; full grayscale distinctness.
+  - Verified `FROZEN_DIFF_COUNT=0`.
+- **Open Hypotheses & Blockers (`[HYPOTHESIS]`):**
+  - Pending user visual sign-off on polished Figure 5 before upgrading Supplementary Figure 1 and running final manuscript integration.
+- **Next Gate / Action:** Await user visual review of `fig5_preview_color.png` / `fig5_preview_gray.png`.
+
+
+## 201. Figure Upgrade 6/6 — Editorial `supp_fig1_hermes_preflight` (`make_supp_fig1.py`)
+
+- **Date:** 2026-12-18
+- **Trigger / Objective:** Rebuild `paper/paper_tcsvt/figures/supp_fig1_hermes_preflight.pdf` via `make_supp_fig1.py` importing `tcsvt_plot_style.py` from `paper/numbers_lock.json`, without editing `fig1`–`fig5`, `main.tex`, `supplementary.tex`, or creating a commit yet.
+- **Files Created or Modified:**
+  - `paper/paper_tcsvt/scripts/make_supp_fig1.py`
+  - `paper/paper_tcsvt/figures/supp_fig1_hermes_preflight.pdf` (`64,054` B)
+  - `docs/PROJECT_STATUS.md`, `docs/research_log.md`
+- **Verified Commands & Results (`[VERIFIED]`):**
+  - Read `merged.probe` (`4,013` and `50,013` slots; `3.86/3.09/3.04 GiB` vs. `5.03/11.87/11.71 GiB`; retained scorer payload `1.00 GiB` / `8.37 GiB` = `8,574.73 MiB`; saturated KV delta `+0.53 GiB` = `539.06 MiB`) directly from `paper/numbers_lock.json`.
+  - Generated **`3.500 x 2.750 in`** (`252.00 x 198.00 pt`, `64,054` B) single-column PDF with all fonts `>= 8.0 pt`, opaque blended `///` hatched retained-payload overlays (`#AFC7E2` / `#D28061`, `#1E293B` hatch/edge), compact 2-row top legend, and 3-line callout pointing cleanly into the `8.37 GiB` hatched payload region.
+  - Verified `pdffonts.exe`: **`Type3 = 0`** (`ArialMT`, `Arial-BoldMT`, `Arial-ItalicMT`; all `CID TrueType`, `emb=yes`).
+  - Visually inspected 250-dpi color and grayscale PDF-direct PNG renders (`scratch/supp_fig1_preview_color.png`, `scratch/supp_fig1_preview_gray.png`): zero clipped titles/labels, zero arrow/number overlap, crisp `4K` vs. `50K` vs. hatched `Retained` grayscale separation, and all labels `>= 8.0 pt`.
+  - Verified `FROZEN_DIFF_COUNT=0`.
+- **Open Hypotheses & Blockers (`[HYPOTHESIS]`):**
+  - Pending user visual sign-off on Supplementary Figure 1 before running Commit 13 to wire all 6 upgraded figures into the paper and build scripts.
+- **Next Gate / Action:** Await user visual review of `supp_fig1_preview_color.png` / `supp_fig1_preview_gray.png`.
+
+
+## 202. Commit 13 — Integrate All 6 Upgraded Publication Figures, Sync Captions & Recompile IEEE TCSVT PDFs
+
+- **Date:** 2026-12-18
+- **Trigger / Objective:** Integrate all 6 visually approved publication figures (`fig1`–`fig5`, `supp_fig1`) into the reproducible `build_tcsvt_assets.py` pipeline, add a crisp legend swatch border in `make_fig4.py`, sync all 6 captions in `main.tex` / `supplementary.tex`, recompile within `<= 11` pages, verify all locks/fonts/logs/pages, and commit + push Commit 13 on `exp/path-c-v3` (`FROZEN_DIFF_COUNT = 0`).
+- **Files Created or Modified:**
+  - `paper/paper_tcsvt/scripts/make_fig1.py`, `make_fig2.py`, `make_fig3.py`, `make_fig4.py`, `make_fig5.py`, `make_supp_fig1.py`, `tcsvt_plot_style.py`, `build_tcsvt_assets.py`
+  - `paper/paper_tcsvt/figures/fig1_lifecycle_overview.drawio`, `fig1_lifecycle_overview.pdf`, `fig2_stage_crossover_mitigations.pdf`, `fig3_c2_generalization.pdf`, `fig4_c3_oom_allocator.pdf`, `fig5_c1_c4_runtime_arch.pdf`, `supp_fig1_hermes_preflight.pdf`
+  - `paper/paper_tcsvt/main.tex`, `paper/paper_tcsvt/main.pdf`, `paper/paper_tcsvt/supplementary.tex`, `paper/paper_tcsvt/supplementary.pdf`
+  - `docs/PROJECT_STATUS.md`, `docs/research_log.md`
+- **Verified Commands & Results (`[VERIFIED]`):**
+  - Updated `make_fig4.py` (`edgecolor="#CBD5E1", linewidth=0.6` on `257 MiB CUDA ctx band` swatch; `7.160 x 2.900 in`, `Type3 = 0`) and verified reproducible `make_fig1.py` Draw.io export (`515.52 x 248.09 pt = 7.160 x 3.446 in`, `Type3 = 0`) plus `--skip-drawio` fallback via `build_tcsvt_assets.py --skip-drawio`.
+  - Updated `main.tex` captions for Figs. 1–5 (matching 4-zone Draw.io overview, `solid circle` / `open triangle` markers, signed-residual / common-bin / paired-trajectory C2 panels, C3 context/break encodings, and C1/C4 `1B/8B` split) and `supplementary.tex` Supp. Fig. 1 caption (`+539.06 MiB / +0.53 GiB` KV growth); set gentle float spacing (`8pt`, `\abovecaptionskip=3pt`) in `main.tex`.
+  - Multi-pass `pdflatex` + `bibtex` compiled **`main.pdf` (`11` pages, `881,535` B)** and **`supplementary.pdf` (`10` pages, `340,568` B)** with **`0` LaTeX warnings**, **`0` BibTeX warnings (`main.blg`)**, **`0` undefined references/citations**, **`0` overfull hboxes `> 2 pt`**, and **`pdffonts` `Type3 = 0`** / 100% embedded fonts on both PDFs.
+  - Visually inspected 135-dpi renders of `main.pdf` (pp. 2, 5, 7, 8, 9, 10, 11) and `supplementary.pdf` (pp. 1–4): confirmed clean figure/table placement, captions strictly above all tables and below all figures, zero floats after Conclusion, and all three author bios (`Hamim`, `Su`, `Li`) unsplit on p. 11.
+  - Verified `scripts/lock_paper_numbers.py --check`, `paper/paper_tcsvt/scripts/build_tcsvt_lock.py --check`, `paper/paper_tcsvt/scripts/build_tcsvt_values.py --check` all PASS, and `FROZEN_DIFF_COUNT = 0`.
+- **Open Hypotheses & Blockers (`[HYPOTHESIS]`):**
+  - Pending co-author (`Diwei Su`, `Prof. Xiuxing Li`) sign-off, target-device IEEE Graphics Checker / PDF eXpress pass, and post-approval three-author Zenodo `v2.1` sync before IEEE TCSVT portal submission.
+- **Next Gate / Action:** Share `paper/paper_tcsvt/main.pdf` and `paper/paper_tcsvt/supplementary.pdf` for co-author sign-off prior to portal upload.

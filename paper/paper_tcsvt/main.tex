@@ -21,9 +21,10 @@
 
 \graphicspath{{figures/}}
 \newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
-\setlength{\textfloatsep}{9pt plus 2pt minus 2pt}
-\setlength{\dbltextfloatsep}{9pt plus 2pt minus 2pt}
-\setlength{\intextsep}{9pt plus 2pt minus 2pt}
+\setlength{\textfloatsep}{8pt plus 2pt minus 2pt}
+\setlength{\dbltextfloatsep}{8pt plus 2pt minus 2pt}
+\setlength{\intextsep}{8pt plus 2pt minus 2pt}
+\setlength{\abovecaptionskip}{3pt}
 \input{study_values_tcsvt}
 
 \newtheorem{proposition}{Proposition}
@@ -59,7 +60,7 @@ Generic estimators struggle on such dynamic workloads. Static operator-graph ana
 \begin{figure*}[!t]
 \centering
 \includegraphics[width=\textwidth]{fig1_lifecycle_overview.pdf}
-\caption{Schedule-aware six-stage streaming tensor lifecycle across legacy (\texttt{Transformers 4.45.0.dev0}, revision \texttt{66bc4def}) and modern (\texttt{4.57.1}) runtimes, supporting pre-replay bottleneck prediction, conservative capacity screening, guarded interventions, and allocator control.}
+\caption{Four-zone streaming tensor lifecycle across legacy (\texttt{Transformers 4.45.0.dev0}, revision \texttt{66bc4def}) and modern (\texttt{4.57.1}) runtimes: (a)~Visual Ingestion chunk loop, (b)~Question Answering Path, (c)~Persistent GPU State ($W+\kappa c$, static/high-water vs.\ dynamic RoPE $J{=}0$ and tuple vs.\ \texttt{DynamicCache}), and (d)~Pre-Replay CPU Predictor ($\le 0.67$~ms) feeding Algorithm~\ref{alg:screen} ($C_{\mathrm{thresh}} \in \{C_{\mathrm{pool}}, C_{\mathrm{usable}}\}$) and allocator control ($r/a$ \texttt{1.006--1.011}$\times$).}
 \label{fig:overview}
 \end{figure*}
 
@@ -159,7 +160,7 @@ Each live KV copy adds $\kappa$ and each position array adds $8L$. Unaligned pre
 \begin{figure*}[!t]
 \centering
 \includegraphics[width=\textwidth]{fig2_stage_crossover_mitigations.pdf}
-\caption{Model-implied stage crossovers on legacy \texttt{4.45.0.dev0}: (a) \texttt{7B} ($F{=}16$, clip~245) \texttt{Chunk Prefill} $\to$ \texttt{QA Decode} crossover at model-implied $B^* = 8,904$ slots with illustrative $\pm 26.56$~MiB assumed additive-gap perturbation band ($[8,478, 9,330]$; not a statistical confidence interval); (b) fixed \texttt{0.5B} ($F{=}16$, \texttt{all}) margin flip between clips~408 ($+14.85$~MiB, \texttt{QD}) and 227 ($-18.82$~MiB, \texttt{CP}) at 16K slots with illustrative $\pm 8.27$~MiB band ($B^*_{227}=18,908$).}
+\caption{Model-implied stage crossovers on legacy \texttt{4.45.0.dev0}: (a) \texttt{7B} ($F{=}16$, clip~245) \texttt{Chunk Prefill} $\to$ \texttt{QA Decode} crossover at model-implied $B^* = 8,904$ slots with illustrative $\pm 26.56$~MiB assumed additive-gap perturbation band ($[8,478, 9,330]$; not a statistical confidence interval); (b) fixed \texttt{0.5B} ($F{=}16$, \texttt{all}) margin flip between clips~408 ($+14.85$~MiB, solid circle, \texttt{QD}) and 227 ($-18.82$~MiB, open triangle, \texttt{CP}) at 16K slots with illustrative $\pm 8.27$~MiB band ($B^*_{227}=18,908$).}
 \label{fig:crossover}
 \end{figure*}
 
@@ -219,7 +220,7 @@ Four empirical diagnostics govern safe interpretation: (1) all \texttt{7B} forec
 \begin{figure*}[!t]
 \centering
 \includegraphics[width=\textwidth]{fig3_c2_generalization.pdf}
-\caption{Stage~C2 generalization (72 unseen cells across 24 held-out clips): (a) predicted vs.\ measured peak with \texttt{0.5B} zoom inset (7.27~MiB MedAE), (b) common calibrated-margin bin separation achieving 42/42 accuracy over $[10,\infty)$~MiB vs.\ best baseline overall (54.2\%), and (c) 2 paired schedule switches (4/4 endpoints, varying both cutoffs $t$ and prompt lengths $Q$).}
+\caption{Stage~C2 generalization (72 unseen cells across 24 held-out clips): (a) signed peak residuals ($\widehat{M} - M_{\mathrm{meas}}$) across all five subarms (MedAE $7.27$~MiB shaded band; horizontal bars mark subarm medians; hollow markers highlight all $7/72$ stage misses inside $[0, 10)$~MiB margins, alongside systematic \texttt{7B} underestimation); (b) common calibrated-margin bins with exact $k/n$ counts achieving $42/42$ over $[10, \infty)$~MiB vs.\ prior heuristic ($54.2\%$) and schedule-blind ($81.9\%$) baselines; and (c) two paired $\mathrm{CP}\!\to\!\mathrm{QD}$ schedule trajectories ($4/4$ endpoints, $+39.5/+39.9$~MiB shift across solid measured vs.\ dashed predicted peaks, varying cutoffs $t$ and prompt lengths $Q$).}
 \label{fig:c2}
 \end{figure*}
 
@@ -237,7 +238,7 @@ Across \TcsvtVal{c2UnseenCells} unseen stratified cells spanning 24 StreamingBen
 \begin{figure*}[!t]
 \centering
 \includegraphics[width=\textwidth]{fig4_c3_oom_allocator.pdf}
-\caption{Stage~C3 controlled OOM and allocator trials (\texttt{7B}, $F{=}16$, clip~245) at 16~GiB and 24~GiB ceilings, showing PyTorch caching-pool caps (solid line) vs.\ the \TcsvtVal{ctxMiB}~MiB context-adjusted standalone-GPU usable ceiling (dashed line); OOM bars depict censored last-recorded peaks at allocation failure.}
+\caption{Stage~C3 controlled OOM and allocator trials (\texttt{7B}, $F{=}16$, clip~245) at 16~GiB and 24~GiB caps: solid lines mark PyTorch caching-pool caps, dashed lines mark context-adjusted standalone-GPU usable limits ($-\TcsvtVal{ctxMiB}$~MiB shaded band), $\times$ markers denote censored last-recorded peaks at OOM failure, and Panel~(a) uses an explicit axis break (\texttt{//}) on the $18.41$~GiB native outlier. On 24~GiB, \texttt{48K/all} clears both limits ($23.62 \le 23.75$~GiB), whereas \texttt{50K/all} clears the pool cap while exceeding standalone usable VRAM by \TcsvtVal{c3Kv50ExcessUsableMiB}~MiB.}
 \label{fig:c3}
 \end{figure*}
 
@@ -249,7 +250,7 @@ Stage~C3 evaluates \TcsvtVal{c3PairsTotal} matched \texttt{default} vs.\ \texttt
 \begin{figure*}[!t]
 \centering
 \includegraphics[width=\textwidth]{fig5_c1_c4_runtime_arch.pdf}
-\caption{Stages~C1 \& C4 (\texttt{transformers==4.57.1}): (a) C1/C4 raw transfer errors vs.\ retrospective zero-parameter \texttt{4.57.1} rescoring removing $-4qV$ FP32 logits and $-2\kappa c$ tuple-KV duplication; (b) \texttt{InternVL3-1B/8B-hf} zero-calibration (14/16) vs.\ zero-parameter retrospective rescoring (16/16), with 1B zoom inset.}
+\caption{Stages~C1 and C4 (\texttt{transformers==4.57.1}): (a) representative preregistered \texttt{4.45} raw transfer errors vs.\ retrospective zero-parameter \texttt{4.57.1} rescoring grouped by FP32 logit removal ($-4qV$) and \texttt{DynamicCache} ($-\kappa c/-2\kappa c$); (b) C4 \texttt{InternVL3-1B} ($10$ cells) and \texttt{InternVL3-8B} ($6$ cells) split by memory regime, showing retrospective rescoring ($16/16$, solid circles) snapping preregistered zero-calibration outliers ($14/16$, open squares) onto $y{=}x$.}
 \label{fig:c1c4}
 \end{figure*}
 
