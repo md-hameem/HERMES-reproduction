@@ -4270,3 +4270,22 @@ The CPU test replayed all 25 sample 423 FIFO 784 chunks with the archived frame 
 - **Open Hypotheses & Blockers (`[HYPOTHESIS]`):**
   - Human-only pre-portal items remain open outside the repository: Diwei Su BNU department/postcode/bio + 3 author portraits (`IEEEbiography`), Hamim `2026` B.Sc. year check, Zenodo `v3.0` 3-author sync post-sign-off, IEEE TCSVT Editorial Office free-route page-cutoff email confirmation, and final iThenticate (`<= 30%`) check.
 - **Next Gate / Action:** Commit cleanly (`Commit 11`) on `exp/path-c-v3`, push ONLY `origin/exp/path-c-v3`, and run the external AI audit on `main.pdf` (`11` pp.) + `supplementary.pdf` (`10` pp.) using `docs/reports/2026-12-18 TCSVT master audit prompt.md`.
+
+---
+
+## 191. Final Micro-Copyedit Pass (`11`-Page Main + `10`-Page Supplement, Commit 12)
+
+- **Date:** 2026-12-18
+- **Trigger / Objective:** Apply the 5 final pre-sign-off micro-copyedit fixes across `paper/paper_tcsvt/` on `exp/path-c-v3`, recompile both PDFs, visually verify all touched spots, verify all 3 numeric locks + `FROZEN_DIFF_COUNT=0`, commit (`Commit 12`), and push to `origin/exp/path-c-v3`.
+- **Files Created or Modified:**
+  - `paper/paper_tcsvt/main.tex`, `paper/paper_tcsvt/main.pdf`
+  - `paper/paper_tcsvt/supplementary.tex`, `paper/paper_tcsvt/supplementary.pdf`
+  - `paper/paper_tcsvt/scripts/build_tcsvt_assets.py`, `paper/paper_tcsvt/figures/fig2_stage_crossover_mitigations.pdf`, `paper/paper_tcsvt/supp_tables/supp_tab_s1_notation_expanded.tex`, `paper/paper_tcsvt/supp_tables/supp_tab_c3_34runs.tex`
+  - `docs/PROJECT_STATUS.md`, `docs/research_log.md`
+- **Verified Commands & Results (`[VERIFIED]`):**
+  - Removed stray backticks in `main.tex` §VI-D (`\texttt{8B/784/all} error moves from $0.19$ to $43.45$~MiB`), removed the double-negative in §III-A (`shrinking allocated peak by only $38.27$~MiB`), confirmed all negative values (`-38.27`, `-198.69`, `-83.03`, `-29.15`, `-30.39`, `-598.0`) are properly math-wrapped, switched Fig. 2(a) legend to Unicode en-dash `8.48K–9.33K`, verified `FRAG-RESCUE*` on all `8` `in_abstain_res_above_cap` runs with `* marks preregistered 4/4 abstain subset` in Table XII, updated `Supp Table I` (`\sim 259 / 1{,}037$~MiB, `P_0=32,768`) and `supplementary.tex` §S2/`§S4` wording.
+  - Rebuilt assets (`6` figures, `21` tables) and compiled `main.pdf` (**11 pages**, `Type3=0`, `warns=0`, `main.blg warns=0`, `stray_backticks=[]`) and `supplementary.pdf` (**10 pages**, `Type3=0`, `warns=0`, `stray_backticks=[]`); visually verified `fig2`, `main` pp. 2 & 8, and `supplementary` pp. 2, 7 & 9.
+  - Passed `lock_paper_numbers.py --check`, `build_tcsvt_lock.py --check`, `build_tcsvt_values.py --check`, and `FROZEN_DIFF_COUNT=0`.
+- **Open Hypotheses & Blockers (`[HYPOTHESIS]`):**
+  - Co-author sign-off and human-only portal items (Diwei Su BNU dept/postcode/bio, author portraits, Hamim `2026` B.Sc. confirmation, post-sign-off Zenodo `v3.0`, IEEE TCSVT Editorial Office free-route page confirmation, iThenticate `<= 30%`).
+- **Next Gate / Action:** Commit (`Commit 12`) cleanly on `exp/path-c-v3` and push to `origin/exp/path-c-v3`.

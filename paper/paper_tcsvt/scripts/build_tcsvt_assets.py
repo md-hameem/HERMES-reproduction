@@ -213,7 +213,7 @@ def build_fig2_crossover_mitigations(lock: dict) -> pathlib.Path:
     fig.subplots_adjust(left=0.075, right=0.985, top=0.85, bottom=0.175, wspace=0.26)
 
     # Panel (a): 7B F=16 Clip 245 Crossover + Perturbation Sensitivity Band
-    ax1.axvspan(8478, 9330, color=C_SKY, alpha=0.28, label=r"Perturb. band ($\pm 26.56$ MiB: 8.48K--9.33K)")
+    ax1.axvspan(8478, 9330, color=C_SKY, alpha=0.28, label="Perturb. band ($\\pm 26.56$ MiB: 8.48K\u20139.33K)")
     ax1.axvline(8904, color=C_GRAY, ls=":", lw=0.9)
     b_meas = [r["kv_budget"] for r in rows_7b_all]
     ax1.plot(b_meas, [r["allocated_mib"] / 1024.0 for r in rows_7b_nat], color=C_GRAY, ls=":", marker="X", ms=5.0, label="Meas. (Native 4.45)")
@@ -735,10 +735,10 @@ $31{,}744;\; 2r(\dots)$ & Comp., Eq.~(6) & \texttt{max\_pos\_emb}$-1024$; rerota
 \toprule
 Symbol & Units & Backbone Value & PyTorch / Transformers Object & Allocation Peak $\to$ Release Point \& \texttt{InternVL3} Delta \\
 \midrule
-$W$ & Bytes & OV 0.5B/7B; IV3 1B/8B & Deduplicated resident module weights & Static on GPU ($\sigma_{\mathrm{log}}$, $\sigma_{\mathrm{cap}}$ invariant); IV3 untied \texttt{lm\_head} ($+259/+1{,}037$~MiB) \\
+$W$ & Bytes & OV 0.5B/7B; IV3 1B/8B & Deduplicated resident module weights & Static on GPU ($\sigma_{\mathrm{log}}$, $\sigma_{\mathrm{cap}}$ invariant); IV3 untied \texttt{lm\_head} ($\sim 259 / 1{,}037$~MiB) \\
 $\kappa = 4LH_{\mathrm{kv}}d_h$ & B/slot & OV: 12,288 / 57,344~B & BF16/FP16 K+V per layer ($2 \times 2LH_{\mathrm{kv}}d_h$) & Retained in $c\le p_0{+}B$; \texttt{4.45} tuple slices allocate temporary extra $\kappa c$ (CP/QP) or $2\kappa c$ (QD) \\
 $\rho(s) = 8Ls$ & Bytes & $192s$ (0.5B), $224s$ (7B) & \texttt{int64} \texttt{position\_ids} per layer & Built per step; dropped at forward exit (IV3/OV \texttt{4.57.1} share dynamic cache pos.) \\
-$P, J$ & Slots, copies & $P_0{=}32768$; $J{\in}\{1,L,0\}$ & Static \texttt{cos}/\texttt{sin\_cached} buffers ($2{\cdot}2d_h P$) & \texttt{4.45} $J{=}L$ vs.\ \texttt{shared\_rope} $J{=}1$; \texttt{4.57.1} computes dynamic RoPE ($J{=}0$, zero persistent buffer) \\
+$P, J$ & Slots, copies & $P_0{=}32{,}768$; $J{\in}\{1,L,0\}$ & Static \texttt{cos}/\texttt{sin\_cached} buffers ($2{\cdot}2d_h P$) & \texttt{4.45} $J{=}L$ vs.\ \texttt{shared\_rope} $J{=}1$; \texttt{4.57.1} computes dynamic RoPE ($J{=}0$, zero persistent buffer) \\
 $x$ & Bytes & $2f{\cdot}3{\cdot}384^2$ (OV); $448^2$ (IV3) & Preprocessed FP16/BF16 chunk pixel tensor & Alloc.\ before ViT; freed on exit of projector forward \\
 $a, m_v$ & Bytes/layer & $1.68$~MB, $6.28$~MB ($f{=}1$) & ViT hidden states ($729{\times}1152$) \& FFN ($4304$) & Native holds 25-layer tuple ($25a$) across ViT + projector ($27a$); \texttt{capture\_mode} sheds $25a$, keeping $2a{+}2m_v$ / $a$. IV3 uses 24-layer \texttt{InternViT-300M} ($1025{\times}1024$ patches, BF16) \\
 $y, z, t_f$ & Bytes, tok/f & $t_f{=}196$ (OV), $256$ (IV3) & Projected visual embeds ($qd$) vs.\ ViT ($729d$) & OV $2{\times}2$ spatial pool; IV3 $2{\times}2$ \texttt{pixel\_shuffle} ($1024 \to 256$ tokens/frame) + MLP \\
@@ -979,7 +979,7 @@ C4: IV3 (16) & Prereg.\ Zero-Cal & {c4_s['raw_stage_acc']} & {c4_s['raw_median_a
         )
     supp_c3.write_text(
         "% Extended C3 34-run OOM & Allocator ledger (Supplementary Material)\n"
-        "\\begin{table*}[!t]\n\\centering\n\\caption{Complete 34-Run Stage~C3 OOM and Allocator Trial Matrix (17 Matched Allocator Pairs; \\texttt{expandable} = \\texttt{expandable\\_segments:True}; * = Preregistered 4/4 Abstain Subset).}\n\\label{tab:supp_c3_34}\n\\scriptsize\n"
+        "\\begin{table*}[!t]\n\\centering\n\\caption{Complete 34-Run Stage~C3 OOM and Allocator Trial Matrix (17 Matched Allocator Pairs; \\texttt{expandable} = \\texttt{expandable\\_segments:True}; * marks preregistered 4/4 abstain subset).}\n\\label{tab:supp_c3_34}\n\\scriptsize\n"
         "\\setlength{\\tabcolsep}{2.0pt}\n"
         "\\begin{tabular}{@{}lcllllrrr@{}}\n\\toprule\nRun ID & Cap & Cohort & Allocator & Status & Stage at OOM & Alloc. (MiB) & Res. (MiB) & $r/a$ \\\\\n\\midrule\n"
         + "\n".join(c3_all_lines)
