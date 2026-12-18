@@ -20,9 +20,9 @@ Ours ($\ge 10$~MiB) & 42 cells & \textbf{42/42} (91.6--100.0\%) & 19.23$^\dagger
 Ours (LOCO, all) & 72 cells & 64/72 (79.6--94.3\%) & 3.72 & 15.32 \\
 Ours (LOCO, \texttt{7B/all}) & 16 cells & \textbf{16/16} (80.6--100\%) & \textbf{1.60} & 3.56 \\
 \midrule
-Schedule flips & 4 (245/408) & \textbf{4/4} (raw \& cal) & 6.88 & 10.39 \\
+2 switches (4 endpts) & 245 / 408 & \textbf{4/4} (raw \& cal) & 6.88 & 10.39 \\
 \midrule
-\multicolumn{5}{@{}p{0.96\columnwidth}@{}}{\footnotesize Errors in MiB. $^\dagger$Margin bin MedAEs (Cal): $[0,10)=4.55$ (23/30), $[10,25)=10.49$ (14/14), $[25,50)=29.28$ (5/5), $\ge 50=29.71$ (23/23). Clip-clustered cal.\ mean acc.\ $86.67\%$, median err.\ $7.27$~MiB. On Clip-245/Extra 32G suites, calibrated schedule-aware \texttt{FakeTensor} achieves 11/16 (662.07~MiB) and 7/14 (137.73~MiB) at $\sim 15.4$--$15.9$~s vs.\ $0.29$--$0.35$~ms analytical.} \\
+\multicolumn{5}{@{}p{0.96\columnwidth}@{}}{\footnotesize Errors in MiB. $^\dagger$Common cal.-margin bins (Cal / Raw): $[0,10)=23/30$ ($4.55$) / 11/30 (36.7\%, 41.53); $[10,25)=14/14$ ($10.49$) / 14/14; $[25,50)=5/5$ ($29.28$) / 5/5; $\ge 50=23/23$ ($29.71$) / 23/23. Clip-clustered cal.\ mean acc.\ $86.67\%$, median err.\ $7.27$~MiB. On Clip-245/Extra 32G suites, calibrated schedule-aware \texttt{FakeTensor} achieves 11/16 (662.07~MiB) and 7/14 (137.73~MiB) at $\sim 15.4$--$15.9$~s vs.\ $0.29$--$0.35$~ms analytical.} \\
 \bottomrule
 \end{tabular}
 \end{table}

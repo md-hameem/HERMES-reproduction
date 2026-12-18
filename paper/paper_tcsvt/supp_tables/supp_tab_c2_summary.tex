@@ -1,9 +1,9 @@
 % Section S4 Stage C2 Subarms, Saturation, Cluster Bootstrap, LOCO & 4 Causal Flips
 \begin{table*}[!t]
 \centering
-\caption{Stage~C2 Subgroup, Saturation, LOCO Per-Cohort, 24-Clip Cluster Bootstrap, and 4 Controlled Schedule-Flip Summary.}
+\caption{Stage~C2 Subgroup, Saturation, LOCO Per-Cohort, 24-Clip Cluster Bootstrap, and 2 Paired Controlled Schedule-Flip Summary.}
 \label{tab:supp_c2_summary}
-\scriptsize\setlength{\tabcolsep}{2.4pt}
+\scriptsize\setlength{\tabcolsep}{2.2pt}
 \begin{tabular}{@{}llrrll@{}}
 \toprule
 Breakdown Cohort & Scope ($n$) & Raw Acc. & Raw MedAE & Cal./LOCO Acc.\ (95\% CI) & MedAE (MiB) \\
@@ -19,19 +19,22 @@ LOCO cohort: \texttt{0.5b/all} & 48 (24 clips) & -- & -- & 40/48 ([70.4, 91.3]\%
 LOCO cohort: \texttt{0.5b/native} & 8 (8 clips) & -- & -- & 8/8 ([67.6, 100.0]\%) & 8.55 (max 15.32) \\
 LOCO cohort: \texttt{7b/all} & 16 (8 clips) & -- & -- & 16/16 ([80.6, 100.0]\%) & 1.60 (max 3.56) \\
 \midrule
+Margin Bins: Raw (common vs.\ own) & 72 cells & 53/72 & 46.40 & Common $[0,10)$: 11/30 (36.7\%), $\ge 10$: 42/42 & Own $[0,10)$: 9/21, $[10,25)$: 11/18, $[25,50)$: 9/9, $\ge 50$: 24/24 \\
+\midrule
 Clip-Clustered (24 clips) & 72 cells & 67.92\% & 44.57 & 86.67\% ([77.5, 95.0]\%) & 7.27 ([5.58, 10.57]) \\
 
 \bottomrule
 \end{tabular}
 \par\smallskip
-\begin{tabular}{@{}lrrlll@{}}
+\setlength{\tabcolsep}{2.4pt}
+\begin{tabular}{@{}lrlrrrlrrl@{}}
 \toprule
-Causal Flip Cell (0.5B, F16, 16K, all) & Clip & Meas. (MiB) & Meas. Stage & Raw Pred. (Hit) & Cal. Pred. (Hit) \\
+Causal Flip Cell (0.5B, F16, 16K, all) & Clip & Cutoffs (s) & $Q$ & $f_{\text{last}}$ & Peak KV & Meas. & Stage & Raw (Hit) & Cal. (Hit) \\
 \midrule
-\texttt{ctrl1-245-0.5b-f16-kv16000-all-cp} & 245 & 2,431.34 & \texttt{chunk\_prefill} & 2,379.65 (OK) & 2,422.74 (OK) \\
-\texttt{ctrl1-245-0.5b-f16-kv16000-all-qd} & 245 & 2,470.86 & \texttt{qa\_decode} & 2,431.41 (OK) & 2,467.86 (OK) \\
-\texttt{ctrl2-408-0.5b-f16-kv16000-all-cp} & 408 & 2,433.13 & \texttt{chunk\_prefill} & 2,379.65 (OK) & 2,422.74 (OK) \\
-\texttt{ctrl2-408-0.5b-f16-kv16000-all-qd} & 408 & 2,473.02 & \texttt{qa\_decode} & 2,431.41 (OK) & 2,467.86 (OK) \\
+\texttt{ctrl1-245-0.5b-f16-kv16000-all-cp} & 245 & \texttt{10,20,30,40,556} & 11 & 2 & 16,013 & 2,431.34 & \texttt{chunk\_prefill} & 2,379.65 (OK) & 2,422.74 (OK) \\
+\texttt{ctrl1-245-0.5b-f16-kv16000-all-qd} & 245 & \texttt{180,260,340,420,556} & 161 & 4 & 16,013 & 2,470.86 & \texttt{qa\_decode} & 2,431.41 (OK) & 2,467.86 (OK) \\
+\texttt{ctrl2-408-0.5b-f16-kv16000-all-cp} & 408 & \texttt{10,20,30,40,702} & 11 & 11 & 16,013 & 2,433.13 & \texttt{chunk\_prefill} & 2,379.65 (OK) & 2,422.74 (OK) \\
+\texttt{ctrl2-408-0.5b-f16-kv16000-all-qd} & 408 & \texttt{180,260,340,420,702} & 161 & 13 & 16,013 & 2,473.02 & \texttt{qa\_decode} & 2,431.41 (OK) & 2,467.86 (OK) \\
 \bottomrule
 \end{tabular}
 \end{table*}

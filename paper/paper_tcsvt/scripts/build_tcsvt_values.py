@@ -99,6 +99,7 @@ def build_macros(lock: dict) -> dict[str, str]:
     c4_ph = c4["post_hoc_457_lifecycle_diff"]
 
     c3_sum = c3["summary"]
+    c3_pairs = c3["matched_pair_breakdown"]
     seen_c3 = {(r["target_capacity_gib"], r["cell"], r["allocator_conf"]): r for r in c3["rows"]}
     kv50_all_exp = seen_c3[(24, "245-7b-f16-kv50000-all", "expandable_segments:True")]
     kv48_all_exp = seen_c3[(24, "245-7b-f16-kv48000-all", "expandable_segments:True")]
@@ -107,6 +108,7 @@ def build_macros(lock: dict) -> dict[str, str]:
     kv32_all_exp = seen_c3[(24, "245-7b-f16-kv32000-all", "expandable_segments:True")]
     kv2000_exp = seen_c3[(16, "245-7b-f16-kv2000-all", "expandable_segments:True")]
     kv784_exp = seen_c3[(16, "245-7b-f16-kv784-all", "expandable_segments:True")]
+    c2_cb = c2["margin_bins_raw_on_cal_bins"]
 
     nat_alloc = anchors["native"]["allocated_mib"]
     log_alloc = anchors["logits16"]["allocated_mib"]
@@ -287,16 +289,26 @@ def build_macros(lock: dict) -> dict[str, str]:
         "c3Runs": str(c3_sum["total_runs"]),
         "c3Ok": str(c3_sum["ok_runs"]),
         "c3Oom": str(c3_sum["oom_runs"]),
+        "c3PairsTotal": str(c3_pairs["total_pairs"]),
+        "c3BothOkPairs": str(c3_pairs["both_ok_pairs"]),
+        "c3BothOomPairs": str(c3_pairs["both_oom_pairs"]),
+        "c3NearCapOomPairs": str(c3_pairs["near_cap_oom_pairs"]),
+        "c3ExceedsPairs": str(c3_pairs["exceeds_pairs"]),
+        "c3FragPairs": f"{c3_pairs['frag_rescue_pairs']}/{c3_pairs['frag_rescue_pairs']}",
+        "c3FragConfigs": str(c3_pairs["frag_rescue_distinct_configs"]),
         "c3Exceeds": f"{c3_sum['exceeds_oom']}/{c3_sum['exceeds_total']}",
         "c3FragDefOom": f"{c3_sum['abstain_reserved_above_cap_def_oom']}/{c3_sum['abstain_reserved_above_cap_total'] // 2}",
         "c3FragExpOk": f"{c3_sum['abstain_reserved_above_cap_exp_ok']}/{c3_sum['abstain_reserved_above_cap_total'] // 2}",
         "c3Kv32SaveMiB": f"{kv32_all_def['peak_reserved_mib'] - kv32_all_exp['peak_reserved_mib']:,.0f}",
         "c3Kv50Alloc": f"{kv50_all_exp['peak_allocated_mib']:,.2f}",
         "c3Kv50Res": f"{kv50_all_exp['peak_reserved_mib']:,.0f}",
+        "c3Kv50ExcessUsableMiB": f"{kv50_all_exp['peak_reserved_mib'] - c3['effective_usable_caps_mib']['24g']:.2f}",
         "c3Kv48Res": f"{kv48_all_exp['peak_reserved_mib']:,.0f}",
         "c3Kv45Res": f"{kv45_all_exp['peak_reserved_mib']:,.0f}",
         "c3Kv2kRes": f"{kv2000_exp['peak_reserved_mib']:,.0f}",
         "c3Kv784Res": f"{kv784_exp['peak_reserved_mib']:,.0f}",
+        "c2RawZeroTenAcc": str(c2_cb["[0, 10)"]["raw_stage_acc"]),
+        "c2RawZeroTenPct": f"{c2_cb['[0, 10)']['raw_pct']:.1f}",
         # Stage C1 & C4
         "c1RawHits": str(c1_s["raw_stage_acc"]),
         "c1RawMed": f"{c1_s['raw_median_abs_err_mib']:.2f}",

@@ -1,5 +1,5 @@
 % Section S2 complete hardware, smoke/pilot, offsets, revisions & 14 SHA-256 ledger
-\begin{table*}[!b]
+\begin{table*}[!p]
 \centering
 \caption{Complete Hardware, Two-Driver Provenance, Smoke/Pilot Gates, Checkpoints, Frozen Offsets, and 14 Frozen Archive SHA-256 Digests.}
 \label{tab:supp_s2_prov}
@@ -12,9 +12,9 @@ Host GPU (Cloud SKU) & NVIDIA GeForce RTX 4080 SUPER (Ada Lovelace) & VBIOS \tex
 Drivers \& Visible PyTorch & Parent/Path~C (595.71.05); Path~B (620.73.04) & \texttt{32,230.81} MiB (595.71.05, CUDA 13.2/12.8); \texttt{32,280.31} MiB (620.73.04) \\
 Supporting 16G Control & Operator-reported RTX~4080~SUPER & \texttt{split8}, \texttt{logits16}, capture, tower/lean TTFT (not nvidia-smi verified) \\
 Runtimes & Pinned (\texttt{gate0}) vs.\ Modern & \texttt{torch 2.10.0+cu128}, \texttt{4.45.0.dev0} (\texttt{66bc4def}) vs.\ \texttt{4.57.1}, \texttt{torchvision 0.25.0} \\
-OV Revisions & Hugging Face Checkpoints & \texttt{llava-onevision-qwen2-0.5b-ov-hf} (\texttt{74dd0bf8...}), \texttt{-7b-ov-hf} (\texttt{0d506805...}) \\
-IV3 Revisions & Hugging Face Checkpoints & \texttt{OpenGVLab/InternVL3-1B-hf}, \texttt{InternVL3-8B-hf} (\texttt{bfloat16}, SDPA) \\
-Frozen Offsets (MiB) & Clip 453 (0.5B, $F{=}16$, $B{=}784$) & VT 64.28, PP 38.60, CP 43.10, Comp 35.24, QP 35.53, QD 36.45, Naive 968.87; Global 37.06 \\
+OV Revisions & Hugging Face Checkpoints & \texttt{llava-onevision-qwen2-0.5b-ov-hf} (\texttt{{\scriptsize 74dd0bf867a4cda7950c17663794267c60cf4b40}}); \texttt{-7b-ov-hf} (\texttt{{\scriptsize 0d50680527681998e456c7b78950205bedd8a068}}) \\
+IV3 Revisions & Hugging Face Checkpoints & Resolved from \texttt{OpenGVLab/InternVL3-\{1B,8B\}-hf} default \texttt{main} snapshot at Dec.\ 2026 fetch; exact config/tensor metadata archived in \texttt{path\_c4\_internvl.zip} (\texttt{bfloat16}, SDPA) \\
+Frozen Offsets (MiB) & Clip 453 (0.5B, $F{=}16$, $B{=}784$) & VT 64.28, PP 38.60, CP 43.10, Comp 35.24, QP 35.53, QD 36.45, Naive 968.87; Global 37.06 (median of 30 stage-arm residuals; median of 6 stage medians is 37.525) \\
 C3 OOM Smoke Test & 2,048~MiB pool (1,790.88~MiB usable) & \texttt{default}: OOM @ 1,792.0 alloc / 1,792.0 res.; \texttt{expandable}: OOM @ 1,792.0 alloc / 1,800.0 res. (257.12~MiB ctx) \\
 Path~C 7B Pilot & Cell \texttt{245-7b-f16-kv16000-all} & Decode 61.6~s, replay 40.6~s; 18,309.04~MiB alloc / 19,190.00~MiB res. \\
 \midrule

@@ -4219,3 +4219,31 @@ The CPU test replayed all 25 sample 423 FIFO 784 chunks with the archived frame 
 **Open hypotheses and blockers [HYPOTHESIS]** — Pre-portal human items remain: co-author portrait JPGs, Diwei Su's BNU school/department & postcode, Hamim `2026` B.Sc. year confirmation, TCSVT editorial-office reply on free-page cutoff (`9/10/12`) & supplementary PDF policy, and post-sign-off Zenodo DOI sync (`10.5281/zenodo.25161133`).
 
 **Next gate/action** — Co-author final review of [main.pdf](../paper/paper_tcsvt/main.pdf) (`10` pp.) and [supplementary.pdf](../paper/paper_tcsvt/supplementary.pdf) (`8` pp.) prior to IEEE TCSVT portal submission.
+
+## 189. External-audit closure (`B01`–`B09` & Major fixes, `10`-page main + `9`-page supplement, `Commit 10`)
+
+**Date** — 2026-12-18
+
+**Trigger/objective** — Resolve all 9 Blocking (`B01`–`B09`) and Major visual/BibTeX/Abstract/Supplementary-flow findings from the independent adversarial 3-blind external audit of [main.pdf](../paper/paper_tcsvt/main.pdf) and [supplementary.pdf](../paper/paper_tcsvt/supplementary.pdf) on branch `exp/path-c-v3` (`Commit 10`, zero GPU runs, `PROTECTED_DIFF_COUNT=0`).
+
+**Files** —
+- [build_tcsvt_lock.py](../paper/paper_tcsvt/scripts/build_tcsvt_lock.py) & [path_c_numbers_lock.json](../paper/paper_tcsvt/path_c_numbers_lock.json) (`496,102` B): added `margin_bins_raw_on_cal_bins`, `controlled_flip_details` (exact `cutoffs_s`, `Q`, `chunks`, `f_last`, `peak_kv_slots`), and Stage C3 `decision`/`in_abstain_res_above_cap`/`cohort`/`matched_pair_breakdown` (`17` pairs: `1 BOTH-OK`, `8 FRAG-RESCUE`, `2 NEAR-CAP-OOM`, `6 EXCEEDS`).
+- [build_tcsvt_values.py](../paper/paper_tcsvt/scripts/build_tcsvt_values.py) & [study_values_tcsvt.tex](../paper/paper_tcsvt/study_values_tcsvt.tex) (`12,858` B): added locked macros `c3PairsTotal`..`c3Kv50ExcessUsableMiB` (`237.12`), `c2RawZeroTenAcc` (`11/30`), and `c2RawZeroTenPct` (`36.7`).
+- [build_tcsvt_assets.py](../paper/paper_tcsvt/scripts/build_tcsvt_assets.py): updated Fig. 1 (`f <= F`, `q = t_f f`, `\widehat{M} > C_{\mathrm{thresh}}`), Fig. 2 (`Perturb. band`), Fig. 3(b)/(c) (common cal.-margin bins + `2 Paired Switches (4/4)`), Fig. 4 (`OOM = censored peak at failure` with crosshatch/dashed OOM distinguishability), Fig. 5 (`Prereg.` vs `Retrosp. 0-param 4.57.1 Diff`), Table II (`498 avail.` + `2 switches`), Table VII (common cal.-margin bins footnote `41.53 vs. 4.55 MiB`), Table VIII & Supp Table XII (`Cohort` column + `*` + full 17-pair footnote), Supp Table II (`[!p]`, full 40-char OV hashes, honest `InternVL3` `main`-snapshot note, `30` Clip-453 residuals global `37.06` note), Supp Table III (`498/2,495`, missing `316/332`, `FIFO-784 vs. FIFO-4K` vs `HERMES-784` `p`), and Supp Table X (Raw own vs. common bins + `ctrl` schedule details).
+- [references_tcsvt.bib](../paper/paper_tcsvt/references_tcsvt.bib): updated `[21]` (`wang2025multimodal`: `volume={36}`, `pages={5621--5641}`, `year={2026}`), `[28]` (`zhao2023rockmate`: `Th{\'e}otime {Le Hellard}`), and `[33]` (`su2024roformer`: `pages = {Art. no. 127063}`).
+- [main.tex](../paper/paper_tcsvt/main.tex) -> [main.pdf](../paper/paper_tcsvt/main.pdf) (**`10` pages**) & [supplementary.tex](../paper/paper_tcsvt/supplementary.tex) -> [supplementary.pdf](../paper/paper_tcsvt/supplementary.pdf) (**`9` pages**).
+- Sync docs: [PROJECT_STATUS.md](PROJECT_STATUS.md) and [research_log.md](research_log.md) (this entry).
+
+**Verified commands and results [VERIFIED]** —
+- **Key Verified Metrics Reconciled in Lock & Text:**
+  - `B02` (`17` C3 pairs / `34` runs): `1` `BOTH-OK` (`kv32000-all`), `8` `FRAG-RESCUE` (`5` configs: `784/2K/45K/48K/50K-all`; `* = 4/4` preregistered `abstain_reserved_above_cap`), `2` `NEAR-CAP-OOM` (`kv3000-all`), `6` `EXCEEDS` (`12/12` runs OOM); `50K-all` (`24,556 MiB` res.) clears `24,576 MiB` pool while exceeding `24,318.88 MiB` usable cap by `237.12 MiB`, whereas `48K` (`24,188`) clears both.
+  - `B07` (`margin_bins_raw_on_cal_bins`): on `[0, 10)` (`n=30`), Raw scores **`11/30` (`36.7%`, MedAE `41.53 MiB`)** vs. Calibrated **`23/30` (`76.7%`, MedAE `4.55 MiB`)**; above `>= 10 MiB` (`n=42`: `14 + 5 + 23`), both score **`42/42` (`100.0%`)**.
+- **PDF Compilations & Visual Checks (`pdflatex -> bibtex -> pdflatex -> pdflatex` & `pdflatex -> pdflatex`):**
+  - [main.pdf](../paper/paper_tcsvt/main.pdf): **`10` pages** (`<= 11`-page free ceiling; Conclusion + Availability + Ack on p. 9, References `[1]–[37]` + all `3` unsplit bios together on p. 10, `0` floats after Conclusion), Abstract = **`192` words** (`0` all-caps acronyms), **`0` LaTeX/BibTeX warnings (`bib_warns=0`)**, **`0` undefined refs/citations**, **`0` overfull hboxes `> 2 pt`**, **`0` Type 3 fonts**.
+  - [supplementary.pdf](../paper/paper_tcsvt/supplementary.pdf): **`9` pages** (`14/14` table captions strictly above headers, balanced S2/S3 Page 2 + `[!p]` Table II Page 3 eliminating `"HER- / MES"` break), **`0` LaTeX warnings**, **`0` overfull hboxes `> 2 pt`**, **`0` Type 3 fonts**.
+  - Visually inspected color & grayscale PDF-rendered PNGs of `fig1–5`, `supp_fig1`, `main` pp. 1–10, and `supplementary` pp. 1–9.
+- **Deterministic Locks & Protected State:** `python -B scripts/lock_paper_numbers.py --check`, `python -B paper/paper_tcsvt/scripts/build_tcsvt_lock.py --check`, and `python -B paper/paper_tcsvt/scripts/build_tcsvt_values.py --check` all exited `0`; `PROTECTED_DIFF_COUNT=0`.
+
+**Open hypotheses and blockers [HYPOTHESIS]** — Unchanged human pre-portal items before submission to `https://ieee.atyponrex.com/journal/TCSVT`: co-author portrait JPGs, Diwei Su's BNU school/department & postcode, Hamim `2026` B.Sc. year confirmation, TCSVT editorial-office reply on free-page cutoff (`9/10/12`) & supplementary PDF policy, and post-sign-off Zenodo DOI sync (`10.5281/zenodo.25161133`).
+
+**Next gate/action** — Commit `Commit 10` on `exp/path-c-v3` and push `origin/exp/path-c-v3`; circulate [main.pdf](../paper/paper_tcsvt/main.pdf) (`10` pp.) and [supplementary.pdf](../paper/paper_tcsvt/supplementary.pdf) (`9` pp.) for co-author sign-off.

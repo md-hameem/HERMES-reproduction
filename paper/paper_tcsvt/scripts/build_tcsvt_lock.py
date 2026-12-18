@@ -214,7 +214,49 @@ def extract_c2_details(zp: pathlib.Path) -> tuple[dict, list[dict]]:
             }
         enriched_rows.append(row)
 
+    # Common calibrated-margin bins for both raw and cal (eliminates bin-denominator mismatch)
+    c2_unseen_rows = [r for r in enriched_rows if not r["cell"].startswith("ctrl")]
+    common_bins = {}
+    for lo, hi, lbl in ((0.0, 10.0, "[0, 10)"), (10.0, 25.0, "[10, 25)"), (25.0, 50.0, "[25, 50)"), (50.0, 1e18, ">= 50")):
+        sub = [r for r in c2_unseen_rows if lo <= r.get("cal_margin_mib", 0.0) < hi]
+        rh = sum(1 for r in sub if r["raw_pred_stage"] == r["measured_stage"])
+        ch = sum(1 for r in sub if r["cal_pred_stage"] == r["measured_stage"])
+        r_errs = [r["raw_abs_err_mib"] for r in sub]
+        c_errs = [r["cal_abs_err_mib"] for r in sub]
+        common_bins[lbl] = {
+            "n": len(sub),
+            "raw_stage_acc": f"{rh}/{len(sub)}",
+            "raw_pct": round(100.0 * rh / len(sub), 1) if sub else 0.0,
+            "raw_wilson95": wilson_95(rh, len(sub)),
+            "raw_median_abs_err_mib": round(statistics.median(r_errs), 2) if r_errs else 0.0,
+            "cal_stage_acc": f"{ch}/{len(sub)}",
+            "cal_pct": round(100.0 * ch / len(sub), 1) if sub else 0.0,
+            "cal_wilson95": wilson_95(ch, len(sub)),
+            "cal_median_abs_err_mib": round(statistics.median(c_errs), 2) if c_errs else 0.0,
+        }
+
+    # Exact schedule parameters for the 2 paired flips (4 endpoints)
+    flip_details = []
+    with zipfile.ZipFile(zp) as zf:
+        for ctrl_id in ("c2-ctrl1-245-0.5b-f16-kv16000-all-cp", "c2-ctrl1-245-0.5b-f16-kv16000-all-qd",
+                        "c2-ctrl2-408-0.5b-f16-kv16000-all-cp", "c2-ctrl2-408-0.5b-f16-kv16000-all-qd"):
+            jb = json.loads(zf.read(f"c2/{ctrl_id}-attribution/job.json"))
+            at = json.loads(zf.read(f"c2/{ctrl_id}-attribution/attempt1.json"))
+            chs = at["chunks"]
+            flip_details.append({
+                "cell": jb["cell"],
+                "sample": jb["sample"],
+                "schedule_cutoffs_s": [int(round(t)) for t, _ in jb["schedule"]],
+                "prompt_q": int(jb["schedule"][0][1]),
+                "num_questions": len(jb["schedule"]),
+                "chunks": len(chs),
+                "final_chunk_frames": int(chs[-1][2] - chs[-1][1]),
+                "peak_kv_slots": int(max(ch[4][0] for ch in chs)),
+            })
+
     summary_clean = {k: v for k, v in c2_sum.items() if k != "rows"}
+    summary_clean["margin_bins_raw_on_cal_bins"] = common_bins
+    summary_clean["controlled_flip_details"] = flip_details
     summary_clean["manifest_python"] = c2_man.get("python")
     summary_clean["cos_cached_forensics"] = extract_cos_cached_forensics(zp)
     summary_clean["rows"] = enriched_rows
@@ -224,7 +266,40 @@ def extract_c2_details(zp: pathlib.Path) -> tuple[dict, list[dict]]:
 def extract_c3_details(zp: pathlib.Path) -> dict:
     c3_sum = read_zip_json(zp, "c3/summary.json")
     c3_man = read_zip_json(zp, "c3/manifest.json")
-    rows = c3_sum["rows"]
+    enriched_rows = []
+    with zipfile.ZipFile(zp) as zf:
+        for r in c3_sum["rows"]:
+            row = dict(r)
+            jb = json.loads(zf.read(f"c3/{r['run_id']}/job.json"))
+            row["decision"] = jb.get("decision")
+            row["in_abstain_res_above_cap"] = bool(
+                jb.get("decision") == "ABSTAIN"
+                and jb.get("measured_32g_reserved_mib") is not None
+                and jb["measured_32g_reserved_mib"] > jb["target_capacity_mib"]
+            )
+            enriched_rows.append(row)
+
+    # Group into 17 matched (cell, cap, repeat) pairs & classify cohort explicitly
+    pair_map = {}
+    for r in enriched_rows:
+        pk = (r["target_capacity_gib"], r["cell"], r["repeat"])
+        pair_map.setdefault(pk, {})[r["allocator_conf"]] = r
+    pair_cohorts = {}
+    for pk, grp in pair_map.items():
+        d_row, e_row = grp["default"], grp["expandable_segments:True"]
+        if d_row["decision"] == "EXCEEDS":
+            cohort = "EXCEEDS"
+        elif d_row["status"] == "ok" and e_row["status"] == "ok":
+            cohort = "BOTH-OK"
+        elif d_row["status"] == "oom" and e_row["status"] == "ok":
+            cohort = "FRAG-RESCUE"
+        else:
+            cohort = "NEAR-CAP-OOM"
+        pair_cohorts[pk] = cohort
+    for r in enriched_rows:
+        r["cohort"] = pair_cohorts[(r["target_capacity_gib"], r["cell"], r["repeat"])]
+
+    rows = enriched_rows
     # Verify exact r1/r2 repeat delta
     by_pair = {}
     for r in rows:
@@ -242,8 +317,21 @@ def extract_c3_details(zp: pathlib.Path) -> dict:
     def_ra = [r["reserved_to_alloc"] for r in rows if r["allocator_conf"] == "default" and r["status"] == "ok"]
     exp_ra = [r["reserved_to_alloc"] for r in rows if r["allocator_conf"] == "expandable_segments:True" and r["status"] == "ok"]
     ctx_overhead = sorted({r["init_context_overhead_mib"] for r in rows})
+    cohort_counts = {}
+    for c_name in pair_cohorts.values():
+        cohort_counts[c_name] = cohort_counts.get(c_name, 0) + 1
+    frag_distinct_configs = len({(pk[0], pk[1]) for pk, c_name in pair_cohorts.items() if c_name == "FRAG-RESCUE"})
     return {
         "summary": {k: v for k, v in c3_sum.items() if k != "rows"},
+        "matched_pair_breakdown": {
+            "total_pairs": len(pair_cohorts),
+            "both_ok_pairs": cohort_counts.get("BOTH-OK", 0),
+            "frag_rescue_pairs": cohort_counts.get("FRAG-RESCUE", 0),
+            "frag_rescue_distinct_configs": frag_distinct_configs,
+            "near_cap_oom_pairs": cohort_counts.get("NEAR-CAP-OOM", 0),
+            "exceeds_pairs": cohort_counts.get("EXCEEDS", 0),
+            "both_oom_pairs": cohort_counts.get("NEAR-CAP-OOM", 0) + cohort_counts.get("EXCEEDS", 0),
+        },
         "manifest_python": c3_man.get("python"),
         "init_context_overhead_mib_observed": ctx_overhead,
         "pool_caps_mib": {"16g": 16384, "24g": 24576},

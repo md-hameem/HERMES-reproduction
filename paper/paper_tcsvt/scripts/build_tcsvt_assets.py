@@ -113,7 +113,7 @@ def build_fig1_lifecycle_overview() -> pathlib.Path:
     # Top Band headers
     ax.annotate("", xy=(1.0, 40.3), xytext=(67.3, 40.3),
                 arrowprops=dict(arrowstyle="<->", color=C_GRAY, lw=1.0, ls="--"))
-    ax.text(34.1, 42.6, "Visual Ingestion Chunk Loop ($f \\leq F$, $q = 196F / 256F$, FIFO budget $B$)",
+    ax.text(34.1, 42.6, "Visual Ingestion Chunk Loop ($f \\leq F$ frames/chunk, $q = t_f f$ tokens, FIFO budget $B$)",
             ha="center", va="center", fontsize=7.6, color=C_DARK, fontweight="bold")
     ax.annotate("", xy=(69.3, 40.3), xytext=(98.8, 40.3),
                 arrowprops=dict(arrowstyle="<->", color=C_DARK, lw=1.0, ls="-"))
@@ -157,7 +157,7 @@ def build_fig1_lifecycle_overview() -> pathlib.Path:
         (0.8, 30.8, C_BLUE, "0.26-0.67 ms CPU Recurrence",
          "Schedule-aware Eqs. (1)-(8) track stage highs"),
         (33.6, 33.4, C_DARK, "Alg. 1: Stage Target & Exceedance Screen",
-         "$\\widehat{M} > C_{\\mathrm{dev}}$ \u2192 EXCEEDS + stage; else ABSTAIN"),
+         "$\\widehat{M} > C_{\\mathrm{thresh}}$ \u2192 EXCEEDS + stage; else ABSTAIN"),
         (69.0, 30.2, C_GREEN, "Allocator & Runtime Interventions",
          "expandable segments (r/a 1.01x) + 3 controls"),
     ]
@@ -211,8 +211,8 @@ def build_fig2_crossover_mitigations(lock: dict) -> pathlib.Path:
     fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(7.16, 2.65))
     fig.subplots_adjust(left=0.075, right=0.985, top=0.85, bottom=0.175, wspace=0.26)
 
-    # Panel (a): 7B F=16 Clip 245 Crossover + Sensitivity Band
-    ax1.axvspan(8478, 9330, color=C_SKY, alpha=0.28, label=r"$\pm 26.56$ MiB $B^*$ band (8.48K-9.33K)")
+    # Panel (a): 7B F=16 Clip 245 Crossover + Perturbation Sensitivity Band
+    ax1.axvspan(8478, 9330, color=C_SKY, alpha=0.28, label=r"Perturb. band ($\pm 26.56$ MiB: 8.48K--9.33K)")
     ax1.axvline(8904, color=C_GRAY, ls=":", lw=0.9)
     b_meas = [r["kv_budget"] for r in rows_7b_all]
     ax1.plot(b_meas, [r["allocated_mib"] / 1024.0 for r in rows_7b_nat], color=C_GRAY, ls=":", marker="X", ms=5.0, label="Meas. (Native 4.45)")
@@ -252,7 +252,7 @@ def build_fig2_crossover_mitigations(lock: dict) -> pathlib.Path:
         m408.append((st4["qa_decode"] / 2**20 + cal["qa_decode"]) - (st4["chunk_prefill"] / 2**20 + cal["chunk_prefill"]))
         m227.append((st2["qa_decode"] / 2**20 + cal["qa_decode"]) - (st2["chunk_prefill"] / 2**20 + cal["chunk_prefill"]))
 
-    ax2.axhspan(-8.27, 8.27, color=C_SKY, alpha=0.25, label=r"$\pm 8.27$ MiB median err. band")
+    ax2.axhspan(-8.27, 8.27, color=C_SKY, alpha=0.25, label=r"Perturb. band ($\pm 8.27$ MiB med. err.)")
     ax2.axhline(0.0, color=C_DARK, ls="--", lw=0.85)
     ax2.plot(b_grid_b / 1000.0, m408, color=C_GREEN, lw=1.5, label="Clip 408 model ($\\hat{M}_{\\mathrm{QD}}-\\hat{M}_{\\mathrm{CP}}$)")
     ax2.plot(b_grid_b / 1000.0, m227, color=C_ORANGE, lw=1.5, ls="-.", label="Clip 227 model ($\\hat{M}_{\\mathrm{QD}}-\\hat{M}_{\\mathrm{CP}}$)")
@@ -332,20 +332,19 @@ def build_fig3_c2_generalization(lock: dict) -> pathlib.Path:
     axins.set_title("0.5B zoom", fontsize=7.3, fontweight="bold", pad=1.5)
 
     bins_order = ["[0, 10)", "[10, 25)", "[25, 50)", ">= 50"]
-    mb = ft["margin_bins_cal"]
-    raw_mb = ft["margin_bins_raw"]
+    mb = c2["margin_bins_raw_on_cal_bins"]
     cal_pcts, raw_pcts = [], []
-    labels = ["[0,10)", "[10,25)", "[25,50)", "$\\geq 50$"]
+    labels = ["[0,10)\n(n=30)", "[10,25)\n(n=14)", "[25,50)\n(n=5)", "$\\geq 50$\n(n=23)"]
     for b in bins_order:
-        h, n = map(int, mb[b]["stage_acc"].split("/"))
-        cal_pcts.append(100.0 * h / n)
-        rh, rn = map(int, raw_mb[b]["stage_acc"].split("/"))
-        raw_pcts.append(100.0 * rh / rn)
+        cal_pcts.append(float(mb[b]["cal_pct"]))
+        raw_pcts.append(float(mb[b]["raw_pct"]))
 
     xb = np.arange(len(bins_order))
     w = 0.36
-    ax2.bar(xb - w / 2, raw_pcts, w, color=C_LIGHT, edgecolor=C_GRAY, hatch="///", label="Raw (53/72)")
+    bars_r = ax2.bar(xb - w / 2, raw_pcts, w, color=C_LIGHT, edgecolor=C_GRAY, hatch="///", label="Raw (53/72)")
     bars_c = ax2.bar(xb + w / 2, cal_pcts, w, color=C_BLUE, edgecolor=C_DARK, label="Cal. (65/72)")
+    ax2.text(bars_r[0].get_x() + bars_r[0].get_width() / 2, bars_r[0].get_height() + 2.5,
+             f"{raw_pcts[0]:.0f}%", ha="center", va="bottom", fontsize=7.0, color=C_GRAY, fontweight="bold")
     for i, bar in enumerate(bars_c):
         ax2.text(
             bar.get_x() + bar.get_width() / 2, bar.get_height() + 2.5,
@@ -353,15 +352,15 @@ def build_fig3_c2_generalization(lock: dict) -> pathlib.Path:
         )
     ax2.axhline(54.2, color=C_ORANGE, ls="--", lw=1.0, label="Best base (54.2%)")
     ax2.set_xticks(xb)
-    ax2.set_xticklabels(labels, fontsize=7.5)
+    ax2.set_xticklabels(labels, fontsize=7.3)
     ax2.set_yticks([0, 25, 50, 75, 100])
     ax2.set_ylim(0, 162)
     ax2.set_xlim(-0.55, 3.60)
-    ax2.set_xlabel("Pred. Margin Bin (MiB)", labelpad=4)
+    ax2.set_xlabel("Common Cal.-Margin Bin (MiB)", labelpad=3)
     ax2.set_ylabel("Stage Accuracy (%)", labelpad=4)
-    ax2.set_title("(b) Margin Split (42/42 $\\geq 10$ MiB)", fontsize=8.5, fontweight="bold", pad=6)
+    ax2.set_title("(b) Common Cal. Bins (42/42 $\\geq 10$)", fontsize=8.4, fontweight="bold", pad=6)
     ax2.grid(axis="y", linestyle=":", alpha=0.4)
-    ax2.legend(loc="upper center", frameon=True, framealpha=0.95, fontsize=7.1, handlelength=1.2, ncol=2, borderpad=0.22, columnspacing=0.5)
+    ax2.legend(loc="upper center", frameon=True, framealpha=0.95, fontsize=7.0, handlelength=1.2, ncol=2, borderpad=0.22, columnspacing=0.5)
 
     pair_labels = ["245\nCP", "245\nQD", "408\nCP", "408\nQD"]
     xc = np.arange(len(flips))
@@ -376,7 +375,7 @@ def build_fig3_c2_generalization(lock: dict) -> pathlib.Path:
     ax3.set_ylim(2380, 2514)
     ax3.set_xlabel("Clip & Schedule", labelpad=4)
     ax3.set_ylabel("Peak Alloc. (MiB)", labelpad=4)
-    ax3.set_title("(c) Schedule-Only Flips (4/4)", fontsize=8.5, fontweight="bold", pad=6)
+    ax3.set_title("(c) 2 Paired Switches (4/4)", fontsize=8.5, fontweight="bold", pad=6)
     ax3.grid(axis="y", linestyle=":", alpha=0.4)
     ax3.legend(loc="upper left", frameon=True, framealpha=0.95, fontsize=7.5, handlelength=1.3, borderpad=0.25)
 
@@ -426,14 +425,16 @@ def build_fig4_c3_oom_allocator(lock: dict) -> pathlib.Path:
         exp_ok = [seen[(gib, c, "expandable_segments:True")]["status"] == "ok" for c in cells]
 
         b_cal = ax.bar(x - w, cal_vals, w, color=C_LIGHT, edgecolor=C_GRAY, hatch="...")
-        b_def = ax.bar(x, def_res, w, color=C_ORANGE, edgecolor=C_DARK)
-        b_exp = ax.bar(x + w, exp_res, w, color=C_GREEN, edgecolor=C_DARK)
+        b_def = ax.bar(x, def_res, w, color="#F0A868", edgecolor=C_DARK, hatch="///", lw=0.8)
+        b_exp = ax.bar(x + w, exp_res, w, color=C_GREEN, edgecolor=C_DARK, lw=0.8)
 
         for i in range(len(cells)):
             if not def_ok[i]:
+                b_def[i].set_linestyle("--")
+                b_def[i].set_linewidth(1.0)
                 ax.text(
                     x[i], def_res[i] + 0.08, "OOM", ha="center", va="bottom",
-                    fontsize=7.5, color=C_ORANGE, fontweight="bold", rotation=90
+                    fontsize=7.3, color=C_ORANGE, fontweight="bold", rotation=90
                 )
             else:
                 ax.text(
@@ -441,9 +442,12 @@ def build_fig4_c3_oom_allocator(lock: dict) -> pathlib.Path:
                     fontsize=7.5, color=C_DARK, fontweight="bold"
                 )
             if not exp_ok[i]:
+                b_exp[i].set_linestyle("--")
+                b_exp[i].set_linewidth(1.0)
+                b_exp[i].set_hatch("xx")
                 ax.text(
                     x[i] + w, exp_res[i] + 0.08, "OOM", ha="center", va="bottom",
-                    fontsize=7.5, color=C_ORANGE, fontweight="bold", rotation=90
+                    fontsize=7.3, color=C_ORANGE, fontweight="bold", rotation=90
                 )
             else:
                 if gib == 24 and cells[i] == "245-7b-f16-kv48000-all":
@@ -465,7 +469,7 @@ def build_fig4_c3_oom_allocator(lock: dict) -> pathlib.Path:
         ax.set_xticks(x)
         ax.set_xticklabels(xlabels, fontsize=7.5)
         ax.set_ylim(*ylim)
-        ax.set_xlabel("KV Budget & Arm", labelpad=4)
+        ax.set_xlabel("KV Budget & Arm (OOM = censored peak at failure)", fontsize=7.6, labelpad=4)
         ax.set_ylabel("Memory (GiB)", labelpad=4)
         ax.set_title(title, fontsize=8.5, fontweight="bold", pad=6)
         ax.grid(axis="y", linestyle=":", alpha=0.4)
@@ -473,14 +477,14 @@ def build_fig4_c3_oom_allocator(lock: dict) -> pathlib.Path:
     fig.legend(
         legend_handles,
         [
-            "Cal. Alloc. Pred.",
-            "Default Alloc. (Res.)",
-            "Expandable Seg. (Res.)",
+            "Cal. Alloc. Pred. (...)",
+            "Default Res. (///; -- OOM)",
+            "Expandable Res. (solid OK; xx OOM)",
             "Pool cap (16 / 24 GiB)",
-            "Ctx-adj. standalone usable (-257 MiB)",
+            "Ctx-adj. usable (-257 MiB)",
         ],
         loc="upper center", bbox_to_anchor=(0.51, 0.99), ncol=3,
-        frameon=True, framealpha=0.95, fontsize=7.5, handlelength=1.5, columnspacing=1.1, borderpad=0.3
+        frameon=True, framealpha=0.95, fontsize=7.1, handlelength=1.4, columnspacing=0.9, borderpad=0.28
     )
     out = FIG_DIR / "fig4_c3_oom_allocator.pdf"
     fig.savefig(out, bbox_inches=None)
@@ -559,7 +563,7 @@ def build_fig5_c1_c4_runtime_arch(lock: dict) -> pathlib.Path:
     post_err = [r["adj_abs_err_mib"] for _, r in selected]
     w = 0.36
     ax1.bar(x - w / 2, naive_err, w, color=C_LIGHT, edgecolor=C_GRAY, hatch="///", label="Prereg. 4.45 transfer |err|")
-    ax1.bar(x + w / 2, post_err, w, color=C_BLUE, edgecolor=C_DARK, label="Post-hoc 4.57.1 Diff (-4qV, -2\u03baB)")
+    ax1.bar(x + w / 2, post_err, w, color=C_BLUE, edgecolor=C_DARK, label="Retrosp. 0-param 4.57.1 Diff")
     for i in range(len(selected)):
         ax1.text(x[i] - w / 2, naive_err[i] + 75, f"{naive_err[i]:.0f}", ha="center", va="bottom", fontsize=7.5, color=C_GRAY)
         ax1.text(x[i] + w / 2, post_err[i] + 75, f"{post_err[i]:.0f}", ha="center", va="bottom", fontsize=7.5, color=C_DARK, fontweight="bold")
@@ -568,22 +572,22 @@ def build_fig5_c1_c4_runtime_arch(lock: dict) -> pathlib.Path:
     ax1.set_ylim(0, 6100)
     ax1.set_xlabel("Representative Cross-Runtime / Architecture Cells", labelpad=4)
     ax1.set_ylabel("Peak Error |Pred \u2212 Meas| (MiB)", labelpad=4)
-    ax1.set_title("(a) Exact Runtime Diffs Explain 4.57.1 Shift", fontsize=8.5, fontweight="bold", pad=6)
+    ax1.set_title("(a) Prereg. Transfer vs. Retrosp. 4.57.1 Diff", fontsize=8.3, fontweight="bold", pad=6)
     ax1.grid(axis="y", linestyle=":", alpha=0.4)
-    ax1.legend(loc="upper left", frameon=True, framealpha=0.95, fontsize=7.5, handlelength=1.4, borderpad=0.3)
+    ax1.legend(loc="upper left", frameon=True, framealpha=0.95, fontsize=7.2, handlelength=1.4, borderpad=0.28)
 
     meas_c4 = [r["measured_peak_mib"] / 1024.0 for r in c4_ph]
     raw_c4 = [r["naive_raw_pred_mib"] / 1024.0 for r in c4_ph]
     adj_c4 = [r["adj_pred_mib"] / 1024.0 for r in c4_ph]
 
     ax2.plot([1.5, 25.0], [1.5, 25.0], color=C_DARK, ls="--", lw=0.9, label="y = x")
-    ax2.scatter(meas_c4, raw_c4, c=C_ORANGE, marker="s", s=26, alpha=0.88, label="Zero-Cal (14/16, 115 MiB)")
-    ax2.scatter(meas_c4, adj_c4, c=C_GREEN, marker="o", s=26, edgecolors=C_DARK, linewidths=0.4, label="4.57.1 Diff (16/16)")
+    ax2.scatter(meas_c4, raw_c4, c=C_ORANGE, marker="s", s=26, alpha=0.88, label="Prereg. Zero-Cal (14/16, 115 MiB)")
+    ax2.scatter(meas_c4, adj_c4, c=C_GREEN, marker="o", s=26, edgecolors=C_DARK, linewidths=0.4, label="Retrosp. 4.57.1 Diff (16/16)")
     ax2.set_xlim(1.5, 25.0)
     ax2.set_ylim(1.5, 25.0)
     ax2.set_xlabel("Measured Peak (GiB)", labelpad=4)
     ax2.set_ylabel("Predicted Peak (GiB)", labelpad=4)
-    ax2.set_title("(b) C4 InternVL3-1B/8B-hf (16 Cells, 4.57.1)", fontsize=8.5, fontweight="bold", pad=6)
+    ax2.set_title("(b) C4 InternVL3-1B/8B-hf (Prereg. vs. Retrosp.)", fontsize=8.2, fontweight="bold", pad=6)
     ax2.grid(linestyle=":", alpha=0.4)
     ax2.legend(loc="upper left", frameon=True, framealpha=0.95, fontsize=7.5, handletextpad=0.3, borderpad=0.3)
 
@@ -632,11 +636,11 @@ def write_tables(lock: dict) -> list[pathlib.Path]:
 \toprule
 Track / Stage & Backbones & Runtime & Clips / Scope & Cells (Runs) & Bottleneck & Outcome / Status \\
 \midrule
-StreamingBench Replay & OV 0.5B & \texttt{{4.45.0.dev0}} & 498 vids (4K) + 60 QA (784) & -- (2,495+60) & 4K FIFO / 784 & 4K $p{{=}}0.439$; 784 $-38.27$~MiB \\
+StreamingBench Replay & OV 0.5B & \texttt{{4.45.0.dev0}} & 498 avail.\ (4K) + 60 QA (784) & -- (2,495+60) & 4K FIFO / 784 & 4K $p{{=}}0.439$; 784 $-38.27$~MiB \\
 Anchor \& Clip-245 Sweep & OV 0.5B, 7B & \texttt{{4.45.0.dev0}} & Clips 453 + 245 & 21 (21) & VT / CP / QD & Raw 16/16; Cal 16/16 (26.56) \\
 Transition Bracket Suite & OV 0.5B, 7B & \texttt{{4.45.0.dev0}} & 6 held-out schedules & 14 (14) & VT / CP / QD & Raw 13/14; Cal 14/14 (8.27) \\
 Interventions \& Latency & OV 0.5B, 7B & \texttt{{4.45.0.dev0}} & 50 QA @ 4K; 5 QA $\times$ 12 & 120 pairs & \texttt{{all}} vs.\ \texttt{{nat.}} & 100/100, 120/120; 7B $p{{=}}0.0010$ \\
-Path~C Stage~C2 (Unseen) & OV 0.5B, 7B & \texttt{{4.45.0.dev0}} & 24 unseen + 2 flips & 76 (152) & VT / CP / QD & Raw 53/72; Cal {c2['cal_stage_acc']}; Flips 4/4 \\
+Path~C Stage~C2 (Unseen) & OV 0.5B, 7B & \texttt{{4.45.0.dev0}} & 24 unseen + 2 switches & 76 (152) & VT / CP / QD & Raw 53/72; Cal {c2['cal_stage_acc']}; 2/2 (4/4) \\
 Path~C Stage~C3 (OOM) & OV 7B ($F{{=}}16$) & \texttt{{4.45.0.dev0}} & Clip 245, 16/24~GiB caps & 17 $\times$ 2 (34) & VT/CP/\texttt{{post\_qa}} & {c3['summary']['ok_runs']} OK / {c3['summary']['oom_runs']} OOM (0.00 diff) \\
 Path~C Stage~C1 (Runtime) & OV 0.5B, 7B & \texttt{{4.57.1}} & Clip 245, $J{{=}}0$ RoPE & 10 (20) & VT / CP & {c1['summary']['cal_stage_acc']}; Diff {c1['post_hoc_457_lifecycle_diff']['stage_acc']} ({c1['post_hoc_457_lifecycle_diff']['median_abs_err_mib']:.2f}~MiB) \\
 Path~C Stage~C4 (Cross-VLM) & IV3 1B, 8B (\texttt{{bf16}}) & \texttt{{4.57.1}} & Clips 453, 245, 408, 227 & 16 (32) & VT / CP & {c4['summary']['raw_stage_acc']}; Diff {c4['post_hoc_457_lifecycle_diff']['stage_acc']} ({c4['post_hoc_457_lifecycle_diff']['median_abs_err_mib']:.2f}~MiB) \\
@@ -776,6 +780,7 @@ Lifetime (global {diag['global_offset_mib']:.2f}) & {sw_d['hits']['global']}/16 
     den = 1 + z*z/len(ge10)
     c_ge10 = (p_ge10 + z*z/(2*len(ge10))) / den
     h_ge10 = z * math.sqrt((p_ge10*(1-p_ge10) + z*z/(4*len(ge10)))/len(ge10)) / den
+    mb_rc = c2["margin_bins_raw_on_cal_bins"]
     tab3 = TAB_DIR / "tab3_c2_generalization.tex"
     tab3.write_text(
         rf"""\begin{{table}}[!t]
@@ -800,9 +805,9 @@ Ours ($\ge 10$~MiB) & {len(ge10)} cells & \textbf{{{ge10_hits}/{len(ge10)}}} ({1
 Ours (LOCO, all) & 72 cells & {loco['loco_stage_acc']} ({100*loco_ci[0]:.1f}--{100*loco_ci[1]:.1f}\%) & {loco['loco_median_abs_err_mib']:.2f} & {loco['loco_max_abs_err_mib']:.2f} \\
 Ours (LOCO, \texttt{{7B/all}}) & 16 cells & \textbf{{16/16}} (80.6--100\%) & \textbf{{{loco['per_cohort']['7b/all']['loco_median_abs_err_mib']:.2f}}} & {loco['per_cohort']['7b/all']['loco_max_abs_err_mib']:.2f} \\
 \midrule
-Schedule flips & 4 (245/408) & \textbf{{4/4}} (raw \& cal) & {flip_med:.2f} & {flip_max:.2f} \\
+2 switches (4 endpts) & 245 / 408 & \textbf{{4/4}} (raw \& cal) & {flip_med:.2f} & {flip_max:.2f} \\
 \midrule
-\multicolumn{{5}}{{@{{}}p{{0.96\columnwidth}}@{{}}}}{{\footnotesize Errors in MiB. $^\dagger$Margin bin MedAEs (Cal): $[0,10)=4.55$ (23/30), $[10,25)=10.49$ (14/14), $[25,50)=29.28$ (5/5), $\ge 50=29.71$ (23/23). Clip-clustered cal.\ mean acc.\ $86.67\%$, median err.\ $7.27$~MiB. On Clip-245/Extra 32G suites, calibrated schedule-aware \texttt{{FakeTensor}} achieves {ft_sa_s['cal_stage_acc']} ({ft_sa_s['cal_median_abs_err_mib']:.2f}~MiB) and {ft_sa_e['cal_stage_acc']} ({ft_sa_e['cal_median_abs_err_mib']:.2f}~MiB) at $\sim 15.4$--$15.9$~s vs.\ $0.29$--$0.35$~ms analytical.}} \\
+\multicolumn{{5}}{{@{{}}p{{0.96\columnwidth}}@{{}}}}{{\footnotesize Errors in MiB. $^\dagger$Common cal.-margin bins (Cal / Raw): $[0,10)=23/30$ ($4.55$) / {mb_rc['[0, 10)']['raw_stage_acc']} ({mb_rc['[0, 10)']['raw_pct']:.1f}\%, {mb_rc['[0, 10)']['raw_median_abs_err_mib']:.2f}); $[10,25)=14/14$ ($10.49$) / {mb_rc['[10, 25)']['raw_stage_acc']}; $[25,50)=5/5$ ($29.28$) / {mb_rc['[25, 50)']['raw_stage_acc']}; $\ge 50=23/23$ ($29.71$) / {mb_rc['>= 50']['raw_stage_acc']}. Clip-clustered cal.\ mean acc.\ $86.67\%$, median err.\ $7.27$~MiB. On Clip-245/Extra 32G suites, calibrated schedule-aware \texttt{{FakeTensor}} achieves {ft_sa_s['cal_stage_acc']} ({ft_sa_s['cal_median_abs_err_mib']:.2f}~MiB) and {ft_sa_e['cal_stage_acc']} ({ft_sa_e['cal_median_abs_err_mib']:.2f}~MiB) at $\sim 15.4$--$15.9$~s vs.\ $0.29$--$0.35$~ms analytical.}} \\
 \bottomrule
 \end{{tabular}}
 \end{{table}}
@@ -833,12 +838,13 @@ Schedule flips & 4 (245/408) & \textbf{{4/4}} (raw \& cal) & {flip_med:.2f} & {f
     for gib, cell_name, lbl in order_c3:
         d = seen_c3[(gib, cell_name, "default")]
         e = seen_c3[(gib, cell_name, "expandable_segments:True")]
+        coh = d["cohort"] + ("*" if d.get("in_abstain_res_above_cap") else "")
         d_st = f"OK ({d['peak_reserved_mib']:,.0f})" if d["status"] == "ok" else f"OOM (\\texttt{{{tex_escape(str(d['stage_at_oom']))}}})"
         e_st = f"OK ({e['peak_reserved_mib']:,.0f})" if e["status"] == "ok" else f"OOM (\\texttt{{{tex_escape(str(e['stage_at_oom']))}}})"
         pool_fit = "$\\le$Pool" if e["peak_reserved_mib"] <= e["target_pool_cap_mib"] and e["status"] == "ok" else "$>$Pool"
         ctx_fit = "$\\le$Usable" if e["peak_reserved_mib"] <= e["effective_usable_cap_mib"] and e["status"] == "ok" else "$>$Usable"
         c3_lines.append(
-            f"{gib}~GiB & {lbl} & {d['cal_peak_mib']:,.1f} & {d_st} & {e_st} ({e['reserved_to_alloc']:.3f}$\\times$) & {pool_fit} / {ctx_fit} \\\\"
+            f"{gib}~GiB & {lbl} & \\texttt{{{coh}}} & {d['cal_peak_mib']:,.1f} & {d_st} & {e_st} ({e['reserved_to_alloc']:.3f}$\\times$) & {pool_fit} / {ctx_fit} \\\\"
         )
     tab4 = TAB_DIR / "tab4_c3_oom_summary.tex"
     tab4.write_text(
@@ -847,16 +853,16 @@ Schedule flips & 4 (245/408) & \textbf{{4/4}} (raw \& cal) & {flip_med:.2f} & {f
 \caption{Controlled Capacity-Boundary Trials (Stage~C3, 7B, $F{=}16$, Clip~245): Allocator Fragmentation vs.\ CUDA Context Caveat.}
 \label{tab:c3_oom}
 \scriptsize
-\setlength{\tabcolsep}{3pt}
-\begin{tabular}{@{}lllrrl@{}}
+\setlength{\tabcolsep}{2.4pt}
+\begin{tabular}{@{}lllrlrl@{}}
 \toprule
-Target Cap & $B$ / Arm & Cal.\ Pred.\ (MiB) & Default Alloc.\ (Stage at OOM) & \texttt{expandable\_segments} (Res., $r/a$) & Pool vs.\ Ctx-Adj.\ Fit \\
+Target Cap & $B$ / Arm & Cohort & Cal.\ Pred.\ (MiB) & Default Alloc.\ (Stage at OOM) & \texttt{expandable\_segments} (Res., $r/a$) & Pool vs.\ Ctx-Adj.\ Fit \\
 \midrule
 """
         + "\n".join(c3_lines)
         + r"""
 \midrule
-\multicolumn{6}{@{}p{0.96\textwidth}@{}}{\footnotesize \texttt{set\_per\_process\_memory\_fraction} bounds PyTorch's caching pool at 16,384 / 24,576~MiB while the 257.12~MiB CUDA driver context resides outside it (standalone usable cap: 16,126.88 / 24,318.88~MiB). Hence \texttt{kv50000-all} (24,556~MiB res.) clears the 24,576~MiB pool cap, whereas \texttt{kv48000-all} (24,188~MiB res.) clears the standalone context-adjusted 24~GiB ceiling. Repeated boundary pairs ($n{=}12$) varied by 0.00~MiB.} \\
+\multicolumn{7}{@{}p{0.96\textwidth}@{}}{\footnotesize Across all 17 matched allocator pairs (34 runs, including 7 repeated configs with 0.00~MiB repeat variance): 1 \texttt{BOTH-OK} (\texttt{kv32000-all}), 8 \texttt{FRAG-RESCUE} across 5 configs (\texttt{784/2K/45K/48K/50K-all}; * marks the 4/4 preregistered \texttt{abstain\_reserved\_above\_cap} pairs), 2 \texttt{NEAR-CAP-OOM} (\texttt{kv3000-all}), and 6 \texttt{EXCEEDS} (12/12 runs OOM). \texttt{set\_per\_process\_memory\_fraction} bounds PyTorch's caching pool at 16,384 / 24,576~MiB while the 257.12~MiB CUDA driver context resides outside it (standalone usable cap: 16,126.88 / 24,318.88~MiB). Hence \texttt{kv50000-all} (24,556~MiB res.) clears the 24,576~MiB pool cap (+237.12~MiB over standalone usable), whereas \texttt{kv48000-all} (24,188~MiB res.) clears both thresholds.} \\
 \bottomrule
 \end{tabular}
 \end{table*}
@@ -927,14 +933,16 @@ C4: IV3 (16) & Prereg.\ Zero-Cal & {c4_s['raw_stage_acc']} & {c4_s['raw_median_a
     supp_c3 = SUPP_DIR / "supp_tab_c3_34runs.tex"
     c3_all_lines = []
     for r in c3["rows"]:
+        coh = r["cohort"] + ("*" if r.get("in_abstain_res_above_cap") else "")
+        alloc_lbl = "expandable" if r["allocator_conf"].startswith("expandable") else "default"
         c3_all_lines.append(
-            f"\\texttt{{{tex_escape(r['run_id'])}}} & {r['target_capacity_gib']}G & \\texttt{{{tex_escape(r['allocator_conf'])}}} & {r['status'].upper()} & \\texttt{{{tex_escape(str(r['stage_at_oom'] or '--'))}}} & {r['peak_allocated_mib']:,.2f} & {r['peak_reserved_mib']:,.0f} & {r['reserved_to_alloc']:.3f} \\\\"
+            f"\\texttt{{{tex_escape(r['run_id'])}}} & {r['target_capacity_gib']}G & \\texttt{{{coh}}} & \\texttt{{{alloc_lbl}}} & {r['status'].upper()} & \\texttt{{{tex_escape(str(r['stage_at_oom'] or '--'))}}} & {r['peak_allocated_mib']:,.2f} & {r['peak_reserved_mib']:,.0f} & {r['reserved_to_alloc']:.3f} \\\\"
         )
     supp_c3.write_text(
         "% Extended C3 34-run OOM & Allocator ledger (Supplementary Material)\n"
-        "\\begin{table*}[!t]\n\\centering\n\\caption{Complete 34-Run Stage~C3 OOM and Allocator Trial Matrix.}\n\\label{tab:supp_c3_34}\n\\scriptsize\n"
-        "\\setlength{\\tabcolsep}{2.2pt}\n"
-        "\\begin{tabular}{@{}lclllrrr@{}}\n\\toprule\nRun ID & Cap & Allocator & Status & Stage at OOM & Alloc. (MiB) & Res. (MiB) & $r/a$ \\\\\n\\midrule\n"
+        "\\begin{table*}[!t]\n\\centering\n\\caption{Complete 34-Run Stage~C3 OOM and Allocator Trial Matrix (17 Matched Allocator Pairs; \\texttt{expandable} = \\texttt{expandable\\_segments:True}; * = Preregistered 4/4 Abstain Subset).}\n\\label{tab:supp_c3_34}\n\\scriptsize\n"
+        "\\setlength{\\tabcolsep}{2.0pt}\n"
+        "\\begin{tabular}{@{}lcllllrrr@{}}\n\\toprule\nRun ID & Cap & Cohort & Allocator & Status & Stage at OOM & Alloc. (MiB) & Res. (MiB) & $r/a$ \\\\\n\\midrule\n"
         + "\n".join(c3_all_lines)
         + "\n\\bottomrule\n\\end{tabular}\n\\end{table*}\n",
         encoding="utf-8",
@@ -1083,7 +1091,7 @@ Lean TTFT capture & $n{{=}}6$ Base./Cap.-first & Lean TTFT (ms) & $+44.97$ / $+5
     ]
     supp_s2.write_text(
         "% Section S2 complete hardware, smoke/pilot, offsets, revisions & 14 SHA-256 ledger\n"
-        "\\begin{table*}[!b]\n\\centering\n"
+        "\\begin{table*}[!p]\n\\centering\n"
         "\\caption{Complete Hardware, Two-Driver Provenance, Smoke/Pilot Gates, Checkpoints, Frozen Offsets, and 14 Frozen Archive SHA-256 Digests.}\n"
         "\\label{tab:supp_s2_prov}\n\\scriptsize\\setlength{\\tabcolsep}{1.8pt}\n"
         "\\begin{tabular}{@{}lL{1.85in}L{3.00in}@{}}\n\\toprule\nItem / Archive & Scope / Hardware & Verified Value / SHA-256 Digest \\\\\n\\midrule\n"
@@ -1091,9 +1099,9 @@ Lean TTFT capture & $n{{=}}6$ Base./Cap.-first & Lean TTFT (ms) & $+44.97$ / $+5
         f"Drivers \\& Visible PyTorch & Parent/Path~C ({hw_c3['driver_version']}); Path~B ({hw_pb['driver'][0]}) & \\texttt{{32,230.81}} MiB ({hw_c3['driver_version']}, CUDA {hw_c3['cuda_version']}/12.8); \\texttt{{32,280.31}} MiB ({hw_pb['driver'][0]}) \\\\\n"
         f"Supporting 16G Control & Operator-reported RTX~4080~SUPER & \\texttt{{split8}}, \\texttt{{logits16}}, capture, tower/lean TTFT (not nvidia-smi verified) \\\\\n"
         f"Runtimes & Pinned (\\texttt{{gate0}}) vs.\\ Modern & \\texttt{{torch 2.10.0+cu128}}, \\texttt{{4.45.0.dev0}} (\\texttt{{66bc4def}}) vs.\\ \\texttt{{4.57.1}}, \\texttt{{torchvision 0.25.0}} \\\\\n"
-        "OV Revisions & Hugging Face Checkpoints & \\texttt{llava-onevision-qwen2-0.5b-ov-hf} (\\texttt{74dd0bf8...}), \\texttt{-7b-ov-hf} (\\texttt{0d506805...}) \\\\\n"
-        "IV3 Revisions & Hugging Face Checkpoints & \\texttt{OpenGVLab/InternVL3-1B-hf}, \\texttt{InternVL3-8B-hf} (\\texttt{bfloat16}, SDPA) \\\\\n"
-        f"Frozen Offsets (MiB) & Clip 453 (0.5B, $F{{=}}16$, $B{{=}}784$) & VT {cal_offs['vision_tower']:.2f}, PP {cal_offs['projector_pool']:.2f}, CP {cal_offs['chunk_prefill']:.2f}, Comp {cal_offs['compression']:.2f}, QP {cal_offs['qa_prefill']:.2f}, QD {cal_offs['qa_decode']:.2f}, Naive {cal_offs['naive']:.2f}; Global {diag_b['global_offset_mib']:.2f} \\\\\n"
+        "OV Revisions & Hugging Face Checkpoints & \\texttt{llava-onevision-qwen2-0.5b-ov-hf} (\\texttt{{\\scriptsize 74dd0bf867a4cda7950c17663794267c60cf4b40}}); \\texttt{-7b-ov-hf} (\\texttt{{\\scriptsize 0d50680527681998e456c7b78950205bedd8a068}}) \\\\\n"
+        "IV3 Revisions & Hugging Face Checkpoints & Resolved from \\texttt{OpenGVLab/InternVL3-\\{1B,8B\\}-hf} default \\texttt{main} snapshot at Dec.\\ 2026 fetch; exact config/tensor metadata archived in \\texttt{path\\_c4\\_internvl.zip} (\\texttt{bfloat16}, SDPA) \\\\\n"
+        f"Frozen Offsets (MiB) & Clip 453 (0.5B, $F{{=}}16$, $B{{=}}784$) & VT {cal_offs['vision_tower']:.2f}, PP {cal_offs['projector_pool']:.2f}, CP {cal_offs['chunk_prefill']:.2f}, Comp {cal_offs['compression']:.2f}, QP {cal_offs['qa_prefill']:.2f}, QD {cal_offs['qa_decode']:.2f}, Naive {cal_offs['naive']:.2f}; Global {diag_b['global_offset_mib']:.2f} (median of 30 stage-arm residuals; median of 6 stage medians is 37.525) \\\\\n"
         "C3 OOM Smoke Test & 2,048~MiB pool (1,790.88~MiB usable) & \\texttt{default}: OOM @ 1,792.0 alloc / 1,792.0 res.; \\texttt{expandable}: OOM @ 1,792.0 alloc / 1,800.0 res. (257.12~MiB ctx) \\\\\n"
         "Path~C 7B Pilot & Cell \\texttt{245-7b-f16-kv16000-all} & Decode 61.6~s, replay 40.6~s; 18,309.04~MiB alloc / 19,190.00~MiB res. \\\\\n"
         "\\midrule\n"
@@ -1116,11 +1124,13 @@ Lean TTFT capture & $n{{=}}6$ Base./Cap.-first & Lean TTFT (ms) & $+44.97$ / $+5
         "\\label{tab:supp_sb}\n\\scriptsize\\setlength{\\tabcolsep}{1.1pt}\n"
         "\\begin{tabular}{@{}lrrrrrr@{}}\n\\toprule\n"
         "Subset (4K) & Qs & HERMES & FIFO & $\\Delta$ pp & 95\\% CI & $p$ \\\\\n\\midrule\n"
-        f"All StreamingBench & {sb_all['questions']:,} & {sb_all['hermes_pct']:.2f}\\% & {sb_all['fifo_pct']:.2f}\\% & {sb_all['delta_pp']:+.2f} & [{sb_all['video_cluster_ci95_pp'][0]:+.2f}, {sb_all['video_cluster_ci95_pp'][1]:+.2f}] & {sb_all['mcnemar_p']:.3f} \\\\\n"
+        f"All Real-Time (498) & {sb_all['questions']:,} & {sb_all['hermes_pct']:.2f}\\% & {sb_all['fifo_pct']:.2f}\\% & {sb_all['delta_pp']:+.2f} & [{sb_all['video_cluster_ci95_pp'][0]:+.2f}, {sb_all['video_cluster_ci95_pp'][1]:+.2f}] & {sb_all['mcnemar_p']:.3f} \\\\\n"
         f"Episodic Memory & {sb_ep['questions']:,} & {sb_ep['hermes_pct']:.2f}\\% & {sb_ep['fifo_pct']:.2f}\\% & {sb_ep['delta_pp']:+.2f} & -- & {sb_ep['mcnemar_p']:.3f} \\\\\n"
         "\\midrule\nDiag. (784) & Qs & F-4K & F-784 & H-784 & Alloc $\\Delta$ & $p$ \\\\\n\\midrule\n"
         f"Episodic (correct) & 30 & {g1_ep['archived_fifo4k_correct']} & {g1_ep['correct']['fifo784']} & {g1_ep['correct']['hermes784']} & {g1_ep['comparisons']['fifo784_minus_fifo4k']['median_paired_peak_allocated_mib']:.2f} & {g1_ep['comparisons']['fifo784_minus_fifo4k']['mcnemar_p']:.3f} \\\\\n"
         f"Working (correct) & 30 & {g1_wk['archived_fifo4k_correct']} & {g1_wk['correct']['fifo784']} & {g1_wk['correct']['hermes784']} & {g1_wk['comparisons']['fifo784_minus_fifo4k']['median_paired_peak_allocated_mib']:.2f} & {g1_wk['comparisons']['fifo784_minus_fifo4k']['mcnemar_p']:.3f} \\\\\n"
+        "\\midrule\n"
+        "\\multicolumn{7}{@{}p{0.96\\columnwidth}@{}}{\\footnotesize 498 available videos (2,495 Qs: $493{\\times}5 + 5{\\times}6$; missing IDs 316, 332 from 500 Real-Time; 900 total in benchmark). Lower panel $p{=}0.125/0.625$ compare FIFO-784 vs.\\ FIFO-4K; HERMES-784 vs.\\ FIFO-784 episodic $p{=}1.000$.} \\\\\n"
         "\\bottomrule\n\\end{tabular}\n\\end{table}\n",
         encoding="utf-8",
     )
@@ -1296,22 +1306,34 @@ Lean TTFT capture & $n{{=}}6$ Base./Cap.-first & Lean TTFT (ms) & $+44.97$ / $+5
         )
     cl_cal = ft["frozen_transfer_cluster_cal"]
     cl_raw = ft["frozen_transfer_cluster_raw"]
-    flip_lines = [
-        f"\\texttt{{{tex_escape(f['cell'])}}} & {f['sample']} & {f['measured_peak_mib']:,.2f} & \\texttt{{{tex_escape(f['measured_stage'])}}} & {f['raw_pred_mib']:,.2f} ({'OK' if f['raw_hit'] else 'X'}) & {f['cal_pred_mib']:,.2f} ({'OK' if f['cal_hit'] else 'X'}) \\\\"
-        for f in flips
-    ]
+    raw_mb = ft.get("margin_bins_raw", {})
+    raw_own_str = (
+        f"Own $[0,10)$: {raw_mb['[0, 10)']['stage_acc']}, $[10,25)$: {raw_mb['[10, 25)']['stage_acc']}, $[25,50)$: {raw_mb['[25, 50)']['stage_acc']}, $\\ge 50$: {raw_mb['>= 50']['stage_acc']}"
+        if raw_mb
+        else "Own $[0,10)$: 11/21, $[10,25)$: 11/18, $[25,50)$: 9/9, $\\ge 50$: 22/24"
+    )
+    fd_map = {d["cell"]: d for d in c2["controlled_flip_details"]}
+    flip_lines = []
+    for f in flips:
+        fd = fd_map[f["cell"]]
+        cuts = ",".join(str(x) for x in fd["schedule_cutoffs_s"])
+        flip_lines.append(
+            f"\\texttt{{{tex_escape(f['cell'])}}} & {f['sample']} & \\texttt{{{cuts}}} & {fd['prompt_q']} & {fd['final_chunk_frames']} & {fd['peak_kv_slots']:,} & {f['measured_peak_mib']:,.2f} & \\texttt{{{tex_escape(f['measured_stage'])}}} & {f['raw_pred_mib']:,.2f} ({'OK' if f['raw_hit'] else 'X'}) & {f['cal_pred_mib']:,.2f} ({'OK' if f['cal_hit'] else 'X'}) \\\\"
+        )
     supp_c2s = SUPP_DIR / "supp_tab_c2_summary.tex"
     supp_c2s.write_text(
         "% Section S4 Stage C2 Subarms, Saturation, Cluster Bootstrap, LOCO & 4 Causal Flips\n"
         "\\begin{table*}[!t]\n\\centering\n"
-        "\\caption{Stage~C2 Subgroup, Saturation, LOCO Per-Cohort, 24-Clip Cluster Bootstrap, and 4 Controlled Schedule-Flip Summary.}\n"
-        "\\label{tab:supp_c2_summary}\n\\scriptsize\\setlength{\\tabcolsep}{2.4pt}\n"
+        "\\caption{Stage~C2 Subgroup, Saturation, LOCO Per-Cohort, 24-Clip Cluster Bootstrap, and 2 Paired Controlled Schedule-Flip Summary.}\n"
+        "\\label{tab:supp_c2_summary}\n\\scriptsize\\setlength{\\tabcolsep}{2.2pt}\n"
         "\\begin{tabular}{@{}llrrll@{}}\n\\toprule\n"
         "Breakdown Cohort & Scope ($n$) & Raw Acc. & Raw MedAE & Cal./LOCO Acc.\\ (95\\% CI) & MedAE (MiB) \\\\\n\\midrule\n"
         + "\n".join(subarm_lines)
+        + f"\n\\midrule\nMargin Bins: Raw (common vs.\\ own) & 72 cells & {c2['raw_stage_acc']} & {c2['raw_median_abs_err_mib']:.2f} & Common $[0,10)$: {mb_rc['[0, 10)']['raw_stage_acc']} ({mb_rc['[0, 10)']['raw_pct']:.1f}\\%), $\\ge 10$: 42/42 & {raw_own_str} \\\\"
         + f"\n\\midrule\nClip-Clustered (24 clips) & 72 cells & {100*cl_raw['mean_clip_stage_acc']:.2f}\\% & {cl_raw['median_clip_err_mib']:.2f} & {100*cl_cal['mean_clip_stage_acc']:.2f}\\% ([{100*cl_cal['clip_stage_acc_ci95'][0]:.1f}, {100*cl_cal['clip_stage_acc_ci95'][1]:.1f}]\\%) & {cl_cal['median_clip_err_mib']:.2f} ([{cl_cal['clip_err_ci95'][0]:.2f}, {cl_cal['clip_err_ci95'][1]:.2f}]) \\\\\n"
         + "\n\\bottomrule\n\\end{tabular}\n\\par\\smallskip\n"
-        "\\begin{tabular}{@{}lrrlll@{}}\n\\toprule\nCausal Flip Cell (0.5B, F16, 16K, all) & Clip & Meas. (MiB) & Meas. Stage & Raw Pred. (Hit) & Cal. Pred. (Hit) \\\\\n\\midrule\n"
+        "\\setlength{\\tabcolsep}{2.4pt}\n"
+        "\\begin{tabular}{@{}lrlrrrlrrl@{}}\n\\toprule\nCausal Flip Cell (0.5B, F16, 16K, all) & Clip & Cutoffs (s) & $Q$ & $f_{\\text{last}}$ & Peak KV & Meas. & Stage & Raw (Hit) & Cal. (Hit) \\\\\n\\midrule\n"
         + "\n".join(flip_lines)
         + "\n\\bottomrule\n\\end{tabular}\n\\end{table*}\n",
         encoding="utf-8",
