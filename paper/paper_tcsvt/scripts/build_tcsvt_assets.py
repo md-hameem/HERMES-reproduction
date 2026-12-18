@@ -20,6 +20,7 @@ from make_fig2 import build_fig2
 from make_fig3 import build_fig3
 from make_fig4 import build_fig4
 from make_fig5 import build_fig5
+from make_orcid_icon import build_orcid_icon
 from make_supp_fig1 import build_supp_fig1
 
 LOCK_PATH = TCSVT_DIR / "path_c_numbers_lock.json"
@@ -834,6 +835,7 @@ def main() -> None:
         build_fig4(),
         build_fig5(),
         build_supp_fig1(),
+        build_orcid_icon(),
     ]
     tabs = write_tables(lock)
     print(f"Generated/verified {len(figs)} figures and {len(tabs)} tables:")

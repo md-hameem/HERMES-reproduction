@@ -4485,7 +4485,26 @@ The CPU test replayed all 25 sample 423 FIFO 784 chunks with the archived frame 
   - Updated `main.tex` captions for Figs. 1–5 (matching 4-zone Draw.io overview, `solid circle` / `open triangle` markers, signed-residual / common-bin / paired-trajectory C2 panels, C3 context/break encodings, and C1/C4 `1B/8B` split) and `supplementary.tex` Supp. Fig. 1 caption (`+539.06 MiB / +0.53 GiB` KV growth); set gentle float spacing (`8pt`, `\abovecaptionskip=3pt`) in `main.tex`.
   - Multi-pass `pdflatex` + `bibtex` compiled **`main.pdf` (`11` pages, `881,535` B)** and **`supplementary.pdf` (`10` pages, `340,568` B)** with **`0` LaTeX warnings**, **`0` BibTeX warnings (`main.blg`)**, **`0` undefined references/citations**, **`0` overfull hboxes `> 2 pt`**, and **`pdffonts` `Type3 = 0`** / 100% embedded fonts on both PDFs.
   - Visually inspected 135-dpi renders of `main.pdf` (pp. 2, 5, 7, 8, 9, 10, 11) and `supplementary.pdf` (pp. 1–4): confirmed clean figure/table placement, captions strictly above all tables and below all figures, zero floats after Conclusion, and all three author bios (`Hamim`, `Su`, `Li`) unsplit on p. 11.
-  - Verified `scripts/lock_paper_numbers.py --check`, `paper/paper_tcsvt/scripts/build_tcsvt_lock.py --check`, `paper/paper_tcsvt/scripts/build_tcsvt_values.py --check` all PASS, and `FROZEN_DIFF_COUNT = 0`.
+  - Verified `scripts/lock_paper_numbers.py --check`, `paper/paper_tcsvt/scripts/build_tcsvt_lock.py --check`, `paper/paper_tcsvt/scripts/build_tcsvt_values.py --check` all PASS, `FROZEN_DIFF_COUNT = 0`, and confirmed the `Fig. 5` caption in both `main.tex` and `main.pdf` cleanly renders `(16/16, solid circles) snapping` without missing punctuation or spacing.
 - **Open Hypotheses & Blockers (`[HYPOTHESIS]`):**
   - Pending co-author (`Diwei Su`, `Prof. Xiuxing Li`) sign-off, target-device IEEE Graphics Checker / PDF eXpress pass, and post-approval three-author Zenodo `v2.1` sync before IEEE TCSVT portal submission.
 - **Next Gate / Action:** Share `paper/paper_tcsvt/main.pdf` and `paper/paper_tcsvt/supplementary.pdf` for co-author sign-off prior to portal upload.
+
+
+## 203. Add Clickable Pure-Vector Superscript ORCID Badges (`main.tex` + `supplementary.tex`)
+
+- **Date:** 2026-12-18
+- **Trigger / Objective:** Create a pure-vector, font-free `#A6CE39` ORCID `iD` badge (`figures/orcid_id.pdf`), make its generation reproducible inside `build_tcsvt_assets.py`, wire clickable superscript ORCID badges via `\orcidicon` into `\author{...}` in both `main.tex` and `supplementary.tex`, recompile, and verify links/fonts/page counts (`FROZEN_DIFF_COUNT = 0`).
+- **Files Created or Modified:**
+  - `paper/paper_tcsvt/scripts/make_orcid_icon.py`, `paper/paper_tcsvt/scripts/build_tcsvt_assets.py`
+  - `paper/paper_tcsvt/figures/orcid_id.pdf` (`1,728` B)
+  - `paper/paper_tcsvt/main.tex`, `paper/paper_tcsvt/main.pdf`, `paper/paper_tcsvt/supplementary.tex`, `paper/paper_tcsvt/supplementary.pdf`
+  - `docs/PROJECT_STATUS.md`, `docs/research_log.md`
+- **Verified Commands & Results (`[VERIFIED]`):**
+  - Generated `orcid_id.pdf` (`18.00 x 18.00 pt`, `1,728` B) via `make_orcid_icon.py` using pure geometric vector paths (`Circle` + `PathPatch` cubic Beziers for `i`/`D`); `pdffonts.exe` confirmed **`0` fonts (`Type3 = 0`)**.
+  - Re-ran `python -B paper/paper_tcsvt/scripts/build_tcsvt_assets.py --skip-drawio` (`7` figures + `21` tables), recompiled `main.tex` (`pdflatex` + `bibtex`) -> **`main.pdf` (`11` pp, `883,636` B)** and `supplementary.tex` -> **`supplementary.pdf` (`10` pp, `342,700` B)**.
+  - Verified **`0` warnings**, **`0` overfull `> 2 pt`**, and **`Type3 = 0`** / 100% embedded fonts on both PDFs; PyMuPDF confirmed all 3 clickable `https://orcid.org/{0009-0000-9034-9027, 0000-0002-2503-4202, 0000-0002-1178-7422}` URI links on Page 1 of both PDFs; visually inspected 260-dpi Page 1 renders (`scratch/main_p01_orcid.png`, `scratch/supp_p01_orcid.png`) and 800-dpi badge render (`scratch/orcid_preview.png`).
+  - Verified `scripts/lock_paper_numbers.py --check`, `paper/paper_tcsvt/scripts/build_tcsvt_lock.py --check`, `paper/paper_tcsvt/scripts/build_tcsvt_values.py --check` all PASS, `FROZEN_DIFF_COUNT = 0`, and confirmed the `Fig. 5` caption in both `main.tex` and `main.pdf` cleanly renders `(16/16, solid circles) snapping` without missing punctuation or spacing.
+- **Open Hypotheses & Blockers (`[HYPOTHESIS]`):**
+  - Pending co-author (`Diwei Su`, `Prof. Xiuxing Li`) sign-off before IEEE Graphics Checker / PDF eXpress verification and post-approval three-author Zenodo `v2.1` sync.
+- **Next Gate / Action:** Share `paper/paper_tcsvt/main.pdf` and `paper/paper_tcsvt/supplementary.pdf` for co-author review.
