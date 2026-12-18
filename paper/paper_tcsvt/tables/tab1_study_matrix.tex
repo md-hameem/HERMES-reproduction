@@ -8,14 +8,14 @@
 \toprule
 Track / Stage & Backbones & Runtime & Clips / Scope & Cells (Runs) & Bottleneck & Outcome / Status \\
 \midrule
-StreamingBench Replay & OV 0.5B & \texttt{4.45.0.dev0} & 498 avail.\ (4K) + 60 QA (784) & -- (2,495+60) & 4K FIFO / 784 & 4K $p{=}0.439$; 784 $-38.27$~MiB \\
-Anchor \& Clip-245 Sweep & OV 0.5B, 7B & \texttt{4.45.0.dev0} & Clips 453 + 245 & 21 (21) & VT / CP / QD & Raw 16/16; Cal 16/16 (26.56) \\
-Transition Bracket Suite & OV 0.5B, 7B & \texttt{4.45.0.dev0} & 6 held-out schedules & 14 (14) & VT / CP / QD & Raw 13/14; Cal 14/14 (8.27) \\
-Interventions \& Latency & OV 0.5B, 7B & \texttt{4.45.0.dev0} & 50 QA @ 4K; 5 QA $\times$ 12 & 120 pairs & \texttt{all} vs.\ \texttt{nat.} & 100/100, 120/120; 7B $p{=}0.0010$ \\
-Path~C Stage~C2 (Unseen) & OV 0.5B, 7B & \texttt{4.45.0.dev0} & 24 unseen + 2 switches & 76 (152) & VT / CP / QD & Raw 53/72; Cal 65/72; 2/2 (4/4) \\
-Path~C Stage~C3 (OOM) & OV 7B ($F{=}16$) & \texttt{4.45.0.dev0} & Clip 245, 16/24~GiB caps & 17 $\times$ 2 (34) & VT/CP/\texttt{post\_qa} & 10 OK / 24 OOM (0.00 diff) \\
-Path~C Stage~C1 (Runtime) & OV 0.5B, 7B & \texttt{4.57.1} & Clip 245, $J{=}0$ RoPE & 10 (20) & VT / CP & 7/10; Diff 10/10 (77.42~MiB) \\
-Path~C Stage~C4 (Cross-VLM) & IV3 1B, 8B (\texttt{bf16}) & \texttt{4.57.1} & Clips 453, 245, 408, 227 & 16 (32) & VT / CP & 14/16; Diff 16/16 (114.98~MiB) \\
+StreamingBench Replay & OV 0.5B & Legacy \texttt{4.45} & 498 avail.\ (4K) + 60 QA (784) & -- (2,495+60) & 4K FIFO / 784 & 4K $p{=}0.439$; 784 $-38.27$~MiB \\
+Anchor \& Clip-245 Sweep & OV 0.5B, 7B & Legacy \texttt{4.45} & Clips 453 + 245 & 21 (21) & VT / CP / QD & Raw 16/16; Cal 16/16 (26.56) \\
+Transition Bracket Suite & OV 0.5B, 7B & Legacy \texttt{4.45} & 6 held-out schedules & 14 (14) & VT / CP / QD & Raw 13/14; Cal 14/14 (8.27) \\
+Interventions \& Latency & OV 0.5B, 7B & Legacy \texttt{4.45} & 50 QA $\times$ 2; 5 QA $\times$ 2 $\times$ 12 & 100 + 120 & \texttt{all} vs.\ \texttt{nat.} & 100/100; 120/120; 7B $p{=}0.0010$ \\
+Path~C Stage~C2 (Unseen) & OV 0.5B, 7B & Legacy \texttt{4.45} & 24 unseen (72) + 2 switches (4) & 76 (152) & VT / CP / QD & Raw 53/72; Cal 65/72; 2/2 (4/4) \\
+Path~C Stage~C3 (OOM) & OV 7B ($F{=}16$) & Legacy \texttt{4.45} & Clip 245, 16/24~GiB caps & 17 $\times$ 2 (34) & VT/CP/\texttt{post\_qa} & 10 OK / 24 OOM (0.00 diff) \\
+Path~C Stage~C1 (Runtime) & OV 0.5B, 7B & Modern \texttt{4.57.1} & Clip 245, $J{=}0$ RoPE & 10 (20) & VT / CP & 7/10; Diff 10/10 (77.42~MiB) \\
+Path~C Stage~C4 (Cross-VLM) & IV3 1B, 8B (\texttt{bf16}) & Modern \texttt{4.57.1} & Clips 453, 245, 408, 227 & 16 (32) & VT / CP & 14/16; Diff 16/16 (114.98~MiB) \\
 \bottomrule
 \end{tabular}
 \end{table*}

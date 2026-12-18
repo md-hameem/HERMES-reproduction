@@ -12637,6 +12637,25 @@
         "stratum": "600_plus"
       }
     ],
+    "schedule_blind_ablation": {
+      "aware_equal_clip_stage_acc_pct": 86.67,
+      "cal_max_abs_err_mib": 51.85,
+      "cal_median_abs_err_mib": 9.01,
+      "cal_pct": 81.9,
+      "cal_stage_acc": "59/72",
+      "cal_wilson95": [
+        0.7152,
+        0.8913
+      ],
+      "clip_acc_delta_pp": 10.0,
+      "equal_clip_median_err_mib": 8.04,
+      "equal_clip_stage_acc_pct": 76.67,
+      "mcnemar_aware_only": 6,
+      "mcnemar_blind_only": 0,
+      "mcnemar_exact_p": 0.03125,
+      "n": 72,
+      "protocol_note": "Exact CPU replay collapsing all question cutoffs to clip duration t_max while preserving total frames, model, F, B, arm, Q_k, and frozen Clip-453 offsets."
+    },
     "stage": "c2"
   },
   "c3_oom_allocator": {

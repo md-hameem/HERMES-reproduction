@@ -4,7 +4,7 @@
 \caption{Complete Hardware, Two-Driver Provenance, Smoke/Pilot Gates, Checkpoints, Frozen Offsets, and 14 Frozen Archive SHA-256 Digests.}
 \label{tab:supp_s2_prov}
 \scriptsize\setlength{\tabcolsep}{1.8pt}
-\begin{tabular}{@{}lL{1.85in}L{3.00in}@{}}
+\begin{tabular}{@{}L{2.05in}L{1.75in}L{3.10in}@{}}
 \toprule
 Item / Archive & Scope / Hardware & Verified Value / SHA-256 Digest \\
 \midrule
@@ -19,19 +19,19 @@ C3 OOM Smoke Test & 2,048~MiB pool (1,790.88~MiB usable) & \texttt{default}: OOM
 Path~C 7B Pilot & Cell \texttt{245-7b-f16-kv16000-all} & Decode 61.6~s, replay 40.6~s; 18,309.04~MiB alloc / 19,190.00~MiB res. \\
 \midrule
 \texttt{run.zip} & 32G parent (Clip 453 cal/anchor, partial 245, probe) & \texttt{\scriptsize b456f90e26e19d0424e2df67b1bb9d5d\allowbreak d6f28301c208dd9034f2bb6791bc9f16} \\
-\texttt{completion\_run.zip} & 32G completion (7B/50K retry, 100/100 4K parity) & \texttt{\scriptsize 09d3a14de672482281c404a57fe9c8ba\allowbreak 9f23a66cccefb24fa49b08be2d1be0f5} \\
-\texttt{path\_b\_32g\_run.zip} & 32G Path B (14 schedule cells + 120 timing pairs) & \texttt{\scriptsize 1dee2f08bfb2ba783f6c571ecab01e59\allowbreak 15f9b78fcd42ec39048a46212fd42956} \\
-\texttt{fifo784-logits-control-5c50piec.zip} & 16G control: split8 vs logits16 vs baseline16 (5 clips) & \texttt{\scriptsize caf168ffba137dde2f134a82af61bd0e\allowbreak a231d49c86cd70ccc8bc512a6d3fee16} \\
-\texttt{siglip-gate0-memory-r05m6y\_v.zip} & 16G control: encoder capture vs logits (6 clips) & \texttt{\scriptsize 8aab37f45e23c655349ff0b39d2bf1f3\allowbreak 1d678afde78dad6e4c848fc70562aaa9} \\
-\texttt{siglip-host-453-2rmfqlbt.zip} & 16G control: alternating lean TTFT capture (12 pairs) & \texttt{\scriptsize dfccc9654af663c1744e93ffd0b0e565\allowbreak e326897244e2194734336feb45cf9d6c} \\
-\texttt{siglip-latency-453-ahz5re\_0.zip} & 16G control: alternating CUDA tower capture (n=3/order) & \texttt{\scriptsize a8275fd80cd80e62c8c0c25d8388d28f\allowbreak 96a4ff13c8e72aed54fe2dc5f834ee76} \\
-\texttt{streamingbench-gate1-4080-...Z.zip} & StreamingBench 784-slot 60-focal diagnostic & \texttt{\scriptsize 8f608801293aff25b6dfb1b600dadca5\allowbreak 423224c17a23f73f2ffa1e949919b96a} \\
-\texttt{HERMES\_AutoDL\_five\_stage\_evidence.zip} & StreamingBench 498-video / 2,495-QA prediction CSVs & \texttt{\scriptsize b8bc4cf8a3b28e6854b2e76b8c0239b1\allowbreak 2d3b5598ee1a07dafc03d0326a900518} \\
-\texttt{path\_c1\_modern\_rope.zip} & Path C1: OV 0.5B/7B on transformers==4.57.1 (20 workers) & \texttt{\scriptsize 9fecfdc7245ed6eb32e2ee08b4f97c21\allowbreak 0853d8b826f93bfd267dda2577a9392b} \\
-\texttt{path\_c2\_untargeted.zip} & Path C2: 72 unseen + 4 flips + LOCO (152 workers) & \texttt{\scriptsize b22a3e16799a606dc675fc39aa611440\allowbreak 68e07589980a44adef2625443f2578cb} \\
-\texttt{path\_c3\_oom.zip} & Path C3: 16/24 GiB OOM \& expandable\_segments (34 runs) & \texttt{\scriptsize c89553f374e999aa154ad8ceae4b1e72\allowbreak a4f9173d5f45284e00c9f747f62e9993} \\
-\texttt{path\_c4\_internvl.zip} & Path C4: InternVL3-1B/8B-hf on 4.57.1 (32 workers) & \texttt{\scriptsize 9bf9f986e4583ca72b51beb664ad0211\allowbreak a7f8c8d4712a19619bef428be77be0ab} \\
-\texttt{hermes-path-c-v3-run.ipynb} & Executed AutoDL Path C notebook matching C1--C4 & \texttt{\scriptsize 05755d2e341f1aa3281ec07d5aa22b6d\allowbreak 7540c4803b09a757facd557093c146a5} \\
+\texttt{completion\_\allowbreak run.zip} & 32G completion (7B/50K retry, 100/100 4K parity) & \texttt{\scriptsize 09d3a14de672482281c404a57fe9c8ba\allowbreak 9f23a66cccefb24fa49b08be2d1be0f5} \\
+\texttt{path\_\allowbreak b\_\allowbreak 32g\_\allowbreak run.zip} & 32G Path B (14 schedule cells + 120 timing pairs) & \texttt{\scriptsize 1dee2f08bfb2ba783f6c571ecab01e59\allowbreak 15f9b78fcd42ec39048a46212fd42956} \\
+\texttt{fifo784-\allowbreak logits-\allowbreak control-\allowbreak 5c50piec.zip} & 16G control: split8 vs logits16 vs baseline16 (5 clips) & \texttt{\scriptsize caf168ffba137dde2f134a82af61bd0e\allowbreak a231d49c86cd70ccc8bc512a6d3fee16} \\
+\texttt{siglip-\allowbreak gate0-\allowbreak memory-\allowbreak r05m6y\_\allowbreak v.zip} & 16G control: encoder capture vs logits (6 clips) & \texttt{\scriptsize 8aab37f45e23c655349ff0b39d2bf1f3\allowbreak 1d678afde78dad6e4c848fc70562aaa9} \\
+\texttt{siglip-\allowbreak host-\allowbreak 453-\allowbreak 2rmfqlbt.zip} & 16G control: alternating lean TTFT capture (12 pairs) & \texttt{\scriptsize dfccc9654af663c1744e93ffd0b0e565\allowbreak e326897244e2194734336feb45cf9d6c} \\
+\texttt{siglip-\allowbreak latency-\allowbreak 453-\allowbreak ahz5re\_\allowbreak 0.zip} & 16G control: alternating CUDA tower capture (n=3/order) & \texttt{\scriptsize a8275fd80cd80e62c8c0c25d8388d28f\allowbreak 96a4ff13c8e72aed54fe2dc5f834ee76} \\
+\texttt{streamingbench-\allowbreak gate1-\allowbreak 4080-\allowbreak 20261206T131226569754Z.zip} & StreamingBench 784-slot 60-focal diagnostic & \texttt{\scriptsize 8f608801293aff25b6dfb1b600dadca5\allowbreak 423224c17a23f73f2ffa1e949919b96a} \\
+\texttt{HERMES\_\allowbreak AutoDL\_\allowbreak five\_\allowbreak stage\_\allowbreak evidence.zip} & StreamingBench 498-video / 2,495-QA prediction CSVs & \texttt{\scriptsize b8bc4cf8a3b28e6854b2e76b8c0239b1\allowbreak 2d3b5598ee1a07dafc03d0326a900518} \\
+\texttt{path\_\allowbreak c1\_\allowbreak modern\_\allowbreak rope.zip} & Path C1: OV 0.5B/7B on transformers==4.57.1 (20 workers) & \texttt{\scriptsize 9fecfdc7245ed6eb32e2ee08b4f97c21\allowbreak 0853d8b826f93bfd267dda2577a9392b} \\
+\texttt{path\_\allowbreak c2\_\allowbreak untargeted.zip} & Path C2: 72 unseen + 4 flips + LOCO (152 workers) & \texttt{\scriptsize b22a3e16799a606dc675fc39aa611440\allowbreak 68e07589980a44adef2625443f2578cb} \\
+\texttt{path\_\allowbreak c3\_\allowbreak oom.zip} & Path C3: 16/24 GiB OOM \& expandable\_segments (34 runs) & \texttt{\scriptsize c89553f374e999aa154ad8ceae4b1e72\allowbreak a4f9173d5f45284e00c9f747f62e9993} \\
+\texttt{path\_\allowbreak c4\_\allowbreak internvl.zip} & Path C4: InternVL3-1B/8B-hf on 4.57.1 (32 workers) & \texttt{\scriptsize 9bf9f986e4583ca72b51beb664ad0211\allowbreak a7f8c8d4712a19619bef428be77be0ab} \\
+\texttt{hermes-\allowbreak path-\allowbreak c-\allowbreak v3-\allowbreak run.ipynb} & Executed AutoDL Path C notebook matching C1--C4 & \texttt{\scriptsize 05755d2e341f1aa3281ec07d5aa22b6d\allowbreak 7540c4803b09a757facd557093c146a5} \\
 \bottomrule
 \end{tabular}
 \end{table*}

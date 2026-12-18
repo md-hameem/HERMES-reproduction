@@ -70,9 +70,9 @@ def setup_mpl() -> None:
         "axes.titlesize": 8.5,
         "axes.titleweight": "bold",
         "axes.labelsize": 8.0,
-        "xtick.labelsize": 7.5,
-        "ytick.labelsize": 7.5,
-        "legend.fontsize": 7.5,
+        "xtick.labelsize": 7.8,
+        "ytick.labelsize": 7.8,
+        "legend.fontsize": 7.8,
         "axes.linewidth": 0.75,
         "lines.linewidth": 1.35,
         "pdf.fonttype": 42,
@@ -126,7 +126,7 @@ def build_fig1_lifecycle_overview() -> pathlib.Path:
         ("3. Chunk\nPrefill", 31.5, 19.3, C_ORANGE, "$n_{\\mathrm{vis}}{=}1$ (logits16)\n4.57 removes 4qV"),
         ("4. KV\nCompress", 52.5, 15.0, C_SKY, "FIFO evict to B\nreset >31,744"),
         ("5. QA\nPrefill", 69.2, 13.3, C_PURPLE, "Q-token fwd\n+ local KV"),
-        ("6. QA\nDecode", 84.2, 15.0, C_GREEN, "4.45: 3x KV\n4.57: DynCache"),
+        ("6. QA\nDecode", 84.2, 15.0, C_GREEN, "Legacy 4.45: 3x KV\n4.57.1: DynCache"),
     ]
     for i, (title, x, w, col, desc) in enumerate(stages):
         box = patches.FancyBboxPatch((x, 20.6), w, 17.5, boxstyle="round,pad=0.25",
@@ -135,8 +135,9 @@ def build_fig1_lifecycle_overview() -> pathlib.Path:
         hdr = patches.FancyBboxPatch((x, 32.1), w, 6.0, boxstyle="round,pad=0.20",
                                      facecolor=col, edgecolor=col, linewidth=0.8)
         ax.add_patch(hdr)
-        ax.text(x + w / 2, 35.1, title, ha="center", va="center", fontsize=7.5, color="white", fontweight="bold")
-        ax.text(x + w / 2, 26.2, desc, ha="center", va="center", fontsize=7.2, color=C_DARK, linespacing=1.18)
+        hdr_fg = C_DARK if col in (C_AMBER, C_SKY) else "white"
+        ax.text(x + w / 2, 35.1, title, ha="center", va="center", fontsize=7.6, color=hdr_fg, fontweight="bold")
+        ax.text(x + w / 2, 26.2, desc, ha="center", va="center", fontsize=7.4, color=C_DARK, linespacing=1.18)
         if i < len(stages) - 1:
             nx = stages[i + 1][1]
             ax.annotate("", xy=(nx - 0.15, 29.2), xytext=(x + w + 0.15, 29.2),
@@ -148,9 +149,9 @@ def build_fig1_lifecycle_overview() -> pathlib.Path:
     ax.add_patch(pers)
     ax.text(50.0, 14.6,
             "Persistent State: Weights $W$ + Physical KV ($\\kappa c$)\n"
-            "Pinned 4.45: static RoPE ($J \\in \\{1,L\\}$) + tuple KV  |  "
+            "Legacy 4.45: static RoPE ($J \\in \\{1,L\\}$) + tuple KV  |  "
             "Modern 4.57.1: dynamic RoPE ($J{=}0$) + mutable DynamicCache",
-            ha="center", va="center", fontsize=7.2, fontweight="bold", color=C_DARK, linespacing=1.28)
+            ha="center", va="center", fontsize=7.4, fontweight="bold", color=C_DARK, linespacing=1.28)
 
     # Bottom Band: Predictor -> Alg. 1 -> Allocator Guard (3 linked boxes)
     bottom_boxes = [
@@ -238,7 +239,7 @@ def build_fig2_crossover_mitigations(lock: dict) -> pathlib.Path:
     ax1.set_ylabel("Peak Allocated Memory (GiB)")
     ax1.set_title("(a) 7B (F=16, Clip 245): Stage Crossover", fontsize=8.4, fontweight="bold")
     ax1.grid(axis="y", linestyle=":", alpha=0.45)
-    ax1.legend(loc="upper left", frameon=True, framealpha=0.94, fontsize=6.7, handlelength=1.5, borderpad=0.25, labelspacing=0.22)
+    ax1.legend(loc="upper left", frameon=True, framealpha=0.94, fontsize=7.4, handlelength=1.4, borderpad=0.25, labelspacing=0.22)
 
     # Panel (b): Schedule-Driven Flip (Clip 408 vs Clip 227, 0.5B F=16 All)
     s408 = [tuple(x) for x in j408["schedule"]]
@@ -260,21 +261,21 @@ def build_fig2_crossover_mitigations(lock: dict) -> pathlib.Path:
     meas_408 = a408["stages"]["qa_decode"]["peak_allocated_MiB"] - a408["stages"]["chunk_prefill"]["peak_allocated_MiB"]
     meas_227 = a227["stages"]["qa_decode"]["peak_allocated_MiB"] - a227["stages"]["chunk_prefill"]["peak_allocated_MiB"]
     ax2.scatter([16.0, 16.0], [meas_408, meas_227], color=[C_GREEN, C_ORANGE], edgecolors=C_DARK, s=48, zorder=6, label="Measured at $B=16$K")
-    ax2.annotate(f"Clip 408: +{meas_408:.2f}\n(QD wins)", xy=(16.0, meas_408), xytext=(7.2, 24.0),
-                 arrowprops=dict(arrowstyle="->", color=C_DARK, lw=0.8), fontsize=7.2, color=C_GREEN, fontweight="bold")
-    ax2.annotate(f"Clip 227: {meas_227:.2f}\n(CP wins)", xy=(16.0, meas_227), xytext=(12.2, -45.5),
-                 arrowprops=dict(arrowstyle="->", color=C_DARK, lw=0.8), fontsize=7.2, color=C_ORANGE, fontweight="bold", ha="center",
+    ax2.annotate(f"Clip 408: +{meas_408:.2f}\n(QD wins)", xy=(16.0, meas_408), xytext=(5.5, 25.5),
+                 arrowprops=dict(arrowstyle="->", color=C_DARK, lw=0.8), fontsize=7.8, color=C_GREEN, fontweight="bold")
+    ax2.annotate(f"Clip 227: {meas_227:.2f}\n(CP wins)", xy=(16.0, meas_227), xytext=(11.6, -53.5),
+                 arrowprops=dict(arrowstyle="->", color=C_DARK, lw=0.8), fontsize=7.8, color=C_ORANGE, fontweight="bold", ha="center",
                  bbox=dict(boxstyle="round,pad=0.18", fc="white", ec="none", alpha=0.88))
     ax2.axvline(18.908, color=C_GRAY, ls=":", lw=0.8)
-    ax2.text(19.2, -19.0, "$B^*_{227}$\n$=18.9$K", fontsize=7.0, color=C_GRAY, ha="left", va="top", linespacing=1.05)
+    ax2.text(19.2, -17.0, "$B^*_{227}$\n$=18.9$K", fontsize=7.6, color=C_GRAY, ha="left", va="top", linespacing=1.05)
 
     ax2.set_xlim(4.0, 22.0)
-    ax2.set_ylim(-112, 52)
+    ax2.set_ylim(-114, 52)
     ax2.set_xlabel("FIFO KV Budget $B$ (thousands of slots)")
     ax2.set_ylabel("QA Decode \u2212 Chunk Prefill (MiB)")
     ax2.set_title("(b) Fixed 0.5B (F=16, All): Clip Flip at 16K", fontsize=8.4, fontweight="bold")
     ax2.grid(axis="y", linestyle=":", alpha=0.45)
-    ax2.legend(loc="lower right", frameon=True, framealpha=0.94, fontsize=6.7, handlelength=1.5, borderpad=0.25, labelspacing=0.22)
+    ax2.legend(loc="lower right", frameon=True, framealpha=0.94, fontsize=7.4, handlelength=1.4, borderpad=0.25, labelspacing=0.22)
 
     out = FIG_DIR / "fig2_stage_crossover_mitigations.pdf"
     fig.savefig(out, bbox_inches=None)
@@ -350,17 +351,17 @@ def build_fig3_c2_generalization(lock: dict) -> pathlib.Path:
             bar.get_x() + bar.get_width() / 2, bar.get_height() + 2.5,
             f"{cal_pcts[i]:.0f}%", ha="center", va="bottom", fontsize=7.5, fontweight="bold", color=C_DARK
         )
-    ax2.axhline(54.2, color=C_ORANGE, ls="--", lw=1.0, label="Best base (54.2%)")
+    ax2.axhline(54.2, color=C_ORANGE, ls="--", lw=1.0, label="Best base overall (54.2%)")
     ax2.set_xticks(xb)
-    ax2.set_xticklabels(labels, fontsize=7.3)
+    ax2.set_xticklabels(labels, fontsize=7.6)
     ax2.set_yticks([0, 25, 50, 75, 100])
-    ax2.set_ylim(0, 162)
+    ax2.set_ylim(0, 166)
     ax2.set_xlim(-0.55, 3.60)
     ax2.set_xlabel("Common Cal.-Margin Bin (MiB)", labelpad=3)
     ax2.set_ylabel("Stage Accuracy (%)", labelpad=4)
     ax2.set_title("(b) Common Cal. Bins (42/42 $\\geq 10$)", fontsize=8.4, fontweight="bold", pad=6)
     ax2.grid(axis="y", linestyle=":", alpha=0.4)
-    ax2.legend(loc="upper center", frameon=True, framealpha=0.95, fontsize=7.0, handlelength=1.2, ncol=2, borderpad=0.22, columnspacing=0.5)
+    ax2.legend(loc="upper center", frameon=True, framealpha=0.95, fontsize=7.2, handlelength=1.2, ncol=2, borderpad=0.22, columnspacing=0.4)
 
     pair_labels = ["245\nCP", "245\nQD", "408\nCP", "408\nQD"]
     xc = np.arange(len(flips))
@@ -499,8 +500,8 @@ def build_supp_fig1_hermes_preflight(lock: dict) -> pathlib.Path:
     s4k = [by_key[(4013, k)] for k in ("visual_prefill", "hermes_scoring", "hermes_pruning")]
     s50k = [by_key[(50013, k)] for k in ("visual_prefill", "hermes_scoring", "hermes_pruning")]
 
-    fig, ax = plt.subplots(figsize=(3.50, 2.65))
-    fig.subplots_adjust(left=0.165, right=0.975, top=0.725, bottom=0.175)
+    fig, ax = plt.subplots(figsize=(3.50, 2.72))
+    fig.subplots_adjust(left=0.165, right=0.975, top=0.695, bottom=0.175)
 
     x = np.arange(3)
     w = 0.34
@@ -509,18 +510,18 @@ def build_supp_fig1_hermes_preflight(lock: dict) -> pathlib.Path:
     pay4 = s4k[1]["retained_score_tensor_payload_mib"] / 1024.0
     pay50 = s50k[1]["retained_score_tensor_payload_mib"] / 1024.0
 
-    ax.bar(x - w / 2, v4k, width=w, color=C_SKY, edgecolor=C_DARK, lw=0.75, label="4K budget (4,013 slots)")
-    ax.bar(x + w / 2, v50k, width=w, color=C_ORANGE, edgecolor=C_DARK, lw=0.75, label="50K budget (50,013 slots)")
+    ax.bar(x - w / 2, v4k, width=w, color=C_SKY, edgecolor=C_DARK, lw=0.75, label="4K (4,013 slots)")
+    ax.bar(x + w / 2, v50k, width=w, color=C_ORANGE, edgecolor=C_DARK, lw=0.75, label="50K (50,013 slots)")
     # Hatched retained scorer payload overlay inside scoring bar
     ax.bar([1 - w / 2], [pay4], width=w, color="none", edgecolor=C_DARK, hatch="///", lw=0.7)
     ax.bar([1 + w / 2], [pay50], width=w, color="none", edgecolor=C_DARK, hatch="///", lw=0.7, label="Retained scorer payload")
 
     for i, (a_v, b_v) in enumerate(zip(v4k, v50k)):
-        ax.text(i - w / 2, a_v + 0.25, f"{a_v:.2f}", ha="center", va="bottom", fontsize=7.0, color=C_DARK)
-        ax.text(i + w / 2, b_v + 0.25, f"{b_v:.2f}", ha="center", va="bottom", fontsize=7.0, fontweight="bold", color=C_DARK)
+        ax.text(i - w / 2, a_v + 0.25, f"{a_v:.2f}", ha="center", va="bottom", fontsize=7.8, color=C_DARK)
+        ax.text(i + w / 2, b_v + 0.25, f"{b_v:.2f}", ha="center", va="bottom", fontsize=7.8, fontweight="bold", color=C_DARK)
 
-    ax.annotate("8.37 GiB retained\n(8,574.73 MiB)", xy=(1 + w / 2, pay50 * 0.65), xytext=(-0.38, 9.7),
-                arrowprops=dict(arrowstyle="->", color=C_DARK, lw=0.75), fontsize=6.9, color=C_DARK,
+    ax.annotate("8.37 GiB retained\n(8,574.73 MiB)", xy=(1 + w / 2, pay50 * 0.65), xytext=(-0.40, 9.5),
+                arrowprops=dict(arrowstyle="->", color=C_DARK, lw=0.75), fontsize=7.8, color=C_DARK,
                 bbox=dict(boxstyle="round,pad=0.18", fc="white", ec=C_GRAY, lw=0.5))
 
     ax.set_xticks(x)
@@ -529,8 +530,8 @@ def build_supp_fig1_hermes_preflight(lock: dict) -> pathlib.Path:
     ax.set_ylim(0, 14.5)
     fig.suptitle("Stage-Isolated HERMES Preflight (0.5B)", x=0.56, y=0.96, fontsize=8.4, fontweight="bold")
     ax.grid(axis="y", linestyle=":", alpha=0.45)
-    ax.legend(loc="lower center", bbox_to_anchor=(0.5, 1.03), ncol=2, frameon=True,
-              fontsize=6.5, handlelength=1.4, columnspacing=0.8, borderpad=0.22)
+    ax.legend(loc="lower center", bbox_to_anchor=(0.49, 1.03), ncol=2, frameon=True,
+              fontsize=7.6, handlelength=1.3, columnspacing=0.6, borderpad=0.22)
 
     out = FIG_DIR / "supp_fig1_hermes_preflight.pdf"
     fig.savefig(out, bbox_inches=None)
@@ -574,7 +575,7 @@ def build_fig5_c1_c4_runtime_arch(lock: dict) -> pathlib.Path:
     ax1.set_ylabel("Peak Error |Pred \u2212 Meas| (MiB)", labelpad=4)
     ax1.set_title("(a) Prereg. Transfer vs. Retrosp. 4.57.1 Diff", fontsize=8.3, fontweight="bold", pad=6)
     ax1.grid(axis="y", linestyle=":", alpha=0.4)
-    ax1.legend(loc="upper left", frameon=True, framealpha=0.95, fontsize=7.2, handlelength=1.4, borderpad=0.28)
+    ax1.legend(loc="upper left", frameon=True, framealpha=0.95, fontsize=7.6, handlelength=1.4, borderpad=0.28)
 
     meas_c4 = [r["measured_peak_mib"] / 1024.0 for r in c4_ph]
     raw_c4 = [r["naive_raw_pred_mib"] / 1024.0 for r in c4_ph]
@@ -636,14 +637,14 @@ def write_tables(lock: dict) -> list[pathlib.Path]:
 \toprule
 Track / Stage & Backbones & Runtime & Clips / Scope & Cells (Runs) & Bottleneck & Outcome / Status \\
 \midrule
-StreamingBench Replay & OV 0.5B & \texttt{{4.45.0.dev0}} & 498 avail.\ (4K) + 60 QA (784) & -- (2,495+60) & 4K FIFO / 784 & 4K $p{{=}}0.439$; 784 $-38.27$~MiB \\
-Anchor \& Clip-245 Sweep & OV 0.5B, 7B & \texttt{{4.45.0.dev0}} & Clips 453 + 245 & 21 (21) & VT / CP / QD & Raw 16/16; Cal 16/16 (26.56) \\
-Transition Bracket Suite & OV 0.5B, 7B & \texttt{{4.45.0.dev0}} & 6 held-out schedules & 14 (14) & VT / CP / QD & Raw 13/14; Cal 14/14 (8.27) \\
-Interventions \& Latency & OV 0.5B, 7B & \texttt{{4.45.0.dev0}} & 50 QA @ 4K; 5 QA $\times$ 12 & 120 pairs & \texttt{{all}} vs.\ \texttt{{nat.}} & 100/100, 120/120; 7B $p{{=}}0.0010$ \\
-Path~C Stage~C2 (Unseen) & OV 0.5B, 7B & \texttt{{4.45.0.dev0}} & 24 unseen + 2 switches & 76 (152) & VT / CP / QD & Raw 53/72; Cal {c2['cal_stage_acc']}; 2/2 (4/4) \\
-Path~C Stage~C3 (OOM) & OV 7B ($F{{=}}16$) & \texttt{{4.45.0.dev0}} & Clip 245, 16/24~GiB caps & 17 $\times$ 2 (34) & VT/CP/\texttt{{post\_qa}} & {c3['summary']['ok_runs']} OK / {c3['summary']['oom_runs']} OOM (0.00 diff) \\
-Path~C Stage~C1 (Runtime) & OV 0.5B, 7B & \texttt{{4.57.1}} & Clip 245, $J{{=}}0$ RoPE & 10 (20) & VT / CP & {c1['summary']['cal_stage_acc']}; Diff {c1['post_hoc_457_lifecycle_diff']['stage_acc']} ({c1['post_hoc_457_lifecycle_diff']['median_abs_err_mib']:.2f}~MiB) \\
-Path~C Stage~C4 (Cross-VLM) & IV3 1B, 8B (\texttt{{bf16}}) & \texttt{{4.57.1}} & Clips 453, 245, 408, 227 & 16 (32) & VT / CP & {c4['summary']['raw_stage_acc']}; Diff {c4['post_hoc_457_lifecycle_diff']['stage_acc']} ({c4['post_hoc_457_lifecycle_diff']['median_abs_err_mib']:.2f}~MiB) \\
+StreamingBench Replay & OV 0.5B & Legacy \texttt{{4.45}} & 498 avail.\ (4K) + 60 QA (784) & -- (2,495+60) & 4K FIFO / 784 & 4K $p{{=}}0.439$; 784 $-38.27$~MiB \\
+Anchor \& Clip-245 Sweep & OV 0.5B, 7B & Legacy \texttt{{4.45}} & Clips 453 + 245 & 21 (21) & VT / CP / QD & Raw 16/16; Cal 16/16 (26.56) \\
+Transition Bracket Suite & OV 0.5B, 7B & Legacy \texttt{{4.45}} & 6 held-out schedules & 14 (14) & VT / CP / QD & Raw 13/14; Cal 14/14 (8.27) \\
+Interventions \& Latency & OV 0.5B, 7B & Legacy \texttt{{4.45}} & 50 QA $\times$ 2; 5 QA $\times$ 2 $\times$ 12 & 100 + 120 & \texttt{{all}} vs.\ \texttt{{nat.}} & 100/100; 120/120; 7B $p{{=}}0.0010$ \\
+Path~C Stage~C2 (Unseen) & OV 0.5B, 7B & Legacy \texttt{{4.45}} & 24 unseen (72) + 2 switches (4) & 76 (152) & VT / CP / QD & Raw 53/72; Cal {c2['cal_stage_acc']}; 2/2 (4/4) \\
+Path~C Stage~C3 (OOM) & OV 7B ($F{{=}}16$) & Legacy \texttt{{4.45}} & Clip 245, 16/24~GiB caps & 17 $\times$ 2 (34) & VT/CP/\texttt{{post\_qa}} & {c3['summary']['ok_runs']} OK / {c3['summary']['oom_runs']} OOM (0.00 diff) \\
+Path~C Stage~C1 (Runtime) & OV 0.5B, 7B & Modern \texttt{{4.57.1}} & Clip 245, $J{{=}}0$ RoPE & 10 (20) & VT / CP & {c1['summary']['cal_stage_acc']}; Diff {c1['post_hoc_457_lifecycle_diff']['stage_acc']} ({c1['post_hoc_457_lifecycle_diff']['median_abs_err_mib']:.2f}~MiB) \\
+Path~C Stage~C4 (Cross-VLM) & IV3 1B, 8B (\texttt{{bf16}}) & Modern \texttt{{4.57.1}} & Clips 453, 245, 408, 227 & 16 (32) & VT / CP & {c4['summary']['raw_stage_acc']}; Diff {c4['post_hoc_457_lifecycle_diff']['stage_acc']} ({c4['post_hoc_457_lifecycle_diff']['median_abs_err_mib']:.2f}~MiB) \\
 \bottomrule
 \end{{tabular}}
 \end{{table*}}
@@ -696,10 +697,10 @@ Arm & Alloc. & Res. & Save & Stage & Pairs \\
     tab_not.write_text(
         r"""\begin{table*}[!t]
 \centering
-\caption{Core Notation and Pinned Tensor-Lifetime Object Map (\texttt{Transformers 4.45.0.dev0}, Revision \texttt{66bc4def}).}
+\caption{Core Notation and Pinned Tensor-Lifetime Object Map (Legacy \texttt{4.45.0.dev0}, Revision \texttt{66bc4def}, and \texttt{InternVL3} Differences).}
 \label{tab:notation_lifetimes}
 \scriptsize
-\setlength{\tabcolsep}{1.6pt}
+\setlength{\tabcolsep}{1.5pt}
 \begin{tabular}{@{}llllL{2.05in}@{}}
 \toprule
 Symbol / Term & Stage / Eq. & Exact Meaning / PyTorch Object & Shape / Formula & Allocation \& Release \\
@@ -707,9 +708,9 @@ Symbol / Term & Stage / Eq. & Exact Meaning / PyTorch Object & Shape / Formula &
 $W, L, d, d_h, d_{\mathrm{ff}}, V$ & All, Eq.~(1) & Weights, layers, width, head, FFN, vocab & 0.5B/7B: $24/28, 896/3584, 64/128$ & Static; $d_{\mathrm{ff}}{=}4864/18944$, $V{\approx}152\text{K}$ \\
 $\kappa = 4 L H_{\mathrm{kv}} d_h$ & All, Eq.~(1) & FP16/BF16 K+V cache bytes per slot & 0.5B: 12,288~B; 7B: 57,344~B & Persistent stream ($c \le p_0{+}B$) \\
 $P, J, \rho(s){=}8Ls$ & All, Eq.~(1) & RoPE len ($P_0{=}32768$), copies ($J{\in}\{1,L,0\}$) & Step growth per layer ($J{=}L$) & Static (\texttt{4.45}) vs.\ $J{=}0$ (\texttt{4.57.1}) \\
-$25a + 2a + 2m_v$ & Vision, Eq.~(3) & \texttt{hidden\_states[0..25]} + res.\ + FFN & $a{=}2f{\cdot}729{\cdot}1152$, $m_v{=}2f{\cdot}729{\cdot}4304$ & Dropped if $\sigma_{\mathrm{cap}}{=}1$; freed at \texttt{v\_out} \\
+$25a{+}2a{+}2m_v$ & Vision, Eq.~(3) & \texttt{hidden\_states[0..25]} + res.\ + FFN & $\sigma_{\mathrm{cap}}{=}1 \Rightarrow \max(2a{+}2m_v, 2a)$ & Drops $25a$ tuple; freed at \texttt{v\_out} \\
 $28a$ vs.\ $2a$ & Vision, Eq.~(3) & 27-layer tuple + post-norm vs.\ pre-norm & 28 vs.\ $2{\times}(f,729,1152)$ FP16 & Held across ViT until slice \texttt{[-2]} \\
-$27a$ & Proj., Eq.~(4) & Unfreed ViT tuple + sliced vs.\ 1 tensor & $27{\times}(f,729,1152)$ FP16 & Freed after 2$\times$2 spatial pool \\
+$27a$ vs.\ $a$ & Proj., Eq.~(4) & Unfreed ViT tuple + sliced vs.\ 1 tensor & $\sigma_{\mathrm{cap}}{=}1 \Rightarrow a$ ($27a$ shed) & Freed after 2$\times$2 spatial pool \\
 $q, n_{\mathrm{vis}}, \mu_0, \mu_1$ & Prefill, Eq.~(2) & Chunk tokens ($196F$ OV, $256F$ IV3), mask & $\mu_0{=}2q(k{+}1)$, $\mu_1{=}16q\lceil\frac{k{+}1}{8}\rceil$ & $\sigma_{\mathrm{log}}{=}1{\Rightarrow}n_{\mathrm{vis}}{=}1$; \texttt{4.57.1} drops $4qV$ \\
 $31{,}744;\; 2r(\dots)$ & Comp., Eq.~(6) & \texttt{max\_pos\_emb}$-1024$; rerotate buffers & $2r(d{+}12d_h{+}3H_{\mathrm{kv}}d_h)$ FP16 & Triggered $\ell{-}1>31744$; per layer \\
 \bottomrule
@@ -719,6 +720,37 @@ $31{,}744;\; 2r(\dots)$ & Comp., Eq.~(6) & \texttt{max\_pos\_emb}$-1024$; rerota
         encoding="utf-8",
     )
     paths.append(tab_not)
+
+    # Expanded Supplementary Table I (adds units, InternViT-300M 24L pixel-shuffle substitutions & full release points)
+    supp_s1 = SUPP_DIR / "supp_tab_s1_notation_expanded.tex"
+    supp_s1.write_text(
+        r"""% Section S1 Expanded Tensor-Lifetime Object Map (Units, Lifecycle Boundaries & InternVL3 Substitutions)
+\begin{table*}[!t]
+\centering
+\caption{Expanded Core Notation, Exact Byte Units, Allocation-Release Boundaries, and \texttt{InternVL3} Vision Substitutions.}
+\label{tab:supp_s1_notation}
+\scriptsize
+\setlength{\tabcolsep}{1.8pt}
+\begin{tabular}{@{}lllL{1.85in}L{2.25in}@{}}
+\toprule
+Symbol & Units & Backbone Value & PyTorch / Transformers Object & Allocation Peak $\to$ Release Point \& \texttt{InternVL3} Delta \\
+\midrule
+$W$ & Bytes & OV 0.5B/7B; IV3 1B/8B & Deduplicated resident module weights & Static on GPU ($\sigma_{\mathrm{log}}$, $\sigma_{\mathrm{cap}}$ invariant); IV3 untied \texttt{lm\_head} ($+259/+1{,}037$~MiB) \\
+$\kappa = 4LH_{\mathrm{kv}}d_h$ & B/slot & OV: 12,288 / 57,344~B & BF16/FP16 K+V per layer ($2 \times 2LH_{\mathrm{kv}}d_h$) & Retained in $c\le p_0{+}B$; \texttt{4.45} tuple slices allocate temporary extra $\kappa c$ (CP/QP) or $2\kappa c$ (QD) \\
+$\rho(s) = 8Ls$ & Bytes & $192s$ (0.5B), $224s$ (7B) & \texttt{int64} \texttt{position\_ids} per layer & Built per step; dropped at forward exit (IV3/OV \texttt{4.57.1} share dynamic cache pos.) \\
+$P, J$ & Slots, copies & $P_0{=}32768$; $J{\in}\{1,L,0\}$ & Static \texttt{cos}/\texttt{sin\_cached} buffers ($2{\cdot}2d_h P$) & \texttt{4.45} $J{=}L$ vs.\ \texttt{shared\_rope} $J{=}1$; \texttt{4.57.1} computes dynamic RoPE ($J{=}0$, zero persistent buffer) \\
+$x$ & Bytes & $2f{\cdot}3{\cdot}384^2$ (OV); $448^2$ (IV3) & Preprocessed FP16/BF16 chunk pixel tensor & Alloc.\ before ViT; freed on exit of projector forward \\
+$a, m_v$ & Bytes/layer & $1.68$~MB, $6.28$~MB ($f{=}1$) & ViT hidden states ($729{\times}1152$) \& FFN ($4304$) & Native holds 25-layer tuple ($25a$) across ViT + projector ($27a$); \texttt{capture\_mode} sheds $25a$, keeping $2a{+}2m_v$ / $a$. IV3 uses 24-layer \texttt{InternViT-300M} ($1025{\times}1024$ patches, BF16) \\
+$y, z, t_f$ & Bytes, tok/f & $t_f{=}196$ (OV), $256$ (IV3) & Projected visual embeds ($qd$) vs.\ ViT ($729d$) & OV $2{\times}2$ spatial pool; IV3 $2{\times}2$ \texttt{pixel\_shuffle} ($1024 \to 256$ tokens/frame) + MLP \\
+$\mu_0, \mu_1, \mu_{\mathrm{co}}$ & Bytes & $2q(k{+}1)$, $16q\lceil\frac{k+1}{8}\rceil$ & SDPA causal boolean/4D float mask & $\mu_1{+}\mathbf{1}_{\mu_0\ne\mu_1}\mu_0$ during aligned copy peak inside attention; $0$ when $q{=}1$ or $u{=}0$ \\
+$\lambda = 6Vn$ & Bytes & OV $V{=}151,936$ & FP16+FP32 visual/QA LM-head logits & $\sigma_{\mathrm{log}}{=}1{\Rightarrow}n_{\mathrm{vis}}{=}1$ removes $6qV$ in OV; \texttt{4.57.1} BF16 LM head omits $4qV$ upcast \\
+\bottomrule
+\end{tabular}
+\end{table*}
+""",
+        encoding="utf-8",
+    )
+    paths.append(supp_s1)
 
     # tab_ablation_suite.tex (Baseline 32G Estimator & FakeTensor Ablations)
     diag = b["diagnostics"]
@@ -760,6 +792,9 @@ Lifetime (global {diag['global_offset_mib']:.2f}) & {sw_d['hits']['global']}/16 
 
     # tab3_c2_generalization.tex
     bl = ft["baselines"]
+    c2_sb = c2["schedule_blind_ablation"]
+    sb_ci = c2_sb["cal_wilson95"]
+    cl_cal_t = ft["frozen_transfer_cluster_cal"]
     raw_ci = c2["raw_stage_wilson95"]
     cal_ci = c2["cal_stage_wilson95"]
     loco_ci = loco["loco_stage_wilson95"]
@@ -785,29 +820,31 @@ Lifetime (global {diag['global_offset_mib']:.2f}) & {sw_d['hits']['global']}/16 
     tab3.write_text(
         rf"""\begin{{table}}[!t]
 \centering
-\caption{{Path~C Stage~C2 Generalization on 72 Unseen Stratified Cells (24 New Clips) vs.\ Preregistered Baselines.}}
+\caption{{Path~C Stage~C2 Generalization on 72 Unseen Stratified Cells (24 Held-Out Clips) vs.\ Schedule-Blind \& Prior Baselines.}}
 \label{{tab:c2_generalization}}
 \scriptsize
-\setlength{{\tabcolsep}}{{2.0pt}}
+\setlength{{\tabcolsep}}{{1.5pt}}
 \begin{{tabular}}{{@{{}}llrrr@{{}}}}
 \toprule
 Method / Cohort & Scope & Stage Acc.\ (95\% CI) & MedAE & MaxAE \\
 \midrule
-Majority class & 72 cells & {bl['majority_class']['stage_acc']} (31.0--53.2\%) & -- & -- \\
-Heuristic rule & 72 cells & {bl['heuristic_stage_rule']['stage_acc']} (42.7--65.2\%) & -- & -- \\
+Majority class (stage) & 72 cells & {bl['majority_class']['stage_acc']} (31.0--53.2\%) & -- & -- \\
+Heuristic rule (stage) & 72 cells & {bl['heuristic_stage_rule']['stage_acc']} (42.7--65.2\%) & -- & -- \\
 Clip-245 lookup & 72 cells & {bl['clip_245_lookup']['stage_acc']} (41.4--63.9\%) & {bl['clip_245_lookup']['median_abs_err_mib']:.2f} & {bl['clip_245_lookup']['max_abs_err_mib']:.2f} \\
-$W{{+}}\kappa B{{+}}\text{{vis.}}{{+}}\delta$ & 72 cells & -- & {bl['weights_kv_visual_logits_offset']['median_abs_err_mib']:.2f} & {bl['weights_kv_visual_logits_offset']['max_abs_err_mib']:.2f} \\
+$W{{+}}\kappa B{{+}}\text{{vis.}}{{+}}\delta$ (peak) & 72 cells & -- & {bl['weights_kv_visual_logits_offset']['median_abs_err_mib']:.2f} & {bl['weights_kv_visual_logits_offset']['max_abs_err_mib']:.2f} \\
 \texttt{{FakeTensor}} (1-fwd) & 72 cells & -- & {bl['faketensor_single_forward']['median_abs_err_mib']:.2f} & {bl['faketensor_single_forward']['max_abs_err_mib']:.2f} \\
+Schedule-blind (cal.) & 72 cells & {c2_sb['cal_stage_acc']} ({100*sb_ci[0]:.1f}--{100*sb_ci[1]:.1f}\%) & {c2_sb['cal_median_abs_err_mib']:.2f} & {c2_sb['cal_max_abs_err_mib']:.2f} \\
 \midrule
 \textbf{{Ours (Raw, $\delta_s{{=}}0$)}} & 72 cells & {c2['raw_stage_acc']} ({100*raw_ci[0]:.1f}--{100*raw_ci[1]:.1f}\%) & {c2['raw_median_abs_err_mib']:.2f} & {c2['raw_max_abs_err_mib']:.2f} \\
 \textbf{{Ours (Frozen Cal.)}} & 72 cells & \textbf{{{c2['cal_stage_acc']}}} ({100*cal_ci[0]:.1f}--{100*cal_ci[1]:.1f}\%) & \textbf{{{c2['cal_median_abs_err_mib']:.2f}}} & \textbf{{{c2['cal_max_abs_err_mib']:.2f}}} \\
+Ours (equal-clip) & 24 clips & {100*cl_cal_t['mean_clip_stage_acc']:.2f}\% ({100*cl_cal_t['clip_stage_acc_ci95'][0]:.1f}--{100*cl_cal_t['clip_stage_acc_ci95'][1]:.1f}\%) & {cl_cal_t['median_clip_err_mib']:.2f} & -- \\
 Ours ($\ge 10$~MiB) & {len(ge10)} cells & \textbf{{{ge10_hits}/{len(ge10)}}} ({100*max(0,c_ge10-h_ge10):.1f}--{100*min(1,c_ge10+h_ge10):.1f}\%) & {ge10_med:.2f}$^\dagger$ & {ge10_max:.2f} \\
-Ours (LOCO, all) & 72 cells & {loco['loco_stage_acc']} ({100*loco_ci[0]:.1f}--{100*loco_ci[1]:.1f}\%) & {loco['loco_median_abs_err_mib']:.2f} & {loco['loco_max_abs_err_mib']:.2f} \\
+Ours (LOCO, within) & 72 cells & {loco['loco_stage_acc']} ({100*loco_ci[0]:.1f}--{100*loco_ci[1]:.1f}\%) & {loco['loco_median_abs_err_mib']:.2f} & {loco['loco_max_abs_err_mib']:.2f} \\
 Ours (LOCO, \texttt{{7B/all}}) & 16 cells & \textbf{{16/16}} (80.6--100\%) & \textbf{{{loco['per_cohort']['7b/all']['loco_median_abs_err_mib']:.2f}}} & {loco['per_cohort']['7b/all']['loco_max_abs_err_mib']:.2f} \\
 \midrule
 2 switches (4 endpts) & 245 / 408 & \textbf{{4/4}} (raw \& cal) & {flip_med:.2f} & {flip_max:.2f} \\
 \midrule
-\multicolumn{{5}}{{@{{}}p{{0.96\columnwidth}}@{{}}}}{{\footnotesize Errors in MiB. $^\dagger$Common cal.-margin bins (Cal / Raw): $[0,10)=23/30$ ($4.55$) / {mb_rc['[0, 10)']['raw_stage_acc']} ({mb_rc['[0, 10)']['raw_pct']:.1f}\%, {mb_rc['[0, 10)']['raw_median_abs_err_mib']:.2f}); $[10,25)=14/14$ ($10.49$) / {mb_rc['[10, 25)']['raw_stage_acc']}; $[25,50)=5/5$ ($29.28$) / {mb_rc['[25, 50)']['raw_stage_acc']}; $\ge 50=23/23$ ($29.71$) / {mb_rc['>= 50']['raw_stage_acc']}. Clip-clustered cal.\ mean acc.\ $86.67\%$, median err.\ $7.27$~MiB. On Clip-245/Extra 32G suites, calibrated schedule-aware \texttt{{FakeTensor}} achieves {ft_sa_s['cal_stage_acc']} ({ft_sa_s['cal_median_abs_err_mib']:.2f}~MiB) and {ft_sa_e['cal_stage_acc']} ({ft_sa_e['cal_median_abs_err_mib']:.2f}~MiB) at $\sim 15.4$--$15.9$~s vs.\ $0.29$--$0.35$~ms analytical.}} \\
+\multicolumn{{5}}{{@{{}}p{{0.96\columnwidth}}@{{}}}}{{\footnotesize Errors in MiB. $^\dagger$Common cal.-margin bins (Cal / Raw): $[0,10)=23/30$ ($4.55$) / {mb_rc['[0, 10)']['raw_stage_acc']} ({mb_rc['[0, 10)']['raw_pct']:.1f}\%, {mb_rc['[0, 10)']['raw_median_abs_err_mib']:.2f}); $[10,25)=14/14$ ($10.49$) / {mb_rc['[10, 25)']['raw_stage_acc']}; $[25,50)=5/5$ ($29.28$) / {mb_rc['[25, 50)']['raw_stage_acc']}; $[50,\infty)=23/23$ ($29.71$) / {mb_rc['>= 50']['raw_stage_acc']}. Schedule-blind equal-clip mean acc.: {c2_sb['equal_clip_stage_acc_pct']:.2f}\% vs.\ ours {c2_sb['aware_equal_clip_stage_acc_pct']:.2f}\% (+10.00~pp; paired 6 vs.\ 0, McNemar $p{{=}}{c2_sb['mcnemar_exact_p']:.4f}$). Calibrated schedule-aware \texttt{{FakeTensor}} achieves {ft_sa_s['cal_stage_acc']} ({ft_sa_s['cal_median_abs_err_mib']:.2f}~MiB) in 15.39~s (53,402$\times$) on Clip~245 and {ft_sa_e['cal_stage_acc']} ({ft_sa_e['cal_median_abs_err_mib']:.2f}~MiB) in 15.93~s (45,759$\times$) on Path~B vs.\ $0.288$--$0.348$~ms analytical.}} \\
 \bottomrule
 \end{{tabular}}
 \end{{table}}
@@ -826,6 +863,7 @@ Ours (LOCO, \texttt{{7B/all}}) & 16 cells & \textbf{{16/16}} (80.6--100\%) & \te
         (16, "245-7b-f16-kv784-all", "784 / all"),
         (16, "245-7b-f16-kv2000-all", "2,000 / all"),
         (16, "245-7b-f16-kv3000-all", "3,000 / all"),
+        (16, "245-7b-f16-kv3500-all", "3,500 / all"),
         (16, "245-7b-f16-kv4000-all", "4,000 / all"),
         (16, "245-7b-f16-kv784-native", "784 / native"),
         (24, "245-7b-f16-kv32000-all", "32,000 / all"),
@@ -839,8 +877,8 @@ Ours (LOCO, \texttt{{7B/all}}) & 16 cells & \textbf{{16/16}} (80.6--100\%) & \te
         d = seen_c3[(gib, cell_name, "default")]
         e = seen_c3[(gib, cell_name, "expandable_segments:True")]
         coh = d["cohort"] + ("*" if d.get("in_abstain_res_above_cap") else "")
-        d_st = f"OK ({d['peak_reserved_mib']:,.0f})" if d["status"] == "ok" else f"OOM (\\texttt{{{tex_escape(str(d['stage_at_oom']))}}})"
-        e_st = f"OK ({e['peak_reserved_mib']:,.0f})" if e["status"] == "ok" else f"OOM (\\texttt{{{tex_escape(str(e['stage_at_oom']))}}})"
+        d_st = f"OK ({d['peak_reserved_mib']:,.0f})" if d["status"] == "ok" else f"OOM (\\texttt{{{tex_escape(str(d['stage_at_oom']))}}}, {d['peak_reserved_mib']:,.0f}$^\\dagger$)"
+        e_st = f"OK ({e['peak_reserved_mib']:,.0f})" if e["status"] == "ok" else f"OOM (\\texttt{{{tex_escape(str(e['stage_at_oom']))}}}, {e['peak_reserved_mib']:,.0f}$^\\dagger$)"
         pool_fit = "$\\le$Pool" if e["peak_reserved_mib"] <= e["target_pool_cap_mib"] and e["status"] == "ok" else "$>$Pool"
         ctx_fit = "$\\le$Usable" if e["peak_reserved_mib"] <= e["effective_usable_cap_mib"] and e["status"] == "ok" else "$>$Usable"
         c3_lines.append(
@@ -850,19 +888,19 @@ Ours (LOCO, \texttt{{7B/all}}) & 16 cells & \textbf{{16/16}} (80.6--100\%) & \te
     tab4.write_text(
         r"""\begin{table*}[!t]
 \centering
-\caption{Controlled Capacity-Boundary Trials (Stage~C3, 7B, $F{=}16$, Clip~245): Allocator Fragmentation vs.\ CUDA Context Caveat.}
+\caption{Controlled Capacity-Boundary Trials (Stage~C3, 7B, $F{=}16$, Clip~245): All 11 Distinct Configurations (17 Matched Pairs).}
 \label{tab:c3_oom}
 \scriptsize
-\setlength{\tabcolsep}{2.4pt}
+\setlength{\tabcolsep}{2.2pt}
 \begin{tabular}{@{}lllrlrl@{}}
 \toprule
-Target Cap & $B$ / Arm & Cohort & Cal.\ Pred.\ (MiB) & Default Alloc.\ (Stage at OOM) & \texttt{expandable\_segments} (Res., $r/a$) & Pool vs.\ Ctx-Adj.\ Fit \\
+Target Cap & $B$ / Arm & Cohort & Cal.\ Pred.\ (MiB) & Default Alloc.\ (Stage at OOM, Res.) & \texttt{expandable\_segments} (Res., $r/a$) & Pool vs.\ Ctx-Adj.\ Fit \\
 \midrule
 """
         + "\n".join(c3_lines)
         + r"""
 \midrule
-\multicolumn{7}{@{}p{0.96\textwidth}@{}}{\footnotesize Across all 17 matched allocator pairs (34 runs, including 7 repeated configs with 0.00~MiB repeat variance): 1 \texttt{BOTH-OK} (\texttt{kv32000-all}), 8 \texttt{FRAG-RESCUE} across 5 configs (\texttt{784/2K/45K/48K/50K-all}; * marks the 4/4 preregistered \texttt{abstain\_reserved\_above\_cap} pairs), 2 \texttt{NEAR-CAP-OOM} (\texttt{kv3000-all}), and 6 \texttt{EXCEEDS} (12/12 runs OOM). \texttt{set\_per\_process\_memory\_fraction} bounds PyTorch's caching pool at 16,384 / 24,576~MiB while the 257.12~MiB CUDA driver context resides outside it (standalone usable cap: 16,126.88 / 24,318.88~MiB). Hence \texttt{kv50000-all} (24,556~MiB res.) clears the 24,576~MiB pool cap (+237.12~MiB over standalone usable), whereas \texttt{kv48000-all} (24,188~MiB res.) clears both thresholds.} \\
+\multicolumn{7}{@{}p{0.96\textwidth}@{}}{\footnotesize All 11 distinct configs spanning 17 matched pairs (34 runs; 7 repeated configs had 0.00~MiB repeat difference): 1 \texttt{BOTH-OK} (\texttt{kv32000-all}), 8 \texttt{FRAG-RESCUE} across 5 configs (\texttt{784/2K/45K/48K/50K-all}; * marks the 4/4 preregistered \texttt{abstain\_reserved\_above\_cap} pairs), 2 \texttt{NEAR-CAP-OOM} (\texttt{kv3000-all}), and 6 \texttt{EXCEEDS} (12/12 runs OOM). $^\dagger$OOM reserved numbers are censored last-recorded peaks prior to failure; 24~GiB default $r/a$ spans $1.045$--$1.079\times$ ($1.079\times$ passing 32K, $1.045$--$1.063\times$ censored) vs.\ 16~GiB censored $1.015$--$1.019\times$. \texttt{4K-all} expandable logged 16,386~MiB (+2~MiB segment-rounding above 16,384 before OOM). \texttt{set\_per\_process\_memory\_fraction} bounds PyTorch's pool (16,384 / 24,576~MiB) outside the 257.12~MiB CUDA context (standalone usable: 16,126.88 / 24,318.88~MiB).} \\
 \bottomrule
 \end{tabular}
 \end{table*}
@@ -895,7 +933,7 @@ C1: OV (10) & Prereg.\ 4.45 Cal. & {c1_s['cal_stage_acc']} & {c1_s['cal_median_a
 C4: IV3 (16) & Prereg.\ Zero-Cal & {c4_s['raw_stage_acc']} & {c4_s['raw_median_abs_err_mib']:.2f} & {c4_s['raw_max_abs_err_mib']:.2f} \\
 \textbf{{C4: IV3 (16)}} & \textbf{{Post-Hoc Diff ($0$p)}} & \textbf{{{c4_ph['stage_acc']}}} & \textbf{{{c4_ph['median_abs_err_mib']:.2f}}} & {c4_ph['max_abs_err_mib']:.2f} \\
 \midrule
-\multicolumn{{5}}{{@{{}}p{{0.96\columnwidth}}@{{}}}}{{\footnotesize Errors in MiB. Post-hoc diff removes only $-4qV$ (FP32 logit cast in native \texttt{{chunk\_prefill}}) and $-\kappa B$/$-2\kappa B$ (immutable tuple KV duplication replaced by \texttt{{DynamicCache}}). Remaining \texttt{{chunk\_prefill}} residuals at 16K/50K (+131.1 to +696.6~MiB) reflect unmodeled \texttt{{4.57.1}} mask/per-layer concat scaling.}} \\
+\multicolumn{{5}}{{@{{}}p{{0.96\columnwidth}}@{{}}}}{{\footnotesize Errors in MiB. Zero-parameter retrospective \texttt{{4.57.1}} rescoring subtracts only $-4qV$ (FP32 logit cast in native \texttt{{chunk\_prefill}}) and $-\kappa c$/$-2\kappa c$ (immutable tuple KV duplication replaced by \texttt{{DynamicCache}}). Remaining \texttt{{chunk\_prefill}} residuals at 16K/50K (+131.1 to +696.6~MiB) reflect unmodeled \texttt{{4.57.1}} mask/per-layer concat scaling; \texttt{{8B/784/all}} shifts from 0.19 to 43.45~MiB.}} \\
 \bottomrule
 \end{{tabular}}
 \end{{table}}
@@ -922,6 +960,7 @@ C4: IV3 (16) & Prereg.\ Zero-Cal & {c4_s['raw_stage_acc']} & {c4_s['raw_median_a
         "\\begin{longtable}{@{}lcrrlrl@{}}\n"
         "\\caption{Complete C2 Unseen-Clip Generalization Ledger (72 Cells Across 24 Held-Out Clips).\\label{tab:supp_c2_72}}\\\\\n"
         "\\toprule\nCell & Sat. & Meas. (MiB) & Meas. Stage & Cal. (MiB) & Cal. Stage & $|\\text{Err}|$ \\\\\n\\midrule\n\\endfirsthead\n"
+        "\\multicolumn{7}{c}{\\scshape\\footnotesize Table XI (continued) --- Complete C2 Unseen-Clip Generalization Ledger} \\\\\n"
         "\\toprule\nCell & Sat. & Meas. (MiB) & Meas. Stage & Cal. (MiB) & Cal. Stage & $|\\text{Err}|$ \\\\\n\\midrule\n\\endhead\n"
         + "\n".join(c2_lines)
         + "\n\\bottomrule\n\\end{longtable}}\n",
@@ -961,7 +1000,7 @@ C4: IV3 (16) & Prereg.\ Zero-Cal & {c4_s['raw_stage_acc']} & {c4_s['raw_median_a
             )
     supp_c14.write_text(
         "% Extended C1 (10 cells) + C4 (16 cells) ledger (Supplementary Material)\n"
-        "\\begin{table*}[!t]\n\\centering\n\\caption{Complete C1 and C4 Per-Cell Measurements vs.\\ Preregistered and Post-Hoc 4.57.1 Lifecycle Predictions.}\n\\label{tab:supp_c1_c4_26}\n\\scriptsize\n"
+        "\\begin{table*}[!t]\n\\centering\n\\caption{Complete C1 and C4 Per-Cell Measurements vs.\\ Preregistered and Retrospective Zero-Parameter 4.57.1 Lifecycle Rescoring (\\texttt{CP/QD Res.} $= \\text{Meas.} - \\text{Adj.}$, MiB).}\n\\label{tab:supp_c1_c4_26}\n\\scriptsize\n"
         "\\setlength{\\tabcolsep}{3pt}\n\\begin{tabular}{@{}llrlrrlrr@{}}\n\\toprule\nSuite & Cell & Meas. & Stage & Prereg. & Post-Hoc & Adj. Stage & CP Res. & QD Res. \\\\\n\\midrule\n"
         + "\n".join(c14_lines)
         + "\n\\bottomrule\n\\end{tabular}\n\\end{table*}\n",
@@ -1004,8 +1043,8 @@ Work / Baseline & Target Scope & Eviction \& RoPE Growth & Pre-Replay Peak & Win
 \midrule
 DNNMem~\cite{gao2020dnnmem}, LLMem~\cite{kim2024llmem}, xMem~\cite{shi2025xmem} & Static train/tune & Fixed DAG only & Yes (graph/CPU) & Not modeled & N/A \\
 Checkmate~\cite{jain2020checkmate}, Rockmate~\cite{zhao2023rockmate} & Rematerialization & Fixed DAG only & Budget plan & Not modeled & N/A \\
-FlexGen~\cite{sheng2023flexgen}, VLMOpt~\cite{ukarande2026vlmopt} & Tier / serving & Fixed residency & Profiled plan & Not modeled & Not tested \\
-PyTorch \texttt{FakeTensor} (1-fwd / sched.)~\cite{ansel2024pytorch2} & CPU shape tracer & Static miss / 15.4--15.9~s & High error & Partial (11/16, 7/14) & N/A \\
+FlexGen~\cite{sheng2023flexgen}, VLMOpt~\cite{ukarande2026vlmopt} & Tiering / client & Tiered offloading / overlap & Profiled plan & Not modeled & Not tested \\
+PyTorch \texttt{FakeTensor} (1-fwd / sched.)~\cite{ansel2024pytorch2} & Submodule tracer & Static miss / 15.39--15.93~s & High error & Partial (11/16, 7/14) & N/A \\
 Flash-VStream~\cite{zhang2025flashvstream}, StreamingTOM~\cite{chen2026streamingtom}, HERMES~\cite{zhang2026hermes} & Streaming VLMs & Heuristic / bounded KV & Not modeled & Not modeled & Compressing cache \\
 \textbf{This work (Schedule-Aware Lifecycle)} & Streaming VLMs & Explicit FIFO + RoPE / DynCache & $<1$~ms CPU & \textbf{Six-stage model} & \textbf{100/100 + 120/120} \\
 \bottomrule
@@ -1050,6 +1089,8 @@ Lean TTFT capture & $n{{=}}6$ Base./Cap.-first & Lean TTFT (ms) & $+44.97$ / $+5
 0.5B Stack vs.\ Nat. & Clip~453 (4K, N/S-first) & Stream TTFT & ${s_nf_ttft:+.2f}$ / ${s_sf_ttft:+.2f}$~ms & Wilcoxon $p{{=}}{sa_pool['0.5b']['stream_ttft_ms']['wilcoxon_p']:.4f}$ (N-first CI $[-83.86,+12.65]$) \\
 7B Stack vs.\ Nat. & Clip~453 (4K, N/S-first) & Stream TTFT & ${l_nf_ttft:+.2f}$ / ${l_sf_ttft:+.2f}$~ms & Wilcoxon $p{{=}}{sa_pool['7b']['stream_ttft_ms']['wilcoxon_p']:.4f}$ (both orders pass) \\
 7B QA / Throughput & Clip~453 (4K, N/S-first) & QA / fps & ${l_nf_qa:+.3f}$ / ${l_sf_qa:+.3f}$;\; ${l_nf_fps:+.3f}$ / ${l_sf_fps:+.3f}$ & QA $p{{=}}{sa_pool['7b']['qa_ttft_ms']['wilcoxon_p']:.4f}$; fps $+3\%$ ($p{{=}}{sa_pool['7b']['frames_s']['wilcoxon_p']:.4f}$) \\
+\midrule
+\multicolumn{{5}}{{@{{}}p{{0.96\textwidth}}@{{}}}}{{\footnotesize Lower panel reports marginal medians and median paired differences $\Delta$ ($n{{=}}6$/order, 10,000-resample percentile bootstrap CI, pooled exact two-sided Wilcoxon $p$ across 12 pairs). Upper CUDA tower deltas span $-0.38$ to $+2.93$~ms across individual pairs.}} \\
 \bottomrule
 \end{{tabular}}
 \end{{table*}}
@@ -1076,7 +1117,7 @@ Lean TTFT capture & $n{{=}}6$ Base./Cap.-first & Lean TTFT (ms) & $+44.97$ / $+5
         ("siglip-gate0-memory-r05m6y_v.zip", "16G control: encoder capture vs logits (6 clips)", b_src["gate0_capture"]["sha256"]),
         ("siglip-host-453-2rmfqlbt.zip", "16G control: alternating lean TTFT capture (12 pairs)", b_src["latency_host"]["sha256"]),
         ("siglip-latency-453-ahz5re_0.zip", "16G control: alternating CUDA tower capture (n=3/order)", b_src["latency_tower"]["sha256"]),
-        ("streamingbench-gate1-4080-...Z.zip", "StreamingBench 784-slot 60-focal diagnostic", b_src["gate1"]["sha256"]),
+        ("streamingbench-gate1-4080-20261206T131226569754Z.zip", "StreamingBench 784-slot 60-focal diagnostic", b_src["gate1"]["sha256"]),
         ("HERMES_AutoDL_five_stage_evidence.zip", "StreamingBench 498-video / 2,495-QA prediction CSVs", b_src["prediction_csvs"]["sha256"]),
         ("path_c1_modern_rope.zip", "Path C1: OV 0.5B/7B on transformers==4.57.1 (20 workers)", prov["archive_sha256"]["c1"]),
         ("path_c2_untargeted.zip", "Path C2: 72 unseen + 4 flips + LOCO (152 workers)", prov["archive_sha256"]["c2"]),
@@ -1086,7 +1127,7 @@ Lean TTFT capture & $n{{=}}6$ Base./Cap.-first & Lean TTFT (ms) & $+44.97$ / $+5
     ]
     supp_s2 = SUPP_DIR / "supp_tab_s2_provenance.tex"
     arch_lines = [
-        f"\\texttt{{{tex_escape(fn)}}} & {tex_escape(desc)} & \\texttt{{\\scriptsize {sha[:32]}\\allowbreak {sha[32:]}}} \\\\"
+        f"\\texttt{{{tex_escape(fn).replace('-', '-\\allowbreak ').replace('\\_', '\\_\\allowbreak ')}}} & {tex_escape(desc)} & \\texttt{{\\scriptsize {sha[:32]}\\allowbreak {sha[32:]}}} \\\\"
         for fn, desc, sha in archive_rows
     ]
     supp_s2.write_text(
@@ -1094,7 +1135,7 @@ Lean TTFT capture & $n{{=}}6$ Base./Cap.-first & Lean TTFT (ms) & $+44.97$ / $+5
         "\\begin{table*}[!p]\n\\centering\n"
         "\\caption{Complete Hardware, Two-Driver Provenance, Smoke/Pilot Gates, Checkpoints, Frozen Offsets, and 14 Frozen Archive SHA-256 Digests.}\n"
         "\\label{tab:supp_s2_prov}\n\\scriptsize\\setlength{\\tabcolsep}{1.8pt}\n"
-        "\\begin{tabular}{@{}lL{1.85in}L{3.00in}@{}}\n\\toprule\nItem / Archive & Scope / Hardware & Verified Value / SHA-256 Digest \\\\\n\\midrule\n"
+        "\\begin{tabular}{@{}L{2.05in}L{1.75in}L{3.10in}@{}}\n\\toprule\nItem / Archive & Scope / Hardware & Verified Value / SHA-256 Digest \\\\\n\\midrule\n"
         f"Host GPU (Cloud SKU) & {hw_c3['product_name']} ({hw_c3['product_architecture']}) & VBIOS \\texttt{{{hw_c3['vbios_version']}}}, PCI \\texttt{{{hw_c3['pci_device_id']}/{hw_c3['pci_subsystem_id']}}}, FB \\texttt{{{hw_c3['fb_memory_total']}}} \\\\\n"
         f"Drivers \\& Visible PyTorch & Parent/Path~C ({hw_c3['driver_version']}); Path~B ({hw_pb['driver'][0]}) & \\texttt{{32,230.81}} MiB ({hw_c3['driver_version']}, CUDA {hw_c3['cuda_version']}/12.8); \\texttt{{32,280.31}} MiB ({hw_pb['driver'][0]}) \\\\\n"
         f"Supporting 16G Control & Operator-reported RTX~4080~SUPER & \\texttt{{split8}}, \\texttt{{logits16}}, capture, tower/lean TTFT (not nvidia-smi verified) \\\\\n"
@@ -1154,7 +1195,7 @@ Lean TTFT capture & $n{{=}}6$ Base./Cap.-first & Lean TTFT (ms) & $+44.97$ / $+5
     supp_sw.write_text(
         "% Section S3 complete Clip-245 16-cell ledger\n"
         "\\begin{table*}[!t]\n\\centering\n"
-        "\\caption{Complete 16-Cell Held-Out Sweep Ledger on Clip~245 (LLaVA-OneVision, \\texttt{4.45.0.dev0}; \\textsuperscript{*}Unscored Capacity Control).}\n"
+        "\\caption{Complete 16-Cell Held-Out Sweep Ledger on Clip~245 (LLaVA-OneVision, \\texttt{4.45.0.dev0}; $\\Delta{=}\\text{Pred.}-\\text{Alloc.}$; 15-Cell Scored MedAE $23.98$~MiB vs.\\ $26.56$~MiB All-16; \\textsuperscript{*}Unscored Capacity Control).}\n"
         "\\label{tab:supp_clip245}\n\\scriptsize\\setlength{\\tabcolsep}{2.2pt}\n"
         "\\begin{tabular}{@{}lrrlrrrrrrrlrl@{}}\n\\toprule\n"
         "Scale & $F$ & KV & Arm & Pred. & Alloc. & Res. & $\\Delta$ & $|\\Delta|\\,\\%$ & Naive & $r/a$ & Win & Next & Margin \\\\\n\\midrule\n"
@@ -1278,7 +1319,7 @@ Lean TTFT capture & $n{{=}}6$ Base./Cap.-first & Lean TTFT (ms) & $+44.97$ / $+5
     supp_ft.write_text(
         "% Section S3 complete 30-cell schedule-aware FakeTensor benchmark\n"
         "\\begin{table*}[!t]\n\\centering\n"
-        "\\caption{Complete 30-Cell Schedule-Aware CPU \\texttt{FakeTensorMode} Benchmark (Raw vs.\\ Self-Calibrated, Memoized Wall Time).}\n"
+        "\\caption{Complete 30-Cell Schedule-Aware CPU \\texttt{FakeTensorMode} Benchmark (\\texttt{torch 2.12.0+cpu}, \\texttt{transformers 5.10.2}; Key: stage/shape/seq/dtype; Memoized 15.39~s [53,402$\\times$] Clip~245, 15.93~s [45,759$\\times$] Path~B).}\n"
         "\\label{tab:supp_faketensor_30}\n\\scriptsize\\setlength{\\tabcolsep}{2.4pt}\n"
         "\\begin{tabular}{@{}llrrrrrrl@{}}\n\\toprule\n"
         "Suite & Cell & Meas. & Raw Pred. & $|\\text{Raw Err}|$ & Cal. Pred. & $|\\text{Cal Err}|$ & Cal. Stage & Memo (s) \\\\\n\\midrule\n"
@@ -1325,15 +1366,16 @@ Lean TTFT capture & $n{{=}}6$ Base./Cap.-first & Lean TTFT (ms) & $+44.97$ / $+5
         "% Section S4 Stage C2 Subarms, Saturation, Cluster Bootstrap, LOCO & 4 Causal Flips\n"
         "\\begin{table*}[!t]\n\\centering\n"
         "\\caption{Stage~C2 Subgroup, Saturation, LOCO Per-Cohort, 24-Clip Cluster Bootstrap, and 2 Paired Controlled Schedule-Flip Summary.}\n"
-        "\\label{tab:supp_c2_summary}\n\\scriptsize\\setlength{\\tabcolsep}{2.2pt}\n"
-        "\\begin{tabular}{@{}llrrll@{}}\n\\toprule\n"
+        "\\label{tab:supp_c2_summary}\n\\scriptsize\\setlength{\\tabcolsep}{2.0pt}\n"
+        "\\begin{tabular}{@{}llrrL{1.70in}L{1.90in}@{}}\n\\toprule\n"
         "Breakdown Cohort & Scope ($n$) & Raw Acc. & Raw MedAE & Cal./LOCO Acc.\\ (95\\% CI) & MedAE (MiB) \\\\\n\\midrule\n"
         + "\n".join(subarm_lines)
+        + f"\n\\midrule\nSchedule-blind ablation (cal.) & 72 cells & -- & -- & {c2_sb['cal_stage_acc']} ([{100*sb_ci[0]:.1f}, {100*sb_ci[1]:.1f}]\\%) & {c2_sb['cal_median_abs_err_mib']:.2f} (equal-clip {c2_sb['equal_clip_stage_acc_pct']:.2f}\\%, $p{{=}}{c2_sb['mcnemar_exact_p']:.4f}$) \\\\"
         + f"\n\\midrule\nMargin Bins: Raw (common vs.\\ own) & 72 cells & {c2['raw_stage_acc']} & {c2['raw_median_abs_err_mib']:.2f} & Common $[0,10)$: {mb_rc['[0, 10)']['raw_stage_acc']} ({mb_rc['[0, 10)']['raw_pct']:.1f}\\%), $\\ge 10$: 42/42 & {raw_own_str} \\\\"
         + f"\n\\midrule\nClip-Clustered (24 clips) & 72 cells & {100*cl_raw['mean_clip_stage_acc']:.2f}\\% & {cl_raw['median_clip_err_mib']:.2f} & {100*cl_cal['mean_clip_stage_acc']:.2f}\\% ([{100*cl_cal['clip_stage_acc_ci95'][0]:.1f}, {100*cl_cal['clip_stage_acc_ci95'][1]:.1f}]\\%) & {cl_cal['median_clip_err_mib']:.2f} ([{cl_cal['clip_err_ci95'][0]:.2f}, {cl_cal['clip_err_ci95'][1]:.2f}]) \\\\\n"
         + "\n\\bottomrule\n\\end{tabular}\n\\par\\smallskip\n"
-        "\\setlength{\\tabcolsep}{2.4pt}\n"
-        "\\begin{tabular}{@{}lrlrrrlrrl@{}}\n\\toprule\nCausal Flip Cell (0.5B, F16, 16K, all) & Clip & Cutoffs (s) & $Q$ & $f_{\\text{last}}$ & Peak KV & Meas. & Stage & Raw (Hit) & Cal. (Hit) \\\\\n\\midrule\n"
+        "\\setlength{\\tabcolsep}{1.6pt}\n"
+        "\\begin{tabular}{@{}lrlrrrlrrl@{}}\n\\toprule\nPaired Switch ($t,Q$; 0.5B/16K/all) & Clip & Cutoffs (s) & $Q$ & $f_{\\text{last}}$ & Peak KV & Meas. & Stage & Raw (Hit) & Cal. (Hit) \\\\\n\\midrule\n"
         + "\n".join(flip_lines)
         + "\n\\bottomrule\n\\end{tabular}\n\\end{table*}\n",
         encoding="utf-8",

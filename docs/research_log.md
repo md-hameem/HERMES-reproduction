@@ -4247,3 +4247,26 @@ The CPU test replayed all 25 sample 423 FIFO 784 chunks with the archived frame 
 **Open hypotheses and blockers [HYPOTHESIS]** — Unchanged human pre-portal items before submission to `https://ieee.atyponrex.com/journal/TCSVT`: co-author portrait JPGs, Diwei Su's BNU school/department & postcode, Hamim `2026` B.Sc. year confirmation, TCSVT editorial-office reply on free-page cutoff (`9/10/12`) & supplementary PDF policy, and post-sign-off Zenodo DOI sync (`10.5281/zenodo.25161133`).
 
 **Next gate/action** — Commit `Commit 10` on `exp/path-c-v3` and push `origin/exp/path-c-v3`; circulate [main.pdf](../paper/paper_tcsvt/main.pdf) (`10` pp.) and [supplementary.pdf](../paper/paper_tcsvt/supplementary.pdf) (`9` pp.) for co-author sign-off.
+
+---
+
+## 190. Complete 45-Issue Audit Closure, `M01` Schedule-Blind Ablation & Audit Archival (`11`-Page Main + `10`-Page Supplement, Commit 11)
+
+- **Date:** 2026-12-18
+- **Trigger / Objective:** Close every remaining item across the 45-issue adversarial audit (`B01`–`B09`, `M01`–`M20`, `m01`–`m13`, `c01`–`c03`) on `exp/path-c-v3` with zero GPU runs, run the deterministic CPU `M01` schedule-blind C2 ablation, synchronize Title/Abstract/Conclusion/Supplementary/BibTeX/figures, archive the audit ledger and refreshed Master Audit Prompt under `docs/reports/`, and push ONLY `origin/exp/path-c-v3`.
+- **Files Created or Modified:**
+  - `paper/paper_tcsvt/scripts/build_tcsvt_lock.py`, `paper/paper_tcsvt/path_c_numbers_lock.json`
+  - `paper/paper_tcsvt/scripts/build_tcsvt_values.py`, `paper/paper_tcsvt/study_values_tcsvt.tex`
+  - `paper/paper_tcsvt/scripts/build_tcsvt_assets.py`, `paper/paper_tcsvt/figures/*`, `paper/paper_tcsvt/tables/*`, `paper/paper_tcsvt/supp_tables/*`
+  - `paper/paper_tcsvt/references_tcsvt.bib`, `paper/paper_tcsvt/main.tex`, `paper/paper_tcsvt/main.pdf`, `paper/paper_tcsvt/supplementary.tex`, `paper/paper_tcsvt/supplementary.pdf`
+  - `docs/reports/2026-12-18 TCSVT external ruthless audit.md`, `docs/reports/2026-12-18 TCSVT master audit prompt.md`, `docs/PROJECT_STATUS.md`, `docs/research_log.md`
+- **Verified Commands & Results (`[VERIFIED]`):**
+  - **M01 Schedule-Blind C2 Ablation (CPU replay via `build_tcsvt_lock.py`):** Collapsing all question cutoffs to `t_max` across the `72` unseen C2 cells with frozen Clip-453 offsets yielded **`59/72` (`81.9%`, Wilson `[71.5%, 89.1%]`, `9.01 MiB` MedAE, `51.85 MiB` MaxAE; `76.67%` equal-clip)** vs. schedule-aware **`65/72` (`90.3%`, `[81.3%, 95.2%]`, `7.27 MiB` MedAE, `86.67%` equal-clip)** — a **`+10.00 pp`** equal-clip advantage (`6 vs. 0` discordant cells, exact two-sided McNemar **`p = 0.0312`**).
+  - **Three Lock Checks & Protected Artifacts:** `python -B scripts/lock_paper_numbers.py --check`, `python -B paper/paper_tcsvt/scripts/build_tcsvt_lock.py --check`, and `python -B paper/paper_tcsvt/scripts/build_tcsvt_values.py --check` all exited `0`; `FROZEN_DIFF_COUNT=0` across `main`, `paper/` Neurocomputing baseline, `calibration.json`, `evidence/archives/streaming-memory-32g-2026-12-11/`, `scripts/streaming_memory_*.py`, `results/faketensor_baseline.json`, and all protected tags.
+  - **Asset & PDF Compilation (`pdflatex -> bibtex -> pdflatex -> pdflatex` & 3-pass `supplementary.tex`):**
+    - `paper/paper_tcsvt/main.pdf`: **`11` pages** (`767,072` B, `Type3=0`, `warns=0`, `main.blg warns=0`, `Abstract = 174 words` with `AllCaps=[]`, `9/9` captions above tables, `0` floats after Conclusion, `3` unsplit bios on Page 11, Ref `[36]` `su2024roformer` renders `vol. 568, 2024, art. no. 127063`, Ref `[38]` `Qwen Team`, Ref `[22]` `vol. 36, no. 4, pp. 5621--5641, Apr. 2026`).
+    - `paper/paper_tcsvt/supplementary.pdf`: **`10` pages** (`326,019` B, `Type3=0`, `warns=0`, `0` overfull hboxes, `0` `longtable` warnings, `14/14` captions above tables including expanded Table I, worked `31,744`-compaction numerical trace on Page 1 col. 2, `TABLE XI (CONTINUED)`, zero mostly blank pages).
+    - Visually inspected 250-dpi PNGs of all 6 vector figures (plus grayscale copies) and 135-dpi PDF page PNGs (`fig1–5`, `supp_fig1`, `main` p. 1/4/7–11, `supplementary` p. 1–2/4/6–10) before removing `build_check/` and temporary TeX files.
+- **Open Hypotheses & Blockers (`[HYPOTHESIS]`):**
+  - Human-only pre-portal items remain open outside the repository: Diwei Su BNU department/postcode/bio + 3 author portraits (`IEEEbiography`), Hamim `2026` B.Sc. year check, Zenodo `v3.0` 3-author sync post-sign-off, IEEE TCSVT Editorial Office free-route page-cutoff email confirmation, and final iThenticate (`<= 30%`) check.
+- **Next Gate / Action:** Commit cleanly (`Commit 11`) on `exp/path-c-v3`, push ONLY `origin/exp/path-c-v3`, and run the external AI audit on `main.pdf` (`11` pp.) + `supplementary.pdf` (`10` pp.) using `docs/reports/2026-12-18 TCSVT master audit prompt.md`.

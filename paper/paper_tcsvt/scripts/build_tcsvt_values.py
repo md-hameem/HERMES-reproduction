@@ -109,6 +109,8 @@ def build_macros(lock: dict) -> dict[str, str]:
     kv2000_exp = seen_c3[(16, "245-7b-f16-kv2000-all", "expandable_segments:True")]
     kv784_exp = seen_c3[(16, "245-7b-f16-kv784-all", "expandable_segments:True")]
     c2_cb = c2["margin_bins_raw_on_cal_bins"]
+    c2_sb = c2["schedule_blind_ablation"]
+    sw_scored_errs = [r["error_mib"] for r in b["merged"]["sweep"] if r.get("scored", True)]
 
     nat_alloc = anchors["native"]["allocated_mib"]
     log_alloc = anchors["logits16"]["allocated_mib"]
@@ -229,6 +231,7 @@ def build_macros(lock: dict) -> dict[str, str]:
         "swGlobMed": f"{diag['sweep']['errors']['global'][0]:.2f}",
         "swGlobMax": f"{diag['sweep']['errors']['global'][1]:.2f}",
         "swCalHits": f"{sw_sum['stages_correct']}/{sw_sum['cells']}",
+        "swCal15Med": f"{statistics.median(sw_scored_errs):.2f}",
         "swCalMed": f"{sw_sum['median_error_mib']:.2f}",
         "swCalMax": f"{sw_sum['max_error_mib']:.2f}",
         "swNaiveMed": f"{sw_sum['naive_median_error_mib']:.2f}",
@@ -259,9 +262,19 @@ def build_macros(lock: dict) -> dict[str, str]:
         "ftSaExtraHits": str(ft_sa_e["cal_stage_acc"]),
         "ftSaExtraMed": f"{ft_sa_e['cal_median_abs_err_mib']:.2f}",
         "ftSaSpeedup": f"{ft_sa_s['speedup_vs_standalone_memo']:,.0f}",
+        "ftSaSpeedupExtra": f"{ft_sa_e['speedup_vs_standalone_memo']:,.0f}",
         # Stage C2
         "c2Workers": "152",
         "c2UnseenCells": str(c2["cells"]),
+        "c2BlindCalHits": str(c2_sb["cal_stage_acc"]),
+        "c2BlindCalPct": f"{c2_sb['cal_pct']:.1f}",
+        "c2BlindCalCiLow": f"{100.0 * c2_sb['cal_wilson95'][0]:.1f}",
+        "c2BlindCalCiHigh": f"{100.0 * c2_sb['cal_wilson95'][1]:.1f}",
+        "c2BlindCalMed": f"{c2_sb['cal_median_abs_err_mib']:.2f}",
+        "c2BlindCalMax": f"{c2_sb['cal_max_abs_err_mib']:.2f}",
+        "c2BlindClipPct": f"{c2_sb['equal_clip_stage_acc_pct']:.2f}",
+        "c2BlindDeltaPp": f"{c2_sb['clip_acc_delta_pp']:+.2f}",
+        "c2BlindMcNemarP": f"{c2_sb['mcnemar_exact_p']:.4f}",
         "c2RawHits": str(c2["raw_stage_acc"]),
         "c2RawPct": f"{100.0 * int(c2['raw_stage_acc'].split('/')[0]) / c2['cells']:.1f}",
         "c2RawMed": f"{c2['raw_median_abs_err_mib']:.2f}",

@@ -15,7 +15,7 @@ C1: OV (10) & Prereg.\ 4.45 Cal. & 7/10 & 642.88 & 4389.67 \\
 C4: IV3 (16) & Prereg.\ Zero-Cal & 14/16 & 114.99 & 4025.63 \\
 \textbf{C4: IV3 (16)} & \textbf{Post-Hoc Diff ($0$p)} & \textbf{16/16} & \textbf{114.98} & 696.57 \\
 \midrule
-\multicolumn{5}{@{}p{0.96\columnwidth}@{}}{\footnotesize Errors in MiB. Post-hoc diff removes only $-4qV$ (FP32 logit cast in native \texttt{chunk\_prefill}) and $-\kappa B$/$-2\kappa B$ (immutable tuple KV duplication replaced by \texttt{DynamicCache}). Remaining \texttt{chunk\_prefill} residuals at 16K/50K (+131.1 to +696.6~MiB) reflect unmodeled \texttt{4.57.1} mask/per-layer concat scaling.} \\
+\multicolumn{5}{@{}p{0.96\columnwidth}@{}}{\footnotesize Errors in MiB. Zero-parameter retrospective \texttt{4.57.1} rescoring subtracts only $-4qV$ (FP32 logit cast in native \texttt{chunk\_prefill}) and $-\kappa c$/$-2\kappa c$ (immutable tuple KV duplication replaced by \texttt{DynamicCache}). Remaining \texttt{chunk\_prefill} residuals at 16K/50K (+131.1 to +696.6~MiB) reflect unmodeled \texttt{4.57.1} mask/per-layer concat scaling; \texttt{8B/784/all} shifts from 0.19 to 43.45~MiB.} \\
 \bottomrule
 \end{tabular}
 \end{table}

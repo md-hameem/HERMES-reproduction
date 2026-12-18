@@ -10,6 +10,7 @@ import pathlib
 import statistics
 import sys
 import zipfile
+from types import SimpleNamespace
 
 ROOT = pathlib.Path(__file__).resolve().parents[3]
 SCRIPTS_DIR = ROOT / "scripts"
@@ -190,7 +191,7 @@ def extract_cos_cached_forensics(zp: pathlib.Path) -> list[dict]:
     return records
 
 
-def extract_c2_details(zp: pathlib.Path) -> tuple[dict, list[dict]]:
+def extract_c2_details(zp: pathlib.Path, cal_offs: dict[str, float]) -> tuple[dict, list[dict]]:
     c2_sum = read_zip_json(zp, "c2/summary.json")
     c2_man = read_zip_json(zp, "c2/manifest.json")
     # Build per-cell stage predictions from path_c2_matrix.json
@@ -254,8 +255,71 @@ def extract_c2_details(zp: pathlib.Path) -> tuple[dict, list[dict]]:
                 "peak_kv_slots": int(max(ch[4][0] for ch in chs)),
             })
 
+    # Schedule-blind ablation (M01): identical total duration/frames & prompt lengths Q_k,
+    # collapsing all questions to t_max so frame ingestion runs uninterrupted mid-stream.
+    sb_hits = 0
+    sb_errs = []
+    sb_clip_hits: dict[int, list[int]] = {}
+    sb_clip_errs: dict[int, list[float]] = {}
+    aw_clip_hits: dict[int, list[int]] = {}
+    sa_only = 0
+    sb_only = 0
+    with zipfile.ZipFile(zp) as zf:
+        for r in c2_unseen_rows:
+            jb = json.loads(zf.read(f"c2/c2-{r['cell']}-attribution/job.json"))
+            t_max = max(float(t) for t, _ in jb["schedule"])
+            blind_sched = [(t_max, int(q)) for _, q in jb["schedule"]]
+            ns = SimpleNamespace(
+                model=jb["model"],
+                frames=int(jb["frames"]),
+                budget=int(jb["budget"]),
+                arm=jb["arm"],
+            )
+            st_bytes = smm.stage_bytes(ns, blind_sched, int(jb["prefix"]))
+            st_cal = {s: st_bytes[s] / MIB + cal_offs[s] for s in STAGES}
+            pred_stage = max(STAGES, key=lambda s: st_cal[s])
+            pred_peak = st_cal[pred_stage]
+            hit = pred_stage == r["measured_stage"]
+            aw_hit = r["cal_pred_stage"] == r["measured_stage"]
+            err = abs(pred_peak - r["measured_peak_mib"])
+            sb_hits += int(hit)
+            sb_errs.append(err)
+            if aw_hit and not hit:
+                sa_only += 1
+            elif not aw_hit and hit:
+                sb_only += 1
+            smp = int(jb["sample"])
+            sb_clip_hits.setdefault(smp, []).append(int(hit))
+            aw_clip_hits.setdefault(smp, []).append(int(aw_hit))
+            sb_clip_errs.setdefault(smp, []).append(err)
+
+    disc = sa_only + sb_only
+    if disc > 0:
+        lo_k = min(sa_only, sb_only)
+        mcnemar_p = min(1.0, 2.0 * sum(math.comb(disc, k) for k in range(lo_k + 1)) / (2.0**disc))
+    else:
+        mcnemar_p = 1.0
+    sb_equal_clip_acc = statistics.mean(sum(v) / len(v) for v in sb_clip_hits.values())
+    aw_equal_clip_acc = statistics.mean(sum(v) / len(v) for v in aw_clip_hits.values())
+
     summary_clean = {k: v for k, v in c2_sum.items() if k != "rows"}
     summary_clean["margin_bins_raw_on_cal_bins"] = common_bins
+    summary_clean["schedule_blind_ablation"] = {
+        "protocol_note": "Exact CPU replay collapsing all question cutoffs to clip duration t_max while preserving total frames, model, F, B, arm, Q_k, and frozen Clip-453 offsets.",
+        "n": len(c2_unseen_rows),
+        "cal_stage_acc": f"{sb_hits}/{len(c2_unseen_rows)}",
+        "cal_pct": round(100.0 * sb_hits / len(c2_unseen_rows), 1),
+        "cal_wilson95": wilson_95(sb_hits, len(c2_unseen_rows)),
+        "cal_median_abs_err_mib": round(statistics.median(sb_errs), 2),
+        "cal_max_abs_err_mib": round(max(sb_errs), 2),
+        "equal_clip_stage_acc_pct": round(100.0 * sb_equal_clip_acc, 2),
+        "aware_equal_clip_stage_acc_pct": round(100.0 * aw_equal_clip_acc, 2),
+        "clip_acc_delta_pp": round(100.0 * (aw_equal_clip_acc - sb_equal_clip_acc), 2),
+        "equal_clip_median_err_mib": round(statistics.median(statistics.median(v) for v in sb_clip_errs.values()), 2),
+        "mcnemar_aware_only": sa_only,
+        "mcnemar_blind_only": sb_only,
+        "mcnemar_exact_p": round(mcnemar_p, 5),
+    }
     summary_clean["controlled_flip_details"] = flip_details
     summary_clean["manifest_python"] = c2_man.get("python")
     summary_clean["cos_cached_forensics"] = extract_cos_cached_forensics(zp)
@@ -383,7 +447,7 @@ def build_payload() -> dict:
     c3_man = read_zip_json(ARCHIVES["c3"], "c3/manifest.json")
     c1_man = read_zip_json(ARCHIVES["c1"], "c1/manifest.json")
 
-    c2_data, _ = extract_c2_details(ARCHIVES["c2"])
+    c2_data, _ = extract_c2_details(ARCHIVES["c2"], base_lock["merged"]["calibration_offsets_mib"])
     c3_data = extract_c3_details(ARCHIVES["c3"])
     c1_data = extract_c1_or_c4(ARCHIVES["c1"], "c1", SCRIPTS_DIR / "path_c1_matrix.json", smm.MODELS, is_c1=True)
     c4_data = extract_c1_or_c4(ARCHIVES["c4"], "c4", SCRIPTS_DIR / "path_c4_matrix.json", pcm.INTERNVL_MODELS, is_c1=False)

@@ -3,8 +3,8 @@
 \centering
 \caption{Stage~C2 Subgroup, Saturation, LOCO Per-Cohort, 24-Clip Cluster Bootstrap, and 2 Paired Controlled Schedule-Flip Summary.}
 \label{tab:supp_c2_summary}
-\scriptsize\setlength{\tabcolsep}{2.2pt}
-\begin{tabular}{@{}llrrll@{}}
+\scriptsize\setlength{\tabcolsep}{2.0pt}
+\begin{tabular}{@{}llrrL{1.70in}L{1.90in}@{}}
 \toprule
 Breakdown Cohort & Scope ($n$) & Raw Acc. & Raw MedAE & Cal./LOCO Acc.\ (95\% CI) & MedAE (MiB) \\
 \midrule
@@ -19,6 +19,8 @@ LOCO cohort: \texttt{0.5b/all} & 48 (24 clips) & -- & -- & 40/48 ([70.4, 91.3]\%
 LOCO cohort: \texttt{0.5b/native} & 8 (8 clips) & -- & -- & 8/8 ([67.6, 100.0]\%) & 8.55 (max 15.32) \\
 LOCO cohort: \texttt{7b/all} & 16 (8 clips) & -- & -- & 16/16 ([80.6, 100.0]\%) & 1.60 (max 3.56) \\
 \midrule
+Schedule-blind ablation (cal.) & 72 cells & -- & -- & 59/72 ([71.5, 89.1]\%) & 9.01 (equal-clip 76.67\%, $p{=}0.0312$) \\
+\midrule
 Margin Bins: Raw (common vs.\ own) & 72 cells & 53/72 & 46.40 & Common $[0,10)$: 11/30 (36.7\%), $\ge 10$: 42/42 & Own $[0,10)$: 9/21, $[10,25)$: 11/18, $[25,50)$: 9/9, $\ge 50$: 24/24 \\
 \midrule
 Clip-Clustered (24 clips) & 72 cells & 67.92\% & 44.57 & 86.67\% ([77.5, 95.0]\%) & 7.27 ([5.58, 10.57]) \\
@@ -26,10 +28,10 @@ Clip-Clustered (24 clips) & 72 cells & 67.92\% & 44.57 & 86.67\% ([77.5, 95.0]\%
 \bottomrule
 \end{tabular}
 \par\smallskip
-\setlength{\tabcolsep}{2.4pt}
+\setlength{\tabcolsep}{1.6pt}
 \begin{tabular}{@{}lrlrrrlrrl@{}}
 \toprule
-Causal Flip Cell (0.5B, F16, 16K, all) & Clip & Cutoffs (s) & $Q$ & $f_{\text{last}}$ & Peak KV & Meas. & Stage & Raw (Hit) & Cal. (Hit) \\
+Paired Switch ($t,Q$; 0.5B/16K/all) & Clip & Cutoffs (s) & $Q$ & $f_{\text{last}}$ & Peak KV & Meas. & Stage & Raw (Hit) & Cal. (Hit) \\
 \midrule
 \texttt{ctrl1-245-0.5b-f16-kv16000-all-cp} & 245 & \texttt{10,20,30,40,556} & 11 & 2 & 16,013 & 2,431.34 & \texttt{chunk\_prefill} & 2,379.65 (OK) & 2,422.74 (OK) \\
 \texttt{ctrl1-245-0.5b-f16-kv16000-all-qd} & 245 & \texttt{180,260,340,420,556} & 161 & 4 & 16,013 & 2,470.86 & \texttt{qa\_decode} & 2,431.41 (OK) & 2,467.86 (OK) \\
