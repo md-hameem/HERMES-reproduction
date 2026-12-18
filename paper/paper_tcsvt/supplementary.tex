@@ -6,11 +6,20 @@
 \usepackage{graphicx}
 \usepackage{longtable}
 \usepackage{placeins}
+\usepackage{stfloats}
 \usepackage{url}
 \usepackage[hidelinks]{hyperref}
 
 \graphicspath{{figures/}}
 \newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
+\renewcommand{\topfraction}{0.92}
+\renewcommand{\dbltopfraction}{0.92}
+\renewcommand{\textfraction}{0.05}
+\makeatletter
+\def\LT@makecaption#1#2#3{%
+  \LT@mcol\LT@cols c{\hbox to\z@{\hss\parbox[t]\LTcapwidth{%
+    \centering\footnotesize#1{#2}\\[2pt]\scshape #3\par\medskip}\hss}}}
+\makeatother
 \input{study_values_tcsvt}
 
 \begin{document}
@@ -64,24 +73,22 @@ This section provides the complete per-configuration ledgers from the frozen 32~
 
 \begin{figure}[!t]
 \centering
-\includegraphics[width=3.45in]{supp_fig1_hermes_preflight.pdf}
+\includegraphics[width=3.35in]{supp_fig1_hermes_preflight.pdf}
 \caption{Stage-isolated \texttt{0.5B} HERMES preflight across 4K ($4,013$ slots) and 50K ($50,013$ slots), showing dense scorer payload retention ($8,574.73$~MiB / $8.37$~GiB hatched) dominating peak growth outside persistent KV storage.}
 \label{fig:supp_preflight}
 \end{figure}
-
 \input{supp_tables/supp_tab_s3_streamingbench}
 \input{supp_tables/supp_tab_s3_clip245_16cells}
 \input{supp_tables/supp_tab_s3_pathb_14cells}
 \input{supp_tables/supp_tab_s3_controls_parity_timing}
 \input{supp_tables/supp_tab_s3_faketensor_30cells}
 \FloatBarrier
-
+\clearpage
+\onecolumn
 \section*{S4. Complete Path C Ledgers (Stages~C1--C4 \& Guard Forensics)}
 This section preserves every run from the 238-worker Path~C suite (\texttt{path\_c\{1,2,3,4\}\_*.zip}): Table~\ref{tab:supp_c2_summary} reports C2 subarms, saturation splits, 24-clip cluster bootstrap CIs, per-cohort LOCO metrics, and the 4 controlled schedule-only flips; Table~\ref{tab:supp_c2_72} spans all 72 unseen stratified cells across 24 clips; Table~\ref{tab:supp_c3_34} logs all 34 C3 allocator/OOM runs (\texttt{status}, \texttt{stage\_at\_oom}, allocated/reserved MiB); Table~\ref{tab:supp_c1_c4_26} lists all 10 C1 (\texttt{4.57.1} OneVision) and 16 C4 (\texttt{InternVL3}) cells; and Table~\ref{tab:supp_cos_cached} documents all \TcsvtVal{c2CosCount}/152 attempt-1 \texttt{cos\_cached} byte-diff detections proving 1-ULP FP16 drift ($2^{-11}$).
 
 \input{supp_tables/supp_tab_c2_summary}
-\clearpage
-\onecolumn
 \input{supp_tables/supp_tab_c2_72cells}
 \clearpage
 \twocolumn

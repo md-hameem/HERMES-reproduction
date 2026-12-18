@@ -4195,3 +4195,27 @@ The CPU test replayed all 25 sample 423 FIFO 784 chunks with the archived frame 
 **Open hypotheses and blockers [HYPOTHESIS]** — Unchanged human pre-portal items before submission to `https://ieee.atyponrex.com/journal/TCSVT`: co-author portrait JPGs, Diwei Su's BNU school/department & postcode, Hamim `2026` B.Sc. year confirmation, IEEE TCSVT editorial-office reply on free-page cutoff (`9/10/12`) & supplementary PDF policy, and post-Path-C 3-author Zenodo DOI sync (`10.5281/zenodo.25161133`).
 
 **Next gate/action** — Commit Commit 8 locally on `exp/path-c-v3` and push `origin/exp/path-c-v3` cleanly for co-author review.
+
+## 188. Q1 final audit polish (`10`-page main + `8`-page supplement, `Commit 9`)
+
+**Date** — 2026-12-18
+
+**Trigger/objective** — Close all Blocking/Major/Minor items from the 3-blind Q1 peer review, math verification, experiment audit, and BibTeX forensics check on branch `exp/path-c-v3` (`Commit 9`), recompiling cleanly, visually verifying touched pages, preserving `PROTECTED_DIFF_COUNT=0` and all 3 deterministic lock checks, and pushing `origin/exp/path-c-v3`.
+
+**Files** —
+- [build_tcsvt_assets.py](../paper/paper_tcsvt/scripts/build_tcsvt_assets.py): fixed `fig1_lifecycle_overview.pdf` (`Schedule-aware Eqs. (1)-(8) track stage highs`), Table IV footnote (`$-211.91$ vs.\ $-198.69$~ms`), Table VI column spacing (`@{\hspace{4pt}}`), Table V ([tab_controls_timing.tex](../paper/paper_tcsvt/tables/tab_controls_timing.tex)) to report both alternating orders (`-53.25 / -83.03`, `-211.91 / -198.69`, `-0.011 / -0.019`, `+0.383 / +0.384`) + pooled Wilcoxon `p`, and `supp_tab_s2_provenance.tex` (`\begin{table*}[!b]`).
+- [main.tex](../paper/paper_tcsvt/main.tex) -> [main.pdf](../paper/paper_tcsvt/main.pdf) (**`10` pages**): moved `\bstctlcite{IEEEexample:BSTcontrol}` before Section I `\cite{}` so `[1]`–`[37]` truncate uniformly, added `$P'$` definition right after Eq. (6), updated §IV-B MLP branch gap (`active MLP ($\beta$) branch gap ($\kappa + 4d - 2q = 65,408$~B/slot)`), verified math-mode minus signs (`$-63.88$ to $-29.15$`, `$-61.17$ to $-30.39$`, `$-141.8$ to $-598.0$`), clarified §VI-D on `transformers >= 4.57` (`shared_rope`/tuple-KV obsolete while `logits16` remains relevant for eager native visual logits), and updated Data Availability to `14 frozen archive and notebook SHA-256 checksums`.
+- [supplementary.tex](../paper/paper_tcsvt/supplementary.tex) -> [supplementary.pdf](../paper/paper_tcsvt/supplementary.pdf) (**`8` pages**): redefined `\LT@makecaption` to match IEEE centered `TABLE~XI` style, enabled `stfloats` + tighter S4 `\onecolumn` flow eliminating sparse pages 6–7 (`14/14` table captions above headers; verified `[67.6, 100.0]%` and `[80.6, 100.0]%` in Table X).
+- [references_tcsvt.bib](../paper/paper_tcsvt/references_tcsvt.bib): added `arXiv preprint arXiv:2407.10671` to `[30]` (`yang2024qwen2`), protected `{Python}` (`[9]`), `{2-Bit}` (`[23]`), and `{Rockmate}: {An}` (`[28]`), and expanded venues on `[15]` & `[29]` alongside existing `{xLM}` (`[10]`) and DOI (`[21]`).
+- Sync docs: [PROJECT_STATUS.md](PROJECT_STATUS.md) and [research_log.md](research_log.md) (this entry).
+
+**Verified commands and results [VERIFIED]** —
+- **PDF Compilations (`pdflatex -> bibtex -> pdflatex -> pdflatex` & `pdflatex -> pdflatex`):**
+  - [main.pdf](../paper/paper_tcsvt/main.pdf): **`10` pages** (`<= 11`-page free ceiling; `0` floats after §VII-C, `3` unsplit bios on p. 10), **`0` LaTeX/BibTeX warnings (`warning$ -- 0`)**, **`0` undefined references/citations**, **`0` overfull hboxes `> 2 pt`** (`max 1.71 pt`), **`0` Type 3 fonts**.
+  - [supplementary.pdf](../paper/paper_tcsvt/supplementary.pdf): **`8` pages** (down from 10 sparse pages), **`0` LaTeX warnings**, **`0` undefined references**, **`0` overfull hboxes `> 2 pt`** (`max 1.71 pt`), **`0` Type 3 fonts**.
+  - Visually inspected rendered PNGs of `fig1`, `main` pp. 2, 4, 5, 6, 7, 9, 10, and `supplementary` pp. 2, 3, 6, 7, 8 (`14/14` captions above headers, `[67.6, 100.0]%` intact, zero clipping/overlap).
+- **Locks & Protected State:** `scripts/lock_paper_numbers.py --check`, `paper/paper_tcsvt/scripts/build_tcsvt_lock.py --check`, and `paper/paper_tcsvt/scripts/build_tcsvt_values.py --check` all exited `0`; `PROTECTED_DIFF_COUNT=0`.
+
+**Open hypotheses and blockers [HYPOTHESIS]** — Pre-portal human items remain: co-author portrait JPGs, Diwei Su's BNU school/department & postcode, Hamim `2026` B.Sc. year confirmation, TCSVT editorial-office reply on free-page cutoff (`9/10/12`) & supplementary PDF policy, and post-sign-off Zenodo DOI sync (`10.5281/zenodo.25161133`).
+
+**Next gate/action** — Co-author final review of [main.pdf](../paper/paper_tcsvt/main.pdf) (`10` pp.) and [supplementary.pdf](../paper/paper_tcsvt/supplementary.pdf) (`8` pp.) prior to IEEE TCSVT portal submission.

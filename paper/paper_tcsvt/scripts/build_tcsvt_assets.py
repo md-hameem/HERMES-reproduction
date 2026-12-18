@@ -155,7 +155,7 @@ def build_fig1_lifecycle_overview() -> pathlib.Path:
     # Bottom Band: Predictor -> Alg. 1 -> Allocator Guard (3 linked boxes)
     bottom_boxes = [
         (0.8, 30.8, C_BLUE, "0.26-0.67 ms CPU Recurrence",
-         "Schedule-aware Eqs. (1)-(10) track stage highs"),
+         "Schedule-aware Eqs. (1)-(8) track stage highs"),
         (33.6, 33.4, C_DARK, "Alg. 1: Stage Target & Exceedance Screen",
          "$\\widehat{M} > C_{\\mathrm{dev}}$ \u2192 EXCEEDS + stage; else ABSTAIN"),
         (69.0, 30.2, C_GREEN, "Allocator & Runtime Interventions",
@@ -678,7 +678,7 @@ Arm & Alloc. & Res. & Save & Stage & Pairs \\
         + "\n".join(t2_lines)
         + r"""
 \midrule
-\multicolumn{6}{@{}p{0.96\columnwidth}@{}}{\footnotesize Memory in MiB; Pairs = distinct RoPE \texttt{cos}/\texttt{sin} table pairs across 24 layers. Capture and RoPE sharing are evaluated cumulatively atop \texttt{logits16}. Exact 4K parity: 100/100 (50 QA $\times$ 2 scales) and 120/120 (10 deterministic pairs $\times$ 12). Full-stack streaming TTFT: 7B clears both orders ($-211.91 / -198.69$~ms, $p{=}0.0010$), whereas 0.5B fails the two-order rule ($-53.25~[-83.86, +12.65]$ vs.\ $-83.03$~ms, pooled $p{=}0.0024$).} \\
+\multicolumn{6}{@{}p{0.96\columnwidth}@{}}{\footnotesize Memory in MiB; Pairs = distinct RoPE \texttt{cos}/\texttt{sin} table pairs across 24 layers. Capture and RoPE sharing are evaluated cumulatively atop \texttt{logits16}. Exact 4K parity: 100/100 (50 QA $\times$ 2 scales) and 120/120 (10 deterministic pairs $\times$ 12). Full-stack streaming TTFT: 7B clears both orders ($-211.91$ vs.\ $-198.69$~ms, $p{=}0.0010$), whereas 0.5B fails the two-order rule ($-53.25~[-83.86, +12.65]$ vs.\ $-83.03$~ms, pooled $p{=}0.0024$).} \\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -730,7 +730,7 @@ $31{,}744;\; 2r(\dots)$ & Comp., Eq.~(6) & \texttt{max\_pos\_emb}$-1024$; rerota
 \label{{tab:ablations_32g}}
 \scriptsize
 \setlength{{\tabcolsep}}{{1.5pt}}
-\begin{{tabular}}{{@{{}}lrrrrrr@{{}}}}
+\begin{{tabular}}{{@{{}}l@{{\hspace{{4pt}}}}rrrrrr@{{}}}}
 \toprule
 & \multicolumn{{3}}{{c}}{{Clip 245 (16 cells)}} & \multicolumn{{3}}{{c}}{{Transition (14 cells)}} \\
 \cmidrule(lr){{2-4}}\cmidrule(lr){{5-7}}
@@ -1012,6 +1012,15 @@ Flash-VStream~\cite{zhang2025flashvstream}, StreamingTOM~\cite{chen2026streaming
     lat_t = b["latency_tower"]
     lat_h = b["latency_host"]
     sa_pool = b["session_a"]["latency"]["pooled"]
+    sa_ord = b["session_a"]["latency"]["orders"]
+    s_nf_ttft = sa_ord["0.5b/native-first/visual"]["stream_ttft_ms"]["delta_ci"][0]
+    s_sf_ttft = sa_ord["0.5b/all-first/visual"]["stream_ttft_ms"]["delta_ci"][0]
+    l_nf_ttft = sa_ord["7b/native-first/visual"]["stream_ttft_ms"]["delta_ci"][0]
+    l_sf_ttft = sa_ord["7b/all-first/visual"]["stream_ttft_ms"]["delta_ci"][0]
+    l_nf_qa = sa_ord["7b/native-first/visual"]["qa_ttft_ms"]["delta_ci"][0]
+    l_sf_qa = sa_ord["7b/all-first/visual"]["qa_ttft_ms"]["delta_ci"][0]
+    l_nf_fps = sa_ord["7b/native-first/replay"]["frames_s"]["delta_ci"][0]
+    l_sf_fps = sa_ord["7b/all-first/replay"]["frames_s"]["delta_ci"][0]
     tab_ct = TAB_DIR / "tab_controls_timing.tex"
     tab_ct.write_text(
         rf"""\begin{{table*}}[!t]
@@ -1019,20 +1028,20 @@ Flash-VStream~\cite{zhang2025flashvstream}, StreamingTOM~\cite{chen2026streaming
 \caption{{Supporting 16~GiB Guarded Controls (Upper) and 32~GiB Alternating-Order Timing Summary (Lower).}}
 \label{{tab:controls_timing}}
 \scriptsize
-\setlength{{\tabcolsep}}{{2.8pt}}
-\begin{{tabular}}{{@{{}}llrrr@{{}}}}
+\setlength{{\tabcolsep}}{{1.5pt}}
+\begin{{tabular}}{{@{{}}llrrl@{{}}}}
 \toprule
-Cohort / Contrast & Scope / Order & $\Delta$ Alloc. / Metric & Delta / Median & 95\% CI / Raw Pairs / $p$ \\
+Cohort / Contrast & Scope / Order & $\Delta$ / Metric & Delta / Medians & 95\% CI / Raw Pairs / $p$ \\
 \midrule
-\texttt{{split8}} vs.\ \texttt{{base16}} & 5 clips (242 forwards) & $-1,338.72$~MiB & $8.361$~s prefill & Slows prefill ($+0.509$~s, $5/5$ parity) \\
-\texttt{{logits16}} vs.\ \texttt{{base16}} & 5 clips (128 forwards) & $-1,875.84$~MiB & $6.501$~s prefill & $-17.20\%$ prefill ($-537.12$ vs.\ \texttt{{split8}}, $25/25$ choices) \\
+\texttt{{split8}} vs.\ \texttt{{base16}} & 5 clips (242 fwds) & $-1,338.72$~MiB & $8.361$~s prefill & Slows prefill ($+0.509$~s, $5/5$ parity) \\
+\texttt{{logits16}} vs.\ \texttt{{base16}} & 5 clips (128 fwds) & $-1,875.84$~MiB & $6.501$~s prefill & $-17.20\%$ prefill ($-537.12$ vs.\ \texttt{{split8}}, $25/25$) \\
 Capture vs.\ \texttt{{logits16}} & 6 clips (\texttt{{BIT\_EXACT}}) & $-615.09$~MiB & $-620$~MiB res. & $6/6$ exact answer \& cache parity \\
-CUDA tower capture & $n{{=}}3$ Baseline / Capture first & Tower (ms) & $+0.47$ / $+0.07$ & Raw $[-0.24, +0.47, +2.93]$ / $[-0.38, +0.07, +0.10]$ \\
-Lean TTFT capture & $n{{=}}6$ Baseline / Capture first & Lean TTFT (ms) & $+44.97$ / $+52.29$ & Boot.\ 95\% CI $[-425.48, +229.29]$ / $[-154.26, +120.78]$ \\
+CUDA tower capture & $n{{=}}3$ Base./Cap.-first & Tower (ms) & $+0.47$ / $+0.07$ & Raw $[-0.24, +0.47, +2.93]$ / $[-0.38, +0.07, +0.10]$ \\
+Lean TTFT capture & $n{{=}}6$ Base./Cap.-first & Lean TTFT (ms) & $+44.97$ / $+52.29$ & 95\% CI $[-425.5, +229.3]$ / $[-154.3, +120.8]$ \\
 \midrule
-0.5B Stack vs.\ Native & Pooled 12 pairs (Clip~453, 4K) & Streaming TTFT & ${sa_pool['0.5b']['stream_ttft_ms']['median']:+.2f}$~ms & Wilcoxon $p{{=}}{sa_pool['0.5b']['stream_ttft_ms']['wilcoxon_p']:.4f}$ (native-first CI crosses zero) \\
-7B Stack vs.\ Native & Pooled 12 pairs (Clip~453, 4K) & Streaming TTFT & ${sa_pool['7b']['stream_ttft_ms']['median']:+.2f}$~ms & Wilcoxon $p{{=}}{sa_pool['7b']['stream_ttft_ms']['wilcoxon_p']:.4f}$ (both orders strictly negative) \\
-7B QA / Throughput & Pooled 12 pairs (Clip~453, 4K) & QA TTFT / Frames/s & ${sa_pool['7b']['qa_ttft_ms']['median']:+.3f}$ / $+0.383$ & QA $p{{=}}{sa_pool['7b']['qa_ttft_ms']['wilcoxon_p']:.4f}$ (unchanged); fps $+3\%$ ($p{{=}}{sa_pool['7b']['frames_s']['wilcoxon_p']:.4f}$) \\
+0.5B Stack vs.\ Nat. & Clip~453 (4K, N/S-first) & Stream TTFT & ${s_nf_ttft:+.2f}$ / ${s_sf_ttft:+.2f}$~ms & Wilcoxon $p{{=}}{sa_pool['0.5b']['stream_ttft_ms']['wilcoxon_p']:.4f}$ (N-first CI $[-83.86,+12.65]$) \\
+7B Stack vs.\ Nat. & Clip~453 (4K, N/S-first) & Stream TTFT & ${l_nf_ttft:+.2f}$ / ${l_sf_ttft:+.2f}$~ms & Wilcoxon $p{{=}}{sa_pool['7b']['stream_ttft_ms']['wilcoxon_p']:.4f}$ (both orders pass) \\
+7B QA / Throughput & Clip~453 (4K, N/S-first) & QA / fps & ${l_nf_qa:+.3f}$ / ${l_sf_qa:+.3f}$;\; ${l_nf_fps:+.3f}$ / ${l_sf_fps:+.3f}$ & QA $p{{=}}{sa_pool['7b']['qa_ttft_ms']['wilcoxon_p']:.4f}$; fps $+3\%$ ($p{{=}}{sa_pool['7b']['frames_s']['wilcoxon_p']:.4f}$) \\
 \bottomrule
 \end{{tabular}}
 \end{{table*}}
@@ -1074,7 +1083,7 @@ Lean TTFT capture & $n{{=}}6$ Baseline / Capture first & Lean TTFT (ms) & $+44.9
     ]
     supp_s2.write_text(
         "% Section S2 complete hardware, smoke/pilot, offsets, revisions & 14 SHA-256 ledger\n"
-        "\\begin{table*}[!t]\n\\centering\n"
+        "\\begin{table*}[!b]\n\\centering\n"
         "\\caption{Complete Hardware, Two-Driver Provenance, Smoke/Pilot Gates, Checkpoints, Frozen Offsets, and 14 Frozen Archive SHA-256 Digests.}\n"
         "\\label{tab:supp_s2_prov}\n\\scriptsize\\setlength{\\tabcolsep}{1.8pt}\n"
         "\\begin{tabular}{@{}lL{1.85in}L{3.00in}@{}}\n\\toprule\nItem / Archive & Scope / Hardware & Verified Value / SHA-256 Digest \\\\\n\\midrule\n"
