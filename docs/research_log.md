@@ -4528,3 +4528,19 @@ The CPU test replayed all 25 sample 423 FIFO 784 chunks with the archived frame 
 - **Open Hypotheses & Blockers (`[HYPOTHESIS]`):**
   - Pending co-author (`Diwei Su`, `Prof. Xiuxing Li`) sign-off, optional 3-portrait photo swap (`\begin{IEEEbiography}`), IEEE Graphics Checker / PDF eXpress pass, and post-approval three-author Zenodo `v2.1` sync before TCSVT upload.
 - **Next Gate / Action:** Submit [main.pdf](file:///e:/Masters/Proj/Harmes/HERMES/paper/paper_tcsvt/main.pdf) and [supplementary.pdf](file:///e:/Masters/Proj/Harmes/HERMES/paper/paper_tcsvt/supplementary.pdf) for final co-author sign-off.
+
+
+## 205. Update IEEE Acknowledgment AI Disclosure Wording
+
+- **Date:** 2026-12-18
+- **Trigger / Objective:** Update `\section*{Acknowledgment}` in `paper/paper_tcsvt/main.tex` to declare `ChatGPT and Gemini` (`simulated peer review checks`) per IEEE PSPB Section 8.2.1.B.10, recompile `main.pdf`, and verify all layout, font, and lock gates (`FROZEN_DIFF_COUNT = 0`; uncommitted pending explicit commit instruction).
+- **Files Created or Modified:**
+  - `paper/paper_tcsvt/main.tex`, `paper/paper_tcsvt/main.pdf` (`11` pp, `887,267` B)
+  - `docs/PROJECT_STATUS.md`, `docs/research_log.md`
+- **Verified Commands & Results (`[VERIFIED]`):**
+  - Recompiled `main.tex` (`pdflatex` + `bibtex` + 2 `pdflatex` passes): **`11` pages**, **`887,267` B**, **`Type3 = 0`**, **`0` LaTeX/BibTeX warnings**, **`0` overfull `> 2 pt`**.
+  - Visually inspected rendered Pages 10–11 (`scratch/main_p10_ack.png`, `scratch/main_p11_ack.png`): confirmed clean Acknowledgment text (`ChatGPT and Gemini`) on p. 10 and untouched bio/column layout on p. 11.
+  - Verified `scripts/lock_paper_numbers.py --check`, `paper/paper_tcsvt/scripts/build_tcsvt_lock.py --check`, `paper/paper_tcsvt/scripts/build_tcsvt_values.py --check` all PASS, and `FROZEN_DIFF_COUNT = 0`.
+- **Open Hypotheses & Blockers (`[HYPOTHESIS]`):**
+  - Uncommitted locally on `exp/path-c-v3` awaiting user instruction to commit and push.
+- **Next Gate / Action:** Commit and push `main.tex`, `main.pdf`, and docs when instructed, then share `main.pdf` + `supplementary.pdf` for co-author sign-off.
