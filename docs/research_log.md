@@ -4544,3 +4544,19 @@ The CPU test replayed all 25 sample 423 FIFO 784 chunks with the archived frame 
 - **Open Hypotheses & Blockers (`[HYPOTHESIS]`):**
   - Uncommitted locally on `exp/path-c-v3` awaiting user instruction to commit and push.
 - **Next Gate / Action:** Commit and push `main.tex`, `main.pdf`, and docs when instructed, then share `main.pdf` + `supplementary.pdf` for co-author sign-off.
+
+
+## 206. Quick Build Fix — Resolve Multi-Pass Cross-References in `supplementary.pdf`
+
+- **Date:** 2026-12-18
+- **Trigger / Objective:** Verify `FRAG-RESCUE*` in `supp_tab_c3_34runs.tex` and recompile `supplementary.tex` with 3 consecutive `pdflatex` passes preserving `.aux` to eliminate `??` cross-references without modifying `main.tex` or `main.pdf` (`FROZEN_DIFF_COUNT = 0`).
+- **Files Created or Modified:**
+  - `paper/paper_tcsvt/supplementary.pdf` (`10` pp, `342,739` B)
+  - `docs/PROJECT_STATUS.md`, `docs/research_log.md`
+- **Verified Commands & Results (`[VERIFIED]`):**
+  - Confirmed `FRAG-RESCUE*` is printed verbatim on all 8 `in_abstain_res_above_cap` rows (`kv784-all` r1/r2, `kv50000-all` r1/r2) in `paper/paper_tcsvt/supp_tables/supp_tab_c3_34runs.tex`.
+  - Compiled `supplementary.tex` across 3 consecutive `pdflatex` passes preserving `.aux` (so `longtable` and cross-page table labels resolve cleanly): **`10` pages**, **`342,739` B**, **`Type3 = 0`**, **`0` occurrences of `??`** in `supplementary.pdf` text extraction (`Table I`, `Table II`, `Tables III–IX`, `Fig. 1`, `Table X`–`Table XIV` all resolved), **`0` LaTeX warnings**, **`0` undefined references**, and **`0` overfull `> 2 pt`**.
+  - Cleaned temporary `.aux`/`.log`/`.out` files and verified `build_tcsvt_lock.py --check`, `build_tcsvt_values.py --check`, and `FROZEN_DIFF_COUNT = 0`.
+- **Open Hypotheses & Blockers (`[HYPOTHESIS]`):**
+  - Both [main.pdf](file:///e:/Masters/Proj/Harmes/HERMES/paper/paper_tcsvt/main.pdf) (`11` pp) and [supplementary.pdf](file:///e:/Masters/Proj/Harmes/HERMES/paper/paper_tcsvt/supplementary.pdf) (`10` pp) are ready for final co-author sign-off.
+- **Next Gate / Action:** Share both PDFs for co-author approval prior to IEEE Graphics Checker / PDF eXpress verification and portal upload.
