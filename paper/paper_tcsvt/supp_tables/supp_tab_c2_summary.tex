@@ -1,0 +1,37 @@
+% Section S4 Stage C2 Subarms, Saturation, Cluster Bootstrap, LOCO & 4 Causal Flips
+\begin{table*}[!t]
+\centering
+\caption{Stage~C2 Subgroup, Saturation, LOCO Per-Cohort, 24-Clip Cluster Bootstrap, and 4 Controlled Schedule-Flip Summary.}
+\label{tab:supp_c2_summary}
+\scriptsize\setlength{\tabcolsep}{2.4pt}
+\begin{tabular}{@{}llrrll@{}}
+\toprule
+Breakdown Cohort & Scope ($n$) & Raw Acc. & Raw MedAE & Cal./LOCO Acc.\ (95\% CI) & MedAE (MiB) \\
+\midrule
+Subarm: \texttt{0.5b\_f16\_kv16k\_all} & 24 & 19/24 & 42.29 & 21/24 ([69.0, 95.7]\%) & 5.41 \\
+Subarm: \texttt{0.5b\_f16\_kv16k\_native} & 8 & 8/8 & 64.24 & 8/8 ([67.6, 100.0]\%) & 21.15 \\
+Subarm: \texttt{0.5b\_f8\_kv4k\_all} & 24 & 10/24 & 41.51 & 20/24 ([64.1, 93.3]\%) & 3.69 \\
+Subarm: \texttt{7b\_f16\_kv8k\_all} & 8 & 8/8 & 93.35 & 8/8 ([67.6, 100.0]\%) & 50.26 \\
+Subarm: \texttt{7b\_f16\_kv9.5k\_all} & 8 & 8/8 & 67.38 & 8/8 ([67.6, 100.0]\%) & 30.93 \\
+Saturation: saturated & 66 & 47/66 & 48.75 & 59/66 ([79.7, 94.8]\%) & 9.24 \\
+Saturation: unsaturated & 6 & 6/6 & 40.17 & 6/6 ([61.0, 100.0]\%) & 3.72 \\
+LOCO cohort: \texttt{0.5b/all} & 48 (24 clips) & -- & -- & 40/48 ([70.4, 91.3]\%) & 6.78 (max 14.05) \\
+LOCO cohort: \texttt{0.5b/native} & 8 (8 clips) & -- & -- & 8/8 ([67.6, 100.0]\%) & 8.55 (max 15.32) \\
+LOCO cohort: \texttt{7b/all} & 16 (8 clips) & -- & -- & 16/16 ([80.6, 100.0]\%) & 1.60 (max 3.56) \\
+\midrule
+Clip-Clustered (24 clips) & 72 cells & 67.92\% & 44.57 & 86.67\% ([77.5, 95.0]\%) & 7.27 ([5.58, 10.57]) \\
+
+\bottomrule
+\end{tabular}
+\par\smallskip
+\begin{tabular}{@{}lrrlll@{}}
+\toprule
+Causal Flip Cell (0.5B, F16, 16K, all) & Clip & Meas. (MiB) & Meas. Stage & Raw Pred. (Hit) & Cal. Pred. (Hit) \\
+\midrule
+\texttt{ctrl1-245-0.5b-f16-kv16000-all-cp} & 245 & 2,431.34 & \texttt{chunk\_prefill} & 2,379.65 (OK) & 2,422.74 (OK) \\
+\texttt{ctrl1-245-0.5b-f16-kv16000-all-qd} & 245 & 2,470.86 & \texttt{qa\_decode} & 2,431.41 (OK) & 2,467.86 (OK) \\
+\texttt{ctrl2-408-0.5b-f16-kv16000-all-cp} & 408 & 2,433.13 & \texttt{chunk\_prefill} & 2,379.65 (OK) & 2,422.74 (OK) \\
+\texttt{ctrl2-408-0.5b-f16-kv16000-all-qd} & 408 & 2,473.02 & \texttt{qa\_decode} & 2,431.41 (OK) & 2,467.86 (OK) \\
+\bottomrule
+\end{tabular}
+\end{table*}

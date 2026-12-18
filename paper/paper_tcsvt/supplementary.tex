@@ -3,25 +3,36 @@
 \usepackage{amsmath,amssymb,amsfonts}
 \usepackage{booktabs}
 \usepackage{array}
+\usepackage{graphicx}
 \usepackage{longtable}
+\usepackage{placeins}
 \usepackage{url}
-\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
+\usepackage[hidelinks]{hyperref}
 
+\graphicspath{{figures/}}
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
 \input{study_values_tcsvt}
 
 \begin{document}
 
 \title{Supplementary Material: Predicting Peak GPU Memory and Bottleneck Stages in Streaming Video-Language Model Inference}
-\author{Mohammad Hamim, Diwei Su, and Xiuxing Li}
+
+\author{Mohammad Hamim, Diwei Su, and Xiuxing Li\textsuperscript{*}%
+\thanks{M.~Hamim and X.~Li are with the School of Computer Science and Technology, Beijing Institute of Technology, No.~5 South Zhongguancun Street, Haidian District, Beijing 100081, China (e-mail: 3820261041@bit.edu.cn; xxl@bit.edu.cn; ORCID: 0009-0000-9034-9027; 0000-0002-1178-7422). \textsuperscript{*}Corresponding author: Xiuxing~Li.}%
+\thanks{D.~Su is with Beijing Normal University, Beijing, China (e-mail: dvsu@mail.bnu.edu.cn; ORCID: 0000-0002-2503-4202).}}
+
+\markboth{IEEE Transactions on Circuits and Systems for Video Technology (Supplementary Material)}%
+{Hamim \MakeLowercase{\textit{et al.}}: Supplementary Material}
+
 \maketitle
 
 \section*{S1. Complete Analytical Recurrences \& Tensor Lifetimes}
-Following LLaVA-OneVision, Qwen2, and SigLIP, this section records the full stage recurrences and operator-lifetime accounting underlying Eqs.~(1)--(4) in the main text. With decoder layers $L$, attention heads $H$, KV heads $H_{\mathrm{kv}}$, head dimension $d_h$, hidden size $d=Hd_h$, intermediate size $d_{\mathrm{ff}}$, vocabulary $V$, KV byte rate per slot $\kappa = 4LH_{\mathrm{kv}}d_h$ (FP16/BF16), position storage $\rho(s)=8Ls$, and rotary table copies $J \in \{1,L\}$:
+Following LLaVA-OneVision, Qwen2, and SigLIP, this section records the full stage recurrences, symbol notation (Table~\ref{tab:notation_lifetimes}), and operator-lifetime accounting underlying Eqs.~(1)--(8) in the main text. With decoder layers $L$, attention heads $H$, KV heads $H_{\mathrm{kv}}$, head dimension $d_h$, hidden size $d=Hd_h$, intermediate size $d_{\mathrm{ff}}$, vocabulary $V$, KV byte rate per slot $\kappa = 4LH_{\mathrm{kv}}d_h$ (FP16/BF16), position storage $\rho(s)=8Ls$, and rotary table copies $J \in \{1,L\}$:
 \begin{align}
 \operatorname{Base}(h) &= W + 4d_h h + 2Ld_h + 8\cdot 729,\qquad P_0=32768, \tag{S1} \\
 (\mu_0,\mu_1) &= \begin{cases}(2q(k+1),\,16q\lceil(k+1)/8\rceil),& q>1,\; u>0,\\(0,0),&\text{otherwise},\end{cases} \tag{S2}
 \end{align}
-where $\mu_{\mathrm{co}} = \mu_1 + \mathbf{1}_{\mu_0 \neq \mu_1}\mu_0$, $\alpha = 4qd + 4kd + \mu_1$, $\beta = 4qd + 6qd_{\mathrm{ff}} + \mu_1$, $\lambda = 6Vn$, and $\gamma = d_h(16P' + 4P)$. Writing $x = 2f\cdot 3\cdot 384^2$, $a = 2f\cdot 729\cdot 1152$, $m_v = 2f\cdot 729\cdot 4304$, $y = 2qd$, and $z = 2f\cdot 729d$ for visual chunk ingestion ($f \le F$, $q = 196f$ in LLaVA-OneVision), the remaining stage envelopes (\texttt{projector\_pool}, \texttt{compression} with compaction threshold $31{,}744$, and \texttt{qa\_prefill}) satisfy:
+where $\mu_{\mathrm{co}} = \mu_1 + \mathbf{1}_{\mu_0 \neq \mu_1}\mu_0$, $\alpha = 4qd + 4kd + \mu_1$, $\beta = 4qd + 6qd_{\mathrm{ff}} + \mu_1$, $\lambda = 6Vn$, and $\gamma = d_h(16P' + 4P)$. Writing $x = 2f\cdot 3\cdot 384^2$, $a = 2f\cdot 729\cdot 1152$, $m_v = 2f\cdot 729\cdot 4304$, $y = 2qd$, and $z = 2f\cdot 729d$ for visual chunk ingestion ($f \le F$, $q = 196f$ in LLaVA-OneVision; $256f$ in \texttt{InternVL3}), the remaining stage envelopes (\texttt{projector\_pool}, \texttt{compression} with compaction threshold $31{,}744$, and \texttt{qa\_prefill}) satisfy:
 \begin{align}
 b_{\mathrm{PP}} &= \max\!\bigl\{\operatorname{Base}(JP)+\rho(c)+\kappa c+x \nonumber\\
 &\qquad +(28-27\sigma_{\mathrm{cap}})a+\max(2z,z+y)\bigr\}, \tag{S3} \\
@@ -31,42 +42,46 @@ b_{\mathrm{Comp}} &= \max\!\bigl\{\operatorname{Base}(JP')+\kappa k+\rho(k) \non
 b_{\mathrm{QP}} &= \max\!\bigl\{\operatorname{Fwd}\bigl(c,Q,\ell,\rho(c{+}Q)+8Q+2Qd \nonumber\\
 &\qquad +\kappa(2c{+}Q),\,Q;P\bigr)\bigr\}. \tag{S5}
 \end{align}
-Under \texttt{Transformers 4.57.1} (\texttt{C1}/\texttt{C4}), the post-hoc zero-parameter diff subtracts $4qV$ (no FP32 logit upcast in native \texttt{chunk\_prefill}) and legacy immutable tuple-KV duplication ($-\kappa c$ in \texttt{chunk\_prefill}/\texttt{compression}/\texttt{qa\_prefill}, $-2\kappa c$ in \texttt{qa\_decode}).
+Under \texttt{Transformers 4.57.1} (\texttt{C1}/\texttt{C4}), the post-hoc zero-parameter lifecycle-diff audit replaces static RoPE buffers with dynamic RoPE ($J{=}0$), removes the FP32 logit upcast in native \texttt{chunk\_prefill} ($\Delta b_{\mathrm{CP}} = -4qV$), and removes immutable tuple-KV duplication introduced by legacy slicing ($\Delta b_{\mathrm{CP}} = \Delta b_{\mathrm{Comp}} = \Delta b_{\mathrm{QP}} = -\kappa c$ when KV slicing occurs, and $\Delta b_{\mathrm{QD}} = -2\kappa c$ in decode).
 
-\begin{table}[!t]
+\input{tables/tab_notation_lifetimes}
+\FloatBarrier
+
+\section*{S2. Hardware, Cloud-SKU, Calibration, Smoke-Test \& Archive SHA-256 Ledger}
+Table~\ref{tab:supp_s2_prov} records complete verified \texttt{nvidia-smi -q} fields across all execution sessions, both NVIDIA driver stacks (\TcsvtVal{driverVersion} and \TcsvtVal{driverPathB}), all four exact Hugging Face model revisions, all seven frozen single-clip Clip-453 offsets alongside the single global offset (\TcsvtVal{globalOff}~MiB), the C3 synthetic OOM smoke-test verification under a $2{,}048$~MiB pool fraction, the 7B timing pilot, and all 14 submission-grade SHA-256 archive and notebook checksums.
+
+\input{supp_tables/supp_tab_s2_provenance}
+\FloatBarrier
+
+\section*{S3. Complete Frozen 32~GiB Baseline \& Supporting Ledgers}
+This section provides the complete per-configuration ledgers from the frozen 32~GiB baseline (\texttt{v1.0-experiments-frozen}, \texttt{v1.0-path-a-paper-ready}, \texttt{v2.0-paper-submission}), supporting 16~GiB controls, and the 30-cell schedule-aware CPU \texttt{FakeTensorMode} benchmark:
+\begin{itemize}
+\item Fig.~\ref{fig:supp_preflight} and Table~\ref{tab:supp_sb} summarize the stage-isolated HERMES preflight (4K$\to$50K), full StreamingBench 498-video / 2,495-question HERMES-vs.-FIFO replay at 4K slots, and the 60-focal-question 784-slot diagnostic.
+\item Tables~\ref{tab:supp_clip245} and~\ref{tab:supp_pathb} report all 16 held-out Clip-245 sweep configurations (including zero-offset, global-offset, calibrated, and scalar baselines) and all 14 Path~B transition-bracket cells (with preregistered pre-replay predicted leads and per-stage errors).
+\item Tables~\ref{tab:supp_controls_capture}, \ref{tab:supp_cap_parity}, and~\ref{tab:supp_t7_stack} record the 16~GiB \texttt{split8}/\texttt{logits16}/capture controls, alternating-order capture latency ($n{=}3$ CUDA tower, $n{=}6$ lean TTFT), 32~GiB threshold crossings, 100/100 4K parity, and all 12 rows of alternating-order full-stack timing (exact pooled Wilcoxon $p$).
+\item Table~\ref{tab:supp_faketensor_30} reports all 30 cells of the memoized schedule-aware CPU \texttt{FakeTensorMode} baseline (16 Clip-245 + 14 Path~B).
+\end{itemize}
+
+\begin{figure}[!t]
 \centering
-\caption{Hardware, Cloud-SKU, Calibration Offsets, Model Revisions, and Archive SHA-256 Provenance.}
-\label{tab:supp_prov}
-\scriptsize
-\setlength{\tabcolsep}{1.8pt}
-\begin{tabular}{@{}lL{0.58\columnwidth}@{}}
-\toprule
-Item & Verified Value / Identifier \\
-\midrule
-Host GPU & \TcsvtVal{gpuName} (\TcsvtVal{fbTotalMiB}~MiB VBIOS; Path~B: \TcsvtVal{visiblePathB}~MiB on \TcsvtVal{driverPathB}; Parent/Path~C: \TcsvtVal{pytorchTotalMiB}~MiB on \TcsvtVal{driverVersion}) \\
-CUDA / PCI & CUDA \TcsvtVal{cudaDriver}/12.8, VBIOS \TcsvtVal{vbios}, \TcsvtVal{pciDev}/\TcsvtVal{pciSub} \\
-Context (C3) & \TcsvtVal{ctxMiB}~MiB (usable: \TcsvtVal{effCapSmallMiB} / \TcsvtVal{effCapLargeMiB}~MiB) \\
-Pinned Runtime & \texttt{torch 2.10.0+cu128}, \texttt{transformers 4.45.0.dev0} (\texttt{66bc4def}) \\
-Modern Runtime & \texttt{torch 2.10.0+cu128}, \texttt{transformers 4.57.1}, \texttt{torchvision 0.25.0} \\
-OV Checkpoints & \texttt{llava-hf/llava-onevision-}\allowbreak\texttt{qwen2-0.5b-ov-hf} (\texttt{74dd0bf8...}), \texttt{-7b-ov-hf} (\texttt{0d506805...}) \\
-IV3 Checkpoints & \texttt{OpenGVLab/InternVL3-1B-hf}, \texttt{InternVL3-8B-hf} (\texttt{bf16}) \\
-Frozen Offsets & VT \TcsvtVal{offVT}, PP \TcsvtVal{offProj}, CP \TcsvtVal{offChunk}, Comp \TcsvtVal{offComp}, QP \TcsvtVal{offQP}, QD \TcsvtVal{offQD}, Naive \TcsvtVal{offNaive}; Global \TcsvtVal{globalOff}~MiB \\
-Archive Check & \TcsvtVal{totalWorkersPathC}/\TcsvtVal{totalWorkersPathC} Path~C workers; \TcsvtVal{archiveHashesOk} internal SHA-256s \\
-\midrule
-\texttt{run.zip} & {\scriptsize\texttt{\TcsvtVal{parentHashA}\newline\TcsvtVal{parentHashB}}} \\
-\texttt{completion\_run.zip} & {\scriptsize\texttt{\TcsvtVal{completionHashA}\newline\TcsvtVal{completionHashB}}} \\
-\texttt{path\_b\_32g\_run.zip} & {\scriptsize\texttt{\TcsvtVal{pathbHashA}\newline\TcsvtVal{pathbHashB}}} \\
-\texttt{path\_c1\_modern\_rope.zip} & {\scriptsize\texttt{\TcsvtVal{c1HashA}\newline\TcsvtVal{c1HashB}}} \\
-\texttt{path\_c2\_untargeted.zip} & {\scriptsize\texttt{\TcsvtVal{c2HashA}\newline\TcsvtVal{c2HashB}}} \\
-\texttt{path\_c3\_oom.zip} & {\scriptsize\texttt{\TcsvtVal{c3HashA}\newline\TcsvtVal{c3HashB}}} \\
-\texttt{path\_c4\_internvl.zip} & {\scriptsize\texttt{\TcsvtVal{c4HashA}\newline\TcsvtVal{c4HashB}}} \\
-\bottomrule
-\end{tabular}
-\end{table}
+\includegraphics[width=3.45in]{supp_fig1_hermes_preflight.pdf}
+\caption{Stage-isolated \texttt{0.5B} HERMES preflight across 4K ($4,013$ slots) and 50K ($50,013$ slots), showing dense scorer payload retention ($8,574.73$~MiB / $8.37$~GiB hatched) dominating peak growth outside persistent KV storage.}
+\label{fig:supp_preflight}
+\end{figure}
 
+\input{supp_tables/supp_tab_s3_streamingbench}
+\input{supp_tables/supp_tab_s3_clip245_16cells}
+\input{supp_tables/supp_tab_s3_pathb_14cells}
+\input{supp_tables/supp_tab_s3_controls_parity_timing}
+\input{supp_tables/supp_tab_s3_faketensor_30cells}
+\FloatBarrier
+
+\section*{S4. Complete Path C Ledgers (Stages~C1--C4 \& Guard Forensics)}
+This section preserves every run from the 238-worker Path~C suite (\texttt{path\_c\{1,2,3,4\}\_*.zip}): Table~\ref{tab:supp_c2_summary} reports C2 subarms, saturation splits, 24-clip cluster bootstrap CIs, per-cohort LOCO metrics, and the 4 controlled schedule-only flips; Table~\ref{tab:supp_c2_72} spans all 72 unseen stratified cells across 24 clips; Table~\ref{tab:supp_c3_34} logs all 34 C3 allocator/OOM runs (\texttt{status}, \texttt{stage\_at\_oom}, allocated/reserved MiB); Table~\ref{tab:supp_c1_c4_26} lists all 10 C1 (\texttt{4.57.1} OneVision) and 16 C4 (\texttt{InternVL3}) cells; and Table~\ref{tab:supp_cos_cached} documents all \TcsvtVal{c2CosCount}/152 attempt-1 \texttt{cos\_cached} byte-diff detections proving 1-ULP FP16 drift ($2^{-11}$).
+
+\input{supp_tables/supp_tab_c2_summary}
 \clearpage
 \onecolumn
-\section*{S2. Complete Experimental Ledgers (Stages~C1--C4 \& Guard Forensics)}
 \input{supp_tables/supp_tab_c2_72cells}
 \clearpage
 \twocolumn

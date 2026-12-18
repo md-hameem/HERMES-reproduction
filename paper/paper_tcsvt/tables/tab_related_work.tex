@@ -1,0 +1,19 @@
+\begin{table*}[!t]
+\centering
+\caption{Positioning Against GPU Memory Estimators, Planners, Tracer Dry Runs, and Streaming Video-Language Systems.}
+\label{tab:related_work}
+\scriptsize
+\setlength{\tabcolsep}{1.5pt}
+\begin{tabular}{@{}llllll@{}}
+\toprule
+Work / Baseline & Target Scope & Eviction \& RoPE Growth & Pre-Replay Peak & Winning Stage & Exact Parity Verified \\
+\midrule
+DNNMem~\cite{gao2020dnnmem}, LLMem~\cite{kim2024llmem}, xMem~\cite{shi2025xmem} & Static train/tune & Fixed DAG only & Yes (graph/CPU) & Not modeled & N/A \\
+Checkmate~\cite{jain2020checkmate}, Rockmate~\cite{zhao2023rockmate} & Rematerialization & Fixed DAG only & Budget plan & Not modeled & N/A \\
+FlexGen~\cite{sheng2023flexgen}, VLMOpt~\cite{ukarande2026vlmopt} & Tier / serving & Fixed residency & Profiled plan & Not modeled & Not tested \\
+PyTorch \texttt{FakeTensor} (1-fwd / sched.)~\cite{ansel2024pytorch2} & CPU shape tracer & Static miss / 15.4--15.9~s & High error & Partial (11/16, 7/14) & N/A \\
+Flash-VStream~\cite{zhang2025flashvstream}, StreamingTOM~\cite{chen2026streamingtom}, HERMES~\cite{zhang2026hermes} & Streaming VLMs & Heuristic / bounded KV & Not modeled & Not modeled & Compressing cache \\
+\textbf{This work (Schedule-Aware Lifecycle)} & Streaming VLMs & Explicit FIFO + RoPE / DynCache & $<1$~ms CPU & \textbf{Six-stage model} & \textbf{100/100 + 120/120} \\
+\bottomrule
+\end{tabular}
+\end{table*}

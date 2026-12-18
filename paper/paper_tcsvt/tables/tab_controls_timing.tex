@@ -1,0 +1,22 @@
+\begin{table*}[!t]
+\centering
+\caption{Supporting 16~GiB Guarded Controls (Upper) and 32~GiB Alternating-Order Timing Summary (Lower).}
+\label{tab:controls_timing}
+\scriptsize
+\setlength{\tabcolsep}{2.8pt}
+\begin{tabular}{@{}llrrr@{}}
+\toprule
+Cohort / Contrast & Scope / Order & $\Delta$ Alloc. / Metric & Delta / Median & 95\% CI / Raw Pairs / $p$ \\
+\midrule
+\texttt{split8} vs.\ \texttt{base16} & 5 clips (242 forwards) & $-1,338.72$~MiB & $8.361$~s prefill & Slows prefill ($+0.509$~s, $5/5$ parity) \\
+\texttt{logits16} vs.\ \texttt{base16} & 5 clips (128 forwards) & $-1,875.84$~MiB & $6.501$~s prefill & $-17.20\%$ prefill ($-537.12$ vs.\ \texttt{split8}, $25/25$ choices) \\
+Capture vs.\ \texttt{logits16} & 6 clips (\texttt{BIT\_EXACT}) & $-615.09$~MiB & $-620$~MiB res. & $6/6$ exact answer \& cache parity \\
+CUDA tower capture & $n{=}3$ Baseline / Capture first & Tower (ms) & $+0.47$ / $+0.07$ & Raw $[-0.24, +0.47, +2.93]$ / $[-0.38, +0.07, +0.10]$ \\
+Lean TTFT capture & $n{=}6$ Baseline / Capture first & Lean TTFT (ms) & $+44.97$ / $+52.29$ & Boot.\ 95\% CI $[-425.48, +229.29]$ / $[-154.26, +120.78]$ \\
+\midrule
+0.5B Stack vs.\ Native & Pooled 12 pairs (Clip~453, 4K) & Streaming TTFT & $-68.64$~ms & Wilcoxon $p{=}0.0024$ (native-first CI crosses zero) \\
+7B Stack vs.\ Native & Pooled 12 pairs (Clip~453, 4K) & Streaming TTFT & $-211.91$~ms & Wilcoxon $p{=}0.0010$ (both orders strictly negative) \\
+7B QA / Throughput & Pooled 12 pairs (Clip~453, 4K) & QA TTFT / Frames/s & $-0.011$ / $+0.383$ & QA $p{=}0.6221$ (unchanged); fps $+3\%$ ($p{=}0.0005$) \\
+\bottomrule
+\end{tabular}
+\end{table*}

@@ -1,0 +1,70 @@
+% Section S3 baseline controls, capacity boundaries, parity, and 12-row alternating timing ledger
+\begin{table*}[!t]
+\centering
+\caption{Supporting 16~GiB Guarded Logits/Capture Controls (Upper) and Alternating-Order Capture Timing on Clip~453 (Lower).}
+\label{tab:supp_controls_capture}
+\scriptsize\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+Comparison & Clips & $\Delta$ Alloc.\ (MiB) & $\Delta$ Res.\ (MiB) & Parity \\
+\midrule
+\texttt{split8} vs.\ \texttt{base16} & 5 & $-1,338.72$ & $-1,354$ & 5/5 \\
+\texttt{logits16} vs.\ \texttt{base16} & 5 & $-1,875.84$ & $-1,818$ & 5/5 \\
+\texttt{logits16} vs.\ \texttt{split8} & 5 & $-537.12$ & $-464$ & 5/5 \\
+\texttt{capture} vs.\ \texttt{logits16} & 6 & $-615.09$ & $-620$ & 6/6 \\
+\midrule
+Metric & Run Order & Pairs & Median (ms) & 95\% CI / Raw Pairs (ms) \\
+\midrule
+CUDA tower & Baseline first & 3 & $+0.47$ & Raw $[-0.24, +0.47, +2.93]$ \\
+Lean TTFT & Baseline first & 6 & $+44.97$ & CI $[-425.48, +229.29]$ \\
+CUDA tower & Capture first & 3 & $+0.07$ & Raw $[-0.38, +0.07, +0.10]$ \\
+Lean TTFT & Capture first & 6 & $+52.29$ & CI $[-154.26, +120.78]$ \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+\begin{table*}[!t]
+\centering
+\caption{32~GiB Reference Boundary Crossings (4 Cells) and Exact 4K Greedy Parity (100/100 Across 10 Clips, 50 Questions per Backbone).}
+\label{tab:supp_cap_parity}
+\scriptsize\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}lrrcc@{}}
+\toprule
+Cell & Alloc. (MiB) & Res. (MiB) & Below 16~GiB (Alloc./Res.) & Below 24~GiB (Alloc./Res.) \\
+\midrule
+\texttt{245-7b-f16-kv784-native} & 18,906.53 & 20,976 & No / No & Yes / Yes \\
+\texttt{245-7b-f16-kv784-all} & 16,125.74 & 16,744 & Yes / No & Yes / Yes \\
+\texttt{245-7b-f16-kv50000-all} & 24,353.28 & 27,272 & No / No & Yes / No \\
+\texttt{245-7b-f16-kv50000-native} & 25,052.53 & 26,292 & No / No & No / No \\
+\midrule
+\multicolumn{5}{@{}l@{}}{\textbf{4K Greedy Parity:} 0.5B: 50/50 tokens \& 50/50 choices; 7B: 50/50 \& 50/50; Total: 100/100 (20/20 trace pairs).} \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+\begin{table*}[!t]
+\centering
+\caption{Complete 12-Row Alternating-Order Full-Stack Timing Matrix on Clip~453 (4K, $F{=}16$; $n{=}6$ Pairs/Order, Pooled Exact Wilcoxon $p$).}
+\label{tab:supp_t7_stack}
+\scriptsize\setlength{\tabcolsep}{1.8pt}
+\begin{tabular}{@{}llrrrrrrr@{}}
+\toprule
+& & \multicolumn{3}{c}{Native First ($n{=}6$)} & \multicolumn{3}{c}{Stack First ($n{=}6$)} & \\
+\cmidrule(lr){3-5}\cmidrule(lr){6-8}
+Scale & Metric & N & S & $\Delta$ [95\% CI] & N & S & $\Delta$ [95\% CI] & $p$ \\
+\midrule
+0.5B & Streaming TTFT (ms) & 3650.33 & 3564.61 & -53.25 [-83.86, 12.65] & 3671.63 & 3572.01 & -83.03 [-125.56, -14.62] & 0.0024 \\
+0.5B & QA-only TTFT (ms) & 18.040 & 17.930 & -0.335 [-0.450, 0.435] & 18.250 & 18.111 & +0.176 [-0.147, 0.472] & 0.9097 \\
+0.5B & Answer latency (ms) & 3752.00 & 3663.73 & -51.93 [-85.73, 20.89] & 3773.40 & 3675.32 & -80.44 [-124.31, -13.44] & 0.0049 \\
+0.5B & Decode (tokens/s) & 59.402 & 59.752 & +0.985 [-1.153, 1.292] & 59.054 & 58.658 & +0.050 [-1.163, 0.239] & 0.6772 \\
+0.5B & Frames/s & 26.338 & 26.686 & +0.483 [-0.126, 0.635] & 26.009 & 26.784 & +0.717 [0.216, 1.165] & 0.0049 \\
+0.5B & Answers/s & 0.328 & 0.332 & +0.006 [-0.002, 0.008] & 0.323 & 0.333 & +0.009 [0.003, 0.014] & 0.0049 \\
+7B & Streaming TTFT (ms) & 7640.62 & 7397.92 & -211.91 [-245.51, -117.45] & 7634.38 & 7382.59 & -198.69 [-459.28, -70.41] & 0.0010 \\
+7B & QA-only TTFT (ms) & 39.207 & 39.211 & -0.011 [-0.058, 0.044] & 39.249 & 39.253 & -0.019 [-0.170, 0.082] & 0.6221 \\
+7B & Answer latency (ms) & 7814.19 & 7571.48 & -211.97 [-245.53, -118.64] & 7808.28 & 7556.14 & -198.77 [-459.42, -73.74] & 0.0005 \\
+7B & Decode (tokens/s) & 34.697 & 34.724 & +0.010 [-0.025, 0.061] & 34.684 & 34.693 & +0.028 [-0.060, 0.041] & 0.4697 \\
+7B & Frames/s & 12.769 & 13.167 & +0.383 [0.245, 0.478] & 12.768 & 13.155 & +0.384 [0.165, 0.869] & 0.0005 \\
+7B & Answers/s & 0.159 & 0.164 & +0.005 [0.003, 0.006] & 0.159 & 0.164 & +0.005 [0.002, 0.011] & 0.0005 \\
+\bottomrule
+\end{tabular}
+\end{table*}

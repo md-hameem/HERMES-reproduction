@@ -1,0 +1,43 @@
+% Section S3 complete 30-cell schedule-aware FakeTensor benchmark
+\begin{table*}[!t]
+\centering
+\caption{Complete 30-Cell Schedule-Aware CPU \texttt{FakeTensorMode} Benchmark (Raw vs.\ Self-Calibrated, Memoized Wall Time).}
+\label{tab:supp_faketensor_30}
+\scriptsize\setlength{\tabcolsep}{2.4pt}
+\begin{tabular}{@{}llrrrrrrl@{}}
+\toprule
+Suite & Cell & Meas. & Raw Pred. & $|\text{Raw Err}|$ & Cal. Pred. & $|\text{Cal Err}|$ & Cal. Stage & Memo (s) \\
+\midrule
+Clip~245 & \texttt{245-0.5b-f8-kv784-native} & 3,348.09 & 2,194.84 & 1153.25 & 2,467.60 & 880.49 & \texttt{chunk\_prefill} & 14.35 \\
+Clip~245 & \texttt{245-0.5b-f8-kv784-all} & 1,911.45 & 1,860.91 & 50.54 & 2,111.91 & 200.46 & \texttt{vision\_tower} & 13.70 \\
+Clip~245 & \texttt{245-0.5b-f16-kv784-native} & 4,752.68 & 2,666.84 & 2085.84 & 2,939.60 & 1813.08 & \texttt{chunk\_prefill} & 13.92 \\
+Clip~245 & \texttt{245-0.5b-f16-kv784-all} & 2,066.98 & 2,007.92 & 59.07 & 2,258.92 & 191.94 & \texttt{vision\_tower} & 12.97 \\
+Clip~245 & \texttt{245-0.5b-f16-kv4000-native} & 4,836.55 & 2,741.17 & 2095.38 & 3,013.93 & 1822.62 & \texttt{chunk\_prefill} & 14.03 \\
+Clip~245 & \texttt{245-0.5b-f16-kv4000-all} & 2,105.27 & 2,045.60 & 59.67 & 2,296.61 & 191.34 & \texttt{vision\_tower} & 13.14 \\
+Clip~245 & \texttt{245-0.5b-f8-kv16000-all} & 2,423.41 & 2,222.63 & 200.78 & 2,495.39 & 71.98 & \texttt{chunk\_prefill} & 20.88 \\
+Clip~245 & \texttt{245-0.5b-f16-kv50000-all} & 3,729.39 & 3,516.42 & 212.98 & 3,789.18 & 59.78 & \texttt{chunk\_prefill} & 22.87 \\
+Clip~245 & \texttt{245-7b-f16-kv784-native} & 18,906.53 & 16,476.88 & 2429.65 & 16,749.64 & 2156.89 & \texttt{chunk\_prefill} & 16.25 \\
+Clip~245 & \texttt{245-7b-f16-kv784-all} & 16,125.74 & 15,955.12 & 170.62 & 16,227.88 & 102.14 & \texttt{chunk\_prefill} & 15.20 \\
+Clip~245 & \texttt{245-7b-f16-kv4000-native} & 19,272.40 & 16,803.50 & 2468.89 & 17,076.26 & 2196.13 & \texttt{chunk\_prefill} & 15.59 \\
+Clip~245 & \texttt{245-7b-f16-kv4000-all} & 16,501.96 & 16,284.12 & 217.85 & 16,556.88 & 54.91 & \texttt{chunk\_prefill} & 15.14 \\
+Clip~245 & \texttt{245-7b-f16-kv16000-native} & 20,569.48 & 17,984.85 & 2584.62 & 18,257.61 & 2311.86 & \texttt{chunk\_prefill} & 18.21 \\
+Clip~245 & \texttt{245-7b-f16-kv16000-all} & 18,309.04 & 17,592.63 & 716.41 & 17,865.39 & 443.65 & \texttt{chunk\_prefill} & 17.95 \\
+Clip~245 & \texttt{245-7b-f16-kv50000-all} & 24,353.28 & 21,783.22 & 2570.07 & 22,055.98 & 2297.31 & \texttt{chunk\_prefill} & 25.78 \\
+Clip~245 & \texttt{245-7b-f16-kv50000-native} & 25,052.53 & 21,938.93 & 3113.61 & 22,211.69 & 2840.85 & \texttt{chunk\_prefill} & 25.03 \\
+Path~B & \texttt{227-0.5b-f8-kv3000-all} & 1,937.82 & 1,886.87 & 50.94 & 2,137.88 & 200.07 & \texttt{vision\_tower} & 15.41 \\
+Path~B & \texttt{227-0.5b-f8-kv6000-all} & 2,032.19 & 1,925.71 & 106.48 & 2,198.47 & 166.28 & \texttt{chunk\_prefill} & 14.96 \\
+Path~B & \texttt{16-0.5b-f8-kv3000-all} & 1,937.82 & 1,886.87 & 50.94 & 2,137.88 & 200.07 & \texttt{vision\_tower} & 14.31 \\
+Path~B & \texttt{16-0.5b-f8-kv6000-all} & 2,041.48 & 1,925.71 & 115.77 & 2,198.47 & 156.99 & \texttt{chunk\_prefill} & 14.61 \\
+Path~B & \texttt{193-7b-f16-kv7500-all} & 16,914.91 & 16,643.77 & 271.14 & 16,916.53 & 1.62 & \texttt{chunk\_prefill} & 14.86 \\
+Path~B & \texttt{193-7b-f16-kv10500-all} & 17,318.45 & 16,912.23 & 406.22 & 17,184.99 & 133.46 & \texttt{chunk\_prefill} & 15.70 \\
+Path~B & \texttt{408-7b-f16-kv7500-all} & 16,912.97 & 16,643.77 & 269.20 & 16,916.53 & 3.56 & \texttt{chunk\_prefill} & 17.96 \\
+Path~B & \texttt{408-7b-f16-kv10500-all} & 17,357.62 & 16,912.23 & 445.39 & 17,184.99 & 172.63 & \texttt{chunk\_prefill} & 18.74 \\
+Path~B & \texttt{228-0.5b-f16-kv13000-all} & 2,320.76 & 2,184.98 & 135.78 & 2,457.74 & 136.98 & \texttt{chunk\_prefill} & 16.17 \\
+Path~B & \texttt{228-0.5b-f16-kv20000-all} & 2,578.39 & 2,479.72 & 98.67 & 2,752.48 & 174.09 & \texttt{chunk\_prefill} & 17.47 \\
+Path~B & \texttt{111-0.5b-f16-kv13000-all} & 2,319.25 & 2,184.98 & 134.28 & 2,457.74 & 138.49 & \texttt{chunk\_prefill} & 15.51 \\
+Path~B & \texttt{111-0.5b-f16-kv20000-all} & 2,586.48 & 2,398.80 & 187.67 & 2,671.56 & 85.09 & \texttt{chunk\_prefill} & 16.79 \\
+Path~B & \texttt{408-0.5b-f16-kv16000-all} & 2,446.18 & 2,254.49 & 191.69 & 2,527.25 & 81.08 & \texttt{chunk\_prefill} & 17.06 \\
+Path~B & \texttt{227-0.5b-f16-kv16000-all} & 2,431.16 & 2,285.86 & 145.30 & 2,558.62 & 127.46 & \texttt{chunk\_prefill} & 17.94 \\
+\bottomrule
+\end{tabular}
+\end{table*}
