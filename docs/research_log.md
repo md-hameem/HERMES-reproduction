@@ -4508,3 +4508,23 @@ The CPU test replayed all 25 sample 423 FIFO 784 chunks with the archived frame 
 - **Open Hypotheses & Blockers (`[HYPOTHESIS]`):**
   - Pending co-author (`Diwei Su`, `Prof. Xiuxing Li`) sign-off before IEEE Graphics Checker / PDF eXpress verification and post-approval three-author Zenodo `v2.1` sync.
 - **Next Gate / Action:** Share `paper/paper_tcsvt/main.pdf` and `paper/paper_tcsvt/supplementary.pdf` for co-author review.
+
+
+## 204. Commit 14 — Pre-Submission Hardening Pass (`B1`–`B5` + 4 Acceptance Boosters)
+
+- **Date:** 2026-12-18
+- **Trigger / Objective:** Resolve all 5 pre-submission blocking checks (`B1`–`B5`) and integrate 4 acceptance-boosting clarifications (live worst-case admission envelope, physical mechanism of the 6 `M01` discordant cells, upfront GQA decoder scope/generalization hook, and §V/§VI/Table IX/Supp Table II tightening) on `exp/path-c-v3` without mutating any frozen artifact (`FROZEN_DIFF_COUNT = 0`).
+- **Files Created or Modified:**
+  - `paper/paper_tcsvt/main.tex`, `paper/paper_tcsvt/main.pdf` (`11` pp, `887,276` B)
+  - `paper/paper_tcsvt/references_tcsvt.bib`
+  - `paper/paper_tcsvt/scripts/build_tcsvt_assets.py`, `paper/paper_tcsvt/tables/tab5_c1_c4_transfer.tex`, `paper/paper_tcsvt/supp_tables/supp_tab_s2_provenance.tex`
+  - `paper/paper_tcsvt/supplementary.pdf` (`10` pp, `341,084` B)
+  - `docs/PROJECT_STATUS.md`, `docs/research_log.md`
+- **Verified Commands & Results (`[VERIFIED]`):**
+  - Inspected `path_c2_untargeted.zip` and `streaming_memory_model.py` replay transitions for the 6 McNemar discordant cells (`3-0.5b-f8-kv4000-all`, `500-0.5b-f8-kv4000-all`, `41-0.5b-f16-kv16000-all`, `500-0.5b-f16-kv16000-all`, `333-0.5b-f8-kv4000-all`, `113-0.5b-f8-kv4000-all`): 4 shift early long prompts ($Q\in[83,86]$) onto saturated KV under $t_{\max}$ collapse (`qa_decode` false win), while 2 pack uninterrupted $F=8$ chunks across $31{,}744$ so $\ell+q$ hits $P'=32{,}941 > P_0=32{,}768$ (`+15.64 MiB` spurious RoPE reallocation in `chunk_prefill`).
+  - Inspected `path_c4_internvl.zip` (`manifest.json` `plan_sha256=634e019e...`, `attempt1.json` `deduped_param_bytes=1,876,386,176` for `1B` and `15,888,747,776` for `8B`, zero standalone HF `config.json` SHA-256) and recorded provenance cleanly in `supp_tab_s2_provenance.tex`.
+  - Applied `B1`–`B5` and Boosters 1–4; re-ran `build_tcsvt_assets.py --skip-drawio` (preserving `fig1` and `fig2`–`fig5`/`supp_fig1`) and recompiled `main.tex` (`11` pp, `887,276` B) and `supplementary.tex` (`10` pp, `341,084` B) with **`0` LaTeX/BibTeX warnings**, **`0` overfull `> 2 pt`**, **`Type3 = 0`** / 100% embedded fonts, `0` floats after Conclusion (p. 10), `Hamim → Su → Li` bios on p. 11 (`6.48 in` Column 2 space below `[39]` minus `1.70 in` text = `4.78 in` excess whitespace, leaving `~2.3–2.6 in` margin after adding 3 future `1.25 in` portraits), all 3 clickable ORCID links per PDF, and visually inspected `main` pp. 8–11 + `supp` pp. 3, 9 (`FRAG-RESCUE*` confirmed on all 8 rows).
+  - Verified `scripts/lock_paper_numbers.py --check`, `paper/paper_tcsvt/scripts/build_tcsvt_lock.py --check`, `paper/paper_tcsvt/scripts/build_tcsvt_values.py --check` all PASS, and `FROZEN_DIFF_COUNT = 0`.
+- **Open Hypotheses & Blockers (`[HYPOTHESIS]`):**
+  - Pending co-author (`Diwei Su`, `Prof. Xiuxing Li`) sign-off, optional 3-portrait photo swap (`\begin{IEEEbiography}`), IEEE Graphics Checker / PDF eXpress pass, and post-approval three-author Zenodo `v2.1` sync before TCSVT upload.
+- **Next Gate / Action:** Submit [main.pdf](file:///e:/Masters/Proj/Harmes/HERMES/paper/paper_tcsvt/main.pdf) and [supplementary.pdf](file:///e:/Masters/Proj/Harmes/HERMES/paper/paper_tcsvt/supplementary.pdf) for final co-author sign-off.

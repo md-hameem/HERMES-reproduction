@@ -357,10 +357,10 @@ Suite & Protocol & Stage Acc. & MedAE & MaxAE \\
 \midrule
 C1: OV (10) & Prereg.\ 4.45 Raw & {c1_s['raw_stage_acc']} & {c1_s['raw_median_abs_err_mib']:.2f} & {c1_s['raw_max_abs_err_mib']:.2f} \\
 C1: OV (10) & Prereg.\ 4.45 Cal. & {c1_s['cal_stage_acc']} & {c1_s['cal_median_abs_err_mib']:.2f} & {c1_s['cal_max_abs_err_mib']:.2f} \\
-\textbf{{C1: OV (10)}} & \textbf{{Post-Hoc Diff ($0$p)}} & \textbf{{{c1_ph['stage_acc']}}} & \textbf{{{c1_ph['median_abs_err_mib']:.2f}}} & {c1_ph['max_abs_err_mib']:.2f} \\
+\textbf{{C1: OV (10)}} & \textbf{{Retrosp.\ 4.57.1 Diff}} & \textbf{{{c1_ph['stage_acc']}}} & \textbf{{{c1_ph['median_abs_err_mib']:.2f}}} & {c1_ph['max_abs_err_mib']:.2f} \\
 \midrule
 C4: IV3 (16) & Prereg.\ Zero-Cal & {c4_s['raw_stage_acc']} & {c4_s['raw_median_abs_err_mib']:.2f} & {c4_s['raw_max_abs_err_mib']:.2f} \\
-\textbf{{C4: IV3 (16)}} & \textbf{{Post-Hoc Diff ($0$p)}} & \textbf{{{c4_ph['stage_acc']}}} & \textbf{{{c4_ph['median_abs_err_mib']:.2f}}} & {c4_ph['max_abs_err_mib']:.2f} \\
+\textbf{{C4: IV3 (16)}} & \textbf{{Retrosp.\ 4.57.1 Diff}} & \textbf{{{c4_ph['stage_acc']}}} & \textbf{{{c4_ph['median_abs_err_mib']:.2f}}} & {c4_ph['max_abs_err_mib']:.2f} \\
 \midrule
 \multicolumn{{5}}{{@{{}}p{{0.96\columnwidth}}@{{}}}}{{\footnotesize Errors in MiB. Zero-parameter retrospective \texttt{{4.57.1}} rescoring subtracts only $-4qV$ (FP32 logit cast in native \texttt{{chunk\_prefill}}) and $-\kappa c$/$-2\kappa c$ (immutable tuple KV duplication replaced by \texttt{{DynamicCache}}). Remaining \texttt{{chunk\_prefill}} residuals at 16K/50K (+131.1 to +696.6~MiB) reflect unmodeled \texttt{{4.57.1}} mask/per-layer concat scaling; \texttt{{8B/784/all}} shifts from 0.19 to 43.45~MiB.}} \\
 \bottomrule
@@ -570,7 +570,7 @@ Lean TTFT capture & $n{{=}}6$ Base./Cap.-first & Lean TTFT (ms) & $+44.97$ / $+5
         f"Supporting 16G Control & Operator-reported RTX~4080~SUPER & \\texttt{{split8}}, \\texttt{{logits16}}, capture, tower/lean TTFT (not nvidia-smi verified) \\\\\n"
         f"Runtimes & Pinned (\\texttt{{gate0}}) vs.\\ Modern & \\texttt{{torch 2.10.0+cu128}}, \\texttt{{4.45.0.dev0}} (\\texttt{{66bc4def}}) vs.\\ \\texttt{{4.57.1}}, \\texttt{{torchvision 0.25.0}} \\\\\n"
         "OV Revisions & Hugging Face Checkpoints & \\texttt{llava-onevision-qwen2-0.5b-ov-hf} (\\texttt{{\\scriptsize 74dd0bf867a4cda7950c17663794267c60cf4b40}}); \\texttt{-7b-ov-hf} (\\texttt{{\\scriptsize 0d50680527681998e456c7b78950205bedd8a068}}) \\\\\n"
-        "IV3 Revisions & Hugging Face Checkpoints & Resolved from \\texttt{OpenGVLab/InternVL3-\\{1B,8B\\}-hf} default \\texttt{main} snapshot at Dec.\\ 2026 fetch; exact config/tensor metadata archived in \\texttt{path\\_c4\\_internvl.zip} (\\texttt{bfloat16}, SDPA) \\\\\n"
+        "IV3 Revisions & Hugging Face Checkpoints & Resolved from \\texttt{OpenGVLab/InternVL3-\\{1B,8B\\}-hf} default \\texttt{main} snapshot (no separate HF \\texttt{config.json} SHA-256 stored); archive \\texttt{plan\\_sha256} \\texttt{{\\scriptsize 634e019e...}}, deduped bytes \\texttt{1,876,386,176} (1B) / \\texttt{15,888,747,776} (8B) in \\texttt{path\\_c4\\_internvl.zip} (\\texttt{bfloat16}, SDPA) \\\\\n"
         f"Frozen Offsets (MiB) & Clip 453 (0.5B, $F{{=}}16$, $B{{=}}784$) & VT {cal_offs['vision_tower']:.2f}, PP {cal_offs['projector_pool']:.2f}, CP {cal_offs['chunk_prefill']:.2f}, Comp {cal_offs['compression']:.2f}, QP {cal_offs['qa_prefill']:.2f}, QD {cal_offs['qa_decode']:.2f}, Naive {cal_offs['naive']:.2f}; Global {diag_b['global_offset_mib']:.2f} (median of 30 stage-arm residuals; median of 6 stage medians is 37.525) \\\\\n"
         "C3 OOM Smoke Test & 2,048~MiB pool (1,790.88~MiB usable) & \\texttt{default}: OOM @ 1,792.0 alloc / 1,792.0 res.; \\texttt{expandable}: OOM @ 1,792.0 alloc / 1,800.0 res. (257.12~MiB ctx) \\\\\n"
         "Path~C 7B Pilot & Cell \\texttt{245-7b-f16-kv16000-all} & Decode 61.6~s, replay 40.6~s; 18,309.04~MiB alloc / 19,190.00~MiB res. \\\\\n"
