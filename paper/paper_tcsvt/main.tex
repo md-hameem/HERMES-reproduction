@@ -287,7 +287,7 @@ We evaluate within four explicit boundaries. First, both LLaVA-OneVision (Qwen2)
 \end{enumerate}
 
 \subsection{Conclusion}
-Schedule-aware tensor-lifecycle accounting tracks persistent caches alongside stage-specific transient allocations across two Qwen2/2.5 video-language runtimes. On legacy OneVision, frozen single-clip calibration matches \TcsvtVal{c2CalHits} (\TcsvtVal{c2CalPct}\% cell-weighted, $86.67\%$ equal-clip, \TcsvtVal{c2CalMed}~MiB MedAE; all seven misclassified cells had predicted top-two gaps below $10$~MiB) on 72 unseen configurations across 24 held-out clips, outperforming schedule-blind (\TcsvtVal{c2BlindCalHits}, \TcsvtVal{c2BlindClipPct}\% equal-clip, $p{=}\TcsvtVal{c2BlindMcNemarP}$) and prior baselines, and capturing both paired joint $(t,Q)$ schedule interventions (\TcsvtVal{c2FlipsAcc} endpoints). Retrospective zero-parameter rescoring further isolates \texttt{Transformers 4.57.1} logit-cast and cache shifts ($\lambda_{\mathrm{modern}}{=}2Vn$, $-\kappa c$/$-2\kappa c$), while pairing exact-parity controls with expandable allocator segments enables five default-failing configurations (eight paired trials) to complete under emulated 16/24~GiB pool limits---reserving below estimated standalone 24~GiB limits at 48K (\TcsvtVal{c3Kv48Res}~MiB) and completing at 50K inside the 24~GiB pool cap (\TcsvtVal{c3Kv50Res}~MiB, exceeding estimated standalone usable memory by \TcsvtVal{c3Kv50ExcessUsableMiB}~MiB).
+Schedule-aware tensor-lifecycle accounting tracks persistent caches alongside stage-specific transient allocations across two Qwen2/2.5 video-language runtimes. On legacy OneVision, frozen single-clip calibration matches \TcsvtVal{c2CalHits} (\TcsvtVal{c2CalPct}\% cell-weighted, $86.67\%$ equal-clip, \TcsvtVal{c2CalMed}~MiB MedAE; all seven misclassified cells had predicted top-two gaps below $10$~MiB) on 72 unseen configurations across 24 held-out clips, outperforming schedule-blind (\TcsvtVal{c2BlindCalHits}, \TcsvtVal{c2BlindClipPct}\% equal-clip, primary exact clip sign/perm $p{=}0.0625$, secondary cell McNemar $p{=}\TcsvtVal{c2BlindMcNemarP}$) and prior baselines, and capturing both paired joint $(t,Q)$ schedule interventions (\TcsvtVal{c2FlipsAcc} endpoints). Retrospective zero-parameter rescoring further isolates \texttt{Transformers 4.57.1} logit-cast and cache shifts ($\lambda_{\mathrm{modern}}{=}2Vn$, $-\kappa c$/$-2\kappa c$), while pairing exact-parity controls with expandable allocator segments enables five default-failing configurations (eight paired trials) to complete under emulated 16/24~GiB pool limits---reserving below estimated standalone 24~GiB limits at 48K (\TcsvtVal{c3Kv48Res}~MiB) and completing at 50K inside the 24~GiB pool cap (\TcsvtVal{c3Kv50Res}~MiB, exceeding estimated standalone usable memory by \TcsvtVal{c3Kv50ExcessUsableMiB}~MiB).
 
 \medskip\noindent\textbf{Author Contributions:} M.~Hamim led conceptualization, analytical modeling, implementation, experiments, and manuscript drafting. D.~Su contributed validation review and manuscript editing. X.~Li provided supervision, resources, methodology review, and final approval.
 
@@ -302,15 +302,15 @@ The authors thank the maintainers of LLaVA-OneVision, InternVL3, StreamingBench,
 \begingroup\linespread{0.76}\selectfont
 \bibliography{references_tcsvt}
 \endgroup
-\vspace{-1.1\baselineskip}
+\vspace{-1.65\baselineskip}
 \begin{IEEEbiographynophoto}{Mohammad Hamim}
 received the B.Sc.\ degree in Software Engineering from Zhengzhou University, Zhengzhou, China, in 2026. He is currently pursuing the M.S.\ degree in Computer Science and Technology at Beijing Institute of Technology, Beijing, China. His research interests include multimodal large language models, streaming video understanding, and GPU memory optimization.
 \end{IEEEbiographynophoto}
-\vspace{-1.1\baselineskip}
+\vspace{-1.65\baselineskip}
 \begin{IEEEbiographynophoto}{Diwei Su}
 is a research assistant affiliated with Beijing Normal University, Beijing, China, collaborating on streaming video-language model inference.
 \end{IEEEbiographynophoto}
-\vspace{-1.1\baselineskip}
+\vspace{-1.65\baselineskip}
 \begin{IEEEbiographynophoto}{Xiuxing Li}
 received the Doctor of Engineering degree from the Department of Computer Science and Technology, Tsinghua University, Beijing, China. He is currently an Associate Research Fellow with the School of Computer Science and Technology, Beijing Institute of Technology, Beijing, China. His research interests include large language models, data mining, knowledge bases, information retrieval, and multimodal learning.
 \end{IEEEbiographynophoto}

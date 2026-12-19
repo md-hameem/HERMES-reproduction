@@ -24,7 +24,7 @@ Ours (LOCO, \texttt{7B/all}) & 16 cells & \textbf{16/16} (80.6--100\%) & \textbf
 \midrule
 2 switches (4 endpts) & 245 / 408 & \textbf{4/4} (raw \& cal) & 6.88 & 10.39 \\
 \midrule
-\multicolumn{5}{@{}p{0.96\columnwidth}@{}}{\footnotesize Errors in MiB. $^\dagger$Common cal.-margin bins (Cal / Raw): $[0,10)=23/30$ ($4.55$) / 11/30 (36.7\%, 41.53); $[10,25)=14/14$ ($10.49$) / 14/14; $[25,50)=5/5$ ($29.28$) / 5/5; $[50,\infty)=23/23$ ($29.71$) / 23/23. Schedule-blind equal-clip mean acc.: 76.67\% vs.\ ours 86.67\% (+10.00~pp; paired 6 vs.\ 0, McNemar $p{=}0.0312$). Calibrated schedule-aware \texttt{FakeTensor} achieves 11/16 (662.07~MiB) in 15.39~s (53,402$\times$) on Clip~245 and 7/14 (137.73~MiB) in 15.93~s (45,759$\times$) on Path~B vs.\ $0.288$--$0.348$~ms analytical.} \\
+\multicolumn{5}{@{}p{0.96\columnwidth}@{}}{\footnotesize Errors in MiB. $^\dagger$Common cal.-margin bins (Cal / Raw): $[0,10)=23/30$ ($4.55$) / 11/30 (36.7\%, 41.53); $[10,25)=14/14$ ($10.49$) / 14/14; $[25,50)=5/5$ ($29.28$) / 5/5; $[50,\infty)=23/23$ ($29.71$) / 23/23. Per-subarm oracle majority: 51/72 (70.8\%); saturated proxy: 57/72 (79.2\%). Schedule-blind equal-clip mean acc.: 76.67\% vs.\ ours 86.67\% (+10.00~pp; primary exact clip sign/perm $p{=}0.0625$, secondary cell McNemar $p{=}0.0312$). Calibrated schedule-aware \texttt{FakeTensor} achieves 11/16 (662.07~MiB) in 15.39~s (53,402$\times$) on Clip~245 and 7/14 (137.73~MiB) in 15.93~s (45,759$\times$) on Path~B vs.\ $0.288$--$0.348$~ms analytical.} \\
 \bottomrule
 \end{tabular}
 \end{table}

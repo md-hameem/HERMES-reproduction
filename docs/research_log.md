@@ -4632,3 +4632,22 @@ The CPU test replayed all 25 sample 423 FIFO 784 chunks with the archived frame 
   - Ready for **Part 3** (optional GPU follow-ups including pinned `4.45.0.dev0` CPU FakeTensor re-benchmark in AutoDL `gate0_venv`).
   - Minor LaTeX float note in `main.log` (`Text page 9 contains only floats`, `warns=2`, zero visual defect).
 - **Next Gate / Action:** Commit and push Commit 17 to `origin/exp/path-c-v3`.
+
+
+## 210. Commit 17b Hotfix — Restore `bibtex`, Unclip Fig. 5 Bottom Labels & Sync Table Footnotes
+
+- **Date:** 2026-12-19
+- **Trigger / Objective:** Resolve two Commit-17 regressions (missing `bibtex` pass replacing citations with `[?]`, clipped Fig. 5 bottom x-axis labels) plus tiny text syncs in Table IV, Table VII, and §VII-C Conclusion (`FROZEN_DIFF_COUNT = 0`).
+- **Files Created or Modified:**
+  - `paper/paper_tcsvt/scripts/make_fig5.py`, `paper/paper_tcsvt/figures/fig5_c1_c4_runtime_arch.pdf`
+  - `paper/paper_tcsvt/scripts/build_tcsvt_assets.py`, `paper/paper_tcsvt/tables/tab2_calibration_mitigations.tex`, `paper/paper_tcsvt/tables/tab3_c2_generalization.tex`
+  - `paper/paper_tcsvt/main.tex`, `paper/paper_tcsvt/main.pdf` (`11` pp, `838,798` B)
+  - `docs/PROJECT_STATUS.md`, `docs/research_log.md`
+- **Verified Commands & Results (`[VERIFIED]`):**
+  - Rebuilt Fig. 5 (`7.160×2.850 in`, `min_pt=7.60`, `Type3=0`) with `bottom=0.245`, `labelpad=3`, and `Measured Peak (GiB)` at `y=0.058`; visually inspected `fig5_c17b.png` confirming zero bottom clipping.
+  - Full `pdflatex → bibtex → pdflatex × 2` build on `main.tex`: **`main.pdf` (`11` pp, `838,798` B, `[?]=0`, `??=0`, `[39]=True`, `blg_warns=0`, `orcid=3`, `Type3=0`)**.
+  - Full 39-ref **3-portrait (`72×90 pt`) Page-11 fit test**: **`pages=11`, `[39]=True`, `col2_text_y=713.4 pt`, `col2_draw_y=726.6 pt`, `clearance=21.2 pt`** (`>= 20 pt`).
+  - `scripts/lock_paper_numbers.py --check`, `paper/paper_tcsvt/scripts/build_tcsvt_lock.py --check`, `paper/paper_tcsvt/scripts/build_tcsvt_values.py --check` all PASS, `FROZEN_DIFF_COUNT = 0`.
+- **Open Hypotheses & Blockers (`[HYPOTHESIS]`):**
+  - Ready for Part 3 optional GPU follow-ups (including pinned `transformers==4.45.0.dev0` CPU FakeTensor re-benchmark in AutoDL `gate0_venv`).
+- **Next Gate / Action:** Commit and push Commit 17b to `origin/exp/path-c-v3`.

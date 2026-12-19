@@ -40,7 +40,7 @@ def build_fig5() -> pathlib.Path:
     fig = plt.figure(figsize=(7.16, 2.85))
     outer = fig.add_gridspec(1, 2, width_ratios=[1.18, 1.00], wspace=0.28)
     inner_b = outer[0, 1].subgridspec(1, 2, wspace=0.24)
-    fig.subplots_adjust(left=0.088, right=0.986, top=0.865, bottom=0.205)
+    fig.subplots_adjust(left=0.088, right=0.986, top=0.865, bottom=0.245)
 
     ax1 = fig.add_subplot(outer[0, 0])
     ax2_1b = fig.add_subplot(inner_b[0, 0])
@@ -93,7 +93,7 @@ def build_fig5() -> pathlib.Path:
     ax1.set_xlim(-0.7, xpos - 0.3)
     ax1.set_ylim(-1000, 5600)
     ax1.set_yticks([-1000, 0, 1000, 2000, 3000, 4000, 5000])
-    ax1.set_xlabel("All 26 C1 + C4 Cells (Sorted Within Cohort)")
+    ax1.set_xlabel("All 26 C1 + C4 Cells (Sorted Within Cohort)", labelpad=3)
     ax1.set_ylabel("Pred. \u2212 Meas. (MiB)")
     ax1.set_title("(a) All 26 C1/C4 Cells: Signed Error", pad=8)
     style_axes(ax1, grid_axis="y")
@@ -184,7 +184,7 @@ def build_fig5() -> pathlib.Path:
         fontsize=9.0, fontweight="bold", color=CHARCOAL, ha="center", va="bottom",
     )
     fig.text(
-        b_mid_x, 0.042, "Measured Peak (GiB)",
+        b_mid_x, 0.058, "Measured Peak (GiB)",
         fontsize=8.5, color=CHARCOAL, ha="center", va="center",
     )
 
