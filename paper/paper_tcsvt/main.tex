@@ -27,9 +27,9 @@
 \setlength{\intextsep}{3pt plus 1pt minus 1pt}
 \setlength{\abovecaptionskip}{1pt}
 \setlength{\belowcaptionskip}{0.5pt}
-\setlength{\abovedisplayskip}{3pt plus 1pt minus 1pt}
-\setlength{\belowdisplayskip}{3pt plus 1pt minus 1pt}
-\renewcommand{\arraystretch}{0.92}
+\setlength{\abovedisplayskip}{2pt plus 1pt minus 1pt}
+\setlength{\belowdisplayskip}{2pt plus 1pt minus 1pt}
+\renewcommand{\arraystretch}{0.86}
 \newcommand{\orcidicon}[1]{\texorpdfstring{\,\href{https://orcid.org/#1}{\raisebox{0.55ex}{\includegraphics[height=1.55ex]{figures/orcid_id.pdf}}}}{}}
 \input{study_values_tcsvt}
 
@@ -65,8 +65,8 @@ Generic estimators struggle on such dynamic workloads. Static operator-graph ana
 
 \begin{figure*}[!t]
 \centering
-\includegraphics[width=\textwidth]{fig1_lifecycle_overview.pdf}
-\caption{Four-zone streaming tensor lifecycle across legacy (\texttt{Transformers 4.45.0.dev0}, revision \texttt{66bc4def}) and modern (\texttt{4.57.1}) runtimes: (a)~Visual Ingestion chunk loop, (b)~Question Answering Path, (c)~Persistent GPU State ($W+\kappa c$, static/high-water vs.\ dynamic RoPE $J{=}0$ and tuple vs.\ \texttt{DynamicCache}), and (d)~Pre-Replay CPU Predictor ($\le 0.67$~ms) feeding Algorithm~\ref{alg:screen} ($C_{\mathrm{thresh}} \in \{C_{\mathrm{pool}}, C_{\mathrm{usable}}\}$) and allocator control ($r/a$ \texttt{1.006--1.011}$\times$).}
+\includegraphics[width=0.92\textwidth]{fig1_lifecycle_overview.pdf}
+\caption{Two-row streaming tensor lifecycle across legacy (\texttt{Transformers 4.45.0.dev0}, revision \texttt{66bc4def}) and modern (\texttt{4.57.1}) runtimes: (a)~five-stage execution loop (distinguishing \texttt{25a} ViT tuple retention, \texttt{28a$\to$a} projector reduction, \texttt{6V(q$-$1)} vs.\ \texttt{2Vn} prefill logits, both compaction predicates $k>r$ and $\ell_{\mathrm{pre}}-1>31{,}744$, and \texttt{DynCache}) linked to persistent GPU state ($W$, $\kappa c$, $\rho(c)$, $4d_hJP$); (b)~known-schedule CPU predictor ($\le 0.67$~ms) feeding Algorithm~\ref{alg:screen} ($C_{\mathrm{thresh}} \in \{C_{\mathrm{pool}}, C_{\mathrm{usable}}\}$). Solid, dashed, and dotted borders preserve zone distinction in grayscale print.}
 \label{fig:overview}
 \end{figure*}
 
@@ -168,8 +168,8 @@ Each live KV copy adds $\kappa$ and each position array adds $8L$. Unaligned pre
 
 \begin{figure*}[!t]
 \centering
-\includegraphics[width=\textwidth]{fig2_stage_crossover_mitigations.pdf}
-\caption{Model-implied stage crossovers on legacy \texttt{4.45.0.dev0}: (a) \texttt{7B} ($F{=}16$, clip~245) \texttt{Chunk Prefill} $\to$ \texttt{QA Decode} crossover at model-implied $B^* = 8,904$ slots with illustrative $\pm 26.56$~MiB assumed additive-gap perturbation band ($[8,478, 9,330]$; not a statistical confidence interval); (b) fixed \texttt{0.5B} ($F{=}16$, \texttt{all}) margin flip between clips~408 ($+14.85$~MiB, solid circle, \texttt{QD}) and 227 ($-18.82$~MiB, open triangle, \texttt{CP}) at 16K slots with illustrative $\pm 8.27$~MiB band ($B^*_{227}=18,908$).}
+\includegraphics[width=0.92\textwidth]{fig2_stage_crossover_mitigations.pdf}
+\caption{Model-implied stage crossovers on legacy \texttt{4.45.0.dev0}: (a) \texttt{7B} ($F{=}16$, clip~245) \texttt{Chunk Prefill} $\to$ \texttt{QA Decode} crossover at model-implied $B^* = 8,904$ slots with illustrative $\pm 26.56$~MiB Lemma~\ref{prop:handoff} worst-case band ($[8,359, 9,449]$, light tint) and narrower active-MLP core ($[8,478, 9,330]$, darker tint; neither is a statistical CI); (b) fixed \texttt{0.5B} ($F{=}16$, \texttt{all}) margin flip between clips~408 ($+14.85$~MiB, solid circle, \texttt{QD}) and 227 ($-18.82$~MiB, open triangle, \texttt{CP}) at 16K slots with illustrative $\pm 8.27$~MiB band ($B^*_{227}=18,908$).}
 \label{fig:crossover}
 \end{figure*}
 
@@ -234,8 +234,8 @@ Four empirical diagnostics govern safe interpretation: (1) in default-allocator 
 \subsection{Stage~C2: Unseen-Clip Generalization \& Schedule Switches}
 \begin{figure*}[!t]
 \centering
-\includegraphics[width=\textwidth]{fig3_c2_generalization.pdf}
-\caption{Stage~C2 generalization (72 unseen cells across 24 held-out clips): (a) signed peak residuals ($\widehat{M} - M_{\mathrm{meas}}$) across all five subarms (MedAE $7.27$~MiB shaded band; horizontal bars mark subarm medians; hollow markers highlight all $7/72$ stage misses inside $[0, 10)$~MiB margins, alongside systematic \texttt{7B} underestimation); (b) common calibrated-margin bins with exact $k/n$ counts achieving $42/42$ over $[10, \infty)$~MiB vs.\ prior heuristic ($54.2\%$) and schedule-blind ($81.9\%$) baselines; and (c) two paired $\mathrm{CP}\!\to\!\mathrm{QD}$ schedule trajectories ($4/4$ endpoints, $+39.5/+39.9$~MiB shift across solid measured vs.\ dashed predicted peaks, varying cutoffs $t$ and prompt lengths $Q$).}
+\includegraphics[width=0.92\textwidth]{fig3_c2_generalization.pdf}
+\caption{Stage~C2 generalization (72 unseen cells across 24 held-out clips): (a) signed peak residuals ($\widehat{M} - M_{\mathrm{meas}}$) across all five subarms with sample counts (MedAE $7.27$~MiB shaded band; horizontal bars mark subarm medians; hollow markers show all $7/72$ stage misses inside $[0, 10)$~MiB margins); (b) common calibrated-margin bins with exact $k/n$ counts ($58.3\%$ coverage, $42/72$ over $[10, \infty)$~MiB) vs.\ overall heuristic ($54.2\%$), per-arm majority ($70.8\%$), and schedule-blind ($81.9\%$) reference lines; and (c) two paired joint $(t,Q)$ switches ($4/4$ endpoints; measured $+39.5/+39.9$~MiB vs.\ predicted $+45.12$~MiB).}
 \label{fig:c2}
 \end{figure*}
 
@@ -252,8 +252,8 @@ Across \TcsvtVal{c2UnseenCells} unseen stratified cells spanning 24 StreamingBen
 \subsection{Stage~C3: Bounded-Capacity OOM \& Allocator Fragmentation}
 \begin{figure*}[!t]
 \centering
-\includegraphics[width=\textwidth]{fig4_c3_oom_allocator.pdf}
-\caption{Stage~C3 controlled OOM and allocator trials (\texttt{7B}, $F{=}16$, clip~245) at 16~GiB and 24~GiB caps: solid lines mark PyTorch caching-pool caps, dashed lines mark context-adjusted standalone-GPU usable limits ($-\TcsvtVal{ctxMiB}$~MiB shaded band), $\times$ markers denote censored last-recorded peaks at OOM failure, and Panel~(a) uses an explicit axis break (\texttt{//}) on the $18.41$~GiB native outlier. On 24~GiB, \texttt{48K/all} clears both limits ($23.62 \le 23.75$~GiB), whereas \texttt{50K/all} clears the pool cap while exceeding standalone usable VRAM by \TcsvtVal{c3Kv50ExcessUsableMiB}~MiB.}
+\includegraphics[width=0.92\textwidth]{fig4_c3_oom_allocator.pdf}
+\caption{Stage~C3 controlled OOM and allocator headroom trials (\texttt{7B}, $F{=}16$, clip~245) at 16~GiB and 24~GiB pool caps: open diamonds plot calibrated live-allocation predictions, squares/$\times$ mark \texttt{default} reserved peaks (filled OK / $\times$ censored OOM), circles/rings mark \texttt{expandable\_segments:True} reserved peaks (solid OK / ringed-$\times$ censored OOM), solid lines mark pool caps, dashed lines mark estimated standalone limits ($-\TcsvtVal{ctxMiB}$~MiB shaded band), and Panel~(a) shows the $18.41$~GiB native outlier via an off-scale upward arrow ($+2.41$~GiB). On 24~GiB, \texttt{48K/all} reserves below the estimated allowance ($23.62 \le 23.75$~GiB), whereas \texttt{50K/all} clears the pool cap only ($+237$~MiB above estimated).}
 \label{fig:c3}
 \end{figure*}
 
@@ -264,8 +264,8 @@ Stage~C3 evaluates \TcsvtVal{c3PairsTotal} matched \texttt{default} vs.\ \texttt
 \subsection{Stages~C1 \& C4: Cross-Runtime \& Cross-Architecture Diagnostics}
 \begin{figure*}[!t]
 \centering
-\includegraphics[width=\textwidth]{fig5_c1_c4_runtime_arch.pdf}
-\caption{Stages~C1 and C4 (\texttt{transformers==4.57.1}): (a) representative author-designated \texttt{4.45} raw transfer errors vs.\ retrospective zero-parameter \texttt{4.57.1} rescoring grouped by FP32 logit removal ($-4qV$) and \texttt{DynamicCache} ($-\kappa c/-2\kappa c$); (b) C4 \texttt{InternVL3-1B} ($10$ cells) and \texttt{InternVL3-8B} ($6$ cells) split by memory regime, showing retrospective rescoring ($16/16$, solid circles) snapping author-designated zero-calibration outliers ($14/16$, open squares) onto $y{=}x$.}
+\includegraphics[width=0.92\textwidth]{fig5_c1_c4_runtime_arch.pdf}
+\caption{Stages~C1 and C4 (\texttt{transformers==4.57.1}): (a) signed peak errors ($\widehat{M} - M_{\mathrm{meas}}$) across all 26 C1+C4 cells comparing author-designated \texttt{4.45} raw transfer (open squares) against retrospective zero-parameter \texttt{4.57.1} rescoring (solid circles); (b) C4 \texttt{InternVL3-1B} ($10$ cells) and \texttt{InternVL3-8B} ($6$ cells) with micro-jittered markers. Retrospective rescoring reduces the largest native/50K errors and corrects two stage labels on C4 ($14/16 \to 16/16$) while leaving untouched $\sim 115$~MiB \texttt{InternViT} vision-tower deficits and 16K/50K residuals visible.}
 \label{fig:c1c4}
 \end{figure*}
 
@@ -286,7 +286,6 @@ We evaluate within four explicit boundaries. First, both LLaVA-OneVision (Qwen2)
 \item \textbf{Stabilize Allocator Headroom:} Enable expandable segments (\texttt{expandable\_segments:True} via \texttt{PYTORCH\_CUDA\_}\allowbreak\texttt{ALLOC\_CONF}), which maintained $r/a \in [1.006\times, 1.011\times]$ across passing trials here, and verify reservation and context overhead directly on the target device whenever $\widehat{M} \le C_{\mathrm{thresh}}$.
 \end{enumerate}
 
-\FloatBarrier
 \subsection{Conclusion}
 Schedule-aware tensor-lifecycle accounting tracks persistent caches alongside stage-specific transient allocations across two Qwen2/2.5 video-language runtimes. On legacy OneVision, frozen single-clip calibration matches \TcsvtVal{c2CalHits} (\TcsvtVal{c2CalPct}\% cell-weighted, $86.67\%$ equal-clip, \TcsvtVal{c2CalMed}~MiB MedAE; all seven misclassified cells had predicted top-two gaps below $10$~MiB) on 72 unseen configurations across 24 held-out clips, outperforming schedule-blind (\TcsvtVal{c2BlindCalHits}, \TcsvtVal{c2BlindClipPct}\% equal-clip, $p{=}\TcsvtVal{c2BlindMcNemarP}$) and prior baselines, and capturing both paired joint $(t,Q)$ schedule interventions (\TcsvtVal{c2FlipsAcc} endpoints). Retrospective zero-parameter rescoring further isolates \texttt{Transformers 4.57.1} logit-cast and cache shifts ($\lambda_{\mathrm{modern}}{=}2Vn$, $-\kappa c$/$-2\kappa c$), while pairing exact-parity controls with expandable allocator segments enables five default-failing configurations (eight paired trials) to complete under emulated 16/24~GiB pool limits---reserving below estimated standalone 24~GiB limits at 48K (\TcsvtVal{c3Kv48Res}~MiB) and completing at 50K inside the 24~GiB pool cap (\TcsvtVal{c3Kv50Res}~MiB, exceeding estimated standalone usable memory by \TcsvtVal{c3Kv50ExcessUsableMiB}~MiB).
 
@@ -300,18 +299,18 @@ The authors thank the maintainers of LLaVA-OneVision, InternVL3, StreamingBench,
 
 \bibliographystyle{IEEEtran}
 \def\IEEEbibitemsep{0pt}
-\begingroup\linespread{0.83}\selectfont
+\begingroup\linespread{0.76}\selectfont
 \bibliography{references_tcsvt}
 \endgroup
-
+\vspace{-1.1\baselineskip}
 \begin{IEEEbiographynophoto}{Mohammad Hamim}
 received the B.Sc.\ degree in Software Engineering from Zhengzhou University, Zhengzhou, China, in 2026. He is currently pursuing the M.S.\ degree in Computer Science and Technology at Beijing Institute of Technology, Beijing, China. His research interests include multimodal large language models, streaming video understanding, and GPU memory optimization.
 \end{IEEEbiographynophoto}
-\vspace{-1.6\baselineskip}
+\vspace{-1.1\baselineskip}
 \begin{IEEEbiographynophoto}{Diwei Su}
 is a research assistant affiliated with Beijing Normal University, Beijing, China, collaborating on streaming video-language model inference.
 \end{IEEEbiographynophoto}
-\vspace{-1.6\baselineskip}
+\vspace{-1.1\baselineskip}
 \begin{IEEEbiographynophoto}{Xiuxing Li}
 received the Doctor of Engineering degree from the Department of Computer Science and Technology, Tsinghua University, Beijing, China. He is currently an Associate Research Fellow with the School of Computer Science and Technology, Beijing Institute of Technology, Beijing, China. His research interests include large language models, data mining, knowledge bases, information retrieval, and multimodal learning.
 \end{IEEEbiographynophoto}

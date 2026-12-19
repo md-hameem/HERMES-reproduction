@@ -412,7 +412,7 @@ C4: IV3 (16) & Auth.-Desig.\ Zero-Cal & {c4_s['raw_stage_acc']} & {c4_s['raw_med
         "\\setlength{\\tabcolsep}{2.0pt}\n"
         "\\begin{tabular}{@{}lcllllrrr@{}}\n\\toprule\nRun ID & Cap & Cohort & Allocator & Status & Stage at OOM & Alloc. (MiB) & Res. (MiB) & $r/a$ \\\\\n\\midrule\n"
         + "\n".join(c3_all_lines)
-        + "\n\\midrule\n\\multicolumn{9}{@{}p{0.96\\textwidth}@{}}{\footnotesize Signed errors (\\text{Pred.}$-$\\text{Meas.}) across all 10 completed runs: \\texttt{784/2K-all exp} $+11.74$~MiB (r1/r2), \\texttt{32K-all def} $-31.21$~MiB, \\texttt{32K-all exp} $+26.59$~MiB ($57.80$~MiB lower peak than \\texttt{def}), \\texttt{45K/48K-all exp} $+26.74$~MiB, \\texttt{50K-all exp} $+26.75$~MiB (r1/r2).}\\\\\n\\bottomrule\n\\end{tabular}\n\\end{table*}\n",
+        + "\n\\midrule\n\\multicolumn{9}{@{}p{0.96\\textwidth}@{}}{\\footnotesize Signed errors (\\text{Pred.}$-$\\text{Meas.}) across all 10 completed runs: \\texttt{784/2K-all exp} $+11.74$~MiB (r1/r2), \\texttt{32K-all def} $-31.21$~MiB, \\texttt{32K-all exp} $+26.59$~MiB ($57.80$~MiB lower peak than \\texttt{def}), \\texttt{45K/48K-all exp} $+26.74$~MiB, \\texttt{50K-all exp} $+26.75$~MiB (r1/r2).}\\\\\n\\bottomrule\n\\end{tabular}\n\\end{table*}\n",
         encoding="utf-8",
     )
     paths.append(supp_c3)

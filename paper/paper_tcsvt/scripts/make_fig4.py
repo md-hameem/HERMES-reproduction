@@ -1,4 +1,4 @@
-"""Rebuild IEEE TCSVT Figure 4 (C3 Controlled 16/24 GiB OOM & Allocator Trials)."""
+"""Rebuild IEEE TCSVT Figure 4 (C3 Controlled 16/24 GiB OOM & Allocator Trials — Headroom Dot/Lollipop)."""
 
 from __future__ import annotations
 
@@ -19,7 +19,7 @@ sys.path.insert(0, str(SCRIPTS_DIR))
 
 from tcsvt_plot_style import (
     CHARCOAL,
-    GRID_GRAY,
+    MUTED_GRAY,
     SAGE_TEAL,
     SLATE_BLUE,
     SLATE_GRAY,
@@ -31,20 +31,6 @@ from tcsvt_plot_style import (
 
 LOCK_PATH = TCSVT_DIR / "path_c_numbers_lock.json"
 OUT_PDF = TCSVT_DIR / "figures/fig4_c3_oom_allocator.pdf"
-
-
-def _draw_oom_x(ax: plt.Axes, x_pos: float, y_pos: float, color: str) -> None:
-    ax.scatter([x_pos], [y_pos], marker="x", s=52, color="white", linewidths=2.8, zorder=5)
-    ax.scatter([x_pos], [y_pos], marker="x", s=28, color=color, linewidths=1.55, zorder=6)
-
-
-def _draw_ok(ax: plt.Axes, x_pos: float, y_pos: float, color: str) -> None:
-    ax.text(
-        x_pos, y_pos, "OK",
-        ha="center", va="bottom", fontsize=7.5, fontweight="bold", color=color,
-        bbox=dict(facecolor="white", edgecolor="none", alpha=0.92, pad=0.45),
-        zorder=6,
-    )
 
 
 def build_fig4() -> pathlib.Path:
@@ -62,9 +48,9 @@ def build_fig4() -> pathlib.Path:
     pool_16_gib = float(c3["pool_caps_mib"]["16g"]) / 1024.0
     pool_24_gib = float(c3["pool_caps_mib"]["24g"]) / 1024.0
 
-    fig = plt.figure(figsize=(7.16, 2.90))
-    gs = fig.add_gridspec(1, 2, width_ratios=[1.16, 1.00], wspace=0.19)
-    fig.subplots_adjust(left=0.086, right=0.986, top=0.75, bottom=0.19)
+    fig = plt.figure(figsize=(7.16, 2.85))
+    gs = fig.add_gridspec(1, 2, width_ratios=[1.16, 1.00], wspace=0.20)
+    fig.subplots_adjust(left=0.088, right=0.986, top=0.745, bottom=0.195)
 
     ax1 = fig.add_subplot(gs[0, 0])
     ax2 = fig.add_subplot(gs[0, 1])
@@ -77,7 +63,7 @@ def build_fig4() -> pathlib.Path:
                 "245-7b-f16-kv3500-all", "245-7b-f16-kv4000-all", "245-7b-f16-kv784-native",
             ],
             ["784\nall", "2K\nall", "3K\nall", "3.5K\nall", "4K\nall", "784\nnat."],
-            pool_16_gib, eff_16_gib, (15.40, 16.52), [15.5, 15.75, 16.0, 16.25],
+            pool_16_gib, eff_16_gib, (15.50, 16.52), [15.5, 15.75, 16.0, 16.25],
             "(a) 16 GiB Pool Cap Trials (7B, $F=16$)",
         ),
         (
@@ -87,12 +73,12 @@ def build_fig4() -> pathlib.Path:
                 "245-7b-f16-kv50000-all", "245-7b-f16-kv50000-native",
             ],
             ["32K\nall", "45K\nall", "48K\nall", "50K\nall", "50K\nnat."],
-            pool_24_gib, eff_24_gib, (20.20, 25.65), [21, 22, 23, 24, 25],
+            pool_24_gib, eff_24_gib, (20.20, 25.55), [21, 22, 23, 24, 25],
             "(b) 24 GiB Pool Cap Trials (7B, $F=16$)",
         ),
     ]
 
-    w = 0.255
+    dx = 0.22
     for ax, gib, cells, xlabels, pool_gib, eff_gib, ylim, yticks, title in specs:
         x = np.arange(len(cells), dtype=float)
         cal_vals = [seen[(gib, c, "default")]["cal_peak_mib"] / 1024.0 for c in cells]
@@ -101,104 +87,100 @@ def build_fig4() -> pathlib.Path:
         def_ok = [seen[(gib, c, "default")]["status"] == "ok" for c in cells]
         exp_ok = [seen[(gib, c, "expandable_segments:True")]["status"] == "ok" for c in cells]
 
-        # 257.12 MiB CUDA context band + Pool cap + Standalone usable lines
+        # 257.12 MiB CUDA context band + Pool cap + Est. standalone lines
         ax.axhspan(eff_gib, pool_gib, color=SOFT_AMBER, alpha=0.82, zorder=0)
-        ax.axhline(pool_gib, color=CHARCOAL, ls="-", lw=1.35, zorder=4)
-        ax.axhline(eff_gib, color=SLATE_BLUE, ls="--", lw=1.15, zorder=4)
+        ax.axhline(pool_gib, color=CHARCOAL, ls="-", lw=1.35, zorder=2)
+        ax.axhline(eff_gib, color=SLATE_BLUE, ls="--", lw=1.15, zorder=2)
 
-        # Bar 1: Cal. Alloc. Pred. (soft gray, fine dots; explicit // break on 784 nat. outlier)
-        cal_draw = list(cal_vals)
-        outlier_idx = None
-        if gib == 16:
-            outlier_idx = len(cells) - 1
-            cal_draw[outlier_idx] = 16.30  # Capped shaft height with explicit // axis break
-        ax.bar(
-            x - w, cal_draw, w,
-            color=GRID_GRAY, edgecolor=SLATE_GRAY, linewidth=0.75, hatch="...", zorder=2,
-        )
-        if outlier_idx is not None:
-            bx = x[outlier_idx] - w
-            # White-backed diagonal break // across upper shaft
-            ax.plot([bx - w * 0.60, bx + w * 0.60], [16.145, 16.175], color="white", lw=3.8, zorder=5)
-            ax.plot([bx - w * 0.56, bx + w * 0.56], [16.135, 16.165], color=CHARCOAL, lw=0.95, zorder=6)
-            ax.plot([bx - w * 0.56, bx + w * 0.56], [16.162, 16.192], color=CHARCOAL, lw=0.95, zorder=6)
-            ax.text(
-                bx, 16.325, f"{cal_vals[outlier_idx]:.2f}\nGiB",
-                ha="center", va="bottom", fontsize=7.6, fontweight="bold", color=CHARCOAL,
-                linespacing=0.98,
-                bbox=dict(facecolor="white", edgecolor="none", alpha=0.88, pad=0.4),
-                zorder=6,
-            )
-
-        # Bar 2: Default Alloc. (Res.)
         for i in range(len(cells)):
+            # Subtle vertical grouping guide per config
+            ax.vlines(x[i], ylim[0], min(max(cal_vals[i], def_res[i], exp_res[i]), ylim[1]),
+                      color="#E2E8F0", lw=0.8, zorder=1)
+
+            # Lollipop stem connecting Cal. Alloc. Pred. -> Exp. Res. (clipped if off-scale)
+            y_lo = min(cal_vals[i], def_res[i], exp_res[i])
+            y_hi = min(max(cal_vals[i], def_res[i], exp_res[i]), ylim[1] - 0.04)
+            ax.plot([x[i], x[i]], [y_lo, y_hi], color=MUTED_GRAY, lw=1.0, zorder=2)
+
+            # 1) Cal. Alloc. Pred. — open slate-blue diamond (off-scale arrow for 18.41 GiB native)
+            if gib == 16 and i == len(cells) - 1:
+                ax.annotate(
+                    "", xy=(x[i] - dx, 16.46), xytext=(x[i] - dx, 16.08),
+                    arrowprops=dict(arrowstyle="-|>", color=SLATE_BLUE, lw=1.3),
+                    zorder=5,
+                )
+                ax.text(
+                    x[i] - dx - 0.03, 16.34,
+                    f"{cal_vals[i]:.2f} GiB\n(+{cal_vals[i]-pool_gib:.2f})",
+                    fontsize=7.8, fontweight="bold", color=SLATE_BLUE,
+                    ha="right", va="center", linespacing=0.98,
+                    bbox=dict(facecolor="white", edgecolor="none", alpha=0.92, pad=0.6),
+                    zorder=6,
+                )
+            else:
+                ax.scatter(
+                    [x[i] - dx], [cal_vals[i]], marker="D", s=34,
+                    facecolors="white", edgecolors=SLATE_BLUE, linewidths=1.3, zorder=5,
+                )
+
+            # 2) Default Res. — filled terracotta square (OK) or bold × (censored OOM)
             if def_ok[i]:
-                ax.bar(
-                    x[i], def_res[i], w,
-                    color=TERRACOTTA, edgecolor="#7C2D12", linewidth=0.85, hatch="///", zorder=3,
+                ax.scatter(
+                    [x[i]], [def_res[i]], marker="s", s=38,
+                    facecolors=TERRACOTTA, edgecolors="#7C2D12", linewidths=0.8, zorder=5,
                 )
-                _draw_ok(ax, x[i], def_res[i] + 0.09, "#7C2D12")
             else:
-                ax.bar(
-                    x[i], def_res[i], w,
-                    color="#F3C6B4", edgecolor="#9A3412", linewidth=0.85, linestyle="--", hatch="///", zorder=3,
-                )
-                y_mark = (max(def_res[i], pool_gib) + 0.048) if gib == 16 else (max(def_res[i], pool_gib) + 0.16)
-                _draw_oom_x(ax, x[i], y_mark, "#B83B2A")
+                ax.scatter([x[i]], [def_res[i]], marker="x", s=56, color="white", linewidths=2.8, zorder=5)
+                ax.scatter([x[i]], [def_res[i]], marker="x", s=34, color=TERRACOTTA, linewidths=1.65, zorder=6)
 
-        # Bar 3: Expandable Seg. (Res.)
-        for i in range(len(cells)):
+            # 3) Expandable Res. — solid dark sage-teal circle (OK) or open ×/plus-cross (OOM)
             if exp_ok[i]:
-                ax.bar(
-                    x[i] + w, exp_res[i], w,
-                    color=SAGE_TEAL, edgecolor="#134E43", linewidth=0.85, zorder=3,
+                ax.scatter(
+                    [x[i] + dx], [exp_res[i]], marker="o", s=40,
+                    facecolors=SAGE_TEAL, edgecolors="#134E43", linewidths=0.8, zorder=6,
                 )
-                if gib == 16:
-                    y_ok = max(exp_res[i] + 0.035, pool_gib + 0.035)
-                else:
-                    y_ok = (pool_gib + 0.11) if exp_res[i] >= eff_gib - 0.25 else (exp_res[i] + 0.09)
-                _draw_ok(ax, x[i] + w, y_ok, "#134E43")
             else:
-                ax.bar(
-                    x[i] + w, exp_res[i], w,
-                    color="#BCE0D7", edgecolor=SAGE_TEAL, linewidth=0.85, linestyle="--", hatch="xxx", zorder=3,
-                )
-                y_mark = (max(exp_res[i], pool_gib) + 0.048) if gib == 16 else (max(exp_res[i], pool_gib) + 0.16)
-                _draw_oom_x(ax, x[i] + w, y_mark, "#B83B2A")
+                ax.scatter([x[i] + dx], [exp_res[i]], marker="o", s=42,
+                           facecolors="white", edgecolors=SAGE_TEAL, linewidths=1.25, zorder=5)
+                ax.scatter([x[i] + dx], [exp_res[i]], marker="x", s=22,
+                           color="#B83B2A", linewidths=1.2, zorder=6)
 
         ax.set_xticks(x)
-        ax.set_xticklabels(xlabels, fontsize=7.8, linespacing=1.05)
+        ax.set_xticklabels(xlabels, fontsize=8.0, linespacing=1.05)
         ax.set_xlim(-0.55, len(cells) - 0.45)
         ax.set_ylim(*ylim)
         ax.set_yticks(yticks)
-        ax.set_xlabel("KV Budget & Arm (\u00d7 = OOM, censored peak)")
+        ax.set_xlabel("KV Budget & Arm (\u00d7 = censored OOM)")
         ax.set_ylabel("Memory (GiB)")
         ax.set_title(title, pad=6)
         style_axes(ax, grid_axis="y")
 
-    # Subtle context callout in Panel (b) upper-left headroom (completely clear of 24 GiB markers)
+    # Updated verbatim Panel (b) annotation
     ax2.text(
-        -0.42, 25.50,
-        "48K: standalone OK (23.62 \u2264 23.75 GiB)\n50K: pool OK (+237 MiB > standalone)",
-        fontsize=7.5, color=CHARCOAL, ha="left", va="top", linespacing=1.18,
-        bbox=dict(facecolor="white", edgecolor="#CBD5E1", lw=0.55, alpha=0.94, pad=2.0),
+        -0.44, 25.44,
+        "48K: below est. allowance (23.62 \u2264 23.75 GiB)\n50K: pool cap only (+237 MiB > est.)",
+        fontsize=7.8, color=CHARCOAL, ha="left", va="top", linespacing=1.18,
+        bbox=dict(facecolor="white", edgecolor="#CBD5E1", lw=0.55, alpha=0.95, pad=2.0),
         zorder=6,
     )
 
-    # Shared 2-row x 3-column figure legend cleanly centered in top margin
+    # Clean 2-row x 3-col shared figure legend in top margin
     legend_handles = [
-        Patch(facecolor=GRID_GRAY, edgecolor=SLATE_GRAY, hatch="...", lw=0.75, label="Cal. Alloc. Pred. (...)"),
-        Patch(facecolor=TERRACOTTA, edgecolor="#7C2D12", hatch="///", lw=0.85, label="Default Res. (///; \u00d7 OOM)"),
-        Patch(facecolor=SAGE_TEAL, edgecolor="#134E43", lw=0.85, label="Expandable Res. (solid OK; xx/\u00d7 OOM)"),
+        Line2D([0], [0], marker="D", ls="None", mfc="white", mec=SLATE_BLUE, mew=1.3, ms=5.5,
+               label="Cal. Alloc. Pred."),
+        Line2D([0], [0], marker="s", ls="None", mfc=TERRACOTTA, mec="#7C2D12", mew=0.8, ms=5.8,
+               label="Default Res. (OK / \u00d7 OOM)"),
+        Line2D([0], [0], marker="o", ls="None", mfc=SAGE_TEAL, mec="#134E43", mew=0.8, ms=6.0,
+               label="Expandable Res. (OK / OOM ring)"),
         Line2D([0], [0], color=CHARCOAL, lw=1.35, ls="-", label="Pool cap (16 / 24 GiB)"),
-        Line2D([0], [0], color=SLATE_BLUE, lw=1.15, ls="--", label="Standalone usable (\u2212257 MiB)"),
+        Line2D([0], [0], color=SLATE_BLUE, lw=1.15, ls="--", label="Est. standalone (\u2212257 MiB)"),
         Patch(facecolor=SOFT_AMBER, edgecolor="#CBD5E1", linewidth=0.6, alpha=0.85, label="257 MiB CUDA ctx band"),
     ]
     leg = fig.legend(
-        handles=legend_handles, loc="upper center", bbox_to_anchor=(0.515, 0.99),
-        ncol=3, frameon=True, facecolor="white", framealpha=0.94, edgecolor="#CBD5E1",
-        fontsize=7.8, columnspacing=1.0, handlelength=1.55, handletextpad=0.45,
-        borderpad=0.32, labelspacing=0.26,
+        handles=legend_handles, loc="upper center", bbox_to_anchor=(0.515, 0.992),
+        ncol=3, frameon=True, facecolor="white", framealpha=0.95, edgecolor="#CBD5E1",
+        fontsize=7.9, columnspacing=1.0, handlelength=1.55, handletextpad=0.45,
+        borderpad=0.30, labelspacing=0.24,
     )
     leg.get_frame().set_linewidth(0.6)
 

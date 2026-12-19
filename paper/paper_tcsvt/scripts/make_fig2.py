@@ -72,16 +72,18 @@ def build_fig2() -> pathlib.Path:
     idx_star = int(np.where(b_grid_a == 8904)[0][0])
     y_star = 0.5 * (qd_a[idx_star] + cp_a[idx_star])
 
-    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(7.16, 2.80))
-    fig.subplots_adjust(left=0.078, right=0.985, top=0.875, bottom=0.178, wspace=0.255)
+    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(7.16, 2.75))
+    fig.subplots_adjust(left=0.078, right=0.985, top=0.875, bottom=0.180, wspace=0.255)
 
     # -------------------------------------------------------------------------
-    # Panel (a): 7B F=16 Clip 245 Crossover + Sensitivity Band
+    # Panel (a): 7B F=16 Clip 245 Crossover + Lemma 1 Worst-Case & Active-MLP Bands
     # -------------------------------------------------------------------------
     ax1.axvspan(650, 8904, color="#FDF6F3", alpha=0.55, zorder=0)
     ax1.axvspan(8904, 62000, color="#F2F9F7", alpha=0.55, zorder=0)
-    ax1.axvspan(8478, 9330, color=SOFT_BLUE, alpha=0.78, zorder=1,
-                label="\u00b126.56 MiB (8.48K\u20139.33K)")
+    ax1.axvspan(8359, 9449, color=SOFT_BLUE, alpha=0.55, zorder=1,
+                label="Worst-case \u00b126.56 (8.36K\u20139.45K)")
+    ax1.axvspan(8478, 9330, color="#B7CFE9", alpha=0.72, zorder=1,
+                label="Active MLP (8.48K\u20139.33K)")
     ax1.axvline(8904, color=SLATE_BLUE, ls=":", lw=1.0, zorder=2)
 
     b_meas = [r["kv_budget"] for r in rows_7b_all]
@@ -121,7 +123,7 @@ def build_fig2() -> pathlib.Path:
     ax1.set_ylabel("Peak Allocated Memory (GiB)")
     ax1.set_title("(a) 7B ($F=16$, Clip 245): Stage Crossover", pad=7)
     style_axes(ax1, grid_axis="y")
-    subtle_legend(ax1, loc="upper left")
+    subtle_legend(ax1, loc="upper left", fontsize=7.6, borderpad=0.24, labelspacing=0.20, handlelength=1.45)
 
     # -------------------------------------------------------------------------
     # Panel (b): Fixed 0.5B (F=16, All): Clip Flip at 16K
@@ -139,8 +141,8 @@ def build_fig2() -> pathlib.Path:
     ax2.axhspan(-8.27, 8.27, color=SOFT_BLUE, alpha=0.72, zorder=1,
                 label="\u00b18.27 MiB perturb. band")
     ax2.axhline(0.0, color=CHARCOAL, ls="--", lw=0.9, zorder=2)
-    ax2.axvline(16.0, color=MUTED_GRAY, ls=":", lw=0.9, zorder=2)
-    ax2.axvline(18.908, color=SLATE_GRAY, ls=":", lw=0.95, zorder=2)
+    ax2.axvline(16.0, color=MUTED_GRAY, ls=":", lw=0.9, ymin=0.45, ymax=1.0, zorder=2)
+    ax2.axvline(18.908, color=SLATE_GRAY, ls=":", lw=0.95, ymin=0.45, ymax=1.0, zorder=2)
 
     ax2.plot(b_grid_b / 1000.0, m408, color=SAGE_TEAL, ls="-", lw=1.9, zorder=4,
              label="Clip 408 ($\\hat{M}_{\\mathrm{QD}}-\\hat{M}_{\\mathrm{CP}}$)")
@@ -185,7 +187,7 @@ def build_fig2() -> pathlib.Path:
     ax2.set_ylabel("QA Decode \u2212 Chunk Prefill (MiB)")
     ax2.set_title("(b) Fixed 0.5B ($F=16$, All): Clip Flip at 16K", pad=7)
     style_axes(ax2, grid_axis="y")
-    subtle_legend(ax2, loc="lower right", borderpad=0.32, labelspacing=0.23, handlelength=1.45)
+    subtle_legend(ax2, loc="lower right", borderpad=0.26, labelspacing=0.20, handlelength=1.40, fontsize=7.8)
 
     OUT_PDF.parent.mkdir(parents=True, exist_ok=True)
     fig.savefig(OUT_PDF, bbox_inches=None)

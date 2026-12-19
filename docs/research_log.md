@@ -4603,3 +4603,32 @@ The CPU test replayed all 25 sample 423 FIFO 784 chunks with the archived frame 
   - Pinned `transformers==4.45.0.dev0` CPU FakeTensor re-benchmark is queued for Part 3 AutoDL session (unavailable in local Windows env: `torch 2.12.0+cpu`, `transformers 5.10.2`).
   - Ready for Part 2B (figure redesigns/pagination polish) and Part 3 (GPU follow-ups).
 - **Next Gate / Action:** Commit and push Commit 16 to `origin/exp/path-c-v3`.
+
+
+## 209. Commit 17 — Part 2B Full 6-Figure Visual Overhaul, Page-11 Portrait Budget & Supp Reflow
+
+- **Date:** 2026-12-19
+- **Trigger / Objective:** Complete Part 2B (`P4-01`, `P4-02`, `P4-05`): rebuild all 6 figures at print scale (`Type3=0`, grayscale-distinct), sync captions verbatim, run an explicit 3-portrait (`72×90 pt`) Page-11 fit test, and eliminate the orphan final page in `supplementary.pdf` (`FROZEN_DIFF_COUNT = 0`, zero GPU runs).
+- **Files Created or Modified:**
+  - `paper/paper_tcsvt/scripts/gen_fig1_drawio.py` (new), `paper/paper_tcsvt/figures/fig1_lifecycle_overview.{drawio,pdf}`
+  - `paper/paper_tcsvt/scripts/make_fig{2..5}.py`, `paper/paper_tcsvt/scripts/make_supp_fig1.py`, and their generated PDFs
+  - `paper/paper_tcsvt/scripts/build_tcsvt_assets.py`, `paper/paper_tcsvt/supp_tables/supp_tab_c3_34runs.tex` (fixed `\footnotesize` missing backslash)
+  - `paper/paper_tcsvt/main.tex`, `paper/paper_tcsvt/main.pdf` (`11` pp)
+  - `paper/paper_tcsvt/supplementary.tex`, `paper/paper_tcsvt/supplementary.pdf` (`10` pp)
+  - `docs/PROJECT_STATUS.md`, `docs/research_log.md`
+- **Verified Commands & Results (`[VERIFIED]`):**
+  - Per-figure `pymupdf` font/dimension audit (all `Type3 = 0`):
+    - `fig1_lifecycle_overview`: `7.160×2.903 in`, ordinary text `>= 8.1 pt` (subscripts `7.07 pt`)
+    - `fig2_stage_crossover_mitigations`: `7.160×2.750 in`, ordinary text `>= 7.6 pt` (mathtext subscripts `5.46–5.60 pt`)
+    - `fig3_c2_generalization`: `7.160×2.750 in`, `min_pt=7.80`, `<7.5=[]`
+    - `fig4_c3_oom_allocator`: `7.160×2.850 in`, `min_pt=7.80`, `<7.5=[]` (removed missing Arial `\u2297` glyph)
+    - `fig5_c1_c4_runtime_arch`: `7.160×2.850 in`, `min_pt=7.60`, `<7.5=[]` (all 26 C1+C4 cells plotted)
+    - `supp_fig1_hermes_preflight`: `3.500×2.750 in`, `min_pt=7.80`, `<7.5=[]`
+  - Visual inspection of 250-dpi color + grayscale renders in scratch (`fig{1..5}_c17_*.png`, `supp_fig1_c17_*.png`, `main_p11_c17.png`, `supp_p10_c17_fix.png`); caught and fixed Table XIII `\footnotesize` missing backslash (`ootnotesize: False`).
+  - Full 39-ref **3-portrait (`72×90 pt`) Page-11 fit test** on temporary `_portrait_test.tex`: `pages=11`, `col2_text_y=711.2 pt`, `col2_draw_y=724.4 pt`, `clearance=23.4 pt` (temp test files deleted).
+  - **`main.pdf` (`11` pp, `??=0`, `orcid=3`, `undef=0`, `overfull>2pt=[]`, `Type3=0`)** and **`supplementary.pdf` (`10` pp balanced, Tables XIII–XV on p. 10, `??=0`, `orcid=3`, `undef=0`, `warns=0`, `overfull>2pt=[]`, `Type3=0`)**.
+  - All 3 lock scripts (`lock_paper_numbers.py --check`, `build_tcsvt_lock.py --check`, `build_tcsvt_values.py --check`) PASS, `FROZEN_DIFF_COUNT = 0`.
+- **Open Hypotheses & Blockers (`[HYPOTHESIS]`):**
+  - Ready for **Part 3** (optional GPU follow-ups including pinned `4.45.0.dev0` CPU FakeTensor re-benchmark in AutoDL `gate0_venv`).
+  - Minor LaTeX float note in `main.log` (`Text page 9 contains only floats`, `warns=2`, zero visual defect).
+- **Next Gate / Action:** Commit and push Commit 17 to `origin/exp/path-c-v3`.

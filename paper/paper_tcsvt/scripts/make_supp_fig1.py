@@ -90,9 +90,18 @@ def build_supp_fig1() -> pathlib.Path:
             ha="center", va="bottom", fontsize=8.0, fontweight="bold", color=CHARCOAL, zorder=5,
         )
 
+    # Explicitly label 4K retained scorer payload (1.00 GiB / 1,028 MiB) as well as 50K
+    ax.text(
+        1 - w / 2, pay4_gib + 0.16, f"{pay4_gib:.2f}\nGiB",
+        ha="center", va="bottom", fontsize=7.8, fontweight="bold", color=CHARCOAL,
+        linespacing=0.96,
+        bbox=dict(facecolor="white", edgecolor="none", alpha=0.90, pad=0.5),
+        zorder=6,
+    )
+
     # Clean 3-line editorial callout pointing into the 8.37 GiB retained scorer payload
     t1 = TextArea(f"{pay50_gib:.2f} GiB retained", textprops=dict(fontsize=8.0, fontweight="bold", color=CHARCOAL))
-    t2 = TextArea(f"({pay50_mib:,.2f} MiB)", textprops=dict(fontsize=8.0, color=SLATE_GRAY))
+    t2 = TextArea(f"({pay50_mib:,.0f} MiB)", textprops=dict(fontsize=8.0, color=SLATE_GRAY))
     t3 = TextArea(f"vs. +{kv_delta_gib:.2f} GiB KV growth", textprops=dict(fontsize=8.0, style="italic", color=SLATE_BLUE))
     card = VPacker(children=[t1, t2, t3], align="left", pad=0, sep=1.5)
     ab = AnnotationBbox(
@@ -110,7 +119,7 @@ def build_supp_fig1() -> pathlib.Path:
     )
     ax.add_artist(ab)
 
-    ax.set_title("Stage-Isolated HERMES Preflight (0.5B)", pad=8)
+    ax.set_title("Isolated Stage Peaks: HERMES (0.5B)", pad=8)
     ax.set_ylabel("Peak Allocated Memory (GiB)")
     ax.set_xticks(x)
     ax.set_xticklabels(["Visual\nPrefill", "HERMES\nScoring", "HERMES\nPruning"])

@@ -11,7 +11,8 @@
 \usepackage[hidelinks]{hyperref}
 \hypersetup{
   pdftitle={Supplementary Material: Predicting Peak Allocated GPU Memory and Bottleneck Stages in Scheduled Streaming Video Question Answering},
-  pdfauthor={Mohammad Hamim, Diwei Su, and Xiuxing Li}
+  pdfauthor={Mohammad Hamim, Diwei Su, and Xiuxing Li},
+  pdfsubject={IEEE Transactions on Circuits and Systems for Video Technology (Supplementary Material)}
 }
 
 \graphicspath{{figures/}}
@@ -104,7 +105,7 @@ This section consolidates the frozen 32~GiB baseline (\texttt{v1.0-experiments-f
 \begin{figure}[!t]
 \centering
 \includegraphics[width=3.35in]{supp_fig1_hermes_preflight.pdf}
-\caption{Stage-isolated \texttt{0.5B} HERMES preflight across 4K ($4,013$ slots) and 50K ($50,013$ slots), showing dense scorer payload retention ($8,574.73$~MiB / $8.37$~GiB hatched vs.\ $+539.06$~MiB / $+0.53$~GiB persistent KV growth) pushing the standalone scoring probe to $11.87$~GiB ($12,158.57$~MiB), distinct from the $11.836$~GiB ($12,120.23$~MiB) historical end-to-end replay peak.}
+\caption{Standalone stage-isolated \texttt{0.5B} HERMES preflight peaks across 4K ($4,013$ slots) and 50K ($50,013$ slots), explicitly labeling both retained dense scorer payloads (4K: $1.00$~GiB / $1,028$~MiB; 50K: $8.37$~GiB / $8,575$~MiB vs.\ $+0.53$~GiB persistent KV growth).}
 \label{fig:supp_preflight}
 \end{figure}
 \input{supp_tables/supp_tab_s3_streamingbench}
@@ -112,7 +113,6 @@ This section consolidates the frozen 32~GiB baseline (\texttt{v1.0-experiments-f
 \input{supp_tables/supp_tab_s3_pathb_14cells}
 \input{supp_tables/supp_tab_s3_controls_parity_timing}
 \input{supp_tables/supp_tab_s3_faketensor_30cells}
-\FloatBarrier
 \clearpage
 \onecolumn
 \section*{S4. Complete Path C Ledgers (Stages~C1--C4 \& Guard Forensics)}
@@ -121,9 +121,14 @@ This section consolidates per-cell Path~C ledgers and the 34-run C3 matrix (raw 
 \input{supp_tables/supp_tab_c2_summary}
 \input{supp_tables/supp_tab_c2_72cells}
 \clearpage
-\twocolumn
+\begingroup
+\renewcommand{\arraystretch}{0.76}
+\setlength{\floatsep}{4pt}
+\setlength{\textfloatsep}{4pt}
+\setlength{\intextsep}{4pt}
 \input{supp_tables/supp_tab_c3_34runs}
 \input{supp_tables/supp_tab_c1_c4_cells}
 \input{supp_tables/supp_tab_cos_cached}
+\endgroup
 
 \end{document}
