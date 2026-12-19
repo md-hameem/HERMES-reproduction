@@ -378,10 +378,13 @@ def environment(group):
     if not modern:
         direct = md.distribution("transformers").read_text("direct_url.json")
         origin = json.loads(direct or "{}")
-        revision = (
-            origin.get("vcs_info", {}).get("commit_id")
-            or origin.get("url", "").split("/")[-1]
-        )
+        leaf = origin.get("url", "").rstrip("/").split("/")[-1]
+        for suf in (".zip", ".tar.gz", ".whl"):
+            if leaf.endswith(suf):
+                leaf = leaf[: -len(suf)]
+        if leaf.startswith("transformers-"):
+            leaf = leaf[len("transformers-") :]
+        revision = origin.get("vcs_info", {}).get("commit_id") or leaf
         if revision != "66bc4def9505fa7c7fe4aa7a248c34a026bb552b":
             raise RuntimeError(
                 "Cannot verify pinned transformers source via direct_url.json"

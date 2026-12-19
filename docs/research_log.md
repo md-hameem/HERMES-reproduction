@@ -4669,3 +4669,12 @@ The CPU test replayed all 25 sample 423 FIFO 784 chunks with the archived frame 
 - [VERIFIED] Ruff, Python compilation, all five --dry-run commands, notebook validation and eight cell syntax checks passed. Five disposable JSON/ZIP round trips passed. SHA-256 62c4e6ce3a9b4173b54abb287a0d0c8463e019b312c590962d4430b302ae8dcc. The eight calibrated CP minus VT pairs were +7.096435546875 and -8.7890625 MiB. Their shift was 15.885498046875 MiB. Full precision supersedes the approximate requested targets. Raw CP won both arms.
 - [HYPOTHESIS] No local GPU execution or pinned benchmark. The IV3 intercept, allocator causes and measured timing changes await AutoDL. The five pre-existing figure PDF modifications were excluded.
 - Next gate. Verify offline assets, run cell 2 on CPU, then proceed through G1–G3 and pause for G4 development inspection before held-out replay.
+
+## 213. Commit 18b — Local archive revision parsing (2026-12-19)
+
+- Objective. Fix the AutoDL gate0_venv provenance check for a locally installed pinned Transformers archive.
+- Files. Updated scripts/part3_g1_timing_causality.py, its single script SHA in docs/part3_preregistration.json, the manifest SHA sidecar, and the two project logs.
+- [VERIFIED] Mocked importlib.metadata tests passed for vcs_info, local ZIP, tar.gz, wheel and source archive URL. Wrong or missing revisions were rejected. Python compilation and the Part 3 CPU --dry-run passed.
+- [VERIFIED] Manifest equality after replacing only the changed script checksum. New manifest SHA-256 0ae7eef55ddf313a65d7b6b8f4dd5a247bc7e6399d8835d40d8b2df9f9984958. All clip IDs, schedules and predictions match Commit 18. FROZEN_DIFF_COUNT = 0 for protected legacy and evidence files.
+- [HYPOTHESIS] Actual AutoDL execution remains pending. The five pre-existing figure modifications and the two local transport files were excluded from the commit.
+- Next gate. Use Commit 18b for the offline environment check and pinned CPU benchmark.
