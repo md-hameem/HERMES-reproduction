@@ -13,7 +13,7 @@ Checkmate~\cite{jain2020checkmate}, Rockmate~\cite{zhao2023rockmate} & Remateria
 FlexGen~\cite{sheng2023flexgen}, VLMOpt~\cite{ukarande2026vlmopt} & Tiering / client & Tiered offloading / overlap & Profiled plan & Not modeled & Not tested \\
 PyTorch \texttt{FakeTensor} (1-fwd / sched.)~\cite{ansel2024pytorch2} & Submodule tracer & Static miss / 15.39--15.93~s & High error & Partial (11/16, 7/14) & N/A \\
 Flash-VStream~\cite{zhang2025flashvstream}, StreamingTOM~\cite{chen2026streamingtom}, HERMES~\cite{zhang2026hermes} & Streaming VLMs & Heuristic / bounded KV & Not modeled & Not modeled & Compressing cache \\
-\textbf{This work (Schedule-Aware Lifecycle)} & Streaming VLMs & Explicit FIFO + RoPE / DynCache & $<1$~ms CPU & \textbf{Six-stage model} & \textbf{100/100 + 120/120} \\
+\textbf{This work (Schedule-Aware Lifecycle)} & Streaming VLMs & Explicit FIFO + RoPE / DynCache & $<1$~ms CPU & \textbf{Six-stage model} & \textbf{100 + 10 ($\times$12)} \\
 \bottomrule
 \end{tabular}
 \end{table*}

@@ -1,6 +1,6 @@
 \begin{table}[!t]
 \centering
-\caption{Modern Runtime (C1) and Cross-VLM (C4) Evaluation on \texttt{transformers==4.57.1}: Preregistered Transfer vs.\ Zero-Parameter Post-Hoc Lifecycle Diff.}
+\caption{Modern Runtime (C1) and Cross-VLM (C4) Evaluation on \texttt{transformers==4.57.1}: Author-Designated Transfer vs.\ Zero-Parameter Retrospective Lifecycle Diff.}
 \label{tab:c1_c4}
 \scriptsize
 \setlength{\tabcolsep}{2.0pt}
@@ -8,11 +8,11 @@
 \toprule
 Suite & Protocol & Stage Acc. & MedAE & MaxAE \\
 \midrule
-C1: OV (10) & Prereg.\ 4.45 Raw & 7/10 & 603.11 & 4353.22 \\
-C1: OV (10) & Prereg.\ 4.45 Cal. & 7/10 & 642.88 & 4389.67 \\
+C1: OV (10) & Auth.-Desig.\ 4.45 Raw & 7/10 & 603.11 & 4353.22 \\
+C1: OV (10) & Auth.-Desig.\ 4.45 Cal. & 7/10 & 642.88 & 4389.67 \\
 \textbf{C1: OV (10)} & \textbf{Retrosp.\ 4.57.1 Diff} & \textbf{10/10} & \textbf{77.42} & 548.32 \\
 \midrule
-C4: IV3 (16) & Prereg.\ Zero-Cal & 14/16 & 114.99 & 4025.63 \\
+C4: IV3 (16) & Auth.-Desig.\ Zero-Cal & 14/16 & 114.99 & 4025.63 \\
 \textbf{C4: IV3 (16)} & \textbf{Retrosp.\ 4.57.1 Diff} & \textbf{16/16} & \textbf{114.98} & 696.57 \\
 \midrule
 \multicolumn{5}{@{}p{0.96\columnwidth}@{}}{\footnotesize Errors in MiB. Zero-parameter retrospective \texttt{4.57.1} rescoring subtracts only $-4qV$ (FP32 logit cast in native \texttt{chunk\_prefill}) and $-\kappa c$/$-2\kappa c$ (immutable tuple KV duplication replaced by \texttt{DynamicCache}). Remaining \texttt{chunk\_prefill} residuals at 16K/50K (+131.1 to +696.6~MiB) reflect unmodeled \texttt{4.57.1} mask/per-layer concat scaling; \texttt{8B/784/all} shifts from 0.19 to 43.45~MiB.} \\

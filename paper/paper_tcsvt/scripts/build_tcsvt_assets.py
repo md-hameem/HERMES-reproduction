@@ -69,7 +69,7 @@ Track / Stage & Backbones & Runtime & Clips / Scope & Cells (Runs) & Bottleneck 
 StreamingBench Replay & OV 0.5B & Legacy \texttt{{4.45}} & 498 avail.\ (4K) + 60 QA (784) & -- (2,495+60) & 4K FIFO / 784 & 4K $p{{=}}0.439$; 784 $-38.27$~MiB \\
 Anchor \& Clip-245 Sweep & OV 0.5B, 7B & Legacy \texttt{{4.45}} & Clips 453 + 245 & 21 (21) & VT / CP / QD & Raw 16/16; Cal 16/16 (26.56) \\
 Transition Bracket Suite & OV 0.5B, 7B & Legacy \texttt{{4.45}} & 6 held-out schedules & 14 (14) & VT / CP / QD & Raw 13/14; Cal 14/14 (8.27) \\
-Interventions \& Latency & OV 0.5B, 7B & Legacy \texttt{{4.45}} & 50 QA $\times$ 2; 5 QA $\times$ 2 $\times$ 12 & 100 + 120 & \texttt{{all}} vs.\ \texttt{{nat.}} & 100/100; 120/120; 7B $p{{=}}0.0010$ \\
+Interventions \& Latency & OV 0.5B, 7B & Legacy \texttt{{4.45}} & 50 QA $\times$ 2; 5 QA $\times$ 2 $\times$ 12 & 100 + 120 & \texttt{{all}} vs.\ \texttt{{nat.}} & 100 + 10 ($\times$12); 7B $p{{=}}0.0010$ \\
 Path~C Stage~C2 (Unseen) & OV 0.5B, 7B & Legacy \texttt{{4.45}} & 24 unseen (72) + 2 switches (4) & 76 (152) & VT / CP / QD & Raw 53/72; Cal {c2['cal_stage_acc']}; 2/2 (4/4) \\
 Path~C Stage~C3 (OOM) & OV 7B ($F{{=}}16$) & Legacy \texttt{{4.45}} & Clip 245, 16/24~GiB caps & 17 $\times$ 2 (34) & VT/CP/\texttt{{post\_qa}} & {c3['summary']['ok_runs']} OK / {c3['summary']['oom_runs']} OOM (0.00 diff) \\
 Path~C Stage~C1 (Runtime) & OV 0.5B, 7B & Modern \texttt{{4.57.1}} & Clip 245, $J{{=}}0$ RoPE & 10 (20) & VT / CP & {c1['summary']['cal_stage_acc']}; Diff {c1['post_hoc_457_lifecycle_diff']['stage_acc']} ({c1['post_hoc_457_lifecycle_diff']['median_abs_err_mib']:.2f}~MiB) \\
@@ -139,7 +139,7 @@ $\kappa = 4 L H_{\mathrm{kv}} d_h$ & All, Eq.~(1) & FP16/BF16 K+V cache bytes pe
 $P, J, \rho(s){=}8Ls$ & All, Eq.~(1) & RoPE len ($P_0{=}32768$), copies ($J{\in}\{1,L,0\}$) & Step growth per layer ($J{=}L$) & Static (\texttt{4.45}) vs.\ $J{=}0$ (\texttt{4.57.1}) \\
 $25a{+}2a{+}2m_v$ & Vision, Eq.~(3) & \texttt{hidden\_states[0..25]} + res.\ + FFN & $\sigma_{\mathrm{cap}}{=}1 \Rightarrow \max(2a{+}2m_v, 2a)$ & Drops $25a$ tuple; freed at \texttt{v\_out} \\
 $28a$ vs.\ $2a$ & Vision, Eq.~(3) & 27-layer tuple + post-norm vs.\ pre-norm & 28 vs.\ $2{\times}(f,729,1152)$ FP16 & Held across ViT until slice \texttt{[-2]} \\
-$27a$ vs.\ $a$ & Proj., Eq.~(4) & Unfreed ViT tuple + sliced vs.\ 1 tensor & $28a$ native, $a$ captured ($\Delta{=}27a$) & Freed after 2$\times$2 spatial pool \\
+$28a$ vs.\ $a$ & Proj., Eq.~(4) & Unfreed ViT tuple + sliced vs.\ 1 tensor & $28a$ native, $a$ captured ($\Delta{=}27a$) & Freed after 2$\times$2 spatial pool \\
 $q, n_{\mathrm{vis}}, \mu_0, \mu_1$ & Prefill, Eq.~(2) & Chunk tokens ($196F$ OV, $256F$ IV3), mask & $\mu_0{=}2q(k{+}1)$, $\mu_1{=}16q\lceil\frac{k{+}1}{8}\rceil$ & $\sigma_{\mathrm{log}}{=}1{\Rightarrow}n_{\mathrm{vis}}{=}1$; \texttt{4.57.1} drops $4qV$ \\
 $31{,}744;\; 2r(\dots)$ & Comp., Eq.~(6) & \texttt{max\_pos\_emb}$-1024$; rerotate buffers & $2r(d{+}12d_h{+}3H_{\mathrm{kv}}d_h)$ FP16 & Triggered $\ell_{\mathrm{pre}}{-}1>31744$; per layer \\
 \bottomrule
@@ -172,7 +172,7 @@ $x$ & Bytes & $2f{\cdot}3{\cdot}384^2$ (OV); $448^2$ (IV3) & Preprocessed FP16/B
 $a, m_v$ & Bytes/layer & $1.68$~MB, $6.28$~MB ($f{=}1$) & ViT hidden states ($729{\times}1152$) \& FFN ($4304$) & Native holds 25-layer tuple ($25a$) across ViT + projector ($27a$); \texttt{capture\_mode} sheds $25a$, keeping $2a{+}2m_v$ / $a$. IV3 uses 24-layer \texttt{InternViT-300M} ($1025{\times}1024$ patches, BF16) \\
 $y, z, t_f$ & Bytes, tok/f & $t_f{=}196$ (OV), $256$ (IV3) & Projected visual embeds ($qd$) vs.\ ViT ($729d$) & OV $2{\times}2$ spatial pool; IV3 $2{\times}2$ \texttt{pixel\_shuffle} ($1024 \to 256$ tokens/frame) + MLP \\
 $\mu_0, \mu_1, \mu_{\mathrm{co}}$ & Bytes & $2q(k{+}1)$, $16q\lceil\frac{k+1}{8}\rceil$ & SDPA causal boolean/4D float mask & $\mu_1{+}\mathbf{1}_{\mu_0\ne\mu_1}\mu_0$ during aligned copy peak inside attention; $0$ when $q{=}1$ or $u{=}0$ \\
-$\lambda = 6Vn$ & Bytes & OV $V{=}151,936$ & FP16+FP32 visual/QA LM-head logits & $\sigma_{\mathrm{log}}{=}1{\Rightarrow}n_{\mathrm{vis}}{=}1$ removes $6qV$ in OV; \texttt{4.57.1} BF16 LM head omits $4qV$ upcast \\
+$\lambda = 6Vn$ & Bytes & $V{=}151,936$ (pad.\ 152,000/152,128) & FP16+FP32 visual/QA LM-head logits & $\sigma_{\mathrm{log}}{=}1{\Rightarrow}n_{\mathrm{vis}}{=}1$ saves $6V(q{-}1)$ in OV; \texttt{4.57.1} BF16 LM head omits $4qV$ upcast \\
 \bottomrule
 \end{tabular}
 \end{table*}
@@ -347,7 +347,7 @@ Target Cap & $B$ / Arm & Cohort & Cal.\ Pred.\ (MiB) & Default Alloc.\ (Stage at
     tab5.write_text(
         rf"""\begin{{table}}[!t]
 \centering
-\caption{{Modern Runtime (C1) and Cross-VLM (C4) Evaluation on \texttt{{transformers==4.57.1}}: Preregistered Transfer vs.\ Zero-Parameter Post-Hoc Lifecycle Diff.}}
+\caption{{Modern Runtime (C1) and Cross-VLM (C4) Evaluation on \texttt{{transformers==4.57.1}}: Author-Designated Transfer vs.\ Zero-Parameter Retrospective Lifecycle Diff.}}
 \label{{tab:c1_c4}}
 \scriptsize
 \setlength{{\tabcolsep}}{{2.0pt}}
@@ -355,11 +355,11 @@ Target Cap & $B$ / Arm & Cohort & Cal.\ Pred.\ (MiB) & Default Alloc.\ (Stage at
 \toprule
 Suite & Protocol & Stage Acc. & MedAE & MaxAE \\
 \midrule
-C1: OV (10) & Prereg.\ 4.45 Raw & {c1_s['raw_stage_acc']} & {c1_s['raw_median_abs_err_mib']:.2f} & {c1_s['raw_max_abs_err_mib']:.2f} \\
-C1: OV (10) & Prereg.\ 4.45 Cal. & {c1_s['cal_stage_acc']} & {c1_s['cal_median_abs_err_mib']:.2f} & {c1_s['cal_max_abs_err_mib']:.2f} \\
+C1: OV (10) & Auth.-Desig.\ 4.45 Raw & {c1_s['raw_stage_acc']} & {c1_s['raw_median_abs_err_mib']:.2f} & {c1_s['raw_max_abs_err_mib']:.2f} \\
+C1: OV (10) & Auth.-Desig.\ 4.45 Cal. & {c1_s['cal_stage_acc']} & {c1_s['cal_median_abs_err_mib']:.2f} & {c1_s['cal_max_abs_err_mib']:.2f} \\
 \textbf{{C1: OV (10)}} & \textbf{{Retrosp.\ 4.57.1 Diff}} & \textbf{{{c1_ph['stage_acc']}}} & \textbf{{{c1_ph['median_abs_err_mib']:.2f}}} & {c1_ph['max_abs_err_mib']:.2f} \\
 \midrule
-C4: IV3 (16) & Prereg.\ Zero-Cal & {c4_s['raw_stage_acc']} & {c4_s['raw_median_abs_err_mib']:.2f} & {c4_s['raw_max_abs_err_mib']:.2f} \\
+C4: IV3 (16) & Auth.-Desig.\ Zero-Cal & {c4_s['raw_stage_acc']} & {c4_s['raw_median_abs_err_mib']:.2f} & {c4_s['raw_max_abs_err_mib']:.2f} \\
 \textbf{{C4: IV3 (16)}} & \textbf{{Retrosp.\ 4.57.1 Diff}} & \textbf{{{c4_ph['stage_acc']}}} & \textbf{{{c4_ph['median_abs_err_mib']:.2f}}} & {c4_ph['max_abs_err_mib']:.2f} \\
 \midrule
 \multicolumn{{5}}{{@{{}}p{{0.96\columnwidth}}@{{}}}}{{\footnotesize Errors in MiB. Zero-parameter retrospective \texttt{{4.57.1}} rescoring subtracts only $-4qV$ (FP32 logit cast in native \texttt{{chunk\_prefill}}) and $-\kappa c$/$-2\kappa c$ (immutable tuple KV duplication replaced by \texttt{{DynamicCache}}). Remaining \texttt{{chunk\_prefill}} residuals at 16K/50K (+131.1 to +696.6~MiB) reflect unmodeled \texttt{{4.57.1}} mask/per-layer concat scaling; \texttt{{8B/784/all}} shifts from 0.19 to 43.45~MiB.}} \\
@@ -389,7 +389,7 @@ C4: IV3 (16) & Prereg.\ Zero-Cal & {c4_s['raw_stage_acc']} & {c4_s['raw_median_a
         "\\begin{longtable}{@{}lcrrlrl@{}}\n"
         "\\caption{Complete C2 Unseen-Clip Generalization Ledger (72 Cells Across 24 Held-Out Clips).\\label{tab:supp_c2_72}}\\\\\n"
         "\\toprule\nCell & Sat. & Meas. (MiB) & Meas. Stage & Cal. (MiB) & Cal. Stage & $|\\text{Err}|$ \\\\\n\\midrule\n\\endfirsthead\n"
-        "\\multicolumn{7}{c}{\\scshape\\footnotesize Table XI (continued) --- Complete C2 Unseen-Clip Generalization Ledger} \\\\\n"
+        "\\multicolumn{7}{c}{\\scshape\\footnotesize Table XII (continued) --- Complete C2 Unseen-Clip Generalization Ledger} \\\\\n"
         "\\toprule\nCell & Sat. & Meas. (MiB) & Meas. Stage & Cal. (MiB) & Cal. Stage & $|\\text{Err}|$ \\\\\n\\midrule\n\\endhead\n"
         + "\n".join(c2_lines)
         + "\n\\bottomrule\n\\end{longtable}}\n",
@@ -412,7 +412,7 @@ C4: IV3 (16) & Prereg.\ Zero-Cal & {c4_s['raw_stage_acc']} & {c4_s['raw_median_a
         "\\setlength{\\tabcolsep}{2.0pt}\n"
         "\\begin{tabular}{@{}lcllllrrr@{}}\n\\toprule\nRun ID & Cap & Cohort & Allocator & Status & Stage at OOM & Alloc. (MiB) & Res. (MiB) & $r/a$ \\\\\n\\midrule\n"
         + "\n".join(c3_all_lines)
-        + "\n\\bottomrule\n\\end{tabular}\n\\end{table*}\n",
+        + "\n\\midrule\n\\multicolumn{9}{@{}p{0.96\\textwidth}@{}}{\footnotesize Signed errors (\\text{Pred.}$-$\\text{Meas.}) across all 10 completed runs: \\texttt{784/2K-all exp} $+11.74$~MiB (r1/r2), \\texttt{32K-all def} $-31.21$~MiB, \\texttt{32K-all exp} $+26.59$~MiB ($57.80$~MiB lower peak than \\texttt{def}), \\texttt{45K/48K-all exp} $+26.74$~MiB, \\texttt{50K-all exp} $+26.75$~MiB (r1/r2).}\\\\\n\\bottomrule\n\\end{tabular}\n\\end{table*}\n",
         encoding="utf-8",
     )
     paths.append(supp_c3)
@@ -429,8 +429,8 @@ C4: IV3 (16) & Prereg.\ Zero-Cal & {c4_s['raw_stage_acc']} & {c4_s['raw_median_a
             )
     supp_c14.write_text(
         "% Extended C1 (10 cells) + C4 (16 cells) ledger (Supplementary Material)\n"
-        "\\begin{table*}[!t]\n\\centering\n\\caption{Complete C1 and C4 Per-Cell Measurements vs.\\ Preregistered and Retrospective Zero-Parameter 4.57.1 Lifecycle Rescoring (\\texttt{CP/QD Res.} $= \\text{Meas.} - \\text{Adj.}$, MiB).}\n\\label{tab:supp_c1_c4_26}\n\\scriptsize\n"
-        "\\setlength{\\tabcolsep}{3pt}\n\\begin{tabular}{@{}llrlrrlrr@{}}\n\\toprule\nSuite & Cell & Meas. & Stage & Prereg. & Post-Hoc & Adj. Stage & CP Res. & QD Res. \\\\\n\\midrule\n"
+        "\\begin{table*}[!t]\n\\centering\n\\caption{Complete C1 and C4 Per-Cell Measurements vs.\\ Author-Designated and Retrospective Zero-Parameter 4.57.1 Lifecycle Rescoring (\\texttt{Meas.} from \\texttt{lean} worker; \\texttt{CP/QD Res.} $= \\text{attr.\\ peak} - \\text{Adj.}$, MiB, explaining $\\le 2.1$~MiB lean-vs.-attr.\\ offset on \\texttt{245-7b-f16-kv4000-all} and \\texttt{iv3-245-8b-f16-kv4000-all}).}\n\\label{tab:supp_c1_c4_26}\n\\scriptsize\n"
+        "\\setlength{\\tabcolsep}{3pt}\n\\begin{tabular}{@{}llrlrrlrr@{}}\n\\toprule\nSuite & Cell & Meas. & Stage & Auth.-D. & Retrosp. & Adj. Stage & CP Res. & QD Res. \\\\\n\\midrule\n"
         + "\n".join(c14_lines)
         + "\n\\bottomrule\n\\end{tabular}\n\\end{table*}\n",
         encoding="utf-8",
@@ -475,7 +475,7 @@ Checkmate~\cite{jain2020checkmate}, Rockmate~\cite{zhao2023rockmate} & Remateria
 FlexGen~\cite{sheng2023flexgen}, VLMOpt~\cite{ukarande2026vlmopt} & Tiering / client & Tiered offloading / overlap & Profiled plan & Not modeled & Not tested \\
 PyTorch \texttt{FakeTensor} (1-fwd / sched.)~\cite{ansel2024pytorch2} & Submodule tracer & Static miss / 15.39--15.93~s & High error & Partial (11/16, 7/14) & N/A \\
 Flash-VStream~\cite{zhang2025flashvstream}, StreamingTOM~\cite{chen2026streamingtom}, HERMES~\cite{zhang2026hermes} & Streaming VLMs & Heuristic / bounded KV & Not modeled & Not modeled & Compressing cache \\
-\textbf{This work (Schedule-Aware Lifecycle)} & Streaming VLMs & Explicit FIFO + RoPE / DynCache & $<1$~ms CPU & \textbf{Six-stage model} & \textbf{100/100 + 120/120} \\
+\textbf{This work (Schedule-Aware Lifecycle)} & Streaming VLMs & Explicit FIFO + RoPE / DynCache & $<1$~ms CPU & \textbf{Six-stage model} & \textbf{100 + 10 ($\times$12)} \\
 \bottomrule
 \end{tabular}
 \end{table*}
@@ -572,6 +572,7 @@ Lean TTFT capture & $n{{=}}6$ Base./Cap.-first & Lean TTFT (ms) & $+44.97$ / $+5
         "OV Revisions & Hugging Face Checkpoints & \\texttt{llava-onevision-qwen2-0.5b-ov-hf} (\\texttt{{\\scriptsize 74dd0bf867a4cda7950c17663794267c60cf4b40}}); \\texttt{-7b-ov-hf} (\\texttt{{\\scriptsize 0d50680527681998e456c7b78950205bedd8a068}}) \\\\\n"
         "IV3 Revisions & Hugging Face Checkpoints & Resolved from \\texttt{OpenGVLab/InternVL3-\\{1B,8B\\}-hf} default \\texttt{main} snapshot (no separate HF \\texttt{config.json} SHA-256 stored); archive \\texttt{plan\\_sha256} \\texttt{{\\scriptsize 634e019e...}}, deduped bytes \\texttt{1,876,386,176} (1B) / \\texttt{15,888,747,776} (8B) in \\texttt{path\\_c4\\_internvl.zip} (\\texttt{bfloat16}, SDPA) \\\\\n"
         f"Frozen Offsets (MiB) & Clip 453 (0.5B, $F{{=}}16$, $B{{=}}784$) & VT {cal_offs['vision_tower']:.2f}, PP {cal_offs['projector_pool']:.2f}, CP {cal_offs['chunk_prefill']:.2f}, Comp {cal_offs['compression']:.2f}, QP {cal_offs['qa_prefill']:.2f}, QD {cal_offs['qa_decode']:.2f}, Naive {cal_offs['naive']:.2f}; Global {diag_b['global_offset_mib']:.2f} (median of 30 stage-arm residuals; median of 6 stage medians is 37.525) \\\\\n"
+        "Clip-453 30 Residuals & Per-stage medians (5 arms each) & VT [61.93, 64.28, 91.47, 63.35, 88.61] med 64.28; PP [36.31, 38.60, 44.41, 37.67, 41.81] med 38.60; CP [43.10, 43.20, 45.88, 41.37, 42.27] med 43.10; Comp [35.24, 35.24, 37.92, 33.60, 33.60] med 35.24; QP [35.53, 35.53, 35.53, 35.52, 35.52] med 35.53; QD [36.45, 36.45, 36.45, 35.54, 35.54] med 36.45 \\\\\n"
         "C3 OOM Smoke Test & 2,048~MiB allocator pool limit & \\texttt{default}: OOM @ 1,792.0 alloc / 1,792.0 res.; \\texttt{expandable}: OOM @ 1,792.0 alloc / 1,800.0 res. (pool cap is separate from CUDA context; a hypothetical 2,048~MiB standalone GPU would have 1,790.88~MiB estimated usable after 257.12~MiB ctx) \\\\\n"
         "Path~C 7B Pilot & Cell \\texttt{245-7b-f16-kv16000-all} & Decode 61.6~s, replay 40.6~s; 18,309.04~MiB alloc / 19,190.00~MiB res. \\\\\n"
         "\\midrule\n"
@@ -748,7 +749,7 @@ Lean TTFT capture & $n{{=}}6$ Base./Cap.-first & Lean TTFT (ms) & $+44.97$ / $+5
     supp_ft.write_text(
         "% Section S3 complete 30-cell schedule-aware FakeTensor benchmark\n"
         "\\begin{table*}[!t]\n\\centering\n"
-        "\\caption{Complete 30-Cell Schedule-Aware CPU \\texttt{FakeTensorMode} Benchmark (\\texttt{torch 2.12.0+cpu}, \\texttt{transformers 5.10.2}; Key: stage/shape/seq/dtype; Memoized 15.39~s [53,402$\\times$] Clip~245, 15.93~s [45,759$\\times$] Path~B).}\n"
+        "\\caption{Complete 30-Cell Schedule-Aware CPU \\texttt{FakeTensorMode} Benchmark (\\texttt{torch 2.12.0+cpu}, \\texttt{transformers 5.10.2}, AMD64 12-core; Standalone unmemoized sum 502.49~s = 275.01~s Clip~245 + 227.49~s Path~B; per-cell cold medians 15.39~s [53,402$\\times$] Clip~245, 15.93~s [45,759$\\times$] Path~B).}\n"
         "\\label{tab:supp_faketensor_30}\n\\scriptsize\\setlength{\\tabcolsep}{2.4pt}\n"
         "\\begin{tabular}{@{}llrrrrrrl@{}}\n\\toprule\n"
         "Suite & Cell & Meas. & Raw Pred. & $|\\text{Raw Err}|$ & Cal. Pred. & $|\\text{Cal Err}|$ & Cal. Stage & Memo (s) \\\\\n\\midrule\n"

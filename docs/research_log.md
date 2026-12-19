@@ -4580,3 +4580,26 @@ The CPU test replayed all 25 sample 423 FIFO 784 chunks with the archived frame 
 - **Open Hypotheses & Blockers (`[HYPOTHESIS]`):**
   - Ready for Part 2 (CPU statistical/cluster analyses & figure rebuilds) and Part 3 (GPU follow-ups `G1`/`G2`) prior to final submission.
 - **Next Gate / Action:** Proceed to Part 2 on `exp/path-c-v3`.
+
+
+## 208. Commit 16 — Part 2A Zero-GPU CPU Analyses, Ledger Re-Joins & Micro-Slip Sweep
+
+- **Date:** 2026-12-19
+- **Trigger / Objective:** Complete Part 2A (Block 0 micro-slip sweep, Block 1 C1/C4 lean-vs-attr & C3 10-run signed errors, Block 2 4 decomposed C2 schedule ablations & 24-clip paired inference, Block 3 standalone FakeTensor sum, Block 4 exact StreamingBench TOST, `B*-1`/`B*` gaps, and 30 Clip-453 residuals) locally on `exp/path-c-v3` with zero GPU runs and zero figure redesigns (`FROZEN_DIFF_COUNT = 0`).
+- **Files Created or Modified:**
+  - `paper/paper_tcsvt/scripts/run_part2a_analyses.py` (new)
+  - `paper/paper_tcsvt/scripts/build_tcsvt_assets.py` (and regenerated tables)
+  - `paper/paper_tcsvt/references_tcsvt.bib` (`[36]` duplicate `Art. no.` removed, `[21]` `pages` -> `note = {Art. no. 104036}`)
+  - `paper/paper_tcsvt/main.tex`, `paper/paper_tcsvt/main.pdf` (`11` pp, `905,598` B)
+  - `paper/paper_tcsvt/supplementary.tex`, `paper/paper_tcsvt/supplementary.pdf` (`11` pp, `366,058` B)
+  - `docs/PROJECT_STATUS.md`, `docs/research_log.md`
+- **Verified Commands & Results (`[VERIFIED]`):**
+  - `build_tcsvt_assets.py --skip-drawio` (preserved figure PDFs via `git checkout -- paper/paper_tcsvt/figures/{fig2..5,supp_fig1,orcid_id}.pdf`) + 3-pass `pdflatex` + `bibtex` on `main.tex` and 3-pass `pdflatex` on `supplementary.tex` preserving `.aux`.
+  - **`main.pdf` (`11` pp, `905,598` B):** `??=0`, `orcid=3`, `undef=0`, `warns=0`, `overfull>2pt=[]`, `Type3=0`, Abstract `194` words (`0` acronyms). Visually verified Page 11 (`p11_c16.png`) showing clean 2-column layout and all 3 unsplit bios (`Hamim → Su → Li`).
+  - **`supplementary.pdf` (`11` pp, `366,058` B):** `??=0`, `orcid=3`, `undef=0`, `warns=0`, `overfull>2pt=[]`, `Type3=0`, `TABLE XII (CONTINUED) = True` matching `TABLE XII COMPLETE C2 UNSEEN-CLIP`, `FRAG-RESCUE* = 8`.
+  - Verified `scripts/lock_paper_numbers.py --check`, `paper/paper_tcsvt/scripts/build_tcsvt_lock.py --check`, `paper/paper_tcsvt/scripts/build_tcsvt_values.py --check` all PASS, and `FROZEN_DIFF_COUNT = 0`.
+  - Key Block 1–4 findings: `245-7b-f16-kv4000-all` lean-adj `+66.98` vs attr-adj `+66.71`; `iv3-245-8b-f16-kv4000-all` lean-adj `+35.55` vs attr-adj `+33.48`; C3 10 completed runs (`+11.74`, `-31.21`, `+26.59`, `+26.74`, `+26.75` MiB); C2 4 ablations (`aware` `65/72`, `saturated` `57/72`, `factual_reloc` `61/72`, `uniform_perm` `65/72` MaxAE `982.24`, `blind_end` `59/72`); 24-clip paired exact sign/perm `p=0.0625`, strat boot 95% CI `[79.17%, 93.75%]`, diff `[+2.08, +19.58] pp`; `88.33%` macro-recall; `51/72` (`70.83%`) per-subarm oracle majority; `283/350` early-EOS answers; FakeTensor standalone sum `502.49 s` (`275.01 + 227.49 s`); StreamingBench TOST `90% CI [-0.334, +1.056] pp` (PASS at `±1.50`/`±1.25 pp`).
+- **Open Hypotheses & Blockers (`[HYPOTHESIS]`):**
+  - Pinned `transformers==4.45.0.dev0` CPU FakeTensor re-benchmark is queued for Part 3 AutoDL session (unavailable in local Windows env: `torch 2.12.0+cpu`, `transformers 5.10.2`).
+  - Ready for Part 2B (figure redesigns/pagination polish) and Part 3 (GPU follow-ups).
+- **Next Gate / Action:** Commit and push Commit 16 to `origin/exp/path-c-v3`.
