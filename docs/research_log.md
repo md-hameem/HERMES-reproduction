@@ -4560,3 +4560,23 @@ The CPU test replayed all 25 sample 423 FIFO 784 chunks with the archived frame 
 - **Open Hypotheses & Blockers (`[HYPOTHESIS]`):**
   - Both [main.pdf](file:///e:/Masters/Proj/Harmes/HERMES/paper/paper_tcsvt/main.pdf) (`11` pp) and [supplementary.pdf](file:///e:/Masters/Proj/Harmes/HERMES/paper/paper_tcsvt/supplementary.pdf) (`10` pp) are ready for final co-author sign-off.
 - **Next Gate / Action:** Share both PDFs for co-author approval prior to IEEE Graphics Checker / PDF eXpress verification and portal upload.
+
+
+## 207. Commit 15 — Part 1 Core Remediation (Math, Contracts, Build Bugs, Claim Tightening & BibTeX Hardening)
+
+- **Date:** 2026-12-19
+- **Trigger / Objective:** Apply all five Part 1 workblocks (bug fixes, parameterized math & Algorithm 1 contract, claim tightening & §III-B relocation, BibTeX upgrades & granular IEEE PSPB 8.2.1.B.10 disclosure, and 3-pass recompilation/verification) on `exp/path-c-v3` without GPU runs or figure redesigns (`FROZEN_DIFF_COUNT = 0`).
+- **Files Created or Modified:**
+  - `paper/paper_tcsvt/main.tex`, `paper/paper_tcsvt/main.pdf` (`11` pp, `904,486` B)
+  - `paper/paper_tcsvt/supplementary.tex`, `paper/paper_tcsvt/supplementary.pdf` (`11` pp, `362,673` B)
+  - `paper/paper_tcsvt/references_tcsvt.bib`
+  - `paper/paper_tcsvt/scripts/build_tcsvt_assets.py` (and regenerated tables)
+  - `docs/PROJECT_STATUS.md`, `docs/research_log.md`
+- **Verified Commands & Results (`[VERIFIED]`):**
+  - Inspected frozen `scripts/streaming_memory_model.py` (`x` pixel tensor held live across `vision_tower`, `projector_pool`, and `chunk_prefill`, freed upon exiting `chunk_prefill`), `scripts/path_c_memory_models.py`, `path_c_numbers_lock.json` (`7B` full-stack savings `14.7%/14.4%/11.0%/2.8%`; `capture x RoPE` peak interaction `-1.93 MiB`; `6` repeated C3 configs; `16K` `-22.4` to `-172.4` / `50K` `-141.8` to `-598.0` MiB `qa_decode` residuals), and `v1.0-experiments-frozen` SHA (`1db4bc1cdf92d41b7c4a4da5bbec9462107c8fdd`).
+  - Rebuilt tables via `build_tcsvt_assets.py --skip-drawio`, preserved figure PDFs untouched, and compiled `main.tex` (3 passes + `bibtex`) and `supplementary.tex` (3 passes preserving `.aux`).
+  - Verified **`main.pdf` (`11` pp, `904,486` B, `??=0`, `Type3=0`, `0` warnings, `0` overfull `> 2 pt`, `3` ORCID links, Abstract `197` words / `0` all-caps tokens, Page 11 Column 2 `248.0 pt` / `3.44 in` below Ref `[39]`, `125.2 pt` / `1.74 in` excess above the `1.70 in` bio text)** and **`supplementary.pdf` (`11` pp, `362,673` B, `??=0`, `Type3=0`, `0` warnings, `0` overfull `> 2 pt`, `3` ORCID links, `8` `FRAG-RESCUE*` rows in Table XII)**.
+  - Verified `scripts/lock_paper_numbers.py --check`, `paper/paper_tcsvt/scripts/build_tcsvt_lock.py --check`, `paper/paper_tcsvt/scripts/build_tcsvt_values.py --check` all PASS, and `FROZEN_DIFF_COUNT = 0`.
+- **Open Hypotheses & Blockers (`[HYPOTHESIS]`):**
+  - Ready for Part 2 (CPU statistical/cluster analyses & figure rebuilds) and Part 3 (GPU follow-ups `G1`/`G2`) prior to final submission.
+- **Next Gate / Action:** Proceed to Part 2 on `exp/path-c-v3`.

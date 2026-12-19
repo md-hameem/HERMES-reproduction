@@ -139,9 +139,9 @@ $\kappa = 4 L H_{\mathrm{kv}} d_h$ & All, Eq.~(1) & FP16/BF16 K+V cache bytes pe
 $P, J, \rho(s){=}8Ls$ & All, Eq.~(1) & RoPE len ($P_0{=}32768$), copies ($J{\in}\{1,L,0\}$) & Step growth per layer ($J{=}L$) & Static (\texttt{4.45}) vs.\ $J{=}0$ (\texttt{4.57.1}) \\
 $25a{+}2a{+}2m_v$ & Vision, Eq.~(3) & \texttt{hidden\_states[0..25]} + res.\ + FFN & $\sigma_{\mathrm{cap}}{=}1 \Rightarrow \max(2a{+}2m_v, 2a)$ & Drops $25a$ tuple; freed at \texttt{v\_out} \\
 $28a$ vs.\ $2a$ & Vision, Eq.~(3) & 27-layer tuple + post-norm vs.\ pre-norm & 28 vs.\ $2{\times}(f,729,1152)$ FP16 & Held across ViT until slice \texttt{[-2]} \\
-$27a$ vs.\ $a$ & Proj., Eq.~(4) & Unfreed ViT tuple + sliced vs.\ 1 tensor & $\sigma_{\mathrm{cap}}{=}1 \Rightarrow a$ ($27a$ shed) & Freed after 2$\times$2 spatial pool \\
+$27a$ vs.\ $a$ & Proj., Eq.~(4) & Unfreed ViT tuple + sliced vs.\ 1 tensor & $28a$ native, $a$ captured ($\Delta{=}27a$) & Freed after 2$\times$2 spatial pool \\
 $q, n_{\mathrm{vis}}, \mu_0, \mu_1$ & Prefill, Eq.~(2) & Chunk tokens ($196F$ OV, $256F$ IV3), mask & $\mu_0{=}2q(k{+}1)$, $\mu_1{=}16q\lceil\frac{k{+}1}{8}\rceil$ & $\sigma_{\mathrm{log}}{=}1{\Rightarrow}n_{\mathrm{vis}}{=}1$; \texttt{4.57.1} drops $4qV$ \\
-$31{,}744;\; 2r(\dots)$ & Comp., Eq.~(6) & \texttt{max\_pos\_emb}$-1024$; rerotate buffers & $2r(d{+}12d_h{+}3H_{\mathrm{kv}}d_h)$ FP16 & Triggered $\ell{-}1>31744$; per layer \\
+$31{,}744;\; 2r(\dots)$ & Comp., Eq.~(6) & \texttt{max\_pos\_emb}$-1024$; rerotate buffers & $2r(d{+}12d_h{+}3H_{\mathrm{kv}}d_h)$ FP16 & Triggered $\ell_{\mathrm{pre}}{-}1>31744$; per layer \\
 \bottomrule
 \end{tabular}
 \end{table*}
@@ -168,7 +168,7 @@ $W$ & Bytes & OV 0.5B/7B; IV3 1B/8B & Deduplicated resident module weights & Sta
 $\kappa = 4LH_{\mathrm{kv}}d_h$ & B/slot & OV: 12,288 / 57,344~B & BF16/FP16 K+V per layer ($2 \times 2LH_{\mathrm{kv}}d_h$) & Retained in $c\le p_0{+}B$; \texttt{4.45} tuple slices allocate temporary extra $\kappa c$ (CP/QP) or $2\kappa c$ (QD) \\
 $\rho(s) = 8Ls$ & Bytes & $192s$ (0.5B), $224s$ (7B) & \texttt{int64} \texttt{position\_ids} per layer & Built per step; dropped at forward exit (IV3/OV \texttt{4.57.1} share dynamic cache pos.) \\
 $P, J$ & Slots, copies & $P_0{=}32{,}768$; $J{\in}\{1,L,0\}$ & Static \texttt{cos}/\texttt{sin\_cached} buffers ($2{\cdot}2d_h P$) & \texttt{4.45} $J{=}L$ vs.\ \texttt{shared\_rope} $J{=}1$; \texttt{4.57.1} computes dynamic RoPE ($J{=}0$, zero persistent buffer) \\
-$x$ & Bytes & $2f{\cdot}3{\cdot}384^2$ (OV); $448^2$ (IV3) & Preprocessed FP16/BF16 chunk pixel tensor & Alloc.\ before ViT; freed on exit of projector forward \\
+$x$ & Bytes & $2f{\cdot}3{\cdot}384^2$ (OV); $448^2$ (IV3) & Preprocessed FP16/BF16 chunk pixel tensor & Alloc.\ before ViT; held across VT, PP, and CP; freed on exit of \texttt{chunk\_prefill} \\
 $a, m_v$ & Bytes/layer & $1.68$~MB, $6.28$~MB ($f{=}1$) & ViT hidden states ($729{\times}1152$) \& FFN ($4304$) & Native holds 25-layer tuple ($25a$) across ViT + projector ($27a$); \texttt{capture\_mode} sheds $25a$, keeping $2a{+}2m_v$ / $a$. IV3 uses 24-layer \texttt{InternViT-300M} ($1025{\times}1024$ patches, BF16) \\
 $y, z, t_f$ & Bytes, tok/f & $t_f{=}196$ (OV), $256$ (IV3) & Projected visual embeds ($qd$) vs.\ ViT ($729d$) & OV $2{\times}2$ spatial pool; IV3 $2{\times}2$ \texttt{pixel\_shuffle} ($1024 \to 256$ tokens/frame) + MLP \\
 $\mu_0, \mu_1, \mu_{\mathrm{co}}$ & Bytes & $2q(k{+}1)$, $16q\lceil\frac{k+1}{8}\rceil$ & SDPA causal boolean/4D float mask & $\mu_1{+}\mathbf{1}_{\mu_0\ne\mu_1}\mu_0$ during aligned copy peak inside attention; $0$ when $q{=}1$ or $u{=}0$ \\
@@ -329,7 +329,7 @@ Target Cap & $B$ / Arm & Cohort & Cal.\ Pred.\ (MiB) & Default Alloc.\ (Stage at
         + "\n".join(c3_lines)
         + r"""
 \midrule
-\multicolumn{7}{@{}p{0.96\textwidth}@{}}{\footnotesize All 11 distinct configs spanning 17 matched pairs (34 runs; 7 repeated configs had 0.00~MiB repeat difference): 1 \texttt{BOTH-OK} (\texttt{kv32000-all}), 8 \texttt{FRAG-RESCUE} across 5 configs (\texttt{784/2K/45K/48K/50K-all}; * marks the 4/4 preregistered \texttt{abstain\_reserved\_above\_cap} pairs), 2 \texttt{NEAR-CAP-OOM} (\texttt{kv3000-all}), and 6 \texttt{EXCEEDS} (12/12 runs OOM). $^\dagger$OOM reserved numbers are censored last-recorded peaks prior to failure; 24~GiB default $r/a$ spans $1.045$--$1.079\times$ ($1.079\times$ passing 32K, $1.045$--$1.063\times$ censored) vs.\ 16~GiB censored $1.015$--$1.019\times$. \texttt{4K-all} expandable logged 16,386~MiB (+2~MiB segment-rounding above 16,384 before OOM). \texttt{set\_per\_process\_memory\_fraction} bounds PyTorch's pool (16,384 / 24,576~MiB) outside the 257.12~MiB CUDA context (standalone usable: 16,126.88 / 24,318.88~MiB).} \\
+\multicolumn{7}{@{}p{0.96\textwidth}@{}}{\footnotesize All 11 distinct configs spanning 17 matched pairs (34 runs; 6 repeated configs—\texttt{784, 2K, 3K, 3.5K, 4K, 50K-all}—had 0.00~MiB repeat difference): 1 \texttt{BOTH-OK} (\texttt{kv32000-all}), 8 \texttt{FRAG-RESCUE} across 5 distinct allocator-sensitive configs (\texttt{784/2K/45K/48K/50K-all}; * marks the 4/4 author-designated \texttt{abstain\_reserved\_above\_cap} pairs), 2 \texttt{NEAR-CAP-OOM} (\texttt{kv3000-all}), and 6 \texttt{EXCEEDS} (12/12 runs OOM). $^\dagger$OOM reserved numbers are censored last-recorded peaks prior to failure; 24~GiB default $r/a$ spans $1.045$--$1.079\times$ ($1.079\times$ passing 32K, $1.045$--$1.063\times$ censored) vs.\ 16~GiB censored $1.015$--$1.019\times$. \texttt{4K-all} expandable logged 16,386~MiB (+2~MiB segment-rounding above 16,384 before OOM). \texttt{set\_per\_process\_memory\_fraction} bounds PyTorch's pool (16,384 / 24,576~MiB) outside the 257.12~MiB CUDA context (standalone usable: 16,126.88 / 24,318.88~MiB).} \\
 \bottomrule
 \end{tabular}
 \end{table*}
@@ -408,7 +408,7 @@ C4: IV3 (16) & Prereg.\ Zero-Cal & {c4_s['raw_stage_acc']} & {c4_s['raw_median_a
         )
     supp_c3.write_text(
         "% Extended C3 34-run OOM & Allocator ledger (Supplementary Material)\n"
-        "\\begin{table*}[!t]\n\\centering\n\\caption{Complete 34-Run Stage~C3 OOM and Allocator Trial Matrix (17 Matched Allocator Pairs; \\texttt{expandable} = \\texttt{expandable\\_segments:True}; * marks preregistered 4/4 abstain subset).}\n\\label{tab:supp_c3_34}\n\\scriptsize\n"
+        "\\begin{table*}[!t]\n\\centering\n\\caption{Complete 34-Run Stage~C3 OOM and Allocator Trial Matrix (17 Matched Allocator Pairs; 6 Repeated Configs; \\texttt{expandable} = \\texttt{expandable\\_segments:True}; * marks author-designated 4/4 abstain subset).}\n\\label{tab:supp_c3_34}\n\\scriptsize\n"
         "\\setlength{\\tabcolsep}{2.0pt}\n"
         "\\begin{tabular}{@{}lcllllrrr@{}}\n\\toprule\nRun ID & Cap & Cohort & Allocator & Status & Stage at OOM & Alloc. (MiB) & Res. (MiB) & $r/a$ \\\\\n\\midrule\n"
         + "\n".join(c3_all_lines)
@@ -562,7 +562,7 @@ Lean TTFT capture & $n{{=}}6$ Base./Cap.-first & Lean TTFT (ms) & $+44.97$ / $+5
     supp_s2.write_text(
         "% Section S2 complete hardware, smoke/pilot, offsets, revisions & 14 SHA-256 ledger\n"
         "\\begin{table*}[!p]\n\\centering\n"
-        "\\caption{Complete Hardware, Two-Driver Provenance, Smoke/Pilot Gates, Checkpoints, Frozen Offsets, and 14 Frozen Archive SHA-256 Digests.}\n"
+        "\\caption{Complete Hardware, Two-Driver Provenance, Smoke/Pilot Gates, Checkpoints, Frozen Offsets, and 13 Frozen Archives + One Notebook SHA-256 Digests.}\n"
         "\\label{tab:supp_s2_prov}\n\\scriptsize\\setlength{\\tabcolsep}{1.8pt}\n"
         "\\begin{tabular}{@{}L{2.05in}L{1.75in}L{3.10in}@{}}\n\\toprule\nItem / Archive & Scope / Hardware & Verified Value / SHA-256 Digest \\\\\n\\midrule\n"
         f"Host GPU (Cloud SKU) & {hw_c3['product_name']} ({hw_c3['product_architecture']}) & VBIOS \\texttt{{{hw_c3['vbios_version']}}}, PCI \\texttt{{{hw_c3['pci_device_id']}/{hw_c3['pci_subsystem_id']}}}, FB \\texttt{{{hw_c3['fb_memory_total']}}} \\\\\n"
@@ -572,7 +572,7 @@ Lean TTFT capture & $n{{=}}6$ Base./Cap.-first & Lean TTFT (ms) & $+44.97$ / $+5
         "OV Revisions & Hugging Face Checkpoints & \\texttt{llava-onevision-qwen2-0.5b-ov-hf} (\\texttt{{\\scriptsize 74dd0bf867a4cda7950c17663794267c60cf4b40}}); \\texttt{-7b-ov-hf} (\\texttt{{\\scriptsize 0d50680527681998e456c7b78950205bedd8a068}}) \\\\\n"
         "IV3 Revisions & Hugging Face Checkpoints & Resolved from \\texttt{OpenGVLab/InternVL3-\\{1B,8B\\}-hf} default \\texttt{main} snapshot (no separate HF \\texttt{config.json} SHA-256 stored); archive \\texttt{plan\\_sha256} \\texttt{{\\scriptsize 634e019e...}}, deduped bytes \\texttt{1,876,386,176} (1B) / \\texttt{15,888,747,776} (8B) in \\texttt{path\\_c4\\_internvl.zip} (\\texttt{bfloat16}, SDPA) \\\\\n"
         f"Frozen Offsets (MiB) & Clip 453 (0.5B, $F{{=}}16$, $B{{=}}784$) & VT {cal_offs['vision_tower']:.2f}, PP {cal_offs['projector_pool']:.2f}, CP {cal_offs['chunk_prefill']:.2f}, Comp {cal_offs['compression']:.2f}, QP {cal_offs['qa_prefill']:.2f}, QD {cal_offs['qa_decode']:.2f}, Naive {cal_offs['naive']:.2f}; Global {diag_b['global_offset_mib']:.2f} (median of 30 stage-arm residuals; median of 6 stage medians is 37.525) \\\\\n"
-        "C3 OOM Smoke Test & 2,048~MiB pool (1,790.88~MiB usable) & \\texttt{default}: OOM @ 1,792.0 alloc / 1,792.0 res.; \\texttt{expandable}: OOM @ 1,792.0 alloc / 1,800.0 res. (257.12~MiB ctx) \\\\\n"
+        "C3 OOM Smoke Test & 2,048~MiB allocator pool limit & \\texttt{default}: OOM @ 1,792.0 alloc / 1,792.0 res.; \\texttt{expandable}: OOM @ 1,792.0 alloc / 1,800.0 res. (pool cap is separate from CUDA context; a hypothetical 2,048~MiB standalone GPU would have 1,790.88~MiB estimated usable after 257.12~MiB ctx) \\\\\n"
         "Path~C 7B Pilot & Cell \\texttt{245-7b-f16-kv16000-all} & Decode 61.6~s, replay 40.6~s; 18,309.04~MiB alloc / 19,190.00~MiB res. \\\\\n"
         "\\midrule\n"
         + "\n".join(arch_lines)
