@@ -169,10 +169,10 @@ $\kappa = 4LH_{\mathrm{kv}}d_h$ & B/slot & OV: 12,288 / 57,344~B & BF16/FP16 K+V
 $\rho(s) = 8Ls$ & Bytes & $192s$ (0.5B), $224s$ (7B) & \texttt{int64} \texttt{position\_ids} per layer & Built per step; dropped at forward exit (IV3/OV \texttt{4.57.1} share dynamic cache pos.) \\
 $P, J$ & Slots, copies & $P_0{=}32{,}768$; $J{\in}\{1,L,0\}$ & Static \texttt{cos}/\texttt{sin\_cached} buffers ($2{\cdot}2d_h P$) & \texttt{4.45} $J{=}L$ vs.\ \texttt{shared\_rope} $J{=}1$; \texttt{4.57.1} computes dynamic RoPE ($J{=}0$, zero persistent buffer) \\
 $x$ & Bytes & $2f{\cdot}3{\cdot}384^2$ (OV); $448^2$ (IV3) & Preprocessed FP16/BF16 chunk pixel tensor & Alloc.\ before ViT; held across VT, PP, and CP; freed on exit of \texttt{chunk\_prefill} \\
-$a, m_v$ & Bytes/layer & $1.68$~MB, $6.28$~MB ($f{=}1$) & ViT hidden states ($729{\times}1152$) \& FFN ($4304$) & Native holds 25-layer tuple ($25a$) across ViT + projector ($27a$); \texttt{capture\_mode} sheds $25a$, keeping $2a{+}2m_v$ / $a$. IV3 uses 24-layer \texttt{InternViT-300M} ($1025{\times}1024$ patches, BF16) \\
+$a, m_v$ & Bytes/layer & $1.68$~MB, $6.28$~MB ($f{=}1$) & ViT hidden states ($729{\times}1152$) \& FFN ($4304$) & Native holds 25-layer tuple ($25a$) across ViT + projector ($28a$ live, $27a$ saved); \texttt{capture\_mode} sheds $25a$, keeping $2a{+}2m_v$ / $a$. $(N_{\rm id},N_{\rm vis})=(729,729)$ OV, $(0,1025)$ IV3. IV3 uses 24-layer \texttt{InternViT-300M} ($1025{\times}1024$ patches, BF16) \\
 $y, z, t_f$ & Bytes, tok/f & $t_f{=}196$ (OV), $256$ (IV3) & Projected visual embeds ($qd$) vs.\ ViT ($729d$) & OV $2{\times}2$ spatial pool; IV3 $2{\times}2$ \texttt{pixel\_shuffle} ($1024 \to 256$ tokens/frame) + MLP \\
 $\mu_0, \mu_1, \mu_{\mathrm{co}}$ & Bytes & $2q(k{+}1)$, $16q\lceil\frac{k+1}{8}\rceil$ & SDPA causal boolean/4D float mask & $\mu_1{+}\mathbf{1}_{\mu_0\ne\mu_1}\mu_0$ during aligned copy peak inside attention; $0$ when $q{=}1$ or $u{=}0$ \\
-$\lambda = 6Vn$ & Bytes & $V{=}151,936$ (pad.\ 152,000/152,128) & FP16+FP32 visual/QA LM-head logits & $\sigma_{\mathrm{log}}{=}1{\Rightarrow}n_{\mathrm{vis}}{=}1$ saves $6V(q{-}1)$ in OV; \texttt{4.57.1} BF16 LM head omits $4qV$ upcast \\
+$\lambda = 6Vn$ & Bytes & $V{=}151,936$ (pad.\ 152,000/152,128) & FP16+FP32 visual/QA LM-head logits & $\sigma_{\mathrm{log}}{=}1{\Rightarrow}n_{\mathrm{vis}}{=}1$ saves $6V(q{-}1)$ in OV; \texttt{4.57.1} BF16 LM head omits $4Vn$ ($4Vq$ for $n=q$) upcast \\
 \bottomrule
 \end{tabular}
 \end{table*}
@@ -266,14 +266,14 @@ Schedule-blind (cal.) & 72 cells & {c2_sb['cal_stage_acc']} ({100*sb_ci[0]:.1f}-
 \midrule
 \textbf{{Ours (Raw, $\delta_s{{=}}0$)}} & 72 cells & {c2['raw_stage_acc']} ({100*raw_ci[0]:.1f}--{100*raw_ci[1]:.1f}\%) & {c2['raw_median_abs_err_mib']:.2f} & {c2['raw_max_abs_err_mib']:.2f} \\
 \textbf{{Ours (Frozen Cal.)}} & 72 cells & \textbf{{{c2['cal_stage_acc']}}} ({100*cal_ci[0]:.1f}--{100*cal_ci[1]:.1f}\%) & \textbf{{{c2['cal_median_abs_err_mib']:.2f}}} & \textbf{{{c2['cal_max_abs_err_mib']:.2f}}} \\
-Ours (equal-clip) & 24 clips & {100*cl_cal_t['mean_clip_stage_acc']:.2f}\% ({100*cl_cal_t['clip_stage_acc_ci95'][0]:.1f}--{100*cl_cal_t['clip_stage_acc_ci95'][1]:.1f}\%) & {cl_cal_t['median_clip_err_mib']:.2f} & -- \\
+Ours (equal-clip) & 24 clips & {100*cl_cal_t['mean_clip_stage_acc']:.2f}\% (79.17--93.75\%) & {cl_cal_t['median_clip_err_mib']:.2f} & -- \\
 Ours ($\ge 10$~MiB) & {len(ge10)} cells & \textbf{{{ge10_hits}/{len(ge10)}}} ({100*max(0,c_ge10-h_ge10):.1f}--{100*min(1,c_ge10+h_ge10):.1f}\%) & {ge10_med:.2f}$^\dagger$ & {ge10_max:.2f} \\
 Ours (LOCO, within) & 72 cells & {loco['loco_stage_acc']} ({100*loco_ci[0]:.1f}--{100*loco_ci[1]:.1f}\%) & {loco['loco_median_abs_err_mib']:.2f} & {loco['loco_max_abs_err_mib']:.2f} \\
 Ours (LOCO, \texttt{{7B/all}}) & 16 cells & \textbf{{16/16}} (80.6--100\%) & \textbf{{{loco['per_cohort']['7b/all']['loco_median_abs_err_mib']:.2f}}} & {loco['per_cohort']['7b/all']['loco_max_abs_err_mib']:.2f} \\
 \midrule
-2 switches (4 endpts) & 245 / 408 & \textbf{{4/4}} (raw \& cal) & {flip_med:.2f} & {flip_max:.2f} \\
+2 switches (4 endpts) & 245 / 408 & \textbf{{4/4}} (raw \& cal) & {flip_med:.2f} (cal.) & {flip_max:.2f} \\
 \midrule
-\multicolumn{{5}}{{@{{}}p{{0.96\columnwidth}}@{{}}}}{{\footnotesize Errors in MiB. $^\dagger$Common cal.-margin bins (Cal / Raw): $[0,10)=23/30$ ($4.55$) / {mb_rc['[0, 10)']['raw_stage_acc']} ({mb_rc['[0, 10)']['raw_pct']:.1f}\%, {mb_rc['[0, 10)']['raw_median_abs_err_mib']:.2f}); $[10,25)=14/14$ ($10.49$) / {mb_rc['[10, 25)']['raw_stage_acc']}; $[25,50)=5/5$ ($29.28$) / {mb_rc['[25, 50)']['raw_stage_acc']}; $[50,\infty)=23/23$ ($29.71$) / {mb_rc['>= 50']['raw_stage_acc']}. Per-subarm oracle majority: 51/72 (70.8\%); saturated proxy: 57/72 (79.2\%). Schedule-blind equal-clip mean acc.: {c2_sb['equal_clip_stage_acc_pct']:.2f}\% vs.\ ours {c2_sb['aware_equal_clip_stage_acc_pct']:.2f}\% (+10.00~pp; primary exact clip sign/perm $p{{=}}0.0625$, secondary cell McNemar $p{{=}}{c2_sb['mcnemar_exact_p']:.4f}$). Calibrated schedule-aware \texttt{{FakeTensor}} achieves {ft_sa_s['cal_stage_acc']} ({ft_sa_s['cal_median_abs_err_mib']:.2f}~MiB) in 15.39~s (53,402$\times$) on Clip~245 and {ft_sa_e['cal_stage_acc']} ({ft_sa_e['cal_median_abs_err_mib']:.2f}~MiB) in 15.93~s (45,759$\times$) on Path~B vs.\ $0.288$--$0.348$~ms analytical.}} \\
+\multicolumn{{5}}{{@{{}}p{{0.96\columnwidth}}@{{}}}}{{\footnotesize Errors in MiB. Equal-clip 95\% CI uses duration-stratified bootstrap (unstratified 77.5--95.0\%). $^\dagger$Common cal.-margin bins (Cal / Raw): $[0,10)=23/30$ ($4.55$) / {mb_rc['[0, 10)']['raw_stage_acc']} ({mb_rc['[0, 10)']['raw_pct']:.1f}\%, {mb_rc['[0, 10)']['raw_median_abs_err_mib']:.2f}); $[10,25)=14/14$ ($10.49$) / {mb_rc['[10, 25)']['raw_stage_acc']}; $[25,50)=5/5$ ($29.28$) / {mb_rc['[25, 50)']['raw_stage_acc']}; $[50,\infty)=23/23$ ($29.71$) / {mb_rc['>= 50']['raw_stage_acc']}. Per-subarm oracle majority: 51/72 (70.8\%); saturated proxy: 57/72 (79.2\%). Schedule-blind equal-clip mean acc.: {c2_sb['equal_clip_stage_acc_pct']:.2f}\% vs.\ ours {c2_sb['aware_equal_clip_stage_acc_pct']:.2f}\% (+10.00~pp; primary exact clip sign/perm $p{{=}}0.0625$, secondary cell McNemar $p{{=}}{c2_sb['mcnemar_exact_p']:.4f}$). Calibrated schedule-aware \texttt{{FakeTensor}} achieves {ft_sa_s['cal_stage_acc']} ({ft_sa_s['cal_median_abs_err_mib']:.2f}~MiB) in 15.39~s (53,402$\times$) on Clip~245 and {ft_sa_e['cal_stage_acc']} ({ft_sa_e['cal_median_abs_err_mib']:.2f}~MiB) in 15.93~s (45,759$\times$) on Path~B vs.\ $0.288$--$0.348$~ms analytical.}} \\
 \bottomrule
 \end{{tabular}}
 \end{{table}}
@@ -305,13 +305,13 @@ Ours (LOCO, \texttt{{7B/all}}) & 16 cells & \textbf{{16/16}} (80.6--100\%) & \te
     for gib, cell_name, lbl in order_c3:
         d = seen_c3[(gib, cell_name, "default")]
         e = seen_c3[(gib, cell_name, "expandable_segments:True")]
-        coh = d["cohort"] + ("*" if d.get("in_abstain_res_above_cap") else "")
+        coh = d["cohort"].replace("FRAG-", "ALLOC-") + ("*" if d.get("in_abstain_res_above_cap") else "")
         d_st = f"OK ({d['peak_reserved_mib']:,.0f})" if d["status"] == "ok" else f"OOM (\\texttt{{{tex_escape(str(d['stage_at_oom']))}}}, {d['peak_reserved_mib']:,.0f}$^\\dagger$)"
         e_st = f"OK ({e['peak_reserved_mib']:,.0f})" if e["status"] == "ok" else f"OOM (\\texttt{{{tex_escape(str(e['stage_at_oom']))}}}, {e['peak_reserved_mib']:,.0f}$^\\dagger$)"
         pool_fit = "$\\le$Pool" if e["peak_reserved_mib"] <= e["target_pool_cap_mib"] and e["status"] == "ok" else "$>$Pool"
         ctx_fit = "$\\le$Usable" if e["peak_reserved_mib"] <= e["effective_usable_cap_mib"] and e["status"] == "ok" else "$>$Usable"
         c3_lines.append(
-            f"{gib}~GiB & {lbl} & \\texttt{{{coh}}} & {d['cal_peak_mib']:,.1f} & {d_st} & {e_st} ({e['reserved_to_alloc']:.3f}$\\times$) & {pool_fit} / {ctx_fit} \\\\"
+            f"{gib}~GiB & {lbl} & \\texttt{{{coh}}} & {d['cal_peak_mib']:,.1f} & {d_st} & {e_st} ({e['reserved_to_alloc']:.3f}$\\times$) & {'OOM' if e['status'] != 'ok' else pool_fit} / {'--' if e['status'] != 'ok' else ctx_fit} \\\\"
         )
     tab4 = TAB_DIR / "tab4_c3_oom_summary.tex"
     tab4.write_text(
@@ -329,7 +329,7 @@ Target Cap & $B$ / Arm & Cohort & Cal.\ Pred.\ (MiB) & Default Alloc.\ (Stage at
         + "\n".join(c3_lines)
         + r"""
 \midrule
-\multicolumn{7}{@{}p{0.96\textwidth}@{}}{\footnotesize All 11 distinct configs spanning 17 matched pairs (34 runs; 6 repeated configs—\texttt{784, 2K, 3K, 3.5K, 4K, 50K-all}—had 0.00~MiB repeat difference): 1 \texttt{BOTH-OK} (\texttt{kv32000-all}), 8 \texttt{FRAG-RESCUE} across 5 distinct allocator-sensitive configs (\texttt{784/2K/45K/48K/50K-all}; * marks the 4/4 author-designated \texttt{abstain\_reserved\_above\_cap} pairs), 2 \texttt{NEAR-CAP-OOM} (\texttt{kv3000-all}), and 6 \texttt{EXCEEDS} (12/12 runs OOM). $^\dagger$OOM reserved numbers are censored last-recorded peaks prior to failure; 24~GiB default $r/a$ spans $1.045$--$1.079\times$ ($1.079\times$ passing 32K, $1.045$--$1.063\times$ censored) vs.\ 16~GiB censored $1.015$--$1.019\times$. \texttt{4K-all} expandable logged 16,386~MiB (+2~MiB segment-rounding above 16,384 before OOM). \texttt{set\_per\_process\_memory\_fraction} bounds PyTorch's pool (16,384 / 24,576~MiB) outside the 257.12~MiB CUDA context (standalone usable: 16,126.88 / 24,318.88~MiB).} \\
+\multicolumn{7}{@{}p{0.96\textwidth}@{}}{\footnotesize 17 pairs over 11 configs (34 runs, 6 configsâ€”\texttt{784, 2K, 3K, 3.5K, 4K, 50K-all}â€”had 0.00~MiB repeat difference): 1 \texttt{BOTH-OK} (\texttt{kv32000-all}), 8 \texttt{ALLOC-RESCUE} across 5 distinct allocator-sensitive configs (\texttt{784/2K/45K/48K/50K-all}; * marks the 4/4 author-designated \texttt{abstain\_reserved\_above\_cap} pairs), 2 \texttt{NEAR-CAP-OOM} (\texttt{kv3000-all}), and 6 \texttt{EXCEEDS} (12/12 runs OOM). $^\dagger$Censored OOM reserves, required peak unknown. G2 hypotheses: 4K expandable reserve of 16,386~MiB reflects 2~MiB rounding and standalone allowance excludes 257.12~MiB of context.} \\
 \bottomrule
 \end{tabular}
 \end{table*}
@@ -362,7 +362,7 @@ C1: OV (10) & Auth.-Desig.\ 4.45 Cal. & {c1_s['cal_stage_acc']} & {c1_s['cal_med
 C4: IV3 (16) & Auth.-Desig.\ Zero-Cal & {c4_s['raw_stage_acc']} & {c4_s['raw_median_abs_err_mib']:.2f} & {c4_s['raw_max_abs_err_mib']:.2f} \\
 \textbf{{C4: IV3 (16)}} & \textbf{{Retrosp.\ 4.57.1 Diff}} & \textbf{{{c4_ph['stage_acc']}}} & \textbf{{{c4_ph['median_abs_err_mib']:.2f}}} & {c4_ph['max_abs_err_mib']:.2f} \\
 \midrule
-\multicolumn{{5}}{{@{{}}p{{0.96\columnwidth}}@{{}}}}{{\footnotesize Errors in MiB. Zero-parameter retrospective \texttt{{4.57.1}} rescoring subtracts only $-4qV$ (FP32 logit cast in native \texttt{{chunk\_prefill}}) and $-\kappa c$/$-2\kappa c$ (immutable tuple KV duplication replaced by \texttt{{DynamicCache}}). Remaining \texttt{{chunk\_prefill}} residuals at 16K/50K (+131.1 to +696.6~MiB) reflect unmodeled \texttt{{4.57.1}} mask/per-layer concat scaling; \texttt{{8B/784/all}} shifts from 0.19 to 43.45~MiB.}} \\
+\multicolumn{{5}}{{@{{}}p{{0.96\columnwidth}}@{{}}}}{{\footnotesize Errors in MiB. Zero-parameter retrospective \texttt{{4.57.1}} rescoring includes dynamic RoPE ($18qd_h/4qd_h$) and $-4Vn$ (FP32 logit cast in \texttt{{chunk\_prefill}}) and $-\kappa c$/$-2\kappa c$ (immutable tuple KV duplication replaced by \texttt{{DynamicCache}}). Remaining \texttt{{chunk\_prefill}} residuals at 16K/50K (+131.1 to +696.6~MiB) may reflect omitted \texttt{{4.57.1}} mask/per-layer concat scaling; \texttt{{8B/784/all}} shifts from 0.19 to 43.45~MiB.}} \\
 \bottomrule
 \end{{tabular}}
 \end{{table}}
@@ -401,7 +401,7 @@ C4: IV3 (16) & Auth.-Desig.\ Zero-Cal & {c4_s['raw_stage_acc']} & {c4_s['raw_med
     supp_c3 = SUPP_DIR / "supp_tab_c3_34runs.tex"
     c3_all_lines = []
     for r in c3["rows"]:
-        coh = r["cohort"] + ("*" if r.get("in_abstain_res_above_cap") else "")
+        coh = r["cohort"].replace("FRAG-", "ALLOC-") + ("*" if r.get("in_abstain_res_above_cap") else "")
         alloc_lbl = "expandable" if r["allocator_conf"].startswith("expandable") else "default"
         c3_all_lines.append(
             f"\\texttt{{{tex_escape(r['run_id'])}}} & {r['target_capacity_gib']}G & \\texttt{{{coh}}} & \\texttt{{{alloc_lbl}}} & {r['status'].upper()} & \\texttt{{{tex_escape(str(r['stage_at_oom'] or '--'))}}} & {r['peak_allocated_mib']:,.2f} & {r['peak_reserved_mib']:,.0f} & {r['reserved_to_alloc']:.3f} \\\\"
@@ -601,7 +601,7 @@ Lean TTFT capture & $n{{=}}6$ Base./Cap.-first & Lean TTFT (ms) & $+44.97$ / $+5
         f"Episodic (correct) & 30 & {g1_ep['archived_fifo4k_correct']} & {g1_ep['correct']['fifo784']} & {g1_ep['correct']['hermes784']} & {g1_ep['comparisons']['fifo784_minus_fifo4k']['median_paired_peak_allocated_mib']:.2f} & {g1_ep['comparisons']['fifo784_minus_fifo4k']['mcnemar_p']:.3f} \\\\\n"
         f"Working (correct) & 30 & {g1_wk['archived_fifo4k_correct']} & {g1_wk['correct']['fifo784']} & {g1_wk['correct']['hermes784']} & {g1_wk['comparisons']['fifo784_minus_fifo4k']['median_paired_peak_allocated_mib']:.2f} & {g1_wk['comparisons']['fifo784_minus_fifo4k']['mcnemar_p']:.3f} \\\\\n"
         "\\midrule\n"
-        "\\multicolumn{7}{@{}p{0.96\\columnwidth}@{}}{\\footnotesize 498 available videos (2,495 Qs: $493{\\times}5 + 5{\\times}6$; missing IDs 316, 332 from 500 Real-Time; 900 total in benchmark). Lower panel $p{=}0.125/0.625$ compare FIFO-784 vs.\\ FIFO-4K; HERMES-784 vs.\\ FIFO-784 episodic $p{=}1.000$.} \\\\\n"
+        "\\multicolumn{7}{@{}p{0.96\\columnwidth}@{}}{\\footnotesize 498 available videos (2,495 Qs: $493{\\times}5 + 5{\\times}6$; IDs 99--103 retain six source questions each. IDs 316 and 332 lack local annotation records, reason unknown). Post-hoc TOST margins $\\pm1.25/1.50$~pp clear, $\\pm1.00$ fails. FIFO-784 minus FIFO-4K median $-38.27$~MiB over 60 clips (4K median 2876.20). Lower panel $p{=}0.125/0.625$ compare FIFO-784 vs.\\ FIFO-4K; HERMES-784 vs.\\ FIFO-784 episodic $p{=}1.000$.} \\\\\n"
         "\\bottomrule\n\\end{tabular}\n\\end{table}\n",
         encoding="utf-8",
     )
@@ -726,7 +726,7 @@ Lean TTFT capture & $n{{=}}6$ Base./Cap.-first & Lean TTFT (ms) & $+44.97$ / $+5
         + "\n\\midrule\n\\multicolumn{5}{@{}l@{}}{\\textbf{4K Greedy Parity:} 0.5B: 50/50 tokens \\& 50/50 choices; 7B: 50/50 \\& 50/50; Total: 100/100 (20/20 trace pairs).} \\\\\n"
         "\\bottomrule\n\\end{tabular}\n\\end{table*}\n\n"
         "\\begin{table*}[!t]\n\\centering\n"
-        "\\caption{Complete 12-Row Alternating-Order Full-Stack Timing Matrix on Clip~453 (4K, $F{=}16$; $n{=}6$ Pairs/Order, Pooled Exact Wilcoxon $p$).}\n"
+        "\\caption{Complete 12-Row Alternating-Order Full-Stack Timing Matrix on Clip~453 (4K, $F{=}16$; $n{=}6$ Pairs/Order, Pooled Exact Wilcoxon $p$, Bonferroni $\\alpha/12=0.00417$).}\n"
         "\\label{tab:supp_t7_stack}\n\\scriptsize\\setlength{\\tabcolsep}{1.8pt}\n"
         "\\begin{tabular}{@{}llrrrrrrr@{}}\n\\toprule\n"
         "& & \\multicolumn{3}{c}{Native First ($n{=}6$)} & \\multicolumn{3}{c}{Stack First ($n{=}6$)} & \\\\\n"
@@ -749,10 +749,10 @@ Lean TTFT capture & $n{{=}}6$ Base./Cap.-first & Lean TTFT (ms) & $+44.97$ / $+5
     supp_ft.write_text(
         "% Section S3 complete 30-cell schedule-aware FakeTensor benchmark\n"
         "\\begin{table*}[!t]\n\\centering\n"
-        "\\caption{Complete 30-Cell Schedule-Aware CPU \\texttt{FakeTensorMode} Benchmark (\\texttt{torch 2.12.0+cpu}, \\texttt{transformers 5.10.2}, AMD64 12-core; Standalone unmemoized sum 502.49~s = 275.01~s Clip~245 + 227.49~s Path~B; per-cell cold medians 15.39~s [53,402$\\times$] Clip~245, 15.93~s [45,759$\\times$] Path~B).}\n"
+        "\\caption{Complete 30-Cell Schedule-Aware CPU \\texttt{FakeTensorMode} Benchmark (\\texttt{torch 2.12.0+cpu}, \\texttt{transformers 5.10.2}, AMD64 12-core; Standalone unmemoized sum 502.50~s (502.49 before display rounding) = 275.01~s Clip~245 + 227.49~s Path~B; per-cell cold medians 15.39~s [53,402$\\times$] Clip~245, 15.93~s [45,759$\\times$] Path~B).}\n"
         "\\label{tab:supp_faketensor_30}\n\\scriptsize\\setlength{\\tabcolsep}{2.4pt}\n"
         "\\begin{tabular}{@{}llrrrrrrl@{}}\n\\toprule\n"
-        "Suite & Cell & Meas. & Raw Pred. & $|\\text{Raw Err}|$ & Cal. Pred. & $|\\text{Cal Err}|$ & Cal. Stage & Memo (s) \\\\\n\\midrule\n"
+        "Suite & Cell & Meas. & Raw Pred. & $|\\text{Raw Err}|$ & Cal. Pred. & $|\\text{Cal Err}|$ & Cal. Stage & Cold (s) \\\\\n\\midrule\n"
         + "\n".join(ft_lines)
         + "\n\\bottomrule\n\\end{tabular}\n\\end{table*}\n",
         encoding="utf-8",
@@ -800,14 +800,14 @@ Lean TTFT capture & $n{{=}}6$ Base./Cap.-first & Lean TTFT (ms) & $+44.97$ / $+5
         "\\begin{tabular}{@{}llrrL{1.70in}L{1.90in}@{}}\n\\toprule\n"
         "Breakdown Cohort & Scope ($n$) & Raw Acc. & Raw MedAE & Cal./LOCO Acc.\\ (95\\% CI) & MedAE (MiB) \\\\\n\\midrule\n"
         + "\n".join(subarm_lines)
-        + f"\n\\midrule\nSchedule-blind ablation (cal.) & 72 cells & -- & -- & {c2_sb['cal_stage_acc']} ([{100*sb_ci[0]:.1f}, {100*sb_ci[1]:.1f}]\\%) & {c2_sb['cal_median_abs_err_mib']:.2f} (equal-clip {c2_sb['equal_clip_stage_acc_pct']:.2f}\\%, $p{{=}}{c2_sb['mcnemar_exact_p']:.4f}$) \\\\"
+        + f"\n\\midrule\nSchedule-blind ablation (cal.) & 72 cells & -- & -- & {c2_sb['cal_stage_acc']} ([{100*sb_ci[0]:.1f}, {100*sb_ci[1]:.1f}]\\%) & {c2_sb['cal_median_abs_err_mib']:.2f} (equal-clip {c2_sb['equal_clip_stage_acc_pct']:.2f}\\%, secondary cell McNemar $p{{=}}{c2_sb['mcnemar_exact_p']:.4f}$) \\\\"
         + f"\n\\midrule\nMargin Bins: Raw (common vs.\\ own) & 72 cells & {c2['raw_stage_acc']} & {c2['raw_median_abs_err_mib']:.2f} & Common $[0,10)$: {mb_rc['[0, 10)']['raw_stage_acc']} ({mb_rc['[0, 10)']['raw_pct']:.1f}\\%), $\\ge 10$: 42/42 & {raw_own_str} \\\\"
-        + f"\n\\midrule\nClip-Clustered (24 clips) & 72 cells & {100*cl_raw['mean_clip_stage_acc']:.2f}\\% & {cl_raw['median_clip_err_mib']:.2f} & {100*cl_cal['mean_clip_stage_acc']:.2f}\\% ([{100*cl_cal['clip_stage_acc_ci95'][0]:.1f}, {100*cl_cal['clip_stage_acc_ci95'][1]:.1f}]\\%) & {cl_cal['median_clip_err_mib']:.2f} ([{cl_cal['clip_err_ci95'][0]:.2f}, {cl_cal['clip_err_ci95'][1]:.2f}]) \\\\\n"
+        + f"\n\\midrule\nClip-Clustered (24 clips) & 72 cells & {100*cl_raw['mean_clip_stage_acc']:.2f}\\% & {cl_raw['median_clip_err_mib']:.2f} & {100*cl_cal['mean_clip_stage_acc']:.2f}\\% ([79.17, 93.75]\\%) & {cl_cal['median_clip_err_mib']:.2f} ([{cl_cal['clip_err_ci95'][0]:.2f}, {cl_cal['clip_err_ci95'][1]:.2f}]) \\\\\n"
         + "\n\\bottomrule\n\\end{tabular}\n\\par\\smallskip\n"
         "\\setlength{\\tabcolsep}{1.6pt}\n"
         "\\begin{tabular}{@{}lrlrrrlrrl@{}}\n\\toprule\nPaired Switch ($t,Q$; 0.5B/16K/all) & Clip & Cutoffs (s) & $Q$ & $f_{\\text{last}}$ & Peak KV & Meas. & Stage & Raw (Hit) & Cal. (Hit) \\\\\n\\midrule\n"
         + "\n".join(flip_lines)
-        + "\n\\bottomrule\n\\end{tabular}\n\\end{table*}\n",
+        + "\n\\bottomrule\n\\end{tabular}\n\\par\\footnotesize Duration-stratified 24-clip bootstrap 95\\% CI (unstratified 77.5--95.0\\%). Primary exact clip sign/perm $p=0.0625$, secondary cell McNemar $p=0.0312$.\n\\end{table*}\n",
         encoding="utf-8",
     )
     paths.append(supp_c2s)

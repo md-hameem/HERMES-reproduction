@@ -17,14 +17,14 @@ Schedule-blind (cal.) & 72 cells & 59/72 (71.5--89.1\%) & 9.01 & 51.85 \\
 \midrule
 \textbf{Ours (Raw, $\delta_s{=}0$)} & 72 cells & 53/72 (62.4--82.4\%) & 46.40 & 94.87 \\
 \textbf{Ours (Frozen Cal.)} & 72 cells & \textbf{65/72} (81.3--95.2\%) & \textbf{7.27} & \textbf{51.77} \\
-Ours (equal-clip) & 24 clips & 86.67\% (77.5--95.0\%) & 7.27 & -- \\
+Ours (equal-clip) & 24 clips & 86.67\% (79.17--93.75\%) & 7.27 & -- \\
 Ours ($\ge 10$~MiB) & 42 cells & \textbf{42/42} (91.6--100.0\%) & 19.23$^\dagger$ & 51.77 \\
 Ours (LOCO, within) & 72 cells & 64/72 (79.6--94.3\%) & 3.72 & 15.32 \\
 Ours (LOCO, \texttt{7B/all}) & 16 cells & \textbf{16/16} (80.6--100\%) & \textbf{1.60} & 3.56 \\
 \midrule
-2 switches (4 endpts) & 245 / 408 & \textbf{4/4} (raw \& cal) & 6.88 & 10.39 \\
+2 switches (4 endpts) & 245 / 408 & \textbf{4/4} (raw \& cal) & 6.88 (cal.) & 10.39 \\
 \midrule
-\multicolumn{5}{@{}p{0.96\columnwidth}@{}}{\footnotesize Errors in MiB. $^\dagger$Common cal.-margin bins (Cal / Raw): $[0,10)=23/30$ ($4.55$) / 11/30 (36.7\%, 41.53); $[10,25)=14/14$ ($10.49$) / 14/14; $[25,50)=5/5$ ($29.28$) / 5/5; $[50,\infty)=23/23$ ($29.71$) / 23/23. Per-subarm oracle majority: 51/72 (70.8\%); saturated proxy: 57/72 (79.2\%). Schedule-blind equal-clip mean acc.: 76.67\% vs.\ ours 86.67\% (+10.00~pp; primary exact clip sign/perm $p{=}0.0625$, secondary cell McNemar $p{=}0.0312$). Calibrated schedule-aware \texttt{FakeTensor} achieves 11/16 (662.07~MiB) in 15.39~s (53,402$\times$) on Clip~245 and 7/14 (137.73~MiB) in 15.93~s (45,759$\times$) on Path~B vs.\ $0.288$--$0.348$~ms analytical.} \\
+\multicolumn{5}{@{}p{0.96\columnwidth}@{}}{\footnotesize Errors in MiB. Equal-clip 95\% CI uses duration-stratified bootstrap (unstratified 77.5--95.0\%). $^\dagger$Common cal.-margin bins (Cal / Raw): $[0,10)=23/30$ ($4.55$) / 11/30 (36.7\%, 41.53); $[10,25)=14/14$ ($10.49$) / 14/14; $[25,50)=5/5$ ($29.28$) / 5/5; $[50,\infty)=23/23$ ($29.71$) / 23/23. Per-subarm oracle majority: 51/72 (70.8\%); saturated proxy: 57/72 (79.2\%). Schedule-blind equal-clip mean acc.: 76.67\% vs.\ ours 86.67\% (+10.00~pp; primary exact clip sign/perm $p{=}0.0625$, secondary cell McNemar $p{=}0.0312$). Calibrated schedule-aware \texttt{FakeTensor} achieves 11/16 (662.07~MiB) in 15.39~s (53,402$\times$) on Clip~245 and 7/14 (137.73~MiB) in 15.93~s (45,759$\times$) on Path~B vs.\ $0.288$--$0.348$~ms analytical.} \\
 \bottomrule
 \end{tabular}
 \end{table}

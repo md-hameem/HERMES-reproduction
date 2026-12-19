@@ -4651,3 +4651,21 @@ The CPU test replayed all 25 sample 423 FIFO 784 chunks with the archived frame 
 - **Open Hypotheses & Blockers (`[HYPOTHESIS]`):**
   - Ready for Part 3 optional GPU follow-ups (including pinned `transformers==4.45.0.dev0` CPU FakeTensor re-benchmark in AutoDL `gate0_venv`).
 - **Next Gate / Action:** Commit and push Commit 17b to `origin/exp/path-c-v3`.
+
+## 211. Antigravity conversation handoff (19 December 2026)
+
+- Objective and files. Restore context from "Codex To Antigravity Migration" for Codex. Updated only docs/research_log.md and docs/PROJECT_STATUS.md in the repository. Kept the indexed transcript outside Git.
+- [VERIFIED] Read-only Python SQLite queries for 16ffeb86-51ca-4ac8-b47a-7ff2bfbcf944 matched 51 user messages and 162 nonempty assistant messages to their source steps through step 4088. The transcript excludes tool traces and attachments.
+- [VERIFIED] git rev-parse HEAD returned b136310561ddbf9b7c4126a5d8a3f54913bc30f7 on exp/path-c-v3. Get-FileHash on main.pdf and supplementary.pdf returned SHA-256 prefixes A27135D321A8478E and BCE97B7882C9F5F4, matching the [19 December review](https://app.notion.com/p/43a293c21861812cbf6bc781eb98fd88). git status --short showed five existing modified figure PDFs before this entry.
+- [HYPOTHESIS] The review flags IV3 position counts, the forward return contract and interval labels for reconciliation. Timing effects remain confounded with prompt length.
+- Next gate. Review those findings and the matched CPU baseline before any optional Part 3 GPU work. No experiments or manuscript changes in this handoff.
+
+## 212. Step 3A, Commit 18 — 19 December 2026
+
+- Objective. Correct the [pre-GPU audit](https://app.notion.com/p/43a293c21861812cbf6bc781eb98fd88) regressions and freeze the Part 3 protocol before measurement. See the [dated report](reports/2026-12-19%20Part%203%20protocol%20freeze.md).
+- Files. In paper/paper_tcsvt, updated main and supplementary TeX/PDF, references_tcsvt.bib, scripts/build_tcsvt_assets.py and generated tables. Added five scripts/part3_*.py runners, docs/part3_preregistration.json and .sha256, notebooks/hermes-part3-run.ipynb and the dated report. Updated .gitattributes for LF-stable hashes, PROJECT_STATUS.md and this log.
+- [VERIFIED] Called build_tcsvt_assets.write_tables only. Main pdflatex, bibtex, pdflatex twice and supplement pdflatex three times yielded 11 and 10 pages. PyMuPDF found zero unresolved markers and Type 3 fonts. No BibTeX warnings or LaTeX overflows. No figure was redrawn. Rebuilding the staged Git snapshot with original figures reproduced every rendered page.
+- [VERIFIED] python scripts/lock_paper_numbers.py --check, python paper/paper_tcsvt/scripts/build_tcsvt_lock.py --check and python paper/paper_tcsvt/scripts/build_tcsvt_values.py --check passed. git diff --cached --check passed. FROZEN_DIFF_COUNT = 0 relative to b136310 for the legacy paper, inference, evidence, results, streaming core and Path C workers.
+- [VERIFIED] Ruff, Python compilation, all five --dry-run commands, notebook validation and eight cell syntax checks passed. Five disposable JSON/ZIP round trips passed. SHA-256 62c4e6ce3a9b4173b54abb287a0d0c8463e019b312c590962d4430b302ae8dcc. The eight calibrated CP minus VT pairs were +7.096435546875 and -8.7890625 MiB. Their shift was 15.885498046875 MiB. Full precision supersedes the approximate requested targets. Raw CP won both arms.
+- [HYPOTHESIS] No local GPU execution or pinned benchmark. The IV3 intercept, allocator causes and measured timing changes await AutoDL. The five pre-existing figure PDF modifications were excluded.
+- Next gate. Verify offline assets, run cell 2 on CPU, then proceed through G1–G3 and pause for G4 development inspection before held-out replay.

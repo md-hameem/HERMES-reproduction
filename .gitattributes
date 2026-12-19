@@ -13,3 +13,6 @@ paper/cas-common.sty -text -whitespace
 paper/cas-sc.cls -text -whitespace
 paper/submission_package/manuscript_preview.pdf binary
 paper/figure_sources/* -text whitespace=cr-at-eol
+# Keep Part 3 protocol checksums stable across Windows and AutoDL.
+scripts/part3_*.py text eol=lf
+docs/part3_preregistration.* text eol=lf

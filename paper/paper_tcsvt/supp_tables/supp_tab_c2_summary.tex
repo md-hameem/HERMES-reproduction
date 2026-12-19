@@ -19,11 +19,11 @@ LOCO cohort: \texttt{0.5b/all} & 48 (24 clips) & -- & -- & 40/48 ([70.4, 91.3]\%
 LOCO cohort: \texttt{0.5b/native} & 8 (8 clips) & -- & -- & 8/8 ([67.6, 100.0]\%) & 8.55 (max 15.32) \\
 LOCO cohort: \texttt{7b/all} & 16 (8 clips) & -- & -- & 16/16 ([80.6, 100.0]\%) & 1.60 (max 3.56) \\
 \midrule
-Schedule-blind ablation (cal.) & 72 cells & -- & -- & 59/72 ([71.5, 89.1]\%) & 9.01 (equal-clip 76.67\%, $p{=}0.0312$) \\
+Schedule-blind ablation (cal.) & 72 cells & -- & -- & 59/72 ([71.5, 89.1]\%) & 9.01 (equal-clip 76.67\%, secondary cell McNemar $p{=}0.0312$) \\
 \midrule
 Margin Bins: Raw (common vs.\ own) & 72 cells & 53/72 & 46.40 & Common $[0,10)$: 11/30 (36.7\%), $\ge 10$: 42/42 & Own $[0,10)$: 9/21, $[10,25)$: 11/18, $[25,50)$: 9/9, $\ge 50$: 24/24 \\
 \midrule
-Clip-Clustered (24 clips) & 72 cells & 67.92\% & 44.57 & 86.67\% ([77.5, 95.0]\%) & 7.27 ([5.58, 10.57]) \\
+Clip-Clustered (24 clips) & 72 cells & 67.92\% & 44.57 & 86.67\% ([79.17, 93.75]\%) & 7.27 ([5.58, 10.57]) \\
 
 \bottomrule
 \end{tabular}
@@ -39,4 +39,5 @@ Paired Switch ($t,Q$; 0.5B/16K/all) & Clip & Cutoffs (s) & $Q$ & $f_{\text{last}
 \texttt{ctrl2-408-0.5b-f16-kv16000-all-qd} & 408 & \texttt{180,260,340,420,702} & 161 & 13 & 16,013 & 2,473.02 & \texttt{qa\_decode} & 2,431.41 (OK) & 2,467.86 (OK) \\
 \bottomrule
 \end{tabular}
+\par\footnotesize Duration-stratified 24-clip bootstrap 95\% CI (unstratified 77.5--95.0\%). Primary exact clip sign/perm $p=0.0625$, secondary cell McNemar $p=0.0312$.
 \end{table*}

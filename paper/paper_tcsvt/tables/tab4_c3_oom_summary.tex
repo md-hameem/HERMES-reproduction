@@ -8,19 +8,19 @@
 \toprule
 Target Cap & $B$ / Arm & Cohort & Cal.\ Pred.\ (MiB) & Default Alloc.\ (Stage at OOM, Res.) & \texttt{expandable\_segments} (Res., $r/a$) & Pool vs.\ Ctx-Adj.\ Fit \\
 \midrule
-16~GiB & 784 / all & \texttt{FRAG-RESCUE*} & 16,077.6 & OOM (\texttt{vision\_tower}, 16,344$^\dagger$) & OK (16,250) (1.011$\times$) & $\le$Pool / $>$Usable \\
-16~GiB & 2,000 / all & \texttt{FRAG-RESCUE} & 16,218.2 & OOM (\texttt{vision\_tower}, 16,344$^\dagger$) & OK (16,308) (1.006$\times$) & $\le$Pool / $>$Usable \\
-16~GiB & 3,000 / all & \texttt{NEAR-CAP-OOM} & 16,333.8 & OOM (\texttt{vision\_tower}, 16,344$^\dagger$) & OOM (\texttt{chunk\_prefill}, 16,366$^\dagger$) (1.004$\times$) & $>$Pool / $>$Usable \\
-16~GiB & 3,500 / all & \texttt{EXCEEDS} & 16,391.5 & OOM (\texttt{vision\_tower}, 16,344$^\dagger$) & OOM (\texttt{chunk\_prefill}, 16,368$^\dagger$) (1.005$\times$) & $>$Pool / $>$Usable \\
-16~GiB & 4,000 / all & \texttt{EXCEEDS} & 16,449.3 & OOM (\texttt{vision\_tower}, 16,344$^\dagger$) & OOM (\texttt{chunk\_prefill}, 16,386$^\dagger$) (1.004$\times$) & $>$Pool / $>$Usable \\
-16~GiB & 784 / native & \texttt{EXCEEDS} & 18,856.1 & OOM (\texttt{vision\_tower}, 16,358$^\dagger$) & OOM (\texttt{vision\_tower}, 16,384$^\dagger$) (1.003$\times$) & $>$Pool / $>$Usable \\
+16~GiB & 784 / all & \texttt{ALLOC-RESCUE*} & 16,077.6 & OOM (\texttt{vision\_tower}, 16,344$^\dagger$) & OK (16,250) (1.011$\times$) & $\le$Pool / $>$Usable \\
+16~GiB & 2,000 / all & \texttt{ALLOC-RESCUE} & 16,218.2 & OOM (\texttt{vision\_tower}, 16,344$^\dagger$) & OK (16,308) (1.006$\times$) & $\le$Pool / $>$Usable \\
+16~GiB & 3,000 / all & \texttt{NEAR-CAP-OOM} & 16,333.8 & OOM (\texttt{vision\_tower}, 16,344$^\dagger$) & OOM (\texttt{chunk\_prefill}, 16,366$^\dagger$) (1.004$\times$) & OOM / -- \\
+16~GiB & 3,500 / all & \texttt{EXCEEDS} & 16,391.5 & OOM (\texttt{vision\_tower}, 16,344$^\dagger$) & OOM (\texttt{chunk\_prefill}, 16,368$^\dagger$) (1.005$\times$) & OOM / -- \\
+16~GiB & 4,000 / all & \texttt{EXCEEDS} & 16,449.3 & OOM (\texttt{vision\_tower}, 16,344$^\dagger$) & OOM (\texttt{chunk\_prefill}, 16,386$^\dagger$) (1.004$\times$) & OOM / -- \\
+16~GiB & 784 / native & \texttt{EXCEEDS} & 18,856.1 & OOM (\texttt{vision\_tower}, 16,358$^\dagger$) & OOM (\texttt{vision\_tower}, 16,384$^\dagger$) (1.003$\times$) & OOM / -- \\
 24~GiB & 32,000 / all & \texttt{BOTH-OK} & 21,126.3 & OK (22,830) & OK (21,320) (1.010$\times$) & $\le$Pool / $\le$Usable \\
-24~GiB & 45,000 / all & \texttt{FRAG-RESCUE} & 23,430.5 & OOM (\texttt{post\_qa}, 24,564$^\dagger$) & OK (23,666) (1.011$\times$) & $\le$Pool / $\le$Usable \\
-24~GiB & 48,000 / all & \texttt{FRAG-RESCUE} & 23,965.8 & OOM (\texttt{post\_qa}, 24,564$^\dagger$) & OK (24,188) (1.010$\times$) & $\le$Pool / $\le$Usable \\
-24~GiB & 50,000 / all & \texttt{FRAG-RESCUE*} & 24,322.7 & OOM (\texttt{post\_qa}, 24,568$^\dagger$) & OK (24,556) (1.011$\times$) & $\le$Pool / $>$Usable \\
-24~GiB & 50,000 / native & \texttt{EXCEEDS} & 25,023.4 & OOM (\texttt{chunk\_prefill}, 24,460$^\dagger$) & OOM (\texttt{chunk\_prefill}, 24,576$^\dagger$) (1.015$\times$) & $>$Pool / $>$Usable \\
+24~GiB & 45,000 / all & \texttt{ALLOC-RESCUE} & 23,430.5 & OOM (\texttt{post\_qa}, 24,564$^\dagger$) & OK (23,666) (1.011$\times$) & $\le$Pool / $\le$Usable \\
+24~GiB & 48,000 / all & \texttt{ALLOC-RESCUE} & 23,965.8 & OOM (\texttt{post\_qa}, 24,564$^\dagger$) & OK (24,188) (1.010$\times$) & $\le$Pool / $\le$Usable \\
+24~GiB & 50,000 / all & \texttt{ALLOC-RESCUE*} & 24,322.7 & OOM (\texttt{post\_qa}, 24,568$^\dagger$) & OK (24,556) (1.011$\times$) & $\le$Pool / $>$Usable \\
+24~GiB & 50,000 / native & \texttt{EXCEEDS} & 25,023.4 & OOM (\texttt{chunk\_prefill}, 24,460$^\dagger$) & OOM (\texttt{chunk\_prefill}, 24,576$^\dagger$) (1.015$\times$) & OOM / -- \\
 \midrule
-\multicolumn{7}{@{}p{0.96\textwidth}@{}}{\footnotesize All 11 distinct configs spanning 17 matched pairs (34 runs; 6 repeated configs—\texttt{784, 2K, 3K, 3.5K, 4K, 50K-all}—had 0.00~MiB repeat difference): 1 \texttt{BOTH-OK} (\texttt{kv32000-all}), 8 \texttt{FRAG-RESCUE} across 5 distinct allocator-sensitive configs (\texttt{784/2K/45K/48K/50K-all}; * marks the 4/4 author-designated \texttt{abstain\_reserved\_above\_cap} pairs), 2 \texttt{NEAR-CAP-OOM} (\texttt{kv3000-all}), and 6 \texttt{EXCEEDS} (12/12 runs OOM). $^\dagger$OOM reserved numbers are censored last-recorded peaks prior to failure; 24~GiB default $r/a$ spans $1.045$--$1.079\times$ ($1.079\times$ passing 32K, $1.045$--$1.063\times$ censored) vs.\ 16~GiB censored $1.015$--$1.019\times$. \texttt{4K-all} expandable logged 16,386~MiB (+2~MiB segment-rounding above 16,384 before OOM). \texttt{set\_per\_process\_memory\_fraction} bounds PyTorch's pool (16,384 / 24,576~MiB) outside the 257.12~MiB CUDA context (standalone usable: 16,126.88 / 24,318.88~MiB).} \\
+\multicolumn{7}{@{}p{0.96\textwidth}@{}}{\footnotesize 17 pairs over 11 configs (34 runs, 6 configsâ€”\texttt{784, 2K, 3K, 3.5K, 4K, 50K-all}â€”had 0.00~MiB repeat difference): 1 \texttt{BOTH-OK} (\texttt{kv32000-all}), 8 \texttt{ALLOC-RESCUE} across 5 distinct allocator-sensitive configs (\texttt{784/2K/45K/48K/50K-all}; * marks the 4/4 author-designated \texttt{abstain\_reserved\_above\_cap} pairs), 2 \texttt{NEAR-CAP-OOM} (\texttt{kv3000-all}), and 6 \texttt{EXCEEDS} (12/12 runs OOM). $^\dagger$Censored OOM reserves, required peak unknown. G2 hypotheses: 4K expandable reserve of 16,386~MiB reflects 2~MiB rounding and standalone allowance excludes 257.12~MiB of context.} \\
 \bottomrule
 \end{tabular}
 \end{table*}

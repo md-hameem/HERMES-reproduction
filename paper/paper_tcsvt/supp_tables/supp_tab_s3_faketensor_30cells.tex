@@ -1,12 +1,12 @@
 % Section S3 complete 30-cell schedule-aware FakeTensor benchmark
 \begin{table*}[!t]
 \centering
-\caption{Complete 30-Cell Schedule-Aware CPU \texttt{FakeTensorMode} Benchmark (\texttt{torch 2.12.0+cpu}, \texttt{transformers 5.10.2}, AMD64 12-core; Standalone unmemoized sum 502.49~s = 275.01~s Clip~245 + 227.49~s Path~B; per-cell cold medians 15.39~s [53,402$\times$] Clip~245, 15.93~s [45,759$\times$] Path~B).}
+\caption{Complete 30-Cell Schedule-Aware CPU \texttt{FakeTensorMode} Benchmark (\texttt{torch 2.12.0+cpu}, \texttt{transformers 5.10.2}, AMD64 12-core; Standalone unmemoized sum 502.50~s (502.49 before display rounding) = 275.01~s Clip~245 + 227.49~s Path~B; per-cell cold medians 15.39~s [53,402$\times$] Clip~245, 15.93~s [45,759$\times$] Path~B).}
 \label{tab:supp_faketensor_30}
 \scriptsize\setlength{\tabcolsep}{2.4pt}
 \begin{tabular}{@{}llrrrrrrl@{}}
 \toprule
-Suite & Cell & Meas. & Raw Pred. & $|\text{Raw Err}|$ & Cal. Pred. & $|\text{Cal Err}|$ & Cal. Stage & Memo (s) \\
+Suite & Cell & Meas. & Raw Pred. & $|\text{Raw Err}|$ & Cal. Pred. & $|\text{Cal Err}|$ & Cal. Stage & Cold (s) \\
 \midrule
 Clip~245 & \texttt{245-0.5b-f8-kv784-native} & 3,348.09 & 2,194.84 & 1153.25 & 2,467.60 & 880.49 & \texttt{chunk\_prefill} & 14.35 \\
 Clip~245 & \texttt{245-0.5b-f8-kv784-all} & 1,911.45 & 1,860.91 & 50.54 & 2,111.91 & 200.46 & \texttt{vision\_tower} & 13.70 \\
