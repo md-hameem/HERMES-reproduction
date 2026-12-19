@@ -31,18 +31,24 @@ def trace(j):
     share = j["arm"] in ("all", "share_rope")
     peaks = {}
     with torch.inference_mode(), FakeTensorMode(), no_init_weights():
-        lm = Qwen2ForCausalLM(t).half().eval()
-        lm.tie_weights()
-        vision = SiglipVisionModel(v).half().eval()
-        project = (
-            torch.nn.Sequential(
+        # Construct FP16 fake parameters directly: Module._apply can fail
+        # when FakeTensorMode holds weak references to parameter tensors.
+        prev_dtype = torch.get_default_dtype()
+        try:
+            torch.set_default_dtype(torch.float16)
+            lm = Qwen2ForCausalLM(t)
+            lm.tie_weights()
+            vision = SiglipVisionModel(v)
+            project = torch.nn.Sequential(
                 torch.nn.Linear(v.hidden_size, t.hidden_size),
                 torch.nn.GELU(),
                 torch.nn.Linear(t.hidden_size, t.hidden_size),
             )
-            .half()
-            .eval()
-        )
+        finally:
+            torch.set_default_dtype(prev_dtype)
+        lm.eval()
+        vision.eval()
+        project.eval()
         if share:
             for layer in lm.model.layers:
                 layer.self_attn.rotary_emb = lm.model.layers[0].self_attn.rotary_emb

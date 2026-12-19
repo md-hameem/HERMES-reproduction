@@ -4678,3 +4678,12 @@ The CPU test replayed all 25 sample 423 FIFO 784 chunks with the archived frame 
 - [VERIFIED] Manifest equality after replacing only the changed script checksum. New manifest SHA-256 0ae7eef55ddf313a65d7b6b8f4dd5a247bc7e6399d8835d40d8b2df9f9984958. All clip IDs, schedules and predictions match Commit 18. FROZEN_DIFF_COUNT = 0 for protected legacy and evidence files.
 - [HYPOTHESIS] Actual AutoDL execution remains pending. The five pre-existing figure modifications and the two local transport files were excluded from the commit.
 - Next gate. Use Commit 18b for the offline environment check and pinned CPU benchmark.
+
+## 214. Commit 18c — Direct FP16 FakeTensor construction (2026-12-19)
+
+- Objective. Resolve the reported PyTorch 2.10 swap_tensors weakref failure during FP16 module conversion.
+- Files. Updated scripts/part3_30_faketensor_445.py, its single script SHA in docs/part3_preregistration.json, the manifest SHA sidecar, and both project logs.
+- [VERIFIED] Local CPU PyTorch 2.12 and Transformers 5.10: isolated construction block passed with tiny Qwen2, SigLIP and projector modules under FakeTensorMode with weight initialization disabled. All parameters were FP16, all modules were in eval mode, and default dtype was restored on success and simulated constructor failure. An initial test with weight initialization enabled hit aten._local_scalar_dense; rerun matched the script's no-init behavior.
+- [VERIFIED] Python compilation, CPU --dry-run, full manifest equality except the target script SHA, and absence of .half(), .bfloat16() or .to() calls in the script passed. Manifest SHA-256 7247fc39aa6342b8a1d8cafb4122958a023b3085090e975ba0cf0d447bdeb36d. FROZEN_DIFF_COUNT = 0. Clip IDs, schedules, predictions and committed PDFs match Commit 18b.
+- [HYPOTHESIS] The actual pinned PyTorch 2.10 AutoDL run remains pending.
+- Next gate. Use Commit 18c for the pinned CPU benchmark.

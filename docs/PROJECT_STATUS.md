@@ -1,5 +1,7 @@
 # HERMES project status
 
+[VERIFIED] 19 December 2026 — [Commit 18c](research_log.md#214-commit-18c--direct-fp16-faketensor-construction-2026-12-19). Direct FP16 model construction replaces module dtype conversions under FakeTensorMode. Local tiny-module CPU checks, dtype restoration, compilation and dry run passed. Only the target script SHA and manifest sidecar digest changed. FROZEN_DIFF_COUNT = 0. [HYPOTHESIS] AutoDL PyTorch 2.10 verification is pending.
+
 [VERIFIED] 19 December 2026 — [Commit 18b](research_log.md#213-commit-18b--local-archive-revision-parsing-2026-12-19). Corrected the pinned Transformers revision parser for local archive installs. Mocked provenance cases and CPU dry run passed. Only the G1 script SHA and manifest digest changed in the preregistration. FROZEN_DIFF_COUNT = 0. Next gate is the AutoDL environment check and pinned CPU benchmark.
 
 [VERIFIED] 19 December 2026 — [Step 3A, entry 212](research_log.md#212-step-3a-commit-18--19-december-2026). Both manuscripts rebuilt at 11/10 pages and all three locks passed. The [protocol report](reports/2026-12-19%20Part%203%20protocol%20freeze.md) records the changed files, CPU checks and exact predicted gaps. Five runners passed --dry-run. FROZEN_DIFF_COUNT = 0. [HYPOTHESIS] GPU effects remain unmeasured. Next run the pinned CPU benchmark in the [offline notebook](../notebooks/hermes-part3-run.ipynb) before device testing. Pause after G4 development traces. Figure polish remains deferred to Step 3C.
