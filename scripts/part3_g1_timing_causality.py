@@ -42,6 +42,17 @@ FILES = {
 }
 
 
+# Completed G1-G3 receipts from the previous manifest remain valid.
+PRIOR_PROTOCOLS = {
+    g: {"7247fc39aa6342b8a1d8cafb4122958a023b3085090e975ba0cf0d447bdeb36d"}
+    for g in ("g1", "g2", "g3")
+}
+
+
+def valid_protocols(group, current_sha):
+    return {current_sha} | PRIOR_PROTOCOLS.get(group, set())
+
+
 def encode(obj):
     return (json.dumps(obj, sort_keys=True, indent=2, allow_nan=False) + "\n").encode()
 
@@ -468,7 +479,7 @@ def bundle(group, plan):
         data = (folder / name).read_bytes()
         receipt = json.loads(data)
         if (
-            receipt["protocol"] != sha(files["protocol.json"])
+            receipt["protocol"] not in valid_protocols(group, sha(files["protocol.json"]))
             or receipt["id"] != r["id"]
         ):
             raise ValueError(name)
@@ -578,7 +589,9 @@ def main(group="g1"):
             worker(group, j, target)
             return
         if target.exists():
-            assert json.loads(target.read_bytes())["protocol"] == sha(raw)
+            assert json.loads(target.read_bytes())["protocol"] in valid_protocols(
+                group, sha(raw)
+            )
             continue
         (folder / (j["id"] + ".started")).touch(exist_ok=False)
         env = os.environ.copy()

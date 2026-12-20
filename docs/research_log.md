@@ -4687,3 +4687,13 @@ The CPU test replayed all 25 sample 423 FIFO 784 chunks with the archived frame 
 - [VERIFIED] Python compilation, CPU --dry-run, full manifest equality except the target script SHA, and absence of .half(), .bfloat16() or .to() calls in the script passed. Manifest SHA-256 7247fc39aa6342b8a1d8cafb4122958a023b3085090e975ba0cf0d447bdeb36d. FROZEN_DIFF_COUNT = 0. Clip IDs, schedules, predictions and committed PDFs match Commit 18b.
 - [HYPOTHESIS] The actual pinned PyTorch 2.10 AutoDL run remains pending.
 - Next gate. Use Commit 18c for the pinned CPU benchmark.
+
+## 215. Commit 18c — G4 vision forward and prior receipt compatibility (2026-12-19)
+
+- Objective. Correct the user-reported G4 development-trace forward keyword failure and retain the reported 123 completed G1–G3 receipts.
+- Files. Updated scripts/part3_g4_modern_prospective.py, scripts/part3_g1_timing_causality.py, both preregistration checksum files, and both project logs.
+- [VERIFIED] Four mocked vision tower signature/arm combinations passed; the trace records requested and actual hidden-state availability independently. The exact prior protocol SHA 7247fc39aa6342b8a1d8cafb4122958a023b3085090e975ba0cf0d447bdeb36d corresponds to c5f1a0f (prior Commit 18c).
+- [VERIFIED] With disposable fixtures matching all original job IDs, main resume and bundle reused 72 G1, 35 G2 and 16 G3 prior-protocol receipts byte-for-byte. CPU/G4 rejected prior-protocol fixtures. Actual remote receipt files were not accessed.
+- [VERIFIED] Python compilation and both CPU --dry-run commands passed. Regenerated design equality after excluding scripts; exactly G1 and G4 script digests differ. New manifest SHA-256 464215e76f6d531904813485c57008ed778cbc2ba26b9954f10b65aba8cc1e58. All scientific design fields and committed PDFs match the prior commit. FROZEN_DIFF_COUNT = 0.
+- [HYPOTHESIS] Actual AutoDL G4 execution and bundling of the reported GPU receipts remain to be verified. Failed G4 launch markers and the older-protocol CPU receipt, if present, require separate handling under the existing retry and checksum rules.
+- Next gate. Resume G4 development on the amended protocol; retain G1–G3 receipts and inspect G4 traces before held-out replay.

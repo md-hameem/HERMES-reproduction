@@ -38252,10 +38252,10 @@
   "retries": "No automatic retries. Retain OOM, guard and unsupported outcomes. Stop on setup failure. No replacement clips.",
   "scripts": {
     "part3_30_faketensor_445.py": "b2d2879017c5e90407de91d63d48a1b7323ced93500ad6c91d4c70eb97c1b46c",
-    "part3_g1_timing_causality.py": "7bbb96e4d1ff7819a5715150a83d0bdfd9b8d3722dc73085b262059a131af252",
+    "part3_g1_timing_causality.py": "85b4aa9f5c059b2a0da81469aa4e96d50f8919444862a14a29d500be596669ad",
     "part3_g2_allocator_and_guard.py": "97530286c369b717a1131e78db9575d17985f86b438611ba7f7b6bf02d677a95",
     "part3_g3_maxshape_probe.py": "124dc24b26c22f253289788a37a4bb4b2036779a87fcee26b8dce764a33d8238",
-    "part3_g4_modern_prospective.py": "b757c0dde10419923d0441ef904789d4c6de1c4b92f0d367e5eb701130a12eea"
+    "part3_g4_modern_prospective.py": "b6ce2ac42f88d4761f91e32ab5be9e1c55a5257026fb8fa4753d33ca95bd919d"
   },
   "seed": 20261219,
   "selection": "Last annotated cutoff >=350 s, unique ceil(t/2), seeded duration bins. Exclude parent, parity, Path B, C2 and prior 50. Unseen for memory transfer, not the 498-video FIFO study. G1 interventions share fixed replay lengths.",

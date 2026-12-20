@@ -1,5 +1,7 @@
 # HERMES project status
 
+[VERIFIED] 19 December 2026 — [Commit 18c G4 follow-up](research_log.md#215-commit-18c--g4-vision-forward-and-prior-receipt-compatibility-2026-12-19). Vision forward keyword detection and G1–G3 prior receipt compatibility implemented and tested using fixtures. Both dry runs passed; only G1/G4 script digests and the manifest SHA changed. FROZEN_DIFF_COUNT = 0. [HYPOTHESIS] Actual G4 trace execution remains pending.
+
 [VERIFIED] 19 December 2026 — [Commit 18c](research_log.md#214-commit-18c--direct-fp16-faketensor-construction-2026-12-19). Direct FP16 model construction replaces module dtype conversions under FakeTensorMode. Local tiny-module CPU checks, dtype restoration, compilation and dry run passed. Only the target script SHA and manifest sidecar digest changed. FROZEN_DIFF_COUNT = 0. [HYPOTHESIS] AutoDL PyTorch 2.10 verification is pending.
 
 [VERIFIED] 19 December 2026 — [Commit 18b](research_log.md#213-commit-18b--local-archive-revision-parsing-2026-12-19). Corrected the pinned Transformers revision parser for local archive installs. Mocked provenance cases and CPU dry run passed. Only the G1 script SHA and manifest digest changed in the preregistration. FROZEN_DIFF_COUNT = 0. Next gate is the AutoDL environment check and pinned CPU benchmark.

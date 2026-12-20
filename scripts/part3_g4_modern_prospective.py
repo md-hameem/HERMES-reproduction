@@ -1,6 +1,7 @@
 """G4. Prospective component interventions, frozen before development inspection."""
 
 import hashlib
+import inspect
 import re
 from math import ceil
 from pathlib import Path
@@ -271,16 +272,18 @@ def dev(job):
 
         mod.register_forward_hook(leave)
     retain = job["arm"] == "native"
+    kwargs = {"pixel_values": pixels, "return_dict": True}
+    if "output_hidden_states" in inspect.signature(tower.forward).parameters:
+        kwargs["output_hidden_states"] = retain
     log("resident", list(model.parameters()) + list(model.buffers()) + [pixels])
     torch.cuda.reset_peak_memory_stats()
     with torch.inference_mode(), Trace():
-        result = tower(
-            pixel_values=pixels, output_hidden_states=retain, return_dict=True
-        )
+        result = tower(**kwargs)
     log("output", result)
     return {
         "status": "ok",
-        "hidden_states": retain,
+        "requested_hidden_states": retain,
+        "hidden_states": getattr(result, "hidden_states", None) is not None,
         "events": events,
         "peak_live_blocks": peak_record,
         "peak": torch.cuda.max_memory_allocated(),
