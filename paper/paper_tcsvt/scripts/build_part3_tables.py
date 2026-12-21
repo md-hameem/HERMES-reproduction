@@ -34,10 +34,12 @@ def score(metric):
     return [hits(metric), num(metric["medae_mib"]), num(metric["maxae_mib"]), num(metric["meanae_mib"])]
 
 
-def table(label, caption, cols, headers, rows, note="", small="scriptsize", spacing=3):
-    """Every fragment is independently insertable as a double-column float."""
+def table(label, caption, cols, headers, rows, note="", small="scriptsize", spacing=3, anchored=False):
+    """Generate a booktabs table, optionally anchored in the one-column supplement."""
+    environment = "table" if anchored else "table*"
+    placement = "H" if anchored else "!t"
     lines = [
-        r"\begin{table*}[!t]", r"\centering", rf"\caption{{{caption}}}",
+        rf"\begin{{{environment}}}[{placement}]", r"\centering", rf"\caption{{{caption}}}",
         rf"\label{{{label}}}", rf"\{small}", rf"\setlength{{\tabcolsep}}{{{spacing}pt}}",
         rf"\begin{{tabular}}{{@{{}}{cols}@{{}}}}", r"\toprule",
         " & ".join(headers) + r" \\", r"\midrule",
@@ -47,7 +49,7 @@ def table(label, caption, cols, headers, rows, note="", small="scriptsize", spac
     if note:
         lines.extend([r"\par\smallskip", r"\begin{minipage}{0.98\textwidth}",
                       r"\footnotesize " + note, r"\end{minipage}"])
-    lines.append(r"\end{table*}")
+    lines.append(rf"\end{{{environment}}}")
     return "\n".join(lines) + "\n"
 
 
@@ -163,7 +165,7 @@ def write_part3_tables(lock: dict, tab_dir: Path, supp_dir: Path) -> list[Path]:
     note += r"\par 264 receipts; CRC 276/276, internal payload SHA-256 271/271. Commit 18d records three analytical warm repeats and one FakeTensor batch observation (repeated in the min/median/max schema)."
     save(supp_dir, "supp_tab_part3_provenance.tex", table(
         "tab:supp-part3-provenance", "Part 3 archive and execution provenance.", "lp{2.75in}rrr",
-        ["Archive", "Outer SHA-256", "Receipts", "Members", "Bad"], rows, note
+        ["Archive", "Outer SHA-256", "Receipts", "Members", "Bad"], rows, note, anchored=True
     ))
 
     audit = []
@@ -171,11 +173,11 @@ def write_part3_tables(lock: dict, tab_dir: Path, supp_dir: Path) -> list[Path]:
         for cohort, metrics in cpu["methods"][method]["metrics"].items():
             for mode, m in metrics.items():
                 lo, hi = (100*x for x in m["wilson95"])
-                audit.append([method, esc(cohort), mode, *score(m), f"[{lo:.2f}, {hi:.2f}]"])
+                audit.append([method, esc(cohort), mode, *score(m), rf"\mbox{{[{lo:.2f}, {hi:.2f}]}}"])
     chunks = [audit[i:i+24] for i in range(0, len(audit), 24)]
     fragments = [table(f"tab:supp-part3-cpu-{i+1}", "Pinned CPU stratified results.",
                        "lllrrrrr", ["Method", "Cohort", "Mode", "Hits", "MedAE", "MaxAE", "MeanAE", r"Wilson 95\%"],
-                       subset, "Errors in MiB; cell-level Wilson interval in percent.")
+                       subset, "Errors in MiB; cell-level Wilson interval in percent.", anchored=True)
                  for i, subset in enumerate(chunks)]
     paired = []
     for label, c in (g1["primary"] | g1["nulls"]).items():

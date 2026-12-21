@@ -211,8 +211,8 @@ $\lambda = 6Vn$ & Bytes & $V{=}151,936$ (pad.\ 152,000/152,128) & FP16+FP32 visu
 Estimator & Stage & Med. & Max. & Stage & Med. & Max. \\
 \midrule
 \texttt{{FakeTensor}} (1-fwd) & -- & {sw_d['errors']['faketensor'][0]:,.2f} & {sw_d['errors']['faketensor'][1]:,.2f} & -- & {ex_d['errors']['faketensor'][0]:.2f} & {ex_d['errors']['faketensor'][1]:,.2f} \\
-\texttt{{FakeTensor}} (sched.\ raw) & {ft_sa_s['raw']['hits']}/{ft_sa_s['raw']['n']} & {ft_sa_s['raw']['medae_mib']:.2f} & {ft_sa_s['raw']['maxae_mib']:.2f} & {ft_sa_e['raw']['hits']}/{ft_sa_e['raw']['n']} & {ft_sa_e['raw']['medae_mib']:.2f} & {ft_sa_e['raw']['maxae_mib']:.2f} \\
-\texttt{{FakeTensor}} (sched.\ cal.) & {ft_sa_s['cal']['hits']}/{ft_sa_s['cal']['n']} & {ft_sa_s['cal']['medae_mib']:.2f} & {ft_sa_s['cal']['maxae_mib']:.2f} & {ft_sa_e['cal']['hits']}/{ft_sa_e['cal']['n']} & {ft_sa_e['cal']['medae_mib']:.2f} & {ft_sa_e['cal']['maxae_mib']:.2f} \\
+\texttt{{FakeTensor}} (sched.\ raw) & {ft_sa_s['raw']['hits']}/{ft_sa_s['raw']['n']} & {ft_sa_s['raw']['medae_mib']:.2f} & {ft_sa_s['raw']['maxae_mib']:,.2f} & {ft_sa_e['raw']['hits']}/{ft_sa_e['raw']['n']} & {ft_sa_e['raw']['medae_mib']:.2f} & {ft_sa_e['raw']['maxae_mib']:.2f} \\
+\texttt{{FakeTensor}} (sched.\ cal.) & {ft_sa_s['cal']['hits']}/{ft_sa_s['cal']['n']} & {ft_sa_s['cal']['medae_mib']:.2f} & {ft_sa_s['cal']['maxae_mib']:,.2f} & {ft_sa_e['cal']['hits']}/{ft_sa_e['cal']['n']} & {ft_sa_e['cal']['medae_mib']:.2f} & {ft_sa_e['cal']['maxae_mib']:.2f} \\
 $W+\kappa(p_0+B)+\delta_{{\mathrm{{base}}}}$ & -- & {sw_d['errors']['naive'][0]:.2f} & {sw_d['errors']['naive'][1]:,.2f} & -- & {ex_d['errors']['naive'][0]:.2f} & {ex_d['errors']['naive'][1]:.2f} \\
 $W+\kappa B+\text{{vis.\ logits}}+\delta$ & -- & {sw_d['errors']['adjusted'][0]:.2f} & {sw_d['errors']['adjusted'][1]:,.2f} & -- & {ex_d['errors']['adjusted'][0]:.2f} & {ex_d['errors']['adjusted'][1]:.2f} \\
 Heuristic rule & {sw_d['hits']['rule']}/16 & -- & -- & {ex_d['hits']['rule']}/14 & -- & -- \\
@@ -268,7 +268,7 @@ Majority class (stage) & 72 cells & {bl['majority_class']['stage_acc']} (31.0--5
 Heuristic rule (stage) & 72 cells & {bl['heuristic_stage_rule']['stage_acc']} (42.7--65.2\%) & -- & -- \\
 Clip-245 lookup & 72 cells & {bl['clip_245_lookup']['stage_acc']} (41.4--63.9\%) & {bl['clip_245_lookup']['median_abs_err_mib']:.2f} & {bl['clip_245_lookup']['max_abs_err_mib']:.2f} \\
 $W{{+}}\kappa B{{+}}\text{{vis.}}{{+}}\delta$ (peak) & 72 cells & -- & {bl['weights_kv_visual_logits_offset']['median_abs_err_mib']:.2f} & {bl['weights_kv_visual_logits_offset']['max_abs_err_mib']:.2f} \\
-\texttt{{FakeTensor}} (1-fwd) & 72 cells & -- & {bl['faketensor_single_forward']['median_abs_err_mib']:.2f} & {bl['faketensor_single_forward']['max_abs_err_mib']:.2f} \\
+\texttt{{FakeTensor}} (1-fwd) & 72 cells & -- & {bl['faketensor_single_forward']['median_abs_err_mib']:.2f} & {bl['faketensor_single_forward']['max_abs_err_mib']:,.2f} \\
 Schedule-blind (cal.) & 72 cells & {c2_sb['cal_stage_acc']} ({100*sb_ci[0]:.1f}--{100*sb_ci[1]:.1f}\%) & {c2_sb['cal_median_abs_err_mib']:.2f} & {c2_sb['cal_max_abs_err_mib']:.2f} \\
 \midrule
 \textbf{{Ours (Raw, $\delta_s{{=}}0$)}} & 72 cells & {c2['raw_stage_acc']} ({100*raw_ci[0]:.1f}--{100*raw_ci[1]:.1f}\%) & {c2['raw_median_abs_err_mib']:.2f} & {c2['raw_max_abs_err_mib']:.2f} \\
@@ -362,11 +362,11 @@ Target Cap & $B$ / Arm & Cohort & Cal.\ Pred.\ (MiB) & Default Alloc.\ (Stage at
 \toprule
 Suite & Protocol & Stage Acc. & MedAE & MaxAE \\
 \midrule
-C1: OV (10) & Auth.-Desig.\ 4.45 Raw & {c1_s['raw_stage_acc']} & {c1_s['raw_median_abs_err_mib']:.2f} & {c1_s['raw_max_abs_err_mib']:.2f} \\
-C1: OV (10) & Auth.-Desig.\ 4.45 Cal. & {c1_s['cal_stage_acc']} & {c1_s['cal_median_abs_err_mib']:.2f} & {c1_s['cal_max_abs_err_mib']:.2f} \\
+C1: OV (10) & Auth.-Desig.\ 4.45 Raw & {c1_s['raw_stage_acc']} & {c1_s['raw_median_abs_err_mib']:.2f} & {c1_s['raw_max_abs_err_mib']:,.2f} \\
+C1: OV (10) & Auth.-Desig.\ 4.45 Cal. & {c1_s['cal_stage_acc']} & {c1_s['cal_median_abs_err_mib']:.2f} & {c1_s['cal_max_abs_err_mib']:,.2f} \\
 \textbf{{C1: OV (10)}} & \textbf{{Retrosp.\ 4.57.1 Diff}} & \textbf{{{c1_ph['stage_acc']}}} & \textbf{{{c1_ph['median_abs_err_mib']:.2f}}} & {c1_ph['max_abs_err_mib']:.2f} \\
 \midrule
-C4: IV3 (16) & Auth.-Desig.\ Zero-Cal & {c4_s['raw_stage_acc']} & {c4_s['raw_median_abs_err_mib']:.2f} & {c4_s['raw_max_abs_err_mib']:.2f} \\
+C4: IV3 (16) & Auth.-Desig.\ Zero-Cal & {c4_s['raw_stage_acc']} & {c4_s['raw_median_abs_err_mib']:.2f} & {c4_s['raw_max_abs_err_mib']:,.2f} \\
 \textbf{{C4: IV3 (16)}} & \textbf{{Retrosp.\ 4.57.1 Diff}} & \textbf{{{c4_ph['stage_acc']}}} & \textbf{{{c4_ph['median_abs_err_mib']:.2f}}} & {c4_ph['max_abs_err_mib']:.2f} \\
 \midrule
 \multicolumn{{5}}{{@{{}}p{{0.96\textwidth}}@{{}}}}{{\footnotesize Errors in MiB. Zero-parameter retrospective \texttt{{4.57.1}} rescoring includes dynamic RoPE ($18qd_h/4qd_h$) and $-4Vn$ (FP32 logit cast in \texttt{{chunk\_prefill}}) and $-\kappa c$/$-2\kappa c$ (immutable tuple KV duplication replaced by \texttt{{DynamicCache}}). Remaining \texttt{{chunk\_prefill}} residuals at 16K/50K (+131.1 to +696.6~MiB) may reflect omitted \texttt{{4.57.1}} mask/per-layer concat scaling; \texttt{{8B/784/all}} shifts from 0.19 to 43.45~MiB.}} \\
@@ -475,7 +475,7 @@ C4: IV3 (16) & Auth.-Desig.\ Zero-Cal & {c4_s['raw_stage_acc']} & {c4_s['raw_med
 \setlength{\tabcolsep}{1.5pt}
 \begin{tabular}{@{}llllll@{}}
 \toprule
-Work / Baseline & Target Scope & Eviction \& RoPE Growth & Pre-Replay Peak & Winning Stage & Exact parity \\
+Work / Baseline & Target Scope & Eviction \& RoPE Growth & Pre-Replay Peak & Winning Stage & Exact Parity \\
 \midrule
 DNNMem~\cite{gao2020dnnmem}, LLMem~\cite{kim2024llmem}, xMem~\cite{shi2025xmem} & Static train/tune & Fixed DAG only & Yes (graph/CPU) & Not modeled & N/A \\
 Checkmate~\cite{jain2020checkmate}, Rockmate~\cite{zhao2023rockmate} & Rematerialization & Fixed DAG only & Budget plan & Not modeled & N/A \\
