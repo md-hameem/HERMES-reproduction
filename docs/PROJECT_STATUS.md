@@ -1,5 +1,7 @@
 # HERMES project status
 
+[VERIFIED] 21 December 2026 — [Commit 19 Part 3 full audit](reports/2026-12-21_part3_full_audit.md), [new deterministic lock](../paper/paper_tcsvt/part3_numbers_lock.json). All 264 receipts and five ZIPs verified, bad = 0; all four lock checks passed; FROZEN_DIFF_COUNT = 0. CPU analytical cal 95/102, fake cal 73/102; G1 prompt order 8/8 handoffs but fixed-Q 0/8; G4 full cal 120/128 (MedAE 84.79 MiB), cache-only 128/128. [HYPOTHESIS] Modern residual correction remains open. Next Step 3C manuscript and figure reconciliation using the locked evidence.
+
 [VERIFIED] 21 December 2026 — [Commit 18d](research_log.md#216-commit-18d--single-faketensor-timing-pass-and-gpu-receipt-compatibility-2026-12-21). The four completed GPU archives contain 263 receipts, all verified against their original protocol digests. The amended CPU benchmark uses 102 uncached evaluation traces, retains analytical repeats, and records warm_repeats. Resume and archive verification passed for all GPU receipts; only CPU/G1 script SHA fields changed in the design. FROZEN_DIFF_COUNT = 0. [HYPOTHESIS] Pinned CPU benchmark timing remains pending.
 
 [VERIFIED] 19 December 2026 — [Commit 18c G4 follow-up](research_log.md#215-commit-18c--g4-vision-forward-and-prior-receipt-compatibility-2026-12-19). Vision forward keyword detection and G1–G3 prior receipt compatibility implemented and tested using fixtures. Both dry runs passed; only G1/G4 script digests and the manifest SHA changed. FROZEN_DIFF_COUNT = 0. [HYPOTHESIS] Actual G4 trace execution remains pending.
