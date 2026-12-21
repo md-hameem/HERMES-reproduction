@@ -12,8 +12,8 @@ DNNMem~\cite{gao2020dnnmem}, LLMem~\cite{kim2024llmem}, xMem~\cite{shi2025xmem} 
 Checkmate~\cite{jain2020checkmate}, Rockmate~\cite{zhao2023rockmate} & Rematerialization & Fixed DAG only & Budget plan & Not modeled & N/A \\
 FlexGen~\cite{sheng2023flexgen}, VLMOpt~\cite{ukarande2026vlmopt} & Tiering / client & Tiered offloading / overlap & Profiled plan & Not modeled & Not tested \\
 \texttt{FakeTensor} (1-fwd/sched.)~\cite{ansel2024pytorch2} & Submodule trace & Static miss / 91.85~s warm med. & 45.29 / 132.72~MiB & 86/102 raw; 73/102 cal. & N/A \\
-Flash-VStream~\cite{zhang2025flashvstream}, StreamingTOM~\cite{chen2026streamingtom}, HERMES~\cite{zhang2026hermes} & Streaming VLMs & Heuristic / bounded KV & Not modeled & Not modeled & Compressing cache \\
-\textbf{This work (lifecycle)} & Streaming VLMs & Explicit FIFO + RoPE / DynCache & $<1$~ms CPU & \textbf{Six-stage model} & \textbf{100 + 10 ($\times$12)} \\
+Flash-VStream~\cite{zhang2025flashvstream}, StreamingTOM~\cite{chen2026streamingtom}, HERMES~\cite{zhang2026hermes} & Streaming VLLMs & Heuristic / bounded KV & Not modeled & Not modeled & Compressing cache \\
+\textbf{This work (lifecycle)} & Streaming VLLMs & Explicit FIFO + RoPE / DynCache & $<1$~ms CPU & \textbf{Six-stage model} & \textbf{100 + 10 ($\times$12)} \\
 \bottomrule
 \end{tabular}
 \par\footnotesize FakeTensor schedule-aware results show raw/calibrated MedAE and stage hits under pinned 4.45.0.dev0.

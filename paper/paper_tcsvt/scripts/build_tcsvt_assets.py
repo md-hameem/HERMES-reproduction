@@ -76,7 +76,7 @@ Interventions \& Latency & OV 0.5B, 7B & Legacy \texttt{{4.45}} & 50 QA $\times$
 Path~C Stage~C2 (Unseen) & OV 0.5B, 7B & Legacy \texttt{{4.45}} & 24 unseen (72) + 2 switches (4) & 76 (152) & VT / CP / QD & Raw 53/72; Cal {c2['cal_stage_acc']}; 2/2 (4/4) \\
 Path~C Stage~C3 (OOM) & OV 7B ($F{{=}}16$) & Legacy \texttt{{4.45}} & Clip 245, 16/24~GiB caps & 17 $\times$ 2 (34) & VT/CP/\texttt{{post\_qa}} & {c3['summary']['ok_runs']} OK / {c3['summary']['oom_runs']} OOM (0.00 diff) \\
 Path~C Stage~C1 (Runtime) & OV 0.5B, 7B & Modern \texttt{{4.57.1}} & Clip 245, $J{{=}}0$ RoPE & 10 (20) & VT / CP & {c1['summary']['cal_stage_acc']}; Diff {c1['post_hoc_457_lifecycle_diff']['stage_acc']} ({c1['post_hoc_457_lifecycle_diff']['median_abs_err_mib']:.2f}~MiB) \\
-Path~C Stage~C4 (Cross-VLM) & IV3 1B, 8B (\texttt{{bf16}}) & Modern \texttt{{4.57.1}} & Clips 453, 245, 408, 227 & 16 (32) & VT / CP & {c4['summary']['raw_stage_acc']}; Diff {c4['post_hoc_457_lifecycle_diff']['stage_acc']} ({c4['post_hoc_457_lifecycle_diff']['median_abs_err_mib']:.2f}~MiB) \\
+Path~C Stage~C4 (Cross-arch.) & IV3 1B, 8B (\texttt{{bf16}}) & Modern \texttt{{4.57.1}} & Clips 453, 245, 408, 227 & 16 (32) & VT / CP & {c4['summary']['raw_stage_acc']}; Diff {c4['post_hoc_457_lifecycle_diff']['stage_acc']} ({c4['post_hoc_457_lifecycle_diff']['median_abs_err_mib']:.2f}~MiB) \\
 Part~3 (3.0 CPU) & OV 0.5B, 7B & Legacy 4.45 & 102 evaluation cells & 102 (1) & Stage / peak & Analytical 95/102; fake 73/102 cal. \\
 Part~3 (G1 Causal) & OV 0.5B & Legacy 4.45 & 8 unseen clips & 72 (72) & CP / QD / VT & 71 OK; 1 guard, fixed-$Q$ 0/8 flips \\
 Part~3 (G2 Alloc./RoPE) & OV 0.5B, 7B & Legacy 4.45 & 5 alloc. configs + probes & 35 (35) & Alloc. / RoPE & 27 OK; 8 OOM \\
@@ -135,7 +135,7 @@ Arm & Alloc. & Res. & Save & Stage & Pairs \\
     tab_not.write_text(
         r"""\begin{table*}[!t]
 \centering
-\caption{Core Notation and Pinned Tensor-Lifetime Object Map (Legacy \texttt{4.45.0.dev0}, Revision \texttt{66bc4def}, and \texttt{InternVL3} Differences).}
+\caption{Core Notation and Tensor-Lifetime Map (Legacy \texttt{4.45.0.dev0}, \texttt{66bc4def}, and \texttt{InternVL3} Deltas).}
 \label{tab:notation_lifetimes}
 \scriptsize
 \setlength{\tabcolsep}{1.5pt}
@@ -178,7 +178,7 @@ $\kappa = 4LH_{\mathrm{kv}}d_h$ & B/slot & OV: 12,288 / 57,344~B & BF16/FP16 K+V
 $\rho(s) = 8Ls$ & Bytes & $192s$ (0.5B), $224s$ (7B) & \texttt{int64} \texttt{position\_ids} per layer & Built per step; dropped at forward exit (IV3/OV \texttt{4.57.1} share dynamic cache pos.) \\
 $P, J$ & Slots, copies & $P_0{=}32{,}768$; $J{\in}\{1,L,0\}$ & Static \texttt{cos}/\texttt{sin\_cached} buffers ($2{\cdot}2d_h P$) & \texttt{4.45} $J{=}L$ vs.\ \texttt{shared\_rope} $J{=}1$; \texttt{4.57.1} computes dynamic RoPE ($J{=}0$, zero persistent buffer) \\
 $x$ & Bytes & $2f{\cdot}3{\cdot}384^2$ (OV); $448^2$ (IV3) & Preprocessed FP16/BF16 chunk pixel tensor & Alloc.\ before ViT; held across VT, PP, and CP; freed on exit of \texttt{chunk\_prefill} \\
-$a, m_v$ & Bytes/layer & $1.68$~MB, $6.28$~MB ($f{=}1$) & ViT hidden states ($729{\times}1152$) \& FFN ($4304$) & Native holds 25-layer tuple ($25a$) across ViT + projector ($28a$ live, $27a$ saved); \texttt{capture\_mode} sheds $25a$, keeping $2a{+}2m_v$ / $a$. $(N_{\rm id},N_{\rm vis})=(729,729)$ OV, $(0,1025)$ IV3. IV3 uses 24-layer \texttt{InternViT-300M} ($1025{\times}1024$ patches, BF16) \\
+$a, m_v$ & Bytes/layer & $1.60$~MiB, $5.99$~MiB ($f{=}1$) & ViT hidden states ($729{\times}1152$) \& FFN ($4304$) & Native holds 25-layer tuple ($25a$) across ViT + projector ($28a$ live, $27a$ saved); \texttt{capture\_mode} sheds $25a$, keeping $2a{+}2m_v$ / $a$. $(N_{\rm id},N_{\rm vis})=(729,729)$ OV, $(0,1025)$ IV3. IV3 uses 24-layer \texttt{InternViT-300M} ($1025{\times}1024$ patches, BF16) \\
 $y, z, t_f$ & Bytes, tok/f & $t_f{=}196$ (OV), $256$ (IV3) & Projected visual embeds ($qd$) vs.\ ViT ($729d$) & OV $2{\times}2$ spatial pool; IV3 $2{\times}2$ \texttt{pixel\_shuffle} ($1024 \to 256$ tokens/frame) + MLP \\
 $\mu_0, \mu_1, \mu_{\mathrm{co}}$ & Bytes & $2q(k{+}1)$, $16q\lceil\frac{k+1}{8}\rceil$ & SDPA causal boolean/4D float mask & $\mu_1{+}\mathbf{1}_{\mu_0\ne\mu_1}\mu_0$ during aligned copy peak inside attention; $0$ when $q{=}1$ or $u{=}0$ \\
 $\lambda = 6Vn$ & Bytes & $V{=}151,936$ (pad.\ 152,000/152,128) & FP16+FP32 visual/QA LM-head logits & $\sigma_{\mathrm{log}}{=}1{\Rightarrow}n_{\mathrm{vis}}{=}1$ saves $6V(q{-}1)$ in OV; \texttt{4.57.1} BF16 LM head omits $4Vn$ ($4Vq$ for $n=q$) upcast \\
@@ -218,7 +218,7 @@ $W+\kappa B+\text{{vis.\ logits}}+\delta$ & -- & {sw_d['errors']['adjusted'][0]:
 Heuristic rule & {sw_d['hits']['rule']}/16 & -- & -- & {ex_d['hits']['rule']}/14 & -- & -- \\
 \midrule
 Lifetime ($\delta_s=0$, raw) & {sw_d['hits']['raw']}/16 & {sw_d['errors']['raw'][0]:.2f} & {sw_d['errors']['raw'][1]:.2f} & {ex_d['hits']['raw']}/14 & {ex_d['errors']['raw'][0]:.2f} & {ex_d['errors']['raw'][1]:.2f} \\
-Lifetime (global~{diag['global_offset_mib']:.2f}) & {sw_d['hits']['global']}/16 & {sw_d['errors']['global'][0]:.2f} & {sw_d['errors']['global'][1]:.2f} & {ex_d['hits']['global']}/14 & {ex_d['errors']['global'][0]:.2f} & {ex_d['errors']['global'][1]:.2f} \\
+Lifetime (global~{diag['global_offset_mib']:.1f}) & {sw_d['hits']['global']}/16 & {sw_d['errors']['global'][0]:.2f} & {sw_d['errors']['global'][1]:.2f} & {ex_d['hits']['global']}/14 & {ex_d['errors']['global'][0]:.2f} & {ex_d['errors']['global'][1]:.2f} \\
 \textbf{{Lifetime (frozen $\delta_s$)}} & \textbf{{{sw_d['hits']['frozen']}/16}} & \textbf{{{sw_d['errors']['frozen'][0]:.2f}}} & \textbf{{{sw_d['errors']['frozen'][1]:.2f}}} & \textbf{{{ex_d['hits']['frozen']}/14}} & \textbf{{{ex_d['errors']['frozen'][0]:.2f}}} & \textbf{{{ex_d['errors']['frozen'][1]:.2f}}} \\
 \bottomrule
 \end{{tabular}}
@@ -354,7 +354,7 @@ Target Cap & $B$ / Arm & Cohort & Cal.\ Pred.\ (MiB) & Default Alloc.\ (Stage at
     tab5.write_text(
         rf"""\begin{{table*}}[t]
 \centering
-\caption{{Modern Runtime (C1) and Cross-VLM (C4) Evaluation on \texttt{{transformers==4.57.1}}: Author-Designated Transfer vs.\ Zero-Parameter Retrospective Lifecycle Diff.}}
+\caption{{Modern Runtime (C1) and Cross-arch. (C4) Evaluation on \texttt{{transformers==4.57.1}}: Author-Designated Transfer vs.\ Zero-Parameter Retrospective Lifecycle Diff.}}
 \label{{tab:c1_c4}}
 \scriptsize
 \setlength{{\tabcolsep}}{{2.0pt}}
@@ -481,8 +481,8 @@ DNNMem~\cite{gao2020dnnmem}, LLMem~\cite{kim2024llmem}, xMem~\cite{shi2025xmem} 
 Checkmate~\cite{jain2020checkmate}, Rockmate~\cite{zhao2023rockmate} & Rematerialization & Fixed DAG only & Budget plan & Not modeled & N/A \\
 FlexGen~\cite{sheng2023flexgen}, VLMOpt~\cite{ukarande2026vlmopt} & Tiering / client & Tiered offloading / overlap & Profiled plan & Not modeled & Not tested \\
 \texttt{FakeTensor} (1-fwd/sched.)~\cite{ansel2024pytorch2} & Submodule trace & Static miss / 91.85~s warm med. & 45.29 / 132.72~MiB & 86/102 raw; 73/102 cal. & N/A \\
-Flash-VStream~\cite{zhang2025flashvstream}, StreamingTOM~\cite{chen2026streamingtom}, HERMES~\cite{zhang2026hermes} & Streaming VLMs & Heuristic / bounded KV & Not modeled & Not modeled & Compressing cache \\
-\textbf{This work (lifecycle)} & Streaming VLMs & Explicit FIFO + RoPE / DynCache & $<1$~ms CPU & \textbf{Six-stage model} & \textbf{100 + 10 ($\times$12)} \\
+Flash-VStream~\cite{zhang2025flashvstream}, StreamingTOM~\cite{chen2026streamingtom}, HERMES~\cite{zhang2026hermes} & Streaming VLLMs & Heuristic / bounded KV & Not modeled & Not modeled & Compressing cache \\
+\textbf{This work (lifecycle)} & Streaming VLLMs & Explicit FIFO + RoPE / DynCache & $<1$~ms CPU & \textbf{Six-stage model} & \textbf{100 + 10 ($\times$12)} \\
 \bottomrule
 \end{tabular}
 \par\footnotesize FakeTensor schedule-aware results show raw/calibrated MedAE and stage hits under pinned 4.45.0.dev0.
