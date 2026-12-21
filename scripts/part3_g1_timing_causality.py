@@ -47,6 +47,7 @@ PRIOR_PROTOCOLS = {
     g: {"7247fc39aa6342b8a1d8cafb4122958a023b3085090e975ba0cf0d447bdeb36d"}
     for g in ("g1", "g2", "g3")
 }
+PRIOR_PROTOCOLS["g4"] = {"464215e76f6d531904813485c57008ed778cbc2ba26b9954f10b65aba8cc1e58"}
 
 
 def valid_protocols(group, current_sha):
@@ -494,6 +495,15 @@ def bundle(group, plan):
                 z.writestr(n, data)
             z.writestr("sha256.json", encode(checks))
     with zipfile.ZipFile(archive) as z:
+        # Existing GPU archives may embed the last pre-amendment manifest.
+        # Verify the original archive and receipt bytes without replacing it.
+        archive_sha = sha(z.read("protocol.json"))
+        archive_protocols = valid_protocols(group, checks["protocol.json"])
+        if group != "cpu":
+            archive_protocols |= PRIOR_PROTOCOLS["g4"]
+        if archive_sha not in archive_protocols:
+            raise ValueError("Archive protocol mismatch")
+        checks["protocol.json"] = archive_sha
         assert json.loads(z.read("sha256.json")) == checks
         assert all(sha(z.read(n)) == digest for n, digest in checks.items())
     return sha(archive.read_bytes())
@@ -569,7 +579,9 @@ def main(group="g1"):
             if r.get("mode") == "dev_trace":
                 data = (folder / (r["id"] + ".json")).read_bytes()
                 item = json.loads(data)
-                assert item["result"]["status"] == "ok" and item["protocol"] == sha(raw)
+                assert item["result"]["status"] == "ok" and item[
+                    "protocol"
+                ] in valid_protocols(group, sha(raw))
                 values.append(sha(data))
         return sha(encode(values))
 

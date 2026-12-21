@@ -1,5 +1,7 @@
 # HERMES project status
 
+[VERIFIED] 21 December 2026 — [Commit 18d](research_log.md#216-commit-18d--single-faketensor-timing-pass-and-gpu-receipt-compatibility-2026-12-21). The four completed GPU archives contain 263 receipts, all verified against their original protocol digests. The amended CPU benchmark uses 102 uncached evaluation traces, retains analytical repeats, and records warm_repeats. Resume and archive verification passed for all GPU receipts; only CPU/G1 script SHA fields changed in the design. FROZEN_DIFF_COUNT = 0. [HYPOTHESIS] Pinned CPU benchmark timing remains pending.
+
 [VERIFIED] 19 December 2026 — [Commit 18c G4 follow-up](research_log.md#215-commit-18c--g4-vision-forward-and-prior-receipt-compatibility-2026-12-19). Vision forward keyword detection and G1–G3 prior receipt compatibility implemented and tested using fixtures. Both dry runs passed; only G1/G4 script digests and the manifest SHA changed. FROZEN_DIFF_COUNT = 0. [HYPOTHESIS] Actual G4 trace execution remains pending.
 
 [VERIFIED] 19 December 2026 — [Commit 18c](research_log.md#214-commit-18c--direct-fp16-faketensor-construction-2026-12-19). Direct FP16 model construction replaces module dtype conversions under FakeTensorMode. Local tiny-module CPU checks, dtype restoration, compilation and dry run passed. Only the target script SHA and manifest sidecar digest changed. FROZEN_DIFF_COUNT = 0. [HYPOTHESIS] AutoDL PyTorch 2.10 verification is pending.

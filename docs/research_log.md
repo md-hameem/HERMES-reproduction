@@ -4697,3 +4697,14 @@ The CPU test replayed all 25 sample 423 FIFO 784 chunks with the archived frame 
 - [VERIFIED] Python compilation and both CPU --dry-run commands passed. Regenerated design equality after excluding scripts; exactly G1 and G4 script digests differ. New manifest SHA-256 464215e76f6d531904813485c57008ed778cbc2ba26b9954f10b65aba8cc1e58. All scientific design fields and committed PDFs match the prior commit. FROZEN_DIFF_COUNT = 0.
 - [HYPOTHESIS] Actual AutoDL G4 execution and bundling of the reported GPU receipts remain to be verified. Failed G4 launch markers and the older-protocol CPU receipt, if present, require separate handling under the existing retry and checksum rules.
 - Next gate. Resume G4 development on the amended protocol; retain G1–G3 receipts and inspect G4 traces before held-out replay.
+
+## 216. Commit 18d — Single FakeTensor timing pass and GPU receipt compatibility (2026-12-21)
+
+- Objective. Shorten the pinned CPU FakeTensor benchmark by removing redundant uncached evaluation and retain all completed GPU evidence.
+- Files. Updated scripts/part3_30_faketensor_445.py, scripts/part3_g1_timing_causality.py, both preregistration checksum files, and both project logs.
+- [VERIFIED] Before editing, the manifest SHA-256 464215e76f6d531904813485c57008ed778cbc2ba26b9954f10b65aba8cc1e58 matched dev-1b-4-native.json and all 140 G4 receipts. All 72 G1, 35 G2 and 16 G3 receipts matched 7247fc39aa6342b8a1d8cafb4122958a023b3085090e975ba0cf0d447bdeb36d. The four original GPU ZIP hashes match sha256_gpu.json.
+- [VERIFIED] Mocked benchmark confirmed analytical evaluation calls 413 (5 calibration + 408 evaluation) and FakeTensor calls 107 (5 calibration + 102 evaluation), plus one unchanged cold subprocess per method. All 102 fake warm_s triplets reuse their sole uncached batch time. The analytical three repeats and 1000 hot lookups are retained. The additional warm_repeats field makes the timing amendment explicit.
+- [VERIFIED] Resume and bundle checks on temporary copies accepted all 263 actual GPU receipts byte-for-byte and verified the existing ZIPs. G4 dev_hash accepts the prior protocol while preserving the original receipt digest and approval gate. CPU permits only the amended protocol. Source archive bytes were unchanged.
+- [VERIFIED] Compilation and both CPU dry runs passed. Regenerated design equality after excluding scripts, with exactly the CPU and G1 script SHA changes. Manifest SHA-256 ca9b4141c93658a48d09a629bab8cbe287cab3666591ce25e6c0d15e841a4b2e. FROZEN_DIFF_COUNT = 0. All scientific design fields and PDFs are unchanged.
+- [HYPOTHESIS] Actual pinned CPU runtime and timing gains remain unmeasured. The original manifest timing description is preserved as requested; this entry and the warm_repeats field record the amended measurement procedure.
+- Next gate. Run the CPU benchmark with Commit 18d, then verify the combined evidence package using the completed GPU receipts.

@@ -38251,8 +38251,8 @@
   "predictor_discrepancy": "Requested rounded values differ from full precision. Use computed predictions exclusively. Validation compares to immutable exact reference values.",
   "retries": "No automatic retries. Retain OOM, guard and unsupported outcomes. Stop on setup failure. No replacement clips.",
   "scripts": {
-    "part3_30_faketensor_445.py": "b2d2879017c5e90407de91d63d48a1b7323ced93500ad6c91d4c70eb97c1b46c",
-    "part3_g1_timing_causality.py": "85b4aa9f5c059b2a0da81469aa4e96d50f8919444862a14a29d500be596669ad",
+    "part3_30_faketensor_445.py": "56678378a4ae02d42de9405117778d79ef11e6fd8dddd2a95d09e0117eccfd45",
+    "part3_g1_timing_causality.py": "06b13684deaf45ed2e84fedb0b204ec746f0d0686ed440295412a7da3e8bc9ed",
     "part3_g2_allocator_and_guard.py": "97530286c369b717a1131e78db9575d17985f86b438611ba7f7b6bf02d677a95",
     "part3_g3_maxshape_probe.py": "124dc24b26c22f253289788a37a4bb4b2036779a87fcee26b8dce764a33d8238",
     "part3_g4_modern_prospective.py": "b6ce2ac42f88d4761f91e32ab5be9e1c55a5257026fb8fa4753d33ca95bd919d"

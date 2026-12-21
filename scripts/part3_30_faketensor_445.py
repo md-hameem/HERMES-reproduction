@@ -287,16 +287,26 @@ def benchmark(rows, folder):
             def cached(index, method=method):
                 return evaluate(method, rows[index])
 
-            start = perf_counter()
-            batch = [cached(i) for i in range(5, len(rows))]
-            report["batch_wall_s"] = perf_counter() - start
-            for i, raw in enumerate(batch, 5):
+            batch = []
+            batch_times = []
+            batch_start = perf_counter()
+            for i in range(5, len(rows)):
+                cell_start = perf_counter()
+                batch.append(cached(i))
+                batch_times.append(perf_counter() - cell_start)
+            report["batch_wall_s"] = perf_counter() - batch_start
+            report["warm_repeats"] = 3 if method == "analytical" else 1
+            for offset_idx, raw in enumerate(batch):
+                i = offset_idx + 5
                 j = rows[i]
-                times = []
-                for _ in range(3):
-                    start = perf_counter()
-                    evaluate(method, j)
-                    times.append(perf_counter() - start)
+                if method == "analytical":
+                    times = []
+                    for _ in range(3):
+                        start = perf_counter()
+                        evaluate(method, j)
+                        times.append(perf_counter() - start)
+                else:
+                    times = [batch_times[offset_idx]]
                 start = perf_counter()
                 for _ in range(1000):
                     cached(i)
