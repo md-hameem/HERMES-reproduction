@@ -1,0 +1,334 @@
+% Generated from part3_numbers_lock.json; do not edit.
+\begin{table*}[!t]
+\centering
+\caption{G4 development trace ledger (Clip 453).}
+\label{tab:supp-part3-g4-dev}
+\scriptsize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}llrllllrr@{}}
+\toprule
+Run & Model & Frames & Arm & Requested & Returned & Nonresident & $a$ MiB & MiB \\
+\midrule
+dev-1b-4-native & 1b & 4 & native & yes & no & $13a+9.125$ & 8.00781 & 113.22656 \\
+dev-1b-4-all & 1b & 4 & all & no & no & $13a+9.125$ & 8.00781 & 113.22656 \\
+dev-1b-8-native & 1b & 8 & native & yes & no & $13a+9.125$ & 16.01562 & 217.32812 \\
+dev-1b-8-all & 1b & 8 & all & no & no & $13a+9.125$ & 16.01562 & 217.32812 \\
+dev-1b-16-native & 1b & 16 & native & yes & no & $13a+9.125$ & 32.03125 & 425.53125 \\
+dev-1b-16-all & 1b & 16 & all & no & no & $13a+9.125$ & 32.03125 & 425.53125 \\
+dev-8b-4-native & 8b & 4 & native & yes & no & $13a+9.125$ & 8.00781 & 113.22656 \\
+dev-8b-4-all & 8b & 4 & all & no & no & $13a+9.125$ & 8.00781 & 113.22656 \\
+dev-8b-8-native & 8b & 8 & native & yes & no & $13a+9.125$ & 16.01562 & 217.32812 \\
+dev-8b-8-all & 8b & 8 & all & no & no & $13a+9.125$ & 16.01562 & 217.32812 \\
+dev-8b-16-native & 8b & 16 & native & yes & no & $13a+9.125$ & 32.03125 & 425.53125 \\
+dev-8b-16-all & 8b & 16 & all & no & no & $13a+9.125$ & 32.03125 & 425.53125 \\
+\bottomrule
+\end{tabular}
+\par\smallskip
+\begin{minipage}{0.98\textwidth}
+\footnotesize 12/12 traces. Nonresident blocks: five $a$, two $4a$, 1 MiB and 8.125 MiB. No prospective refit.
+\end{minipage}
+\end{table*}
+
+\begin{table*}[!t]
+\centering
+\caption{G4 prospective stratified component ablation.}
+\label{tab:supp-part3-g4-strata-1}
+\scriptsize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}llrrrrrr@{}}
+\toprule
+Stratum & Variant & Raw hits & Raw MedAE & Raw MaxAE & Cal. hits & Cal. MedAE & Cal. MaxAE \\
+\midrule
+all & legacy\_445 & 79/128 & 775.56 & 4,805.75 & 79/128 & 793.79 & 4,842.20 \\
+all & rotary\_only & 79/128 & 731.64 & 4,662.06 & 79/128 & 749.86 & 4,698.51 \\
+all & vision\_only & 79/128 & 775.56 & 4,805.75 & 79/128 & 793.79 & 4,842.20 \\
+all & cast\_only & 79/128 & 190.89 & 4,797.05 & 87/128 & 216.45 & 4,833.50 \\
+all & cache\_only & 128/128 & 200.46 & 2,766.26 & 128/128 & 178.91 & 2,766.26 \\
+all & full\_4571 & 120/128 & 95.35 & 696.41 & 120/128 & 84.79 & 696.41 \\
+arm:all & legacy\_445 & 47/96 & 139.75 & 4,805.75 & 47/96 & 143.95 & 4,842.20 \\
+arm:all & rotary\_only & 47/96 & 137.75 & 4,662.06 & 47/96 & 137.75 & 4,698.51 \\
+arm:all & vision\_only & 47/96 & 125.73 & 4,805.75 & 47/96 & 143.95 & 4,842.20 \\
+arm:all & cast\_only & 47/96 & 139.75 & 4,797.05 & 55/96 & 139.75 & 4,833.50 \\
+arm:all & cache\_only & 96/96 & 152.31 & 540.29 & 96/96 & 117.32 & 540.29 \\
+arm:all & full\_4571 & 88/96 & 147.94 & 696.41 & 88/96 & 125.41 & 696.41 \\
+arm:native & legacy\_445 & 32/32 & 2,404.23 & 2,809.90 & 32/32 & 2,425.78 & 2,809.90 \\
+arm:native & rotary\_only & 32/32 & 2,080.40 & 2,358.72 & 32/32 & 2,101.95 & 2,358.72 \\
+arm:native & vision\_only & 32/32 & 2,404.23 & 2,809.90 & 32/32 & 2,425.78 & 2,809.90 \\
+arm:native & cast\_only & 32/32 & 310.09 & 440.00 & 32/32 & 331.63 & 481.86 \\
+arm:native & cache\_only & 32/32 & 2,377.76 & 2,766.26 & 32/32 & 2,399.31 & 2,766.26 \\
+arm:native & full\_4571 & 32/32 & 40.55 & 75.10 & 32/32 & 27.61 & 60.56 \\
+\bottomrule
+\end{tabular}
+\par\smallskip
+\begin{minipage}{0.98\textwidth}
+\footnotesize Errors in MiB. Full precision, MeanAE and Wilson 95\% intervals are in the Part 3 lock.
+\end{minipage}
+\end{table*}
+
+\begin{table*}[!t]
+\centering
+\caption{G4 prospective stratified component ablation.}
+\label{tab:supp-part3-g4-strata-2}
+\scriptsize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}llrrrrrr@{}}
+\toprule
+Stratum & Variant & Raw hits & Raw MedAE & Raw MaxAE & Cal. hits & Cal. MedAE & Cal. MaxAE \\
+\midrule
+family:InternVL3 & legacy\_445 & 47/64 & 622.87 & 4,449.49 & 47/64 & 622.87 & 4,449.49 \\
+family:InternVL3 & rotary\_only & 47/64 & 608.52 & 4,424.11 & 47/64 & 608.52 & 4,424.11 \\
+family:InternVL3 & vision\_only & 47/64 & 622.87 & 4,449.49 & 47/64 & 622.87 & 4,449.49 \\
+family:InternVL3 & cast\_only & 47/64 & 179.90 & 4,440.81 & 47/64 & 179.90 & 4,440.81 \\
+family:InternVL3 & cache\_only & 64/64 & 270.21 & 2,766.26 & 64/64 & 270.21 & 2,766.26 \\
+family:InternVL3 & full\_4571 & 56/64 & 84.79 & 696.41 & 56/64 & 84.79 & 696.41 \\
+family:InternVL3/all & legacy\_445 & 31/48 & 139.75 & 4,449.49 & 31/48 & 139.75 & 4,449.49 \\
+family:InternVL3/all & rotary\_only & 31/48 & 137.75 & 4,424.11 & 31/48 & 137.75 & 4,424.11 \\
+family:InternVL3/all & vision\_only & 31/48 & 96.55 & 4,449.49 & 31/48 & 96.55 & 4,449.49 \\
+family:InternVL3/all & cast\_only & 31/48 & 139.75 & 4,440.81 & 31/48 & 139.75 & 4,440.81 \\
+family:InternVL3/all & cache\_only & 48/48 & 142.48 & 540.29 & 48/48 & 142.48 & 540.29 \\
+family:InternVL3/all & full\_4571 & 40/48 & 121.05 & 696.41 & 40/48 & 121.05 & 696.41 \\
+family:InternVL3/native & legacy\_445 & 16/16 & 2,676.79 & 2,809.90 & 16/16 & 2,676.79 & 2,809.90 \\
+family:InternVL3/native & rotary\_only & 16/16 & 2,355.85 & 2,358.72 & 16/16 & 2,355.85 & 2,358.72 \\
+family:InternVL3/native & vision\_only & 16/16 & 2,676.79 & 2,809.90 & 16/16 & 2,676.79 & 2,809.90 \\
+family:InternVL3/native & cast\_only & 16/16 & 306.88 & 440.00 & 16/16 & 306.88 & 440.00 \\
+family:InternVL3/native & cache\_only & 16/16 & 2,650.29 & 2,766.26 & 16/16 & 2,650.29 & 2,766.26 \\
+family:InternVL3/native & full\_4571 & 16/16 & 40.55 & 60.56 & 16/16 & 40.55 & 60.56 \\
+\bottomrule
+\end{tabular}
+\par\smallskip
+\begin{minipage}{0.98\textwidth}
+\footnotesize Errors in MiB. Full precision, MeanAE and Wilson 95\% intervals are in the Part 3 lock.
+\end{minipage}
+\end{table*}
+
+\begin{table*}[!t]
+\centering
+\caption{G4 prospective stratified component ablation.}
+\label{tab:supp-part3-g4-strata-3}
+\scriptsize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}llrrrrrr@{}}
+\toprule
+Stratum & Variant & Raw hits & Raw MedAE & Raw MaxAE & Cal. hits & Cal. MedAE & Cal. MaxAE \\
+\midrule
+family:OneVision & legacy\_445 & 32/64 & 870.84 & 4,805.75 & 32/64 & 907.29 & 4,842.20 \\
+family:OneVision & rotary\_only & 32/64 & 826.92 & 4,662.06 & 32/64 & 863.37 & 4,698.51 \\
+family:OneVision & vision\_only & 32/64 & 870.84 & 4,805.75 & 32/64 & 907.29 & 4,842.20 \\
+family:OneVision & cast\_only & 32/64 & 243.00 & 4,797.05 & 40/64 & 282.77 & 4,833.50 \\
+family:OneVision & cache\_only & 64/64 & 196.25 & 2,215.07 & 64/64 & 153.16 & 2,258.16 \\
+family:OneVision & full\_4571 & 64/64 & 122.83 & 548.54 & 64/64 & 76.44 & 505.44 \\
+family:OneVision/all & legacy\_445 & 16/48 & 191.37 & 4,805.75 & 16/48 & 227.82 & 4,842.20 \\
+family:OneVision/all & rotary\_only & 16/48 & 186.25 & 4,662.06 & 16/48 & 217.33 & 4,698.51 \\
+family:OneVision/all & vision\_only & 16/48 & 191.37 & 4,805.75 & 16/48 & 227.82 & 4,842.20 \\
+family:OneVision/all & cast\_only & 16/48 & 184.18 & 4,797.05 & 24/48 & 201.38 & 4,833.50 \\
+family:OneVision/all & cache\_only & 48/48 & 152.31 & 395.80 & 48/48 & 109.21 & 352.70 \\
+family:OneVision/all & full\_4571 & 48/48 & 168.51 & 548.54 & 48/48 & 125.41 & 505.44 \\
+family:OneVision/native & legacy\_445 & 16/16 & 2,133.95 & 2,258.66 & 16/16 & 2,177.05 & 2,301.75 \\
+family:OneVision/native & rotary\_only & 16/16 & 1,798.10 & 1,807.82 & 16/16 & 1,841.19 & 1,850.91 \\
+family:OneVision/native & vision\_only & 16/16 & 2,133.95 & 2,258.66 & 16/16 & 2,177.05 & 2,301.75 \\
+family:OneVision/native & cast\_only & 16/16 & 314.83 & 438.76 & 16/16 & 357.92 & 481.86 \\
+family:OneVision/native & cache\_only & 16/16 & 2,107.49 & 2,215.07 & 16/16 & 2,150.59 & 2,258.16 \\
+family:OneVision/native & full\_4571 & 16/16 & 47.49 & 75.10 & 16/16 & 27.61 & 32.00 \\
+\bottomrule
+\end{tabular}
+\par\smallskip
+\begin{minipage}{0.98\textwidth}
+\footnotesize Errors in MiB. Full precision, MeanAE and Wilson 95\% intervals are in the Part 3 lock.
+\end{minipage}
+\end{table*}
+
+\begin{table*}[!t]
+\centering
+\caption{G4 prospective stratified component ablation.}
+\label{tab:supp-part3-g4-strata-4}
+\scriptsize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}llrrrrrr@{}}
+\toprule
+Stratum & Variant & Raw hits & Raw MedAE & Raw MaxAE & Cal. hits & Cal. MedAE & Cal. MaxAE \\
+\midrule
+model:0.5b & legacy\_445 & 16/32 & 191.37 & 2,009.25 & 16/32 & 227.82 & 2,052.35 \\
+model:0.5b & rotary\_only & 16/32 & 186.25 & 1,807.82 & 16/32 & 217.33 & 1,850.91 \\
+model:0.5b & vision\_only & 16/32 & 191.37 & 2,009.25 & 16/32 & 227.82 & 2,052.35 \\
+model:0.5b & cast\_only & 16/32 & 132.07 & 504.28 & 24/32 & 152.60 & 540.73 \\
+model:0.5b & cache\_only & 32/32 & 213.84 & 1,999.91 & 32/32 & 170.74 & 2,043.01 \\
+model:0.5b & full\_4571 & 32/32 & 126.51 & 378.32 & 32/32 & 75.73 & 335.22 \\
+model:0.5b/all & legacy\_445 & 8/24 & 78.95 & 512.97 & 8/24 & 115.40 & 549.42 \\
+model:0.5b/all & rotary\_only & 8/24 & 81.68 & 441.13 & 8/24 & 107.40 & 477.58 \\
+model:0.5b/all & vision\_only & 8/24 & 78.95 & 512.97 & 8/24 & 115.40 & 549.42 \\
+model:0.5b/all & cast\_only & 8/24 & 73.26 & 504.28 & 16/24 & 70.80 & 540.73 \\
+model:0.5b/all & cache\_only & 24/24 & 159.95 & 366.11 & 24/24 & 116.85 & 323.01 \\
+model:0.5b/all & full\_4571 & 24/24 & 171.34 & 378.32 & 24/24 & 128.25 & 335.22 \\
+model:0.5b/native & legacy\_445 & 8/8 & 2,009.25 & 2,009.25 & 8/8 & 2,052.35 & 2,052.35 \\
+model:0.5b/native & rotary\_only & 8/8 & 1,807.82 & 1,807.82 & 8/8 & 1,850.91 & 1,850.91 \\
+model:0.5b/native & vision\_only & 8/8 & 2,009.25 & 2,009.25 & 8/8 & 2,052.35 & 2,052.35 \\
+model:0.5b/native & cast\_only & 8/8 & 190.89 & 190.89 & 8/8 & 233.99 & 233.99 \\
+model:0.5b/native & cache\_only & 8/8 & 1,999.91 & 1,999.91 & 8/8 & 2,043.01 & 2,043.01 \\
+model:0.5b/native & full\_4571 & 8/8 & 19.88 & 19.88 & 8/8 & 23.21 & 23.21 \\
+\bottomrule
+\end{tabular}
+\par\smallskip
+\begin{minipage}{0.98\textwidth}
+\footnotesize Errors in MiB. Full precision, MeanAE and Wilson 95\% intervals are in the Part 3 lock.
+\end{minipage}
+\end{table*}
+
+\begin{table*}[!t]
+\centering
+\caption{G4 prospective stratified component ablation.}
+\label{tab:supp-part3-g4-strata-5}
+\scriptsize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}llrrrrrr@{}}
+\toprule
+Stratum & Variant & Raw hits & Raw MedAE & Raw MaxAE & Cal. hits & Cal. MedAE & Cal. MaxAE \\
+\midrule
+model:1b & legacy\_445 & 31/32 & 139.75 & 2,554.40 & 31/32 & 139.75 & 2,554.40 \\
+model:1b & rotary\_only & 31/32 & 137.75 & 2,358.72 & 31/32 & 137.75 & 2,358.72 \\
+model:1b & vision\_only & 31/32 & 96.55 & 2,554.40 & 31/32 & 96.55 & 2,554.40 \\
+model:1b & cast\_only & 31/32 & 139.75 & 198.91 & 31/32 & 139.75 & 198.91 \\
+model:1b & cache\_only & 32/32 & 270.21 & 2,545.05 & 32/32 & 270.21 & 2,545.05 \\
+model:1b & full\_4571 & 24/32 & 64.77 & 423.41 & 24/32 & 64.77 & 423.41 \\
+model:1b/all & legacy\_445 & 23/24 & 106.90 & 207.59 & 23/24 & 106.90 & 207.59 \\
+model:1b/all & rotary\_only & 23/24 & 115.00 & 194.89 & 23/24 & 115.00 & 194.89 \\
+model:1b/all & vision\_only & 23/24 & 18.98 & 207.59 & 23/24 & 18.98 & 207.59 \\
+model:1b/all & cast\_only & 23/24 & 106.90 & 198.91 & 23/24 & 106.90 & 198.91 \\
+model:1b/all & cache\_only & 24/24 & 168.69 & 411.19 & 24/24 & 168.69 & 411.19 \\
+model:1b/all & full\_4571 & 16/24 & 110.63 & 423.41 & 16/24 & 110.63 & 423.41 \\
+model:1b/native & legacy\_445 & 8/8 & 2,554.40 & 2,554.40 & 8/8 & 2,554.40 & 2,554.40 \\
+model:1b/native & rotary\_only & 8/8 & 2,358.72 & 2,358.72 & 8/8 & 2,358.72 & 2,358.72 \\
+model:1b/native & vision\_only & 8/8 & 2,554.40 & 2,554.40 & 8/8 & 2,554.40 & 2,554.40 \\
+model:1b/native & cast\_only & 8/8 & 184.49 & 184.49 & 8/8 & 184.49 & 184.49 \\
+model:1b/native & cache\_only & 8/8 & 2,545.05 & 2,545.05 & 8/8 & 2,545.05 & 2,545.05 \\
+model:1b/native & full\_4571 & 8/8 & 20.54 & 20.54 & 8/8 & 20.54 & 20.54 \\
+\bottomrule
+\end{tabular}
+\par\smallskip
+\begin{minipage}{0.98\textwidth}
+\footnotesize Errors in MiB. Full precision, MeanAE and Wilson 95\% intervals are in the Part 3 lock.
+\end{minipage}
+\end{table*}
+
+\begin{table*}[!t]
+\centering
+\caption{G4 prospective stratified component ablation.}
+\label{tab:supp-part3-g4-strata-6}
+\scriptsize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}llrrrrrr@{}}
+\toprule
+Stratum & Variant & Raw hits & Raw MedAE & Raw MaxAE & Cal. hits & Cal. MedAE & Cal. MaxAE \\
+\midrule
+model:7b & legacy\_445 & 16/32 & 1,744.54 & 4,805.75 & 16/32 & 1,784.31 & 4,842.20 \\
+model:7b & rotary\_only & 16/32 & 1,501.39 & 4,662.06 & 16/32 & 1,541.17 & 4,698.51 \\
+model:7b & vision\_only & 16/32 & 1,744.54 & 4,805.75 & 16/32 & 1,784.31 & 4,842.20 \\
+model:7b & cast\_only & 16/32 & 810.38 & 4,797.05 & 16/32 & 850.15 & 4,833.50 \\
+model:7b & cache\_only & 32/32 & 188.62 & 2,215.07 & 32/32 & 145.52 & 2,258.16 \\
+model:7b & full\_4571 & 32/32 & 119.53 & 548.54 & 32/32 & 76.44 & 505.44 \\
+model:7b/all & legacy\_445 & 8/24 & 1,229.56 & 4,805.75 & 8/24 & 1,266.01 & 4,842.20 \\
+model:7b/all & rotary\_only & 8/24 & 1,213.56 & 4,662.06 & 8/24 & 1,250.01 & 4,698.51 \\
+model:7b/all & vision\_only & 8/24 & 1,229.56 & 4,805.75 & 8/24 & 1,266.01 & 4,842.20 \\
+model:7b/all & cast\_only & 8/24 & 1,182.85 & 4,797.05 & 8/24 & 1,219.30 & 4,833.50 \\
+model:7b/all & cache\_only & 24/24 & 142.99 & 395.80 & 24/24 & 99.89 & 352.70 \\
+model:7b/all & full\_4571 & 24/24 & 164.82 & 548.54 & 24/24 & 121.73 & 505.44 \\
+model:7b/native & legacy\_445 & 8/8 & 2,258.66 & 2,258.66 & 8/8 & 2,301.75 & 2,301.75 \\
+model:7b/native & rotary\_only & 8/8 & 1,788.38 & 1,788.38 & 8/8 & 1,831.47 & 1,831.47 \\
+model:7b/native & vision\_only & 8/8 & 2,258.66 & 2,258.66 & 8/8 & 2,301.75 & 2,301.75 \\
+model:7b/native & cast\_only & 8/8 & 438.76 & 438.76 & 8/8 & 481.86 & 481.86 \\
+model:7b/native & cache\_only & 8/8 & 2,215.07 & 2,215.07 & 8/8 & 2,258.16 & 2,258.16 \\
+model:7b/native & full\_4571 & 8/8 & 75.10 & 75.10 & 8/8 & 32.00 & 32.00 \\
+\bottomrule
+\end{tabular}
+\par\smallskip
+\begin{minipage}{0.98\textwidth}
+\footnotesize Errors in MiB. Full precision, MeanAE and Wilson 95\% intervals are in the Part 3 lock.
+\end{minipage}
+\end{table*}
+
+\begin{table*}[!t]
+\centering
+\caption{G4 prospective stratified component ablation.}
+\label{tab:supp-part3-g4-strata-7}
+\scriptsize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}llrrrrrr@{}}
+\toprule
+Stratum & Variant & Raw hits & Raw MedAE & Raw MaxAE & Cal. hits & Cal. MedAE & Cal. MaxAE \\
+\midrule
+model:8b & legacy\_445 & 16/32 & 1,918.93 & 4,449.49 & 16/32 & 1,918.93 & 4,449.49 \\
+model:8b & rotary\_only & 16/32 & 1,687.83 & 4,424.11 & 16/32 & 1,687.83 & 4,424.11 \\
+model:8b & vision\_only & 16/32 & 1,918.93 & 4,449.49 & 16/32 & 1,918.93 & 4,449.49 \\
+model:8b & cast\_only & 16/32 & 715.79 & 4,440.81 & 16/32 & 715.79 & 4,440.81 \\
+model:8b & cache\_only & 32/32 & 275.18 & 2,766.26 & 32/32 & 275.18 & 2,766.26 \\
+model:8b & full\_4571 & 32/32 & 95.97 & 696.41 & 32/32 & 95.97 & 696.41 \\
+model:8b/all & legacy\_445 & 8/24 & 1,038.29 & 4,449.49 & 8/24 & 1,038.29 & 4,449.49 \\
+model:8b/all & rotary\_only & 8/24 & 1,022.29 & 4,424.11 & 8/24 & 1,022.29 & 4,424.11 \\
+model:8b/all & vision\_only & 8/24 & 1,038.29 & 4,449.49 & 8/24 & 1,038.29 & 4,449.49 \\
+model:8b/all & cast\_only & 8/24 & 991.72 & 4,440.81 & 8/24 & 991.72 & 4,440.81 \\
+model:8b/all & cache\_only & 24/24 & 117.76 & 540.29 & 24/24 & 117.76 & 540.29 \\
+model:8b/all & full\_4571 & 24/24 & 131.77 & 696.41 & 24/24 & 131.77 & 696.41 \\
+model:8b/native & legacy\_445 & 8/8 & 2,809.90 & 2,809.90 & 8/8 & 2,809.90 & 2,809.90 \\
+model:8b/native & rotary\_only & 8/8 & 2,352.98 & 2,352.98 & 8/8 & 2,352.98 & 2,352.98 \\
+model:8b/native & vision\_only & 8/8 & 2,809.90 & 2,809.90 & 8/8 & 2,809.90 & 2,809.90 \\
+model:8b/native & cast\_only & 8/8 & 440.00 & 440.00 & 8/8 & 440.00 & 440.00 \\
+model:8b/native & cache\_only & 8/8 & 2,766.26 & 2,766.26 & 8/8 & 2,766.26 & 2,766.26 \\
+model:8b/native & full\_4571 & 8/8 & 60.56 & 60.56 & 8/8 & 60.56 & 60.56 \\
+\bottomrule
+\end{tabular}
+\par\smallskip
+\begin{minipage}{0.98\textwidth}
+\footnotesize Errors in MiB. Full precision, MeanAE and Wilson 95\% intervals are in the Part 3 lock.
+\end{minipage}
+\end{table*}
+
+\begin{table*}[!t]
+\centering
+\caption{G4 full-model stage misses (all eight 1B/16K/all cells).}
+\label{tab:supp-part3-g4-misses}
+\scriptsize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}lllrrr@{}}
+\toprule
+Cell & Observed & Predicted & Meas. CP--VT & Pred. CP--VT & CP residual \\
+\midrule
+test-349-1b-16000-all & chunk\_prefill & vision\_tower & $+75.59$ & $-65.06$ & $-174.07$ \\
+test-5-1b-16000-all & chunk\_prefill & vision\_tower & $+75.32$ & $-65.06$ & $-175.25$ \\
+test-330-1b-16000-all & chunk\_prefill & vision\_tower & $+75.32$ & $-65.06$ & $-175.25$ \\
+test-490-1b-16000-all & chunk\_prefill & vision\_tower & $+80.93$ & $-65.06$ & $-175.69$ \\
+test-328-1b-16000-all & chunk\_prefill & vision\_tower & $+80.93$ & $-65.06$ & $-175.69$ \\
+test-12-1b-16000-all & chunk\_prefill & vision\_tower & $+79.31$ & $-65.06$ & $-175.69$ \\
+test-109-1b-16000-all & chunk\_prefill & vision\_tower & $+75.84$ & $-65.06$ & $-175.77$ \\
+test-493-1b-16000-all & chunk\_prefill & vision\_tower & $+75.84$ & $-65.06$ & $-175.77$ \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+\begin{table*}[!t]
+\centering
+\caption{G4 full-model prefill residuals (all arm).}
+\label{tab:supp-part3-g4-residual}
+\scriptsize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}llrrrr@{}}
+\toprule
+Model & Budget & Peak $k$ range & Min & Median & Max \\
+\midrule
+0.5b & 784 & 3933--3933 & $+35.01$ & $+35.01$ & $+35.01$ \\
+0.5b & 16000 & 19149--19149 & $-128.25$ & $-128.25$ & $-128.25$ \\
+0.5b & 50000 & 37645--53149 & $-335.22$ & $-329.37$ & $-232.66$ \\
+1b & 784 & 4894--4894 & $-2.44$ & $-2.44$ & $-2.44$ \\
+1b & 16000 & 20110--20110 & $-175.77$ & $-175.69$ & $-174.07$ \\
+1b & 50000 & 49166--54110 & $-423.41$ & $-423.41$ & $-382.67$ \\
+7b & 784 & 3933--3933 & $-22.83$ & $-22.35$ & $-21.87$ \\
+7b & 16000 & 19149--19149 & $-122.58$ & $-121.73$ & $-120.87$ \\
+7b & 50000 & 37645--53149 & $-505.44$ & $-487.83$ & $-303.56$ \\
+8b & 784 & 4894--4894 & $-43.47$ & $-43.47$ & $-43.47$ \\
+8b & 16000 & 20110--20110 & $-131.91$ & $-131.77$ & $-131.39$ \\
+8b & 50000 & 49166--54110 & $-696.41$ & $-696.25$ & $-582.00$ \\
+\bottomrule
+\end{tabular}
+\par\smallskip
+\begin{minipage}{0.98\textwidth}
+\footnotesize Signed residuals are prediction minus measurement (MiB). At 50K, worst 7B and 8B underprediction is 505.44 and 696.41 MiB.
+\end{minipage}
+\end{table*}

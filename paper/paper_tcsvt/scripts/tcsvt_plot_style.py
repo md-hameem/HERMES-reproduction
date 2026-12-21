@@ -31,23 +31,26 @@ def setup_tcsvt_mpl() -> None:
     """Configure strict IEEE TCSVT vector typography and editorial aesthetics."""
     plt.rcParams.update({
         "font.family": "sans-serif",
-        "font.sans-serif": ["Arial", "Helvetica", "DejaVu Sans"],
-        "mathtext.fontset": "dejavusans",
-        "font.size": 8.0,
-        "axes.titlesize": 9.0,
+        "font.sans-serif": ["Arial", "Helvetica"],
+        "mathtext.fontset": "custom",
+        "mathtext.rm": "Arial",
+        "mathtext.it": "Arial:italic",
+        "mathtext.bf": "Arial:weight=bold",
+        "font.size": 9.0,
+        "axes.titlesize": 10.0,
         "axes.titleweight": "bold",
         "axes.titlecolor": CHARCOAL,
-        "axes.labelsize": 8.5,
+        "axes.labelsize": 9.0,
         "axes.labelcolor": CHARCOAL,
-        "xtick.labelsize": 8.0,
-        "ytick.labelsize": 8.0,
+        "xtick.labelsize": 9.0,
+        "ytick.labelsize": 9.0,
         "xtick.color": SPINE_GRAY,
         "ytick.color": SPINE_GRAY,
         "xtick.major.size": 3.0,
         "ytick.major.size": 3.0,
         "xtick.major.width": 0.7,
         "ytick.major.width": 0.7,
-        "legend.fontsize": 8.0,
+        "legend.fontsize": 9.0,
         "axes.linewidth": 0.75,
         "axes.edgecolor": SPINE_GRAY,
         "axes.spines.top": False,
@@ -86,10 +89,35 @@ def subtle_legend(ax: plt.Axes, *, frameon: bool = True, **kwargs) -> None:
         labelspacing=0.26,
         handlelength=1.6,
         handletextpad=0.5,
-        fontsize=8.0,
+        fontsize=9.0,
     )
     defaults.update(kwargs)
     leg = ax.legend(**defaults)
     if frameon and leg.get_frame() is not None:
         leg.get_frame().set_linewidth(0.6)
     return leg
+
+
+def hatch_bar(ax, bar, *, spacing_pt=4.5, color=CHARCOAL, linewidth=0.65):
+    """Draw finite diagonal strokes inside a bar (no unbounded PDF pattern)."""
+    import numpy as np
+
+    x0,y0=bar.get_x(),bar.get_y()
+    x1,y1=x0+bar.get_width(),y0+bar.get_height()
+    ax.figure.canvas.draw()
+    transform=ax.transData
+    inv=transform.inverted()
+    left,bottom=transform.transform((x0,y0))
+    right,top=transform.transform((x1,y1))
+    left,right=sorted((left,right))
+    bottom,top=sorted((bottom,top))
+    step=spacing_pt*ax.figure.dpi/72
+    for intercept in np.arange(bottom-right,top-left+step,step):
+        xa=max(left,bottom-intercept)
+        xb=min(right,top-intercept)
+        if xb>xa:
+            first=inv.transform((xa,xa+intercept))
+            second=inv.transform((xb,xb+intercept))
+            ax.plot([first[0],second[0]],[first[1],second[1]],
+                    color=color,lw=linewidth,zorder=bar.get_zorder()+.2,
+                    solid_capstyle="butt")

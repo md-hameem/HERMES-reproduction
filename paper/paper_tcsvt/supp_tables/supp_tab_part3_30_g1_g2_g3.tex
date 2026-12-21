@@ -1,0 +1,274 @@
+% Generated from part3_numbers_lock.json; do not edit.
+\begin{table*}[!t]
+\centering
+\caption{Pinned CPU stratified results (1/1).}
+\label{tab:supp-part3-cpu-1}
+\scriptsize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}lllrrrrr@{}}
+\toprule
+Method & Cohort & Mode & Hits & MedAE & MaxAE & MeanAE & Wilson 95\% \\
+\midrule
+analytical & all & cal & 95/102 & 9.03 & 63.89 & 17.05 & [86.51, 96.64] \\
+analytical & all & raw & 82/102 & 50.11 & 106.98 & 56.74 & [71.65, 86.93] \\
+analytical & c2 & cal & 65/72 & 7.27 & 51.78 & 15.00 & [81.26, 95.21] \\
+analytical & c2 & raw & 53/72 & 46.40 & 94.87 & 53.39 & [62.42, 82.41] \\
+analytical & extra & cal & 14/14 & 8.27 & 61.17 & 17.22 & [78.47, 100.00] \\
+analytical & extra & raw & 13/14 & 49.46 & 104.27 & 58.43 & [68.53, 98.73] \\
+analytical & sweep & cal & 16/16 & 26.56 & 63.89 & 26.12 & [80.64, 100.00] \\
+analytical & sweep & raw & 16/16 & 66.85 & 106.98 & 70.35 & [80.64, 100.00] \\
+analytical & sweep\_extra & cal & 30/30 & 10.15 & 63.89 & 21.96 & [88.65, 100.00] \\
+analytical & sweep\_extra & raw & 29/30 & 61.25 & 106.98 & 64.79 & [83.33, 99.41] \\
+fake & all & cal & 73/102 & 132.72 & 1,320.69 & 109.26 & [62.16, 79.42] \\
+fake & all & raw & 86/102 & 45.29 & 1,228.69 & 64.35 & [76.03, 90.11] \\
+fake & c2 & cal & 47/72 & 133.79 & 162.72 & 97.27 & [53.76, 75.25] \\
+fake & c2 & raw & 57/72 & 43.91 & 74.88 & 48.46 & [68.43, 86.95] \\
+fake & extra & cal & 10/14 & 134.93 & 168.04 & 112.91 & [45.35, 88.28] \\
+fake & extra & raw & 13/14 & 47.72 & 78.86 & 52.86 & [68.53, 98.73] \\
+fake & sweep & cal & 16/16 & 124.26 & 1,320.69 & 160.01 & [80.64, 100.00] \\
+fake & sweep & raw & 16/16 & 69.43 & 1,228.69 & 145.94 & [80.64, 100.00] \\
+fake & sweep\_extra & cal & 26/30 & 129.05 & 1,320.69 & 138.03 & [70.32, 94.69] \\
+fake & sweep\_extra & raw & 29/30 & 61.36 & 1,228.69 & 102.50 & [83.33, 99.41] \\
+\bottomrule
+\end{tabular}
+\par\smallskip
+\begin{minipage}{0.98\textwidth}
+\footnotesize Errors in MiB; cell-level Wilson interval in percent.
+\end{minipage}
+\end{table*}
+
+\begin{table*}[!t]
+\centering
+\caption{G1 paired contrasts by clip.}
+\label{tab:supp-part3-g1-1}
+\scriptsize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}lllrrrl@{}}
+\toprule
+Contrast & Clip & Status & Meas. delta & Pred. delta & Wall delta (s) & Winners \\
+\midrule
+constant\_q\_timing & 84 & ok/ok & $+0.04248$ & $+15.88550$ & $-0.0665$ & vision\_tower/vision\_tower \\
+constant\_q\_timing & 370 & ok/ok & $+0.04248$ & $+15.88550$ & $+0.4522$ & vision\_tower/vision\_tower \\
+constant\_q\_timing & 177 & ok/ok & $+0.04248$ & $+15.88550$ & $+0.1152$ & vision\_tower/vision\_tower \\
+constant\_q\_timing & 306 & ok/ok & $+0.04248$ & $+15.88550$ & $-0.0953$ & vision\_tower/vision\_tower \\
+constant\_q\_timing & 34 & ok/ok & $+0.04248$ & $+15.88550$ & $+0.1325$ & vision\_tower/vision\_tower \\
+constant\_q\_timing & 283 & ok/ok & $+0.04248$ & $+15.88550$ & $+0.0895$ & vision\_tower/vision\_tower \\
+constant\_q\_timing & 107 & ok/ok & $+0.04248$ & $+15.88550$ & $-0.1015$ & vision\_tower/vision\_tower \\
+constant\_q\_timing & 492 & ok/ok & $+0.04248$ & $+15.88550$ & $-0.0846$ & vision\_tower/vision\_tower \\
+prompt\_order & 84 & ok/ok & $+26.39941$ & $+36.01184$ & $+0.2785$ & qa\_decode/chunk\_prefill \\
+prompt\_order & 370 & ok/ok & $+26.39941$ & $+36.01184$ & $+0.2620$ & qa\_decode/chunk\_prefill \\
+prompt\_order & 177 & ok/ok & $+26.39941$ & $+36.01184$ & $+0.4549$ & qa\_decode/chunk\_prefill \\
+prompt\_order & 306 & ok/ok & $+26.39941$ & $+36.01184$ & $-0.1026$ & qa\_decode/chunk\_prefill \\
+prompt\_order & 34 & ok/ok & $+26.39941$ & $+36.01184$ & $+0.0416$ & qa\_decode/chunk\_prefill \\
+prompt\_order & 283 & ok/ok & $+26.39941$ & $+36.01184$ & $-0.2323$ & qa\_decode/chunk\_prefill \\
+prompt\_order & 107 & ok/ok & $+26.39941$ & $+36.01184$ & $-0.2581$ & qa\_decode/chunk\_prefill \\
+prompt\_order & 492 & ok/ok & $+26.39941$ & $+36.01184$ & $-0.3185$ & qa\_decode/chunk\_prefill \\
+\bottomrule
+\end{tabular}
+\par\smallskip
+\begin{minipage}{0.98\textwidth}
+\footnotesize Peak or CP--VT gap difference in MiB; positive order delta means order20 minus order140.
+\end{minipage}
+\end{table*}
+
+\begin{table*}[!t]
+\centering
+\caption{G1 paired contrasts by clip.}
+\label{tab:supp-part3-g1-2}
+\scriptsize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}lllrrrl@{}}
+\toprule
+Contrast & Clip & Status & Meas. delta & Pred. delta & Wall delta (s) & Winners \\
+\midrule
+constant\_q & 84 & ok/ok & $0.00000$ & $0.00000$ & $-1.2221$ & vision\_tower/vision\_tower \\
+constant\_q & 370 & ok/ok & $0.00000$ & $0.00000$ & $-0.1124$ & vision\_tower/vision\_tower \\
+constant\_q & 177 & ok/ok & $0.00000$ & $0.00000$ & $-0.2173$ & vision\_tower/vision\_tower \\
+constant\_q & 306 & ok/ok & $0.00000$ & $0.00000$ & $+0.0632$ & vision\_tower/vision\_tower \\
+constant\_q & 34 & ok/ok & $0.00000$ & $0.00000$ & $-0.1628$ & vision\_tower/vision\_tower \\
+constant\_q & 283 & ok/ok & $0.00000$ & $0.00000$ & $+0.5247$ & vision\_tower/vision\_tower \\
+constant\_q & 107 & ok/ok & $0.00000$ & $0.00000$ & $+0.1888$ & vision\_tower/vision\_tower \\
+constant\_q & 492 & ok/ok & $0.00000$ & $0.00000$ & $+0.0945$ & vision\_tower/vision\_tower \\
+saturated & 84 & ok/ok & $+0.34229$ & $0.00000$ & $-0.1774$ & qa\_decode/qa\_decode \\
+saturated & 370 & ok/ok & $+0.34229$ & $0.00000$ & $-0.2598$ & qa\_decode/qa\_decode \\
+saturated & 177 & ok/ok & $+0.34229$ & $0.00000$ & $-0.2992$ & qa\_decode/qa\_decode \\
+saturated & 306 & ok/ok & $+0.34229$ & $0.00000$ & $+0.1502$ & qa\_decode/qa\_decode \\
+saturated & 34 & ok/ok & $+0.34229$ & $0.00000$ & $-0.1361$ & qa\_decode/qa\_decode \\
+saturated & 283 & ok/ok & $+0.34229$ & $0.00000$ & $-0.0210$ & qa\_decode/qa\_decode \\
+saturated & 107 & ok/ok & $+0.34229$ & $0.00000$ & $-0.0011$ & qa\_decode/qa\_decode \\
+saturated & 492 & guard/ok & -- & -- & -- & -- \\
+\bottomrule
+\end{tabular}
+\par\smallskip
+\begin{minipage}{0.98\textwidth}
+\footnotesize Peak or CP--VT gap difference in MiB; positive order delta means order20 minus order140.
+\end{minipage}
+\end{table*}
+
+\begin{table*}[!t]
+\centering
+\caption{G1 factorial descriptive contrasts.}
+\label{tab:supp-part3-g1-factorial}
+\scriptsize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}llrrl@{}}
+\toprule
+Contrast & Clip & Peak delta (MiB) & Wall delta (s) & Winners \\
+\midrule
+early-161\_vs\_early-11 & 245 & $+40.75391$ & $-3.9866$ & qa\_decode/chunk\_prefill \\
+early-161\_vs\_early-11 & 408 & $+39.63037$ & $-0.1802$ & qa\_decode/chunk\_prefill \\
+late-11\_vs\_early-11 & 245 & $+0.72852$ & $-2.7837$ & chunk\_prefill/chunk\_prefill \\
+late-11\_vs\_early-11 & 408 & $-1.05664$ & $-0.6128$ & chunk\_prefill/chunk\_prefill \\
+late-161\_vs\_early-161 & 245 & $-1.24072$ & $-0.0871$ & qa\_decode/qa\_decode \\
+late-161\_vs\_early-161 & 408 & $+0.26318$ & $-0.7930$ & qa\_decode/qa\_decode \\
+late-161\_vs\_late-11 & 245 & $+38.78467$ & $-1.2900$ & qa\_decode/chunk\_prefill \\
+late-161\_vs\_late-11 & 408 & $+40.95020$ & $-0.3603$ & qa\_decode/chunk\_prefill \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+\begin{table*}[!t]
+\centering
+\caption{G1 saturated placement guard traceback.}
+\label{tab:supp-part3-g1-guard}
+\begin{minipage}{0.98\textwidth}\scriptsize\ttfamily\raggedright
+\textnormal{Receipt: }492-saturated20\par\smallskip
+Traceback (most recent call last):\par
+File "/\allowbreak{}root/\allowbreak{}autodl-tmp/\allowbreak{}HERMES/\allowbreak{}scripts/\allowbreak{}part3\_\allowbreak{}g1\_\allowbreak{}timing\_\allowbreak{}causality.py", line 441, in worker\par
+result = mod.run(j)\par
+\textasciicircum{}\textasciicircum{}\textasciicircum{}\textasciicircum{}\textasciicircum{}\textasciicircum{}\textasciicircum{}\textasciicircum{}\textasciicircum{}\textasciicircum{}\par
+File "/\allowbreak{}root/\allowbreak{}autodl-tmp/\allowbreak{}HERMES/\allowbreak{}scripts/\allowbreak{}part3\_\allowbreak{}g1\_\allowbreak{}timing\_\allowbreak{}causality.py", line 350, in run\par
+out = worker.replay(torch, dict(job, mode="attribution"))\par
+\textasciicircum{}\textasciicircum{}\textasciicircum{}\textasciicircum{}\textasciicircum{}\textasciicircum{}\textasciicircum{}\textasciicircum{}\textasciicircum{}\textasciicircum{}\textasciicircum{}\textasciicircum{}\textasciicircum{}\textasciicircum{}\textasciicircum{}\textasciicircum{}\textasciicircum{}\textasciicircum{}\textasciicircum{}\textasciicircum{}\textasciicircum{}\textasciicircum{}\textasciicircum{}\textasciicircum{}\textasciicircum{}\textasciicircum{}\textasciicircum{}\textasciicircum{}\textasciicircum{}\textasciicircum{}\textasciicircum{}\textasciicircum{}\textasciicircum{}\textasciicircum{}\textasciicircum{}\textasciicircum{}\textasciicircum{}\textasciicircum{}\textasciicircum{}\textasciicircum{}\textasciicircum{}\textasciicircum{}\textasciicircum{}\textasciicircum{}\textasciicircum{}\textasciicircum{}\textasciicircum{}\textasciicircum{}\textasciicircum{}\textasciicircum{}\textasciicircum{}\par
+File "/\allowbreak{}root/\allowbreak{}autodl-tmp/\allowbreak{}HERMES/\allowbreak{}scripts/\allowbreak{}streaming\_\allowbreak{}memory\_\allowbreak{}worker.py", line 186, in replay\par
+model, processor = load\_\allowbreak{}backbone(torch, job)\par
+\textasciicircum{}\textasciicircum{}\textasciicircum{}\textasciicircum{}\textasciicircum{}\textasciicircum{}\textasciicircum{}\textasciicircum{}\textasciicircum{}\textasciicircum{}\textasciicircum{}\textasciicircum{}\textasciicircum{}\textasciicircum{}\textasciicircum{}\textasciicircum{}\textasciicircum{}\textasciicircum{}\textasciicircum{}\textasciicircum{}\textasciicircum{}\textasciicircum{}\textasciicircum{}\textasciicircum{}\textasciicircum{}\par
+File "/\allowbreak{}root/\allowbreak{}autodl-tmp/\allowbreak{}HERMES/\allowbreak{}scripts/\allowbreak{}streaming\_\allowbreak{}memory\_\allowbreak{}worker.py", line 70, in load\_\allowbreak{}backbone\par
+model, processor = load\_\allowbreak{}model(job["checkpoint"], kv\_\allowbreak{}size=job["budget"],\par
+\textasciicircum{}\textasciicircum{}\textasciicircum{}\textasciicircum{}\textasciicircum{}\textasciicircum{}\textasciicircum{}\textasciicircum{}\textasciicircum{}\textasciicircum{}\textasciicircum{}\textasciicircum{}\textasciicircum{}\textasciicircum{}\textasciicircum{}\textasciicircum{}\textasciicircum{}\textasciicircum{}\textasciicircum{}\textasciicircum{}\textasciicircum{}\textasciicircum{}\textasciicircum{}\textasciicircum{}\textasciicircum{}\textasciicircum{}\textasciicircum{}\textasciicircum{}\textasciicircum{}\textasciicircum{}\textasciicircum{}\textasciicircum{}\textasciicircum{}\textasciicircum{}\textasciicircum{}\textasciicircum{}\textasciicircum{}\textasciicircum{}\textasciicircum{}\textasciicircum{}\textasciicircum{}\textasciicircum{}\textasciicircum{}\textasciicircum{}\textasciicircum{}\textasciicircum{}\textasciicircum{}\textasciicircum{}\textasciicircum{}\textasciicircum{}\textasciicircum{}\textasciicircum{}\par
+File "/\allowbreak{}root/\allowbreak{}autodl-tmp/\allowbreak{}HERMES/\allowbreak{}inference/\allowbreak{}llavaov\_\allowbreak{}hermes.py", line 1039, in load\_\allowbreak{}model\par
+model.\_\allowbreak{}patch\_\allowbreak{}rotary\_\allowbreak{}embeddings()\par
+File "/\allowbreak{}root/\allowbreak{}autodl-tmp/\allowbreak{}HERMES/\allowbreak{}inference/\allowbreak{}llavaov\_\allowbreak{}hermes.py", line 53, in \_\allowbreak{}patch\_\allowbreak{}rotary\_\allowbreak{}embeddings\par
+self.\_\allowbreak{}share\_\allowbreak{}qwen2\_\allowbreak{}rope\_\allowbreak{}tables()\par
+File "/\allowbreak{}root/\allowbreak{}autodl-tmp/\allowbreak{}HERMES/\allowbreak{}inference/\allowbreak{}llavaov\_\allowbreak{}hermes.py", line 100, in \_\allowbreak{}share\_\allowbreak{}qwen2\_\allowbreak{}rope\_\allowbreak{}tables\par
+raise ValueError(f"Shared RoPE requires identical \{name\} buffers across layers")\par
+ValueError: Shared RoPE requires identical cos\_\allowbreak{}cached buffers across layers\par
+\end{minipage}
+\end{table*}
+
+\begin{table*}[!t]
+\centering
+\caption{G2 instrumentation parity (10 matched pairs).}
+\label{tab:supp-part3-g2-pairs}
+\scriptsize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}rrllrrrr@{}}
+\toprule
+Budget & Cap & Allocator & Status & Lean alloc. & Trace alloc. & Res. delta & Wall delta (s) \\
+\midrule
+32000 & 0 & default & ok & 21,157.52 & 21,157.52 & 0.00 & $+113.605$ \\
+32000 & 0 & expandable\_segments:True & ok & 21,099.72 & 21,099.72 & 0.00 & $+116.451$ \\
+32000 & 24 & default & ok & 21,157.52 & 21,157.52 & 0.00 & $+119.375$ \\
+32000 & 24 & expandable\_segments:True & ok & 21,099.72 & 21,099.72 & 0.00 & $+114.812$ \\
+784 & 16 & default & oom & 16,039.80 & 16,039.80 & -- & $+54.062$ \\
+784 & 16 & expandable\_segments:True & ok & 16,065.90 & 16,065.90 & 0.00 & $+94.409$ \\
+50000 & 24 & default & oom & 23,470.75 & 23,470.75 & -- & $+121.377$ \\
+50000 & 24 & expandable\_segments:True & ok & 24,295.94 & 24,295.94 & 0.00 & $+122.153$ \\
+3000 & 16 & default & oom & 16,039.80 & 16,039.80 & -- & $+54.417$ \\
+3000 & 16 & expandable\_segments:True & oom & 16,297.13 & 16,297.13 & -- & $+78.100$ \\
+\bottomrule
+\end{tabular}
+\par\smallskip
+\begin{minipage}{0.98\textwidth}
+\footnotesize Memory in MiB; reserved delta unavailable on OOM pairs. The 32K default--expandable spans are 57.81 MiB allocated and 1,510 MiB reserved.
+\end{minipage}
+\end{table*}
+
+\begin{table*}[!t]
+\centering
+\caption{G2 targeted shared-RoPE follow-up (15 launches).}
+\label{tab:supp-part3-g2-guard}
+\scriptsize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}lllcrr@{}}
+\toprule
+Run & Status & Candidate & Parity & Cos max ULP & Sin max ULP \\
+\midrule
+guard-113-0.5b-f8-kv4000-all-0 & ok & ok & yes & 0 & 0 \\
+guard-113-0.5b-f8-kv4000-all-1 & ok & ok & yes & 0 & 0 \\
+guard-113-0.5b-f8-kv4000-all-2 & ok & ok & yes & 0 & 0 \\
+guard-113-0.5b-f8-kv4000-all-3 & ok & ok & yes & 0 & 0 \\
+guard-113-0.5b-f8-kv4000-all-4 & ok & ok & yes & 0 & 0 \\
+guard-132-0.5b-f16-kv16000-all-0 & ok & ok & yes & 0 & 0 \\
+guard-132-0.5b-f16-kv16000-all-1 & ok & ok & yes & 0 & 0 \\
+guard-132-0.5b-f16-kv16000-all-2 & ok & ok & yes & 0 & 0 \\
+guard-132-0.5b-f16-kv16000-all-3 & ok & ok & yes & 0 & 0 \\
+guard-132-0.5b-f16-kv16000-all-4 & ok & ok & yes & 0 & 0 \\
+guard-ctrl1-245-0.5b-f16-kv16000-all-qd-0 & ok & ok & yes & 0 & 0 \\
+guard-ctrl1-245-0.5b-f16-kv16000-all-qd-1 & ok & ok & yes & 0 & 0 \\
+guard-ctrl1-245-0.5b-f16-kv16000-all-qd-2 & ok & ok & yes & 0 & 0 \\
+guard-ctrl1-245-0.5b-f16-kv16000-all-qd-3 & ok & ok & yes & 0 & 0 \\
+guard-ctrl1-245-0.5b-f16-kv16000-all-qd-4 & ok & ok & yes & 0 & 0 \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+\begin{table*}[!t]
+\centering
+\caption{G3 max-shape peak-only probe results.}
+\label{tab:supp-part3-g3}
+\scriptsize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}llrrrrr@{}}
+\toprule
+Cell & Status & Lean peak & Probe peak & Probe AE & Analytical AE & GPU (s) \\
+\midrule
+245-0.5b-f8-kv784-native & ok & 3,348.09 & 3,345.71 & 2.38 & 2.98 & 0.494 \\
+245-0.5b-f16-kv784-all & ok & 2,066.98 & 2,066.79 & 0.19 & 23.96 & 0.277 \\
+245-0.5b-f16-kv4000-native & ok & 4,836.55 & 4,818.66 & 17.89 & 8.76 & 0.592 \\
+245-0.5b-f16-kv50000-all & ok & 3,729.39 & 3,507.33 & 222.06 & 0.01 & 0.471 \\
+245-7b-f16-kv784-native & ok & 18,906.53 & 18,883.74 & 22.79 & 50.45 & 1.034 \\
+245-7b-f16-kv4000-all & ok & 16,501.96 & 16,497.44 & 4.52 & 52.64 & 0.855 \\
+245-7b-f16-kv16000-all & ok & 18,309.04 & 17,874.21 & 434.83 & 30.21 & 1.225 \\
+245-7b-f16-kv50000-native & ok & 25,052.53 & 24,540.22 & 512.31 & 29.15 & 2.370 \\
+1-0.5b-f8-kv4000-all & ok & 1,949.71 & 1,948.97 & 0.74 & 3.03 & 0.204 \\
+158-0.5b-f16-kv16000-all & guard & -- & -- & -- & -- & -- \\
+41-0.5b-f8-kv4000-all & ok & 1,963.50 & 1,948.97 & 14.53 & 6.75 & 0.150 \\
+342-0.5b-f16-kv16000-all & ok & 2,436.79 & 2,337.72 & 99.07 & 3.42 & 0.344 \\
+83-0.5b-f16-kv16000-native & ok & 5,132.26 & 5,127.33 & 4.93 & 31.22 & 0.621 \\
+333-0.5b-f8-kv4000-all & ok & 1,949.71 & 1,948.97 & 0.74 & 3.03 & 0.207 \\
+112-0.5b-f16-kv16000-all & ok & 2,437.85 & 2,428.52 & 9.33 & 4.66 & 0.351 \\
+194-0.5b-f8-kv4000-all & ok & 1,950.34 & 1,948.97 & 1.37 & 9.59 & 0.217 \\
+\bottomrule
+\end{tabular}
+\par\smallskip
+\begin{minipage}{0.98\textwidth}
+\footnotesize Memory in MiB; stage N/A for all probes.
+\end{minipage}
+\end{table*}
+
+\begin{table*}[!t]
+\centering
+\caption{G3 probe guard traceback.}
+\label{tab:supp-part3-g3-guard}
+\begin{minipage}{0.98\textwidth}\scriptsize\ttfamily\raggedright
+\textnormal{Receipt: }158-0.5b-f16-kv16000-all\par\smallskip
+Traceback (most recent call last):\par
+File "/\allowbreak{}root/\allowbreak{}autodl-tmp/\allowbreak{}HERMES/\allowbreak{}scripts/\allowbreak{}part3\_\allowbreak{}g1\_\allowbreak{}timing\_\allowbreak{}causality.py", line 441, in worker\par
+result = mod.run(j)\par
+\textasciicircum{}\textasciicircum{}\textasciicircum{}\textasciicircum{}\textasciicircum{}\textasciicircum{}\textasciicircum{}\textasciicircum{}\textasciicircum{}\textasciicircum{}\par
+File "/\allowbreak{}root/\allowbreak{}autodl-tmp/\allowbreak{}HERMES/\allowbreak{}scripts/\allowbreak{}part3\_\allowbreak{}g3\_\allowbreak{}maxshape\_\allowbreak{}probe.py", line 30, in run\par
+model, \_\allowbreak{} = worker.load\_\allowbreak{}backbone(torch, job)\par
+\textasciicircum{}\textasciicircum{}\textasciicircum{}\textasciicircum{}\textasciicircum{}\textasciicircum{}\textasciicircum{}\textasciicircum{}\textasciicircum{}\textasciicircum{}\textasciicircum{}\textasciicircum{}\textasciicircum{}\textasciicircum{}\textasciicircum{}\textasciicircum{}\textasciicircum{}\textasciicircum{}\textasciicircum{}\textasciicircum{}\textasciicircum{}\textasciicircum{}\textasciicircum{}\textasciicircum{}\textasciicircum{}\textasciicircum{}\textasciicircum{}\textasciicircum{}\textasciicircum{}\textasciicircum{}\textasciicircum{}\textasciicircum{}\par
+File "/\allowbreak{}root/\allowbreak{}autodl-tmp/\allowbreak{}HERMES/\allowbreak{}scripts/\allowbreak{}streaming\_\allowbreak{}memory\_\allowbreak{}worker.py", line 70, in load\_\allowbreak{}backbone\par
+model, processor = load\_\allowbreak{}model(job["checkpoint"], kv\_\allowbreak{}size=job["budget"],\par
+\textasciicircum{}\textasciicircum{}\textasciicircum{}\textasciicircum{}\textasciicircum{}\textasciicircum{}\textasciicircum{}\textasciicircum{}\textasciicircum{}\textasciicircum{}\textasciicircum{}\textasciicircum{}\textasciicircum{}\textasciicircum{}\textasciicircum{}\textasciicircum{}\textasciicircum{}\textasciicircum{}\textasciicircum{}\textasciicircum{}\textasciicircum{}\textasciicircum{}\textasciicircum{}\textasciicircum{}\textasciicircum{}\textasciicircum{}\textasciicircum{}\textasciicircum{}\textasciicircum{}\textasciicircum{}\textasciicircum{}\textasciicircum{}\textasciicircum{}\textasciicircum{}\textasciicircum{}\textasciicircum{}\textasciicircum{}\textasciicircum{}\textasciicircum{}\textasciicircum{}\textasciicircum{}\textasciicircum{}\textasciicircum{}\textasciicircum{}\textasciicircum{}\textasciicircum{}\textasciicircum{}\textasciicircum{}\textasciicircum{}\textasciicircum{}\textasciicircum{}\textasciicircum{}\par
+File "/\allowbreak{}root/\allowbreak{}autodl-tmp/\allowbreak{}HERMES/\allowbreak{}inference/\allowbreak{}llavaov\_\allowbreak{}hermes.py", line 1039, in load\_\allowbreak{}model\par
+model.\_\allowbreak{}patch\_\allowbreak{}rotary\_\allowbreak{}embeddings()\par
+File "/\allowbreak{}root/\allowbreak{}autodl-tmp/\allowbreak{}HERMES/\allowbreak{}inference/\allowbreak{}llavaov\_\allowbreak{}hermes.py", line 53, in \_\allowbreak{}patch\_\allowbreak{}rotary\_\allowbreak{}embeddings\par
+self.\_\allowbreak{}share\_\allowbreak{}qwen2\_\allowbreak{}rope\_\allowbreak{}tables()\par
+File "/\allowbreak{}root/\allowbreak{}autodl-tmp/\allowbreak{}HERMES/\allowbreak{}inference/\allowbreak{}llavaov\_\allowbreak{}hermes.py", line 100, in \_\allowbreak{}share\_\allowbreak{}qwen2\_\allowbreak{}rope\_\allowbreak{}tables\par
+raise ValueError(f"Shared RoPE requires identical \{name\} buffers across layers")\par
+ValueError: Shared RoPE requires identical cos\_\allowbreak{}cached buffers across layers\par
+\end{minipage}
+\end{table*}

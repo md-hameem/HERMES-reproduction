@@ -20,7 +20,6 @@ sys.path.insert(0, str(SCRIPTS_DIR))
 from tcsvt_plot_style import (
     CHARCOAL,
     GRID_GRAY,
-    MUTED_GRAY,
     PLUM,
     SAGE_TEAL,
     SLATE_BLUE,
@@ -30,6 +29,7 @@ from tcsvt_plot_style import (
     setup_tcsvt_mpl,
     style_axes,
     subtle_legend,
+    hatch_bar,
 )
 
 LOCK_PATH = TCSVT_DIR / "path_c_numbers_lock.json"
@@ -42,11 +42,11 @@ STAGE_STYLE = {
 }
 
 SUBARMS = [
-    ("0.5b-f8-kv4000-all", "0.5B\nF8/4K\n(24)"),
-    ("0.5b-f16-kv16000-all", "0.5B\nF16/16K\n(24)"),
-    ("0.5b-f16-kv16000-native", "0.5B nat.\n16K\n(8)"),
-    ("7b-f16-kv8000-all", "7B\nF16/8K\n(8)"),
-    ("7b-f16-kv9500-all", "7B\n9.5K\n(8)"),
+    ("0.5b-f8-kv4000-all", "0.5B\nF8\n4K\n(24)"),
+    ("0.5b-f16-kv16000-all", "0.5B\nF16\n16K\n(24)"),
+    ("0.5b-f16-kv16000-native", "0.5B\nnative\n16K\n(8)"),
+    ("7b-f16-kv8000-all", "7B\nF16\n8K\n(8)"),
+    ("7b-f16-kv9500-all", "7B\nF16\n9.5K\n(8)"),
 ]
 
 
@@ -61,9 +61,9 @@ def build_fig3() -> pathlib.Path:
     ft = c2["frozen_transfer_analysis"]
     rows = c2["rows"]
 
-    fig = plt.figure(figsize=(7.16, 2.75))
-    gs = fig.add_gridspec(1, 3, width_ratios=[1.38, 1.16, 0.90], wspace=0.33)
-    fig.subplots_adjust(left=0.070, right=0.988, top=0.870, bottom=0.225)
+    fig = plt.figure(figsize=(7.16, 3.12))
+    gs = fig.add_gridspec(1, 3, width_ratios=[1.40, 1.13, 0.97], wspace=0.42)
+    fig.subplots_adjust(left=0.083, right=0.985, top=0.75, bottom=0.28)
 
     ax1 = fig.add_subplot(gs[0, 0])
     ax2 = fig.add_subplot(gs[0, 1])
@@ -88,6 +88,8 @@ def build_fig3() -> pathlib.Path:
         xs = np.linspace(-0.27, 0.27, n_sub)
         signed_vals = []
         miss_slot = 0
+        n_miss = sum(r["measured_stage"] != r["cal_pred_stage"] for r in sub_rows)
+        miss_offsets = np.linspace(-0.39, 0.39, n_miss) if n_miss > 1 else [0.]
         for pos_i, r in enumerate(sub_rows):
             s_err = float(r["cal_pred_mib"] - r["measured_peak_mib"])
             signed_vals.append(s_err)
@@ -101,11 +103,11 @@ def build_fig3() -> pathlib.Path:
                     edgecolors="white", linewidths=0.45, alpha=0.90, zorder=4,
                 )
             else:
-                x_pt = idx + (-0.28 + 0.19 * (miss_slot % 4))
+                x_pt = idx + float(miss_offsets[miss_slot])
                 miss_slot += 1
                 ax1.scatter(
                     [x_pt], [s_err], facecolors="white", edgecolors="#B83B2A",
-                    marker=mk, s=40, linewidths=1.35, zorder=5,
+                    marker=mk, s=43, linewidths=1.35, zorder=5,
                 )
         med_s = float(np.median(signed_vals))
         ax1.hlines(med_s, idx - 0.24, idx + 0.24, colors=CHARCOAL, lw=1.7, zorder=4)
@@ -114,19 +116,19 @@ def build_fig3() -> pathlib.Path:
         Line2D([0], [0], marker="o", ls="None", color=SLATE_BLUE, ms=5.2, mec="white", mew=0.45, label="VT hit"),
         Line2D([0], [0], marker="s", ls="None", color=TERRACOTTA, ms=5.0, mec="white", mew=0.45, label="CP hit"),
         Line2D([0], [0], marker="^", ls="None", color=SAGE_TEAL, ms=5.2, mec="white", mew=0.45, label="QD hit"),
-        Line2D([0], [0], marker="o", ls="None", mfc="white", mec="#B83B2A", mew=1.25, ms=5.4, label="Stage miss (7/72)"),
-        Patch(facecolor=SOFT_BLUE, edgecolor="none", alpha=0.75, label=f"\u00b1{medae:.2f} MiB MedAE"),
+        Line2D([0], [0], marker="o", ls="None", mfc="white", mec="#B83B2A", mew=1.25, ms=5.4, label="Miss (7/72)"),
+        Patch(facecolor=SOFT_BLUE, edgecolor="none", alpha=0.75, label=f"±{medae:.2f} band"),
     ]
     ax1.set_xticks(range(len(SUBARMS)))
-    ax1.set_xticklabels([lbl for _, lbl in SUBARMS], fontsize=8.0, linespacing=1.02)
+    ax1.set_xticklabels([lbl for _, lbl in SUBARMS], fontsize=9.0, linespacing=1.25)
     ax1.set_xlim(-0.56, len(SUBARMS) - 0.44)
     ax1.set_ylim(-58.0, 32.0)
     ax1.set_ylabel("Cal. Pred. \u2212 Meas. (MiB)")
-    ax1.set_title(f"(a) 72 Cells: Signed Error (MedAE {medae:.2f})", pad=7)
+    fig.text(0.075,0.975,"(a) 72 cells: signed errors",fontsize=10,weight="bold",va="top")
     style_axes(ax1, grid_axis="y")
     subtle_legend(
-        ax1, handles=handles_a, loc="upper right", ncol=2,
-        fontsize=7.8, columnspacing=0.55, borderpad=0.22, labelspacing=0.18, handletextpad=0.30,
+        ax1, handles=handles_a, loc="lower left", bbox_to_anchor=(-.06,1.03), ncol=2, frameon=False,
+        fontsize=9.0, columnspacing=0.55, borderpad=0.22, labelspacing=0.16, handletextpad=0.30,
     )
 
     # -------------------------------------------------------------------------
@@ -134,10 +136,10 @@ def build_fig3() -> pathlib.Path:
     # -------------------------------------------------------------------------
     mb_common = c2["margin_bins_raw_on_cal_bins"]
     bins_order = [
-        ("[0, 10)", "[0,10)\n(n=30)"),
-        ("[10, 25)", "[10,25)\n(n=14)"),
-        ("[25, 50)", "[25,50)\n(n=5)"),
-        (">= 50", "\u226550\n(n=23)"),
+        ("[0, 10)", "0–10\n(30)"),
+        ("[10, 25)", "10–25\n(14)"),
+        ("[25, 50)", "25–50\n(5)"),
+        (">= 50", "≥50\n(23)"),
     ]
     raw_pcts = [float(mb_common[k]["raw_pct"]) for k, _ in bins_order]
     cal_pcts = [float(mb_common[k]["cal_pct"]) for k, _ in bins_order]
@@ -146,15 +148,15 @@ def build_fig3() -> pathlib.Path:
 
     x_b = np.arange(len(bins_order))
     w_b = 0.35
-    ax2.bar(
+    raw_bars = ax2.bar(
         x_b - w_b / 2, raw_pcts, width=w_b,
-        color=GRID_GRAY, edgecolor=SLATE_GRAY, linewidth=0.8, hatch="///",
-        zorder=3, label=f"Raw ({c2['raw_stage_acc']})",
+        color=GRID_GRAY, edgecolor=SLATE_GRAY, linewidth=0.8,
+        zorder=3, label="Raw (hatched)",
     )
     ax2.bar(
         x_b + w_b / 2, cal_pcts, width=w_b,
         color=SLATE_BLUE, edgecolor=CHARCOAL, linewidth=0.8,
-        zorder=3, label=f"Cal. ({c2['cal_stage_acc']})",
+        zorder=3, label="Cal.",
     )
 
     heur_str = ft["baselines"]["heuristic_stage_rule"]["stage_acc"]
@@ -164,40 +166,35 @@ def build_fig3() -> pathlib.Path:
     blind_pct = float(sb_ab["cal_pct"])
 
     ax2.axhline(heur_pct, color=TERRACOTTA, ls=(0, (6, 2.5)), lw=1.25, zorder=4,
-                label=f"Heur. overall ({heur_pct:.1f}%)")
+                label="Heuristic")
     ax2.axhline(70.83, color=SLATE_GRAY, ls="-.", lw=1.15, zorder=4,
-                label="Per-arm maj. (70.8%)")
+                label="Overall oracle")
     ax2.axhline(blind_pct, color=PLUM, ls=":", lw=1.45, zorder=4,
-                label=f"Blind overall ({blind_pct:.1f}%)")
+                label="Blind")
 
-    # k/n counts cleanly above bars with opaque white halos
-    ax2.text(x_b[0] - w_b / 2 - 0.03, raw_pcts[0] + 2.4, raw_strs[0],
-             ha="center", va="bottom", fontsize=7.8, color=SLATE_GRAY,
-             bbox=dict(facecolor="white", edgecolor="none", alpha=0.94, pad=0.7), zorder=5)
-    ax2.text(x_b[0] + w_b / 2, cal_pcts[0] + 2.4, cal_strs[0],
-             ha="center", va="bottom", fontsize=7.8, fontweight="bold", color=CHARCOAL,
-             bbox=dict(facecolor="white", edgecolor="none", alpha=0.94, pad=0.7), zorder=5)
+    # Counts are above the maximum bar height, away from baseline strokes.
+    ax2.text(x_b[0], 130, raw_strs[0] + "\n" + cal_strs[0], ha="center", va="top",
+             fontsize=9, linespacing=1.25, color=CHARCOAL)
     for i in range(1, len(bins_order)):
-        ax2.text(x_b[i], 102.5, cal_strs[i],
-                 ha="center", va="bottom", fontsize=7.8, fontweight="bold", color=CHARCOAL, zorder=5)
-    ax2.text(2.0, 113.0, "58.3% cov. (42/72)", ha="center", va="bottom",
-             fontsize=7.8, style="italic", color=SLATE_BLUE,
-             bbox=dict(facecolor="white", edgecolor="none", alpha=0.92, pad=0.6), zorder=5)
-
+        ax2.text(x_b[i], 105, cal_strs[i], ha="center", va="bottom",
+                 fontsize=9, fontweight="bold", color=CHARCOAL)
     ax2.set_xticks(x_b)
-    ax2.set_xticklabels([lbl for _, lbl in bins_order], fontsize=8.0, linespacing=1.05)
+    ax2.set_xticklabels([lbl for _, lbl in bins_order], fontsize=9.0, linespacing=1.25)
     ax2.set_yticks([0, 25, 50, 75, 100])
     ax2.set_xlim(-0.55, 3.55)
-    ax2.set_ylim(0, 176)
-    ax2.set_xlabel("Common Cal.-Margin Bin (MiB)")
-    ax2.set_ylabel("Stage Accuracy (%)")
-    ax2.set_title("(b) Common Cal. Bins (42/42 \u2265 10)", pad=7)
+    ax2.set_ylim(0, 140)
+    ax2.set_xlabel("Cal. margin (MiB)\nUpper edge excluded")
+    ax2.set_ylabel("Stage accuracy (%)")
+    fig.text(0.48,0.975,"(b) Margin bins (42/42 ≥ 10)",fontsize=10,weight="bold",va="top",ha="center")
     style_axes(ax2, grid_axis="y")
     subtle_legend(
-        ax2, loc="upper center", ncol=2,
-        fontsize=7.8, columnspacing=0.6, handlelength=1.2,
-        borderpad=0.25, labelspacing=0.18, handletextpad=0.30,
+        ax2, loc="lower left", bbox_to_anchor=(-.13,1.025), ncol=2, frameon=False,
+        fontsize=9.0, columnspacing=0.6, handlelength=1.2,
+        borderpad=0.25, labelspacing=0.16, handletextpad=0.30,
     )
+
+    for bar in raw_bars:
+        hatch_bar(ax2, bar, spacing_pt=4.5, color=SLATE_GRAY)
 
     # -------------------------------------------------------------------------
     # Panel (c): 2 Paired Switches (4/4 Endpoints Slope Graph)
@@ -234,33 +231,30 @@ def build_fig3() -> pathlib.Path:
     d408 = m408_qd - m408_cp
     dpred = c_qd - c_cp
     ax3.text(
-        1.34, 2436.0,
-        f"Meas.: +{d245:.1f} / +{d408:.1f}\nPred.: +{dpred:.2f} MiB",
-        fontsize=7.8, fontweight="bold", color=CHARCOAL, ha="right", va="top",
-        linespacing=1.08,
-        bbox=dict(facecolor="white", edgecolor="none", alpha=0.94, pad=0.9),
+        0.5, 2405.0,
+        f"Meas. +{d245:.1f}/+{d408:.1f}\nPred. +{dpred:.2f}",
+        fontsize=9.0, fontweight="bold", color=CHARCOAL, ha="center", va="top",
+        linespacing=1.25,
         zorder=7,
     )
 
     handles_c = [
-        Line2D([0], [0], color=CHARCOAL, ls="-", lw=1.7, label="Meas. 245 (CP\u2192QD)"),
-        Line2D([0], [0], color="#3B6EA5", ls="-.", lw=1.55, label="Meas. 408 (CP\u2192QD)"),
-        Line2D([0], [0], color=SLATE_GRAY, ls="--", lw=1.4, label="Cal. Pred. (+45.12)"),
-        Line2D([0], [0], marker="s", ls="None", color=TERRACOTTA, ms=4.8, label="CP (Q=11)"),
-        Line2D([0], [0], marker="^", ls="None", color=SAGE_TEAL, ms=5.2, label="QD (Q=161)"),
+        Line2D([0], [0], color=CHARCOAL, ls="-", lw=1.7, label="Meas. 245"),
+        Line2D([0], [0], color="#3B6EA5", ls="-.", lw=1.55, label="Meas. 408"),
+        Line2D([0], [0], color=SLATE_GRAY, ls="--", lw=1.4, label="Cal. pred."),
     ]
     ax3.set_xticks([0, 1])
-    ax3.set_xticklabels(["CP sched.\n(Q=11)", "QD sched.\n(Q=161)"], fontsize=8.0, linespacing=1.05)
-    ax3.set_xlim(-0.36, 1.38)
-    ax3.set_ylim(2410, 2522)
-    ax3.set_yticks([2420, 2440, 2460, 2480, 2500])
-    ax3.set_xlabel("Paired Schedule (0.5B, 16K)")
-    ax3.set_ylabel("Peak Alloc. (MiB)")
-    ax3.set_title("(c) (t, Q) Switches (4/4)", pad=7)
+    ax3.set_xticklabels(["CP sched.\n(Q=11)", "QD sched.\n(Q=161)"], fontsize=9.0, linespacing=1.25)
+    ax3.set_xlim(-0.36, 1.36)
+    ax3.set_ylim(2365, 2505)
+    ax3.set_yticks([2430, 2460, 2490])
+    ax3.set_xlabel("Schedule (0.5B, 16K)")
+    ax3.set_ylabel("Peak alloc. (MiB)")
+    fig.text(0.83,0.975,"(c) (t, Q) switches",fontsize=10,weight="bold",va="top",ha="center")
     style_axes(ax3, grid_axis="y")
     subtle_legend(
-        ax3, handles=handles_c, loc="upper left",
-        fontsize=7.8, borderpad=0.20, labelspacing=0.16, handlelength=1.25, handletextpad=0.35,
+        ax3, handles=handles_c, loc="lower left", bbox_to_anchor=(0,1.025), frameon=False,
+        fontsize=9.0, borderpad=0.20, labelspacing=0.16, handlelength=1.25, handletextpad=0.35,
     )
 
     OUT_PDF.parent.mkdir(parents=True, exist_ok=True)

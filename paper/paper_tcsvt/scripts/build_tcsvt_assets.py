@@ -22,6 +22,7 @@ from make_fig4 import build_fig4
 from make_fig5 import build_fig5
 from make_orcid_icon import build_orcid_icon
 from make_supp_fig1 import build_supp_fig1
+from build_part3_tables import write_part3_tables
 
 LOCK_PATH = TCSVT_DIR / "path_c_numbers_lock.json"
 FIG_DIR = TCSVT_DIR / "figures"
@@ -812,6 +813,8 @@ Lean TTFT capture & $n{{=}}6$ Base./Cap.-first & Lean TTFT (ms) & $+44.97$ / $+5
     )
     paths.append(supp_c2s)
 
+    part3 = json.loads((TCSVT_DIR / "part3_numbers_lock.json").read_text(encoding="utf-8"))
+    paths.extend(write_part3_tables(part3, TAB_DIR, SUPP_DIR))
     return paths
 
 
