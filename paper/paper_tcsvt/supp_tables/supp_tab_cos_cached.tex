@@ -4,10 +4,10 @@
 \caption{Fail-Closed \texttt{cos\_cached} Guard Forensics Across Stage~C2 (3 of 152 Workers, Attempt~1).}
 \label{tab:supp_cos_cached}
 \scriptsize
-\setlength{\tabcolsep}{3pt}
+\setlength{\tabcolsep}{4.5pt}
 \begin{tabular}{@{}lrrrrlrl@{}}
 \toprule
-Worker & Mismatch Layers & First Layer & Diff Bytes & First Coord & $|\Delta|$ (1-ULP) & Dtype & Retry \\
+Worker & Mismatch layers & First layer & Diff bytes & First Coord & $|\Delta|$ (1-ULP) & Dtype & Retry \\
 \midrule
 \texttt{c2-113-0.5b-f8-kv4000-all-attribution} & 23 & 1 & 24,858 & [19114, 49] & 0.00048828125 & torch.float16 & ok \\
 \texttt{c2-132-0.5b-f16-kv16000-all-attribution} & 23 & 1 & 28,070 & [13653, 27] & 0.00048828125 & torch.float16 & ok \\

@@ -1,7 +1,7 @@
 % Generated from part3_numbers_lock.json; do not edit.
 \begin{table*}[!t]
 \centering
-\caption{Pinned CPU stratified results (1/1).}
+\caption{Pinned CPU stratified results.}
 \label{tab:supp-part3-cpu-1}
 \scriptsize
 \setlength{\tabcolsep}{3pt}
@@ -39,10 +39,10 @@ fake & sweep\_extra & raw & 29/30 & 61.36 & 1,228.69 & 102.50 & [83.33, 99.41] \
 
 \begin{table*}[!t]
 \centering
-\caption{G1 paired contrasts by clip.}
+\caption{G1 primary paired interventions by clip.}
 \label{tab:supp-part3-g1-1}
 \scriptsize
-\setlength{\tabcolsep}{3pt}
+\setlength{\tabcolsep}{4pt}
 \begin{tabular}{@{}lllrrrl@{}}
 \toprule
 Contrast & Clip & Status & Meas. delta & Pred. delta & Wall delta (s) & Winners \\
@@ -67,16 +67,16 @@ prompt\_order & 492 & ok/ok & $+26.39941$ & $+36.01184$ & $-0.3185$ & qa\_decode
 \end{tabular}
 \par\smallskip
 \begin{minipage}{0.98\textwidth}
-\footnotesize Peak or CP--VT gap difference in MiB; positive order delta means order20 minus order140.
+\footnotesize Peak or CP--VT gap difference in MiB. Positive order delta means order20 minus order140. Exact two-sided Order: sign/permutation $p=0.0078125/0.0078125$; Timing: sign/permutation $p=0.0078125/0.0078125$; Bonferroni $\alpha=0.025$.
 \end{minipage}
 \end{table*}
 
 \begin{table*}[!t]
 \centering
-\caption{G1 paired contrasts by clip.}
+\caption{G1 paired null controls by clip.}
 \label{tab:supp-part3-g1-2}
 \scriptsize
-\setlength{\tabcolsep}{3pt}
+\setlength{\tabcolsep}{4pt}
 \begin{tabular}{@{}lllrrrl@{}}
 \toprule
 Contrast & Clip & Status & Meas. delta & Pred. delta & Wall delta (s) & Winners \\
@@ -101,7 +101,7 @@ saturated & 492 & guard/ok & -- & -- & -- & -- \\
 \end{tabular}
 \par\smallskip
 \begin{minipage}{0.98\textwidth}
-\footnotesize Peak or CP--VT gap difference in MiB; positive order delta means order20 minus order140.
+\footnotesize Peak or CP--VT gap differences in MiB; the incomplete guarded pair is excluded from the observed-pair statistics.
 \end{minipage}
 \end{table*}
 
@@ -189,26 +189,26 @@ Budget & Cap & Allocator & Status & Lean alloc. & Trace alloc. & Res. delta & Wa
 \caption{G2 targeted shared-RoPE follow-up (15 launches).}
 \label{tab:supp-part3-g2-guard}
 \scriptsize
-\setlength{\tabcolsep}{3pt}
+\setlength{\tabcolsep}{6pt}
 \begin{tabular}{@{}lllcrr@{}}
 \toprule
 Run & Status & Candidate & Parity & Cos max ULP & Sin max ULP \\
 \midrule
-guard-113-0.5b-f8-kv4000-all-0 & ok & ok & yes & 0 & 0 \\
-guard-113-0.5b-f8-kv4000-all-1 & ok & ok & yes & 0 & 0 \\
-guard-113-0.5b-f8-kv4000-all-2 & ok & ok & yes & 0 & 0 \\
-guard-113-0.5b-f8-kv4000-all-3 & ok & ok & yes & 0 & 0 \\
-guard-113-0.5b-f8-kv4000-all-4 & ok & ok & yes & 0 & 0 \\
-guard-132-0.5b-f16-kv16000-all-0 & ok & ok & yes & 0 & 0 \\
-guard-132-0.5b-f16-kv16000-all-1 & ok & ok & yes & 0 & 0 \\
-guard-132-0.5b-f16-kv16000-all-2 & ok & ok & yes & 0 & 0 \\
-guard-132-0.5b-f16-kv16000-all-3 & ok & ok & yes & 0 & 0 \\
-guard-132-0.5b-f16-kv16000-all-4 & ok & ok & yes & 0 & 0 \\
-guard-ctrl1-245-0.5b-f16-kv16000-all-qd-0 & ok & ok & yes & 0 & 0 \\
-guard-ctrl1-245-0.5b-f16-kv16000-all-qd-1 & ok & ok & yes & 0 & 0 \\
-guard-ctrl1-245-0.5b-f16-kv16000-all-qd-2 & ok & ok & yes & 0 & 0 \\
-guard-ctrl1-245-0.5b-f16-kv16000-all-qd-3 & ok & ok & yes & 0 & 0 \\
-guard-ctrl1-245-0.5b-f16-kv16000-all-qd-4 & ok & ok & yes & 0 & 0 \\
+\mbox{guard-113-0.5b-f8-kv4000-all-0} & ok & ok & yes & 0 & 0 \\
+\mbox{guard-113-0.5b-f8-kv4000-all-1} & ok & ok & yes & 0 & 0 \\
+\mbox{guard-113-0.5b-f8-kv4000-all-2} & ok & ok & yes & 0 & 0 \\
+\mbox{guard-113-0.5b-f8-kv4000-all-3} & ok & ok & yes & 0 & 0 \\
+\mbox{guard-113-0.5b-f8-kv4000-all-4} & ok & ok & yes & 0 & 0 \\
+\mbox{guard-132-0.5b-f16-kv16000-all-0} & ok & ok & yes & 0 & 0 \\
+\mbox{guard-132-0.5b-f16-kv16000-all-1} & ok & ok & yes & 0 & 0 \\
+\mbox{guard-132-0.5b-f16-kv16000-all-2} & ok & ok & yes & 0 & 0 \\
+\mbox{guard-132-0.5b-f16-kv16000-all-3} & ok & ok & yes & 0 & 0 \\
+\mbox{guard-132-0.5b-f16-kv16000-all-4} & ok & ok & yes & 0 & 0 \\
+\mbox{guard-ctrl1-245-0.5b-f16-kv16000-all-qd-0} & ok & ok & yes & 0 & 0 \\
+\mbox{guard-ctrl1-245-0.5b-f16-kv16000-all-qd-1} & ok & ok & yes & 0 & 0 \\
+\mbox{guard-ctrl1-245-0.5b-f16-kv16000-all-qd-2} & ok & ok & yes & 0 & 0 \\
+\mbox{guard-ctrl1-245-0.5b-f16-kv16000-all-qd-3} & ok & ok & yes & 0 & 0 \\
+\mbox{guard-ctrl1-245-0.5b-f16-kv16000-all-qd-4} & ok & ok & yes & 0 & 0 \\
 \bottomrule
 \end{tabular}
 \end{table*}
@@ -218,27 +218,27 @@ guard-ctrl1-245-0.5b-f16-kv16000-all-qd-4 & ok & ok & yes & 0 & 0 \\
 \caption{G3 max-shape peak-only probe results.}
 \label{tab:supp-part3-g3}
 \scriptsize
-\setlength{\tabcolsep}{3pt}
+\setlength{\tabcolsep}{5pt}
 \begin{tabular}{@{}llrrrrr@{}}
 \toprule
 Cell & Status & Lean peak & Probe peak & Probe AE & Analytical AE & GPU (s) \\
 \midrule
-245-0.5b-f8-kv784-native & ok & 3,348.09 & 3,345.71 & 2.38 & 2.98 & 0.494 \\
-245-0.5b-f16-kv784-all & ok & 2,066.98 & 2,066.79 & 0.19 & 23.96 & 0.277 \\
-245-0.5b-f16-kv4000-native & ok & 4,836.55 & 4,818.66 & 17.89 & 8.76 & 0.592 \\
-245-0.5b-f16-kv50000-all & ok & 3,729.39 & 3,507.33 & 222.06 & 0.01 & 0.471 \\
-245-7b-f16-kv784-native & ok & 18,906.53 & 18,883.74 & 22.79 & 50.45 & 1.034 \\
-245-7b-f16-kv4000-all & ok & 16,501.96 & 16,497.44 & 4.52 & 52.64 & 0.855 \\
-245-7b-f16-kv16000-all & ok & 18,309.04 & 17,874.21 & 434.83 & 30.21 & 1.225 \\
-245-7b-f16-kv50000-native & ok & 25,052.53 & 24,540.22 & 512.31 & 29.15 & 2.370 \\
-1-0.5b-f8-kv4000-all & ok & 1,949.71 & 1,948.97 & 0.74 & 3.03 & 0.204 \\
-158-0.5b-f16-kv16000-all & guard & -- & -- & -- & -- & -- \\
-41-0.5b-f8-kv4000-all & ok & 1,963.50 & 1,948.97 & 14.53 & 6.75 & 0.150 \\
-342-0.5b-f16-kv16000-all & ok & 2,436.79 & 2,337.72 & 99.07 & 3.42 & 0.344 \\
-83-0.5b-f16-kv16000-native & ok & 5,132.26 & 5,127.33 & 4.93 & 31.22 & 0.621 \\
-333-0.5b-f8-kv4000-all & ok & 1,949.71 & 1,948.97 & 0.74 & 3.03 & 0.207 \\
-112-0.5b-f16-kv16000-all & ok & 2,437.85 & 2,428.52 & 9.33 & 4.66 & 0.351 \\
-194-0.5b-f8-kv4000-all & ok & 1,950.34 & 1,948.97 & 1.37 & 9.59 & 0.217 \\
+\mbox{245-0.5b-f8-kv784-native} & ok & 3,348.09 & 3,345.71 & 2.38 & 2.98 & 0.494 \\
+\mbox{245-0.5b-f16-kv784-all} & ok & 2,066.98 & 2,066.79 & 0.19 & 23.96 & 0.277 \\
+\mbox{245-0.5b-f16-kv4000-native} & ok & 4,836.55 & 4,818.66 & 17.89 & 8.76 & 0.592 \\
+\mbox{245-0.5b-f16-kv50000-all} & ok & 3,729.39 & 3,507.33 & 222.06 & 0.01 & 0.471 \\
+\mbox{245-7b-f16-kv784-native} & ok & 18,906.53 & 18,883.74 & 22.79 & 50.45 & 1.034 \\
+\mbox{245-7b-f16-kv4000-all} & ok & 16,501.96 & 16,497.44 & 4.52 & 52.64 & 0.855 \\
+\mbox{245-7b-f16-kv16000-all} & ok & 18,309.04 & 17,874.21 & 434.83 & 30.21 & 1.225 \\
+\mbox{245-7b-f16-kv50000-native} & ok & 25,052.53 & 24,540.22 & 512.31 & 29.15 & 2.370 \\
+\mbox{1-0.5b-f8-kv4000-all} & ok & 1,949.71 & 1,948.97 & 0.74 & 3.03 & 0.204 \\
+\mbox{158-0.5b-f16-kv16000-all} & guard & -- & -- & -- & -- & -- \\
+\mbox{41-0.5b-f8-kv4000-all} & ok & 1,963.50 & 1,948.97 & 14.53 & 6.75 & 0.150 \\
+\mbox{342-0.5b-f16-kv16000-all} & ok & 2,436.79 & 2,337.72 & 99.07 & 3.42 & 0.344 \\
+\mbox{83-0.5b-f16-kv16000-native} & ok & 5,132.26 & 5,127.33 & 4.93 & 31.22 & 0.621 \\
+\mbox{333-0.5b-f8-kv4000-all} & ok & 1,949.71 & 1,948.97 & 0.74 & 3.03 & 0.207 \\
+\mbox{112-0.5b-f16-kv16000-all} & ok & 2,437.85 & 2,428.52 & 9.33 & 4.66 & 0.351 \\
+\mbox{194-0.5b-f8-kv4000-all} & ok & 1,950.34 & 1,948.97 & 1.37 & 9.59 & 0.217 \\
 \bottomrule
 \end{tabular}
 \par\smallskip

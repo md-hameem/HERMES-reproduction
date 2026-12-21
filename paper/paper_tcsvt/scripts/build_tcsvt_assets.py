@@ -46,6 +46,8 @@ def tex_escape(s: str) -> str:
 
 def write_tables(lock: dict) -> list[pathlib.Path]:
     paths: list[pathlib.Path] = []
+    part3 = json.loads((TCSVT_DIR / "part3_numbers_lock.json").read_text(encoding="utf-8"))
+    fake = part3["cpu_faketensor"]["methods"]["fake"]
     b = lock["baseline_32g"]
     c2 = lock["c2_unseen_generalization"]
     c3 = lock["c3_oom_allocator"]
@@ -59,10 +61,10 @@ def write_tables(lock: dict) -> list[pathlib.Path]:
     tab1.write_text(
         rf"""\begin{{table*}}[!t]
 \centering
-\caption{{Unified Execution Matrix Across the Baseline Suite and Path~C Validation on a 32~GiB RTX~4080~SUPER Cloud SKU.}}
+\caption{{Unified Execution Matrix: Baseline Suite, Path~C, and Part~3 Validation.}}
 \label{{tab:study_matrix}}
 \scriptsize
-\setlength{{\tabcolsep}}{{1.8pt}}
+\setlength{{\tabcolsep}}{{1.4pt}}
 \begin{{tabular}}{{@{{}}llllrll@{{}}}}
 \toprule
 Track / Stage & Backbones & Runtime & Clips / Scope & Cells (Runs) & Bottleneck & Outcome / Status \\
@@ -75,8 +77,14 @@ Path~C Stage~C2 (Unseen) & OV 0.5B, 7B & Legacy \texttt{{4.45}} & 24 unseen (72)
 Path~C Stage~C3 (OOM) & OV 7B ($F{{=}}16$) & Legacy \texttt{{4.45}} & Clip 245, 16/24~GiB caps & 17 $\times$ 2 (34) & VT/CP/\texttt{{post\_qa}} & {c3['summary']['ok_runs']} OK / {c3['summary']['oom_runs']} OOM (0.00 diff) \\
 Path~C Stage~C1 (Runtime) & OV 0.5B, 7B & Modern \texttt{{4.57.1}} & Clip 245, $J{{=}}0$ RoPE & 10 (20) & VT / CP & {c1['summary']['cal_stage_acc']}; Diff {c1['post_hoc_457_lifecycle_diff']['stage_acc']} ({c1['post_hoc_457_lifecycle_diff']['median_abs_err_mib']:.2f}~MiB) \\
 Path~C Stage~C4 (Cross-VLM) & IV3 1B, 8B (\texttt{{bf16}}) & Modern \texttt{{4.57.1}} & Clips 453, 245, 408, 227 & 16 (32) & VT / CP & {c4['summary']['raw_stage_acc']}; Diff {c4['post_hoc_457_lifecycle_diff']['stage_acc']} ({c4['post_hoc_457_lifecycle_diff']['median_abs_err_mib']:.2f}~MiB) \\
+Part~3 (3.0 CPU) & OV 0.5B, 7B & Legacy 4.45 & 102 evaluation cells & 102 (1) & Stage / peak & Analytical 95/102; fake 73/102 cal. \\
+Part~3 (G1 Causal) & OV 0.5B & Legacy 4.45 & 8 unseen clips & 72 (72) & CP / QD / VT & 71 OK; 1 guard, fixed-$Q$ 0/8 flips \\
+Part~3 (G2 Alloc./RoPE) & OV 0.5B, 7B & Legacy 4.45 & 5 alloc. configs + probes & 35 (35) & Alloc. / RoPE & 27 OK; 8 OOM \\
+Part~3 (G3 Probe) & OV 0.5B, 7B & Legacy 4.45 & Max-shape cells & 16 (16) & Peak only & 15 OK; 1 guard \\
+Part~3 (G4 Modern) & OV / IV3 & Modern 4.57.1 & 12 dev + 128 held out & 140 (140) & Stage / peak & 140 OK; full 120/128 cal. \\
 \bottomrule
 \end{{tabular}}
+\par\smallskip\footnotesize OV = LLaVA-OneVision; IV3 = InternVL3. Part~3: {part3['receipt_count']} archived receipts (CPU receipt holds both methods).
 \end{{table*}}
 """,
         encoding="utf-8",
@@ -131,7 +139,7 @@ Arm & Alloc. & Res. & Save & Stage & Pairs \\
 \label{tab:notation_lifetimes}
 \scriptsize
 \setlength{\tabcolsep}{1.5pt}
-\begin{tabular}{@{}llllL{2.05in}@{}}
+\begin{tabular}{@{}llllL{1.82in}@{}}
 \toprule
 Symbol / Term & Stage / Eq. & Exact Meaning / PyTorch Object & Shape / Formula & Allocation \& Release \\
 \midrule
@@ -186,16 +194,16 @@ $\lambda = 6Vn$ & Bytes & $V{=}151,936$ (pad.\ 152,000/152,128) & FP16+FP32 visu
     diag = b["diagnostics"]
     sw_d = diag["sweep"]
     ex_d = diag["extra"]
-    ft_sa_s = b["faketensor_schedule_aware"]["sweep_summary"]
-    ft_sa_e = b["faketensor_schedule_aware"]["extra_summary"]
+    ft_sa_s = fake["metrics"]["sweep"]
+    ft_sa_e = fake["metrics"]["extra"]
     tab_abl = TAB_DIR / "tab_ablation_suite.tex"
     tab_abl.write_text(
         rf"""\begin{{table}}[!t]
 \centering
-\caption{{Retrospective Estimator \& \texttt{{FakeTensor}} Ablation on 32~GiB Suites (Clip~245 Sweep and 6 Transition Schedules).}}
+\caption{{Pinned Legacy Estimator \& \texttt{{FakeTensor}} Ablation on 32~GiB Suites (Clip~245 Sweep and 6 Transition Schedules).}}
 \label{{tab:ablations_32g}}
 \scriptsize
-\setlength{{\tabcolsep}}{{1.5pt}}
+\setlength{{\tabcolsep}}{{1.1pt}}
 \begin{{tabular}}{{@{{}}l@{{\hspace{{4pt}}}}rrrrrr@{{}}}}
 \toprule
 & \multicolumn{{3}}{{c}}{{Clip 245 (16 cells)}} & \multicolumn{{3}}{{c}}{{Transition (14 cells)}} \\
@@ -203,14 +211,14 @@ $\lambda = 6Vn$ & Bytes & $V{=}151,936$ (pad.\ 152,000/152,128) & FP16+FP32 visu
 Estimator & Stage & Med. & Max. & Stage & Med. & Max. \\
 \midrule
 \texttt{{FakeTensor}} (1-fwd) & -- & {sw_d['errors']['faketensor'][0]:,.2f} & {sw_d['errors']['faketensor'][1]:,.2f} & -- & {ex_d['errors']['faketensor'][0]:.2f} & {ex_d['errors']['faketensor'][1]:,.2f} \\
-\texttt{{FakeTensor}} (sched.\ raw) & {ft_sa_s['raw_stage_acc']} & {ft_sa_s['raw_median_abs_err_mib']:.2f} & {ft_sa_s['raw_max_abs_err_mib']:.2f} & {ft_sa_e['raw_stage_acc']} & {ft_sa_e['raw_median_abs_err_mib']:.2f} & {ft_sa_e['raw_max_abs_err_mib']:.2f} \\
-\texttt{{FakeTensor}} (sched.\ cal.) & {ft_sa_s['cal_stage_acc']} & {ft_sa_s['cal_median_abs_err_mib']:.2f} & {ft_sa_s['cal_max_abs_err_mib']:.2f} & {ft_sa_e['cal_stage_acc']} & {ft_sa_e['cal_median_abs_err_mib']:.2f} & {ft_sa_e['cal_max_abs_err_mib']:.2f} \\
+\texttt{{FakeTensor}} (sched.\ raw) & {ft_sa_s['raw']['hits']}/{ft_sa_s['raw']['n']} & {ft_sa_s['raw']['medae_mib']:.2f} & {ft_sa_s['raw']['maxae_mib']:.2f} & {ft_sa_e['raw']['hits']}/{ft_sa_e['raw']['n']} & {ft_sa_e['raw']['medae_mib']:.2f} & {ft_sa_e['raw']['maxae_mib']:.2f} \\
+\texttt{{FakeTensor}} (sched.\ cal.) & {ft_sa_s['cal']['hits']}/{ft_sa_s['cal']['n']} & {ft_sa_s['cal']['medae_mib']:.2f} & {ft_sa_s['cal']['maxae_mib']:.2f} & {ft_sa_e['cal']['hits']}/{ft_sa_e['cal']['n']} & {ft_sa_e['cal']['medae_mib']:.2f} & {ft_sa_e['cal']['maxae_mib']:.2f} \\
 $W+\kappa(p_0+B)+\delta_{{\mathrm{{base}}}}$ & -- & {sw_d['errors']['naive'][0]:.2f} & {sw_d['errors']['naive'][1]:,.2f} & -- & {ex_d['errors']['naive'][0]:.2f} & {ex_d['errors']['naive'][1]:.2f} \\
 $W+\kappa B+\text{{vis.\ logits}}+\delta$ & -- & {sw_d['errors']['adjusted'][0]:.2f} & {sw_d['errors']['adjusted'][1]:,.2f} & -- & {ex_d['errors']['adjusted'][0]:.2f} & {ex_d['errors']['adjusted'][1]:.2f} \\
 Heuristic rule & {sw_d['hits']['rule']}/16 & -- & -- & {ex_d['hits']['rule']}/14 & -- & -- \\
 \midrule
 Lifetime ($\delta_s=0$, raw) & {sw_d['hits']['raw']}/16 & {sw_d['errors']['raw'][0]:.2f} & {sw_d['errors']['raw'][1]:.2f} & {ex_d['hits']['raw']}/14 & {ex_d['errors']['raw'][0]:.2f} & {ex_d['errors']['raw'][1]:.2f} \\
-Lifetime (global {diag['global_offset_mib']:.2f}) & {sw_d['hits']['global']}/16 & {sw_d['errors']['global'][0]:.2f} & {sw_d['errors']['global'][1]:.2f} & {ex_d['hits']['global']}/14 & {ex_d['errors']['global'][0]:.2f} & {ex_d['errors']['global'][1]:.2f} \\
+Lifetime (global~{diag['global_offset_mib']:.2f}) & {sw_d['hits']['global']}/16 & {sw_d['errors']['global'][0]:.2f} & {sw_d['errors']['global'][1]:.2f} & {ex_d['hits']['global']}/14 & {ex_d['errors']['global'][0]:.2f} & {ex_d['errors']['global'][1]:.2f} \\
 \textbf{{Lifetime (frozen $\delta_s$)}} & \textbf{{{sw_d['hits']['frozen']}/16}} & \textbf{{{sw_d['errors']['frozen'][0]:.2f}}} & \textbf{{{sw_d['errors']['frozen'][1]:.2f}}} & \textbf{{{ex_d['hits']['frozen']}/14}} & \textbf{{{ex_d['errors']['frozen'][0]:.2f}}} & \textbf{{{ex_d['errors']['frozen'][1]:.2f}}} \\
 \bottomrule
 \end{{tabular}}
@@ -228,8 +236,6 @@ Lifetime (global {diag['global_offset_mib']:.2f}) & {sw_d['hits']['global']}/16 
     raw_ci = c2["raw_stage_wilson95"]
     cal_ci = c2["cal_stage_wilson95"]
     loco_ci = loco["loco_stage_wilson95"]
-    ft_sa_s = b["faketensor_schedule_aware"]["sweep_summary"]
-    ft_sa_e = b["faketensor_schedule_aware"]["extra_summary"]
     c2_unseen = [r for r in c2["rows"] if not r["cell"].startswith("ctrl")]
     ge10 = [r for r in c2_unseen if r.get("cal_margin_mib", 0.0) >= 10.0]
     ge10_hits = sum(1 for r in ge10 if r["cal_pred_stage"] == r["measured_stage"])
@@ -274,7 +280,7 @@ Ours (LOCO, \texttt{{7B/all}}) & 16 cells & \textbf{{16/16}} (80.6--100\%) & \te
 \midrule
 2 switches (4 endpts) & 245 / 408 & \textbf{{4/4}} (raw \& cal) & {flip_med:.2f} (cal.) & {flip_max:.2f} \\
 \midrule
-\multicolumn{{5}}{{@{{}}p{{0.96\columnwidth}}@{{}}}}{{\footnotesize Errors in MiB. Equal-clip 95\% CI uses duration-stratified bootstrap (unstratified 77.5--95.0\%). $^\dagger$Common cal.-margin bins (Cal / Raw): $[0,10)=23/30$ ($4.55$) / {mb_rc['[0, 10)']['raw_stage_acc']} ({mb_rc['[0, 10)']['raw_pct']:.1f}\%, {mb_rc['[0, 10)']['raw_median_abs_err_mib']:.2f}); $[10,25)=14/14$ ($10.49$) / {mb_rc['[10, 25)']['raw_stage_acc']}; $[25,50)=5/5$ ($29.28$) / {mb_rc['[25, 50)']['raw_stage_acc']}; $[50,\infty)=23/23$ ($29.71$) / {mb_rc['>= 50']['raw_stage_acc']}. Per-subarm oracle majority: 51/72 (70.8\%); saturated proxy: 57/72 (79.2\%). Schedule-blind equal-clip mean acc.: {c2_sb['equal_clip_stage_acc_pct']:.2f}\% vs.\ ours {c2_sb['aware_equal_clip_stage_acc_pct']:.2f}\% (+10.00~pp; primary exact clip sign/perm $p{{=}}0.0625$, secondary cell McNemar $p{{=}}{c2_sb['mcnemar_exact_p']:.4f}$). Calibrated schedule-aware \texttt{{FakeTensor}} achieves {ft_sa_s['cal_stage_acc']} ({ft_sa_s['cal_median_abs_err_mib']:.2f}~MiB) in 15.39~s (53,402$\times$) on Clip~245 and {ft_sa_e['cal_stage_acc']} ({ft_sa_e['cal_median_abs_err_mib']:.2f}~MiB) in 15.93~s (45,759$\times$) on Path~B vs.\ $0.288$--$0.348$~ms analytical.}} \\
+\multicolumn{{5}}{{@{{}}p{{0.96\columnwidth}}@{{}}}}{{\footnotesize Errors in MiB. Equal-clip 95\% CI uses duration-stratified bootstrap (unstratified 77.5--95.0\%). $^\dagger$Common cal.-margin bins (Cal / Raw): $[0,10)=23/30$ ($4.55$) / {mb_rc['[0, 10)']['raw_stage_acc']} ({mb_rc['[0, 10)']['raw_pct']:.1f}\%, {mb_rc['[0, 10)']['raw_median_abs_err_mib']:.2f}); $[10,25)=14/14$ ($10.49$) / {mb_rc['[10, 25)']['raw_stage_acc']}; $[25,50)=5/5$ ($29.28$) / {mb_rc['[25, 50)']['raw_stage_acc']}; $[50,\infty)=23/23$ ($29.71$) / {mb_rc['>= 50']['raw_stage_acc']}. Per-subarm oracle majority: 51/72 (70.8\%); saturated proxy: 57/72 (79.2\%). Schedule-blind equal-clip mean acc.: {c2_sb['equal_clip_stage_acc_pct']:.2f}\% vs.\ ours {c2_sb['aware_equal_clip_stage_acc_pct']:.2f}\% (+10.00~pp; primary exact clip sign/perm $p{{=}}0.0625$, secondary cell McNemar $p{{=}}{c2_sb['mcnemar_exact_p']:.4f}$).}} \\
 \bottomrule
 \end{{tabular}}
 \end{{table}}
@@ -330,7 +336,7 @@ Target Cap & $B$ / Arm & Cohort & Cal.\ Pred.\ (MiB) & Default Alloc.\ (Stage at
         + "\n".join(c3_lines)
         + r"""
 \midrule
-\multicolumn{7}{@{}p{0.96\textwidth}@{}}{\footnotesize 17 pairs over 11 configs (34 runs, 6 configs---\texttt{784, 2K, 3K, 3.5K, 4K, 50K-all}---had 0.00~MiB repeat difference): 1 \texttt{BOTH-OK} (\texttt{kv32000-all}), 8 \texttt{ALLOC-RESCUE} across 5 distinct allocator-sensitive configs (\texttt{784/2K/45K/48K/50K-all}; * marks the 4/4 author-designated \texttt{abstain\_reserved\_above\_cap} pairs), 2 \texttt{NEAR-CAP-OOM} (\texttt{kv3000-all}), and 6 \texttt{EXCEEDS} (12/12 runs OOM). $^\dagger$Censored OOM reserves, required peak unknown. G2 hypotheses: 4K expandable reserve of 16,386~MiB reflects 2~MiB rounding and standalone allowance excludes 257.12~MiB of context.} \\
+\multicolumn{7}{@{}p{0.96\textwidth}@{}}{\footnotesize 17 pairs over 11 configs (34 runs, 6 configs---\texttt{784, 2K, 3K, 3.5K, 4K, 50K-all}---had 0.00~MiB repeat difference): 1 \texttt{BOTH-OK} (\texttt{kv32000-all}), 8 \texttt{ALLOC-RESCUE} across 5 distinct allocator-sensitive configs (\texttt{784/2K/45K/48K/50K-all}; two starred configurations represent all 4/4 author-designated \texttt{abstain\_reserved\_above\_cap} pairs), 2 \texttt{NEAR-CAP-OOM} (\texttt{kv3000-all}), and 6 \texttt{EXCEEDS} (12/12 runs OOM). $^\dagger$Censored OOM reserves, required peak unknown. Allocator notes: 4K expandable reserve of 16,386~MiB reflects 2~MiB rounding and standalone allowance excludes 257.12~MiB of context.} \\
 \bottomrule
 \end{tabular}
 \end{table*}
@@ -449,7 +455,7 @@ C4: IV3 (16) & Auth.-Desig.\ Zero-Cal & {c4_s['raw_stage_acc']} & {c4_s['raw_med
     supp_cos.write_text(
         "% Live cos_cached 1-ULP guard forensics (Supplementary Material)\n"
         "\\begin{table*}[!t]\n\\centering\n\\caption{Fail-Closed \\texttt{cos\\_cached} Guard Forensics Across Stage~C2 (3 of 152 Workers, Attempt~1).}\n\\label{tab:supp_cos_cached}\n\\scriptsize\n"
-        "\\setlength{\\tabcolsep}{3pt}\n\\begin{tabular}{@{}lrrrrlrl@{}}\n\\toprule\nWorker & Mismatch Layers & First Layer & Diff Bytes & First Coord & $|\\Delta|$ (1-ULP) & Dtype & Retry \\\\\n\\midrule\n"
+        "\\setlength{\\tabcolsep}{4.5pt}\n\\begin{tabular}{@{}lrrrrlrl@{}}\n\\toprule\nWorker & Mismatch layers & First layer & Diff bytes & First Coord & $|\\Delta|$ (1-ULP) & Dtype & Retry \\\\\n\\midrule\n"
         + "\n".join(cos_lines)
         + "\n\\bottomrule\n\\end{tabular}\n\\end{table*}\n",
         encoding="utf-8",
@@ -469,16 +475,17 @@ C4: IV3 (16) & Auth.-Desig.\ Zero-Cal & {c4_s['raw_stage_acc']} & {c4_s['raw_med
 \setlength{\tabcolsep}{1.5pt}
 \begin{tabular}{@{}llllll@{}}
 \toprule
-Work / Baseline & Target Scope & Eviction \& RoPE Growth & Pre-Replay Peak & Winning Stage & Exact Parity Verified \\
+Work / Baseline & Target Scope & Eviction \& RoPE Growth & Pre-Replay Peak & Winning Stage & Exact parity \\
 \midrule
 DNNMem~\cite{gao2020dnnmem}, LLMem~\cite{kim2024llmem}, xMem~\cite{shi2025xmem} & Static train/tune & Fixed DAG only & Yes (graph/CPU) & Not modeled & N/A \\
 Checkmate~\cite{jain2020checkmate}, Rockmate~\cite{zhao2023rockmate} & Rematerialization & Fixed DAG only & Budget plan & Not modeled & N/A \\
 FlexGen~\cite{sheng2023flexgen}, VLMOpt~\cite{ukarande2026vlmopt} & Tiering / client & Tiered offloading / overlap & Profiled plan & Not modeled & Not tested \\
-PyTorch \texttt{FakeTensor} (1-fwd / sched.)~\cite{ansel2024pytorch2} & Submodule tracer & Static miss / 15.39--15.93~s & High error & Partial (11/16, 7/14) & N/A \\
+\texttt{FakeTensor} (1-fwd/sched.)~\cite{ansel2024pytorch2} & Submodule trace & Static miss / 91.85~s warm med. & 45.29 / 132.72~MiB & 86/102 raw; 73/102 cal. & N/A \\
 Flash-VStream~\cite{zhang2025flashvstream}, StreamingTOM~\cite{chen2026streamingtom}, HERMES~\cite{zhang2026hermes} & Streaming VLMs & Heuristic / bounded KV & Not modeled & Not modeled & Compressing cache \\
-\textbf{This work (Schedule-Aware Lifecycle)} & Streaming VLMs & Explicit FIFO + RoPE / DynCache & $<1$~ms CPU & \textbf{Six-stage model} & \textbf{100 + 10 ($\times$12)} \\
+\textbf{This work (lifecycle)} & Streaming VLMs & Explicit FIFO + RoPE / DynCache & $<1$~ms CPU & \textbf{Six-stage model} & \textbf{100 + 10 ($\times$12)} \\
 \bottomrule
 \end{tabular}
+\par\footnotesize FakeTensor schedule-aware results show raw/calibrated MedAE and stage hits under pinned 4.45.0.dev0.
 \end{table*}
 """,
         encoding="utf-8",
@@ -750,7 +757,7 @@ Lean TTFT capture & $n{{=}}6$ Base./Cap.-first & Lean TTFT (ms) & $+44.97$ / $+5
     supp_ft.write_text(
         "% Section S3 complete 30-cell schedule-aware FakeTensor benchmark\n"
         "\\begin{table*}[!t]\n\\centering\n"
-        "\\caption{Complete 30-Cell Schedule-Aware CPU \\texttt{FakeTensorMode} Benchmark (\\texttt{torch 2.12.0+cpu}, \\texttt{transformers 5.10.2}, AMD64 12-core; Standalone unmemoized sum 502.50~s (502.49 before display rounding) = 275.01~s Clip~245 + 227.49~s Path~B; per-cell cold medians 15.39~s [53,402$\\times$] Clip~245, 15.93~s [45,759$\\times$] Path~B).}\n"
+        "\\caption{Earlier Cross-Version Diagnostic: 30-Cell Schedule-Aware CPU FakeTensorMode (Transformers 5.10.2).}\n"
         "\\label{tab:supp_faketensor_30}\n\\scriptsize\\setlength{\\tabcolsep}{2.4pt}\n"
         "\\begin{tabular}{@{}llrrrrrrl@{}}\n\\toprule\n"
         "Suite & Cell & Meas. & Raw Pred. & $|\\text{Raw Err}|$ & Cal. Pred. & $|\\text{Cal Err}|$ & Cal. Stage & Cold (s) \\\\\n\\midrule\n"
@@ -813,7 +820,6 @@ Lean TTFT capture & $n{{=}}6$ Base./Cap.-first & Lean TTFT (ms) & $+44.97$ / $+5
     )
     paths.append(supp_c2s)
 
-    part3 = json.loads((TCSVT_DIR / "part3_numbers_lock.json").read_text(encoding="utf-8"))
     paths.extend(write_part3_tables(part3, TAB_DIR, SUPP_DIR))
     return paths
 

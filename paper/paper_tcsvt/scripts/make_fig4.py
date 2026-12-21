@@ -93,7 +93,7 @@ def build_fig4() -> pathlib.Path:
 
         for i in range(len(cells)):
             # Subtle vertical grouping guide per config
-            ax.vlines(x[i], ylim[0], min(max(cal_vals[i], def_res[i], exp_res[i]), ylim[1]),
+            ax.vlines(x[i], 22.0 if gib == 24 and i > 0 else ylim[0], min(max(cal_vals[i], def_res[i], exp_res[i]), ylim[1]),
                       color="#E2E8F0", lw=0.8, zorder=1)
 
             # Lollipop stem connecting Cal. Alloc. Pred. -> Exp. Res. (clipped if off-scale)
@@ -153,9 +153,11 @@ def build_fig4() -> pathlib.Path:
         ax.set_title(title, pad=6)
         style_axes(ax, grid_axis="y")
 
-    # Keep threshold interpretation outside the plot and the native diamond visible.
-    fig.text(.75,.815,"48K: 23.62 ≤ 23.75 GiB\n50K: +237 MiB above estimate",
-             ha="center",va="top",fontsize=9,color=CHARCOAL)
+    # Reserve the lower-right region of panel (b) for the interpretation.
+    ax2.yaxis.get_gridlines()[0].set_visible(False)
+    ax2.axhline(21, xmin=0, xmax=0.29, color="#E2E8F0", lw=0.6, zorder=0)
+    ax2.text(.98,.16,"48K: 23.62 ≤ 23.75 GiB\n50K: +237 MiB above estimate",
+             transform=ax2.transAxes, ha="right", va="center", fontsize=9, color=CHARCOAL)
     # Clean 2-row x 3-col shared figure legend in top margin
     from matplotlib.legend_handler import HandlerTuple
     default_oom = Line2D([0],[0],marker="x",ls="None",color=TERRACOTTA,mew=1.7,ms=7)

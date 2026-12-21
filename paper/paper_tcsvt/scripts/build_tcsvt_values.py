@@ -387,6 +387,11 @@ def build_part3_macros(lock: dict) -> dict[str, str]:
         if c["null_passes"] is not None:
             put("GOne" + label + "Passes", f"{c['null_passes']}/{c['complete_pairs']}")
     put("GOneGuards", g1["statuses"]["guard"])
+    for label, contrast in (("Order", "prompt_order"), ("Timing", "constant_q_timing")):
+        tests = g1["primary"][contrast]["tests"]
+        put("GOne" + label + "SignP", tests["sign_p_two_sided"], 7)
+        put("GOne" + label + "PermutationP", tests["permutation_p_two_sided"], 7)
+
     g2 = lock["g2_allocator_instrumentation"]
     parity = g2["instrumentation"]
     put("GTwoAllocParity", f"{parity['allocated_parity']}/{parity['pairs']}")

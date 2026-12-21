@@ -1,9 +1,9 @@
 \begin{table*}[!t]
 \centering
-\caption{Unified Execution Matrix Across the Baseline Suite and Path~C Validation on a 32~GiB RTX~4080~SUPER Cloud SKU.}
+\caption{Unified Execution Matrix: Baseline Suite, Path~C, and Part~3 Validation.}
 \label{tab:study_matrix}
 \scriptsize
-\setlength{\tabcolsep}{1.8pt}
+\setlength{\tabcolsep}{1.4pt}
 \begin{tabular}{@{}llllrll@{}}
 \toprule
 Track / Stage & Backbones & Runtime & Clips / Scope & Cells (Runs) & Bottleneck & Outcome / Status \\
@@ -16,6 +16,12 @@ Path~C Stage~C2 (Unseen) & OV 0.5B, 7B & Legacy \texttt{4.45} & 24 unseen (72) +
 Path~C Stage~C3 (OOM) & OV 7B ($F{=}16$) & Legacy \texttt{4.45} & Clip 245, 16/24~GiB caps & 17 $\times$ 2 (34) & VT/CP/\texttt{post\_qa} & 10 OK / 24 OOM (0.00 diff) \\
 Path~C Stage~C1 (Runtime) & OV 0.5B, 7B & Modern \texttt{4.57.1} & Clip 245, $J{=}0$ RoPE & 10 (20) & VT / CP & 7/10; Diff 10/10 (77.42~MiB) \\
 Path~C Stage~C4 (Cross-VLM) & IV3 1B, 8B (\texttt{bf16}) & Modern \texttt{4.57.1} & Clips 453, 245, 408, 227 & 16 (32) & VT / CP & 14/16; Diff 16/16 (114.98~MiB) \\
+Part~3 (3.0 CPU) & OV 0.5B, 7B & Legacy 4.45 & 102 evaluation cells & 102 (1) & Stage / peak & Analytical 95/102; fake 73/102 cal. \\
+Part~3 (G1 Causal) & OV 0.5B & Legacy 4.45 & 8 unseen clips & 72 (72) & CP / QD / VT & 71 OK; 1 guard, fixed-$Q$ 0/8 flips \\
+Part~3 (G2 Alloc./RoPE) & OV 0.5B, 7B & Legacy 4.45 & 5 alloc. configs + probes & 35 (35) & Alloc. / RoPE & 27 OK; 8 OOM \\
+Part~3 (G3 Probe) & OV 0.5B, 7B & Legacy 4.45 & Max-shape cells & 16 (16) & Peak only & 15 OK; 1 guard \\
+Part~3 (G4 Modern) & OV / IV3 & Modern 4.57.1 & 12 dev + 128 held out & 140 (140) & Stage / peak & 140 OK; full 120/128 cal. \\
 \bottomrule
 \end{tabular}
+\par\smallskip\footnotesize OV = LLaVA-OneVision; IV3 = InternVL3. Part~3: 264 archived receipts (CPU receipt holds both methods).
 \end{table*}

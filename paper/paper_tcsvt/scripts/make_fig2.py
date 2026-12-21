@@ -70,7 +70,7 @@ def build_fig2() -> pathlib.Path:
         qd_a.append((st["qa_decode"] / 2**20 + cal["qa_decode"]) / 1024.0)
 
     fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(7.16, 3.07))
-    fig.subplots_adjust(left=0.090, right=0.985, top=0.68, bottom=0.15, wspace=0.29)
+    fig.subplots_adjust(left=0.090, right=0.985, top=0.68, bottom=0.18, wspace=0.29)
 
     # -------------------------------------------------------------------------
     # Panel (a): 7B F=16 Clip 245 Crossover + Lemma 1 Worst-Case & Active-MLP Bands
@@ -107,6 +107,8 @@ def build_fig2() -> pathlib.Path:
     ax1.set_xscale("log")
     ax1.set_xticks([784, 4000, 8904, 16000, 50000])
     ax1.set_xticklabels(["0.78K", "4K", "8.9K", "16K", "50K"])
+    ax1.get_xticklabels()[3].set_y(-0.06)
+    ax1.xaxis.labelpad = 8
     ax1.set_xlim(650, 62000)
     ax1.set_ylim(14.0, 26.4)
     ax1.set_xlabel("FIFO KV budget (log slots)")

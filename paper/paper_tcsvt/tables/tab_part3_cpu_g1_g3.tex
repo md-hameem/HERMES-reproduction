@@ -17,14 +17,14 @@ G1 & Prompt order & 8/8 & $+26.40$ & 8/8 handoffs \\
 G1 & Constant-$Q$ timing & 8/8 & $+0.04$ & 0/8 handoffs \\
 G1 & Saturated null & 7/8 & $+0.34$ & 7/7 observed nulls pass \\
 G1 & Constant-$Q$ null & 8/8 & $0.00$ & 8/8 observed nulls pass \\
-G2 & Allocated parity & 10/10 & 57.81 & Default minus expandable, 32K \\
-G2 & Reserved parity & 6/6 & 1,510 & Two distinct OOM rescues \\
-G2 & RoPE follow-up & 15/15 & -- & No mismatch reproduced \\
+G2 & Trace parity (alloc./res.) & 10/10; 6/6 & 0.00 / 0.00 & Zero perturbation \\
+G2 & 32K default vs. expandable & 2/5 rescues & 57.81 / 1,510 & Alloc./res. spans; 784/50K rescues \\
+G2 & RoPE follow-up & 15/15 & 0 ULP & No mismatch reproduced \\
 G3 & Max-shape probe & 15/16 & 9.33 / 512.31 & Stage N/A; 1 guard \\
 \bottomrule
 \end{tabular}
 \par\smallskip
 \begin{minipage}{0.98\textwidth}
-\footnotesize 3.0 and G3 errors are MedAE / MaxAE. Analytical CPU speedups over FakeTensor: 843$\times$ cold, 116,820$\times$ batch and 327,149$\times$ median warm. G1 order and timing are primary paired tests; the measured constant-$Q$ timing effect did not cause a handoff. One saturated pair is guarded.
+\footnotesize 3.0 and G3 errors are MedAE / MaxAE. Analytical CPU speedups over FakeTensor: 843$\times$ cold, 116,820$\times$ batch and 327,149$\times$ median warm. G1 order and timing are primary paired tests; the measured constant-$Q$ timing effect did not cause a handoff. One saturated pair is guarded. Order: sign/permutation $p=0.0078125/0.0078125$; Timing: sign/permutation $p=0.0078125/0.0078125$; Bonferroni $\alpha=0.025$.
 \end{minipage}
 \end{table*}

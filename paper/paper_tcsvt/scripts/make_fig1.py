@@ -37,8 +37,12 @@ def build_fig1(*, skip_drawio: bool = False) -> Path:
         ax.add_patch(rect)
         ax.text(x + w/2, y + h - 8, title, ha="center", va="top",
                 fontweight="bold", fontsize=fs, color=CHARCOAL)
-        ax.text(x + w/2, y + h - (17.5 if h < 30 else 19.5), body, ha="center", va="top",
-                fontsize=fs, color=CHARCOAL, linespacing=1.25)
+        # Separate math-formatted lines so their subscript glyphs retain print size.
+        top = y + h - (17.0 if h <= 30 else 18.5)
+        for line in body.splitlines():
+            size = (10 if h <= 30 else 11.5) if "$" in line else fs
+            ax.text(x + w/2, top, line, ha="center", va="top", fontsize=size, color=CHARCOAL)
+            top -= 15 if "$" in line and h >= 40 else 11.5
 
     def arrow(x1, y1, x2, y2, both=False, color=SLATE_GRAY):
         ax.add_patch(FancyArrowPatch((x1, y1), (x2, y2), arrowstyle="<->" if both else "-|>",
@@ -48,11 +52,11 @@ def build_fig1(*, skip_drawio: bool = False) -> Path:
             fontsize=10, weight="bold", va="top", color=CHARCOAL)
     widths = [62, 71, 75, 86, 86, 79]
     stages = [
-        ("Video", "0.5 fps\nf ≤ F\n(t_k, Q_k)", "white", SLATE_GRAY, ":"),
+        ("Video", "0.5 fps\nf ≤ F\n" + r"$(t_k,Q_k)$", "white", SLATE_GRAY, ":"),
         ("1 Vision tower", "25a tuple\ncapture drops\nretained tuple", SOFT_BLUE, SLATE_BLUE, "-"),
         ("2 Projector pool", "28a → a\n27a saved", SOFT_BLUE, SLATE_BLUE, "-"),
-        ("3 Chunk prefill", "6V(q−1) saved\nn_vis = 1\n2Vn live (4.57.1)", SOFT_TERRACOTTA, TERRACOTTA, "-"),
-        ("4 Compression", "FIFO; k > r and\nℓ_pre−1 > 31,744\nreset", SOFT_AMBER, AMBER, "--"),
+        ("3 Chunk prefill", "6V(q−1) saved\n" + r"$n_{\mathrm{vis}}=1$" + "\n2Vn live (4.57.1)", SOFT_TERRACOTTA, TERRACOTTA, "-"),
+        ("4 Compression", "FIFO; k > r and\n" + r"$\ell_{\mathrm{pre}}-1>31{,}744$" + "\nreset", SOFT_AMBER, AMBER, "--"),
         ("5 QA prefill", "6 QA decode\n16-step cap\nDynCache", SOFT_TEAL, SAGE_TEAL, "-"),
     ]
     x, y, h, gap = 6, 139, 57, 8
@@ -68,8 +72,8 @@ def build_fig1(*, skip_drawio: bool = False) -> Path:
     ax.add_patch(FancyBboxPatch((state_x,state_y),state_w,state_h,boxstyle="round,pad=0,rounding_size=3",
                                fc="white",ec=SLATE_GRAY,lw=1,linestyle=":"))
     ax.text(state_x+state_w/2,state_y+state_h/2,
-            "State: W  |  KV κc  |  ρ(c)  |  RoPE 4d_hJP (J = L → 1 → 0)  |  4.45 tuple / 4.57.1 DynCache",
-            fontsize=9, ha="center",va="center",color=CHARCOAL)
+            "State: W | KV κc | ρ(c) | RoPE " + r"$4d_hJP$ ($J=L\to1\to0$)" + " | 4.45 tuple / 4.57.1 DynCache",
+            fontsize=11.5, ha="center",va="center",color=CHARCOAL)
     for cx in centers:
         arrow(cx, state_y+state_h, cx, y, both=True)
     ax.plot([6,W-6],[104,104],color=SLATE_GRAY,lw=.8,ls="--")
@@ -77,20 +81,21 @@ def build_fig1(*, skip_drawio: bool = False) -> Path:
             fontsize=10,weight="bold",va="top",color=CHARCOAL)
 
     by, bh = 29, 47
-    boxes = [(6, 80, "Schedule", "(t_k, Q_k)\ngeometry + offsets", "white", SLATE_GRAY, ":"),
+    boxes = [(6, 80, "Schedule", r"$(t_k,Q_k)$" + "\ngeometry + offsets", "white", SLATE_GRAY, ":"),
              (96, 83, "Replay", "Eqs. (1)–(8)\n< 1 ms CPU", SOFT_BLUE, SLATE_BLUE, "-"),
-             (189, 78, "Stage max", "M̂, ŝ, Δ1,2", SOFT_PLUM, PLUM, "-")]
+             (189, 78, "Stage max", r"$\hat M,\ \hat s,\ \Delta_{1,2}$", SOFT_PLUM, PLUM, "-")]
     for x,w,title,body,fc,ec,ls in boxes:
         box(x,by,w,bh,title,body,fc,ec,ls)
     arrow(86,by+bh/2,96,by+bh/2); arrow(179,by+bh/2,189,by+bh/2)
     cx,cy,dx,dy=318,by+bh/2,41,24
     ax.add_patch(Polygon([(cx-dx,cy),(cx,cy+dy),(cx+dx,cy),(cx,cy-dy)],closed=True,
                          fc=SOFT_PLUM,ec=PLUM,lw=1.1))
-    ax.text(cx,cy,"M̂ >\nthreshold?",ha="center",va="center",fontsize=9,weight="bold",color=CHARCOAL)
+    ax.text(cx,cy+6,r"$\hat M>$",ha="center",va="center",fontsize=11.5,color=CHARCOAL)
+    ax.text(cx,cy-6,"threshold?",ha="center",va="center",fontsize=9,weight="bold",color=CHARCOAL)
     arrow(267,cy,cx-dx,cy)
-    ax.text(cx,17,"C_pool or C_usable",ha="center",va="center",fontsize=9,color=CHARCOAL)
+    ax.text(cx,17,r"$C_{\mathrm{pool}}$ or $C_{\mathrm{usable}}$",ha="center",va="center",fontsize=11.5,color=CHARCOAL)
     outx,outw=382,127
-    box(outx,53,outw,28,"Exceeds threshold","Flag ŝ and M̂",SOFT_TERRACOTTA,TERRACOTTA,fs=9)
+    box(outx,51,outw,30,"Exceeds threshold",r"Flag $\hat s$ and $\hat M$",SOFT_TERRACOTTA,TERRACOTTA,fs=9)
     box(outx,14,outw,28,"Boundary abstain","No safe claim",SOFT_TEAL,SAGE_TEAL,"--",fs=9)
     # Separate decision branches from the labels and boxes.
     arrow(cx+dx,cy+4,outx,67,color=TERRACOTTA)
