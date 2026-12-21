@@ -330,7 +330,7 @@ Target Cap & $B$ / Arm & Cohort & Cal.\ Pred.\ (MiB) & Default Alloc.\ (Stage at
         + "\n".join(c3_lines)
         + r"""
 \midrule
-\multicolumn{7}{@{}p{0.96\textwidth}@{}}{\footnotesize 17 pairs over 11 configs (34 runs, 6 configsâ€”\texttt{784, 2K, 3K, 3.5K, 4K, 50K-all}â€”had 0.00~MiB repeat difference): 1 \texttt{BOTH-OK} (\texttt{kv32000-all}), 8 \texttt{ALLOC-RESCUE} across 5 distinct allocator-sensitive configs (\texttt{784/2K/45K/48K/50K-all}; * marks the 4/4 author-designated \texttt{abstain\_reserved\_above\_cap} pairs), 2 \texttt{NEAR-CAP-OOM} (\texttt{kv3000-all}), and 6 \texttt{EXCEEDS} (12/12 runs OOM). $^\dagger$Censored OOM reserves, required peak unknown. G2 hypotheses: 4K expandable reserve of 16,386~MiB reflects 2~MiB rounding and standalone allowance excludes 257.12~MiB of context.} \\
+\multicolumn{7}{@{}p{0.96\textwidth}@{}}{\footnotesize 17 pairs over 11 configs (34 runs, 6 configs---\texttt{784, 2K, 3K, 3.5K, 4K, 50K-all}---had 0.00~MiB repeat difference): 1 \texttt{BOTH-OK} (\texttt{kv32000-all}), 8 \texttt{ALLOC-RESCUE} across 5 distinct allocator-sensitive configs (\texttt{784/2K/45K/48K/50K-all}; * marks the 4/4 author-designated \texttt{abstain\_reserved\_above\_cap} pairs), 2 \texttt{NEAR-CAP-OOM} (\texttt{kv3000-all}), and 6 \texttt{EXCEEDS} (12/12 runs OOM). $^\dagger$Censored OOM reserves, required peak unknown. G2 hypotheses: 4K expandable reserve of 16,386~MiB reflects 2~MiB rounding and standalone allowance excludes 257.12~MiB of context.} \\
 \bottomrule
 \end{tabular}
 \end{table*}
@@ -346,13 +346,13 @@ Target Cap & $B$ / Arm & Cohort & Cal.\ Pred.\ (MiB) & Default Alloc.\ (Stage at
     c4_ph = c4["post_hoc_457_lifecycle_diff"]
     tab5 = TAB_DIR / "tab5_c1_c4_transfer.tex"
     tab5.write_text(
-        rf"""\begin{{table}}[!t]
+        rf"""\begin{{table*}}[t]
 \centering
 \caption{{Modern Runtime (C1) and Cross-VLM (C4) Evaluation on \texttt{{transformers==4.57.1}}: Author-Designated Transfer vs.\ Zero-Parameter Retrospective Lifecycle Diff.}}
 \label{{tab:c1_c4}}
 \scriptsize
 \setlength{{\tabcolsep}}{{2.0pt}}
-\begin{{tabular}}{{@{{}}llrrr@{{}}}}
+\begin{{tabular*}}{{0.96\textwidth}}{{@{{\extracolsep{{\fill}}}}llrrr@{{}}}}
 \toprule
 Suite & Protocol & Stage Acc. & MedAE & MaxAE \\
 \midrule
@@ -363,10 +363,10 @@ C1: OV (10) & Auth.-Desig.\ 4.45 Cal. & {c1_s['cal_stage_acc']} & {c1_s['cal_med
 C4: IV3 (16) & Auth.-Desig.\ Zero-Cal & {c4_s['raw_stage_acc']} & {c4_s['raw_median_abs_err_mib']:.2f} & {c4_s['raw_max_abs_err_mib']:.2f} \\
 \textbf{{C4: IV3 (16)}} & \textbf{{Retrosp.\ 4.57.1 Diff}} & \textbf{{{c4_ph['stage_acc']}}} & \textbf{{{c4_ph['median_abs_err_mib']:.2f}}} & {c4_ph['max_abs_err_mib']:.2f} \\
 \midrule
-\multicolumn{{5}}{{@{{}}p{{0.96\columnwidth}}@{{}}}}{{\footnotesize Errors in MiB. Zero-parameter retrospective \texttt{{4.57.1}} rescoring includes dynamic RoPE ($18qd_h/4qd_h$) and $-4Vn$ (FP32 logit cast in \texttt{{chunk\_prefill}}) and $-\kappa c$/$-2\kappa c$ (immutable tuple KV duplication replaced by \texttt{{DynamicCache}}). Remaining \texttt{{chunk\_prefill}} residuals at 16K/50K (+131.1 to +696.6~MiB) may reflect omitted \texttt{{4.57.1}} mask/per-layer concat scaling; \texttt{{8B/784/all}} shifts from 0.19 to 43.45~MiB.}} \\
+\multicolumn{{5}}{{@{{}}p{{0.96\textwidth}}@{{}}}}{{\footnotesize Errors in MiB. Zero-parameter retrospective \texttt{{4.57.1}} rescoring includes dynamic RoPE ($18qd_h/4qd_h$) and $-4Vn$ (FP32 logit cast in \texttt{{chunk\_prefill}}) and $-\kappa c$/$-2\kappa c$ (immutable tuple KV duplication replaced by \texttt{{DynamicCache}}). Remaining \texttt{{chunk\_prefill}} residuals at 16K/50K (+131.1 to +696.6~MiB) may reflect omitted \texttt{{4.57.1}} mask/per-layer concat scaling; \texttt{{8B/784/all}} shifts from 0.19 to 43.45~MiB.}} \\
 \bottomrule
-\end{{tabular}}
-\end{{table}}
+\end{{tabular*}}
+\end{{table*}}
 """,
         encoding="utf-8",
     )
@@ -409,7 +409,7 @@ C4: IV3 (16) & Auth.-Desig.\ Zero-Cal & {c4_s['raw_stage_acc']} & {c4_s['raw_med
         )
     supp_c3.write_text(
         "% Extended C3 34-run OOM & Allocator ledger (Supplementary Material)\n"
-        "\\begin{table*}[!t]\n\\centering\n\\caption{Complete 34-Run Stage~C3 OOM and Allocator Trial Matrix (17 Matched Allocator Pairs; 6 Repeated Configs; \\texttt{expandable} = \\texttt{expandable\\_segments:True}; * marks author-designated 4/4 abstain subset).}\n\\label{tab:supp_c3_34}\n\\scriptsize\n"
+        "\\begin{table*}[!hb]\n\\centering\n\\caption{Complete 34-Run Stage~C3 OOM and Allocator Trial Matrix (17 Matched Allocator Pairs; 6 Repeated Configs; \\texttt{expandable} = \\texttt{expandable\\_segments:True}; * marks author-designated 4/4 abstain subset).}\n\\label{tab:supp_c3_34}\n\\scriptsize\n"
         "\\setlength{\\tabcolsep}{2.0pt}\n"
         "\\begin{tabular}{@{}lcllllrrr@{}}\n\\toprule\nRun ID & Cap & Cohort & Allocator & Status & Stage at OOM & Alloc. (MiB) & Res. (MiB) & $r/a$ \\\\\n\\midrule\n"
         + "\n".join(c3_all_lines)
@@ -562,7 +562,7 @@ Lean TTFT capture & $n{{=}}6$ Base./Cap.-first & Lean TTFT (ms) & $+44.97$ / $+5
     ]
     supp_s2.write_text(
         "% Section S2 complete hardware, smoke/pilot, offsets, revisions & 14 SHA-256 ledger\n"
-        "\\begin{table*}[!p]\n\\centering\n"
+        "\\begin{table*}[!t]\n\\centering\n"
         "\\caption{Complete Hardware, Two-Driver Provenance, Smoke/Pilot Gates, Checkpoints, Frozen Offsets, and 13 Frozen Archives + One Notebook SHA-256 Digests.}\n"
         "\\label{tab:supp_s2_prov}\n\\scriptsize\\setlength{\\tabcolsep}{1.8pt}\n"
         "\\begin{tabular}{@{}L{2.05in}L{1.75in}L{3.10in}@{}}\n\\toprule\nItem / Archive & Scope / Hardware & Verified Value / SHA-256 Digest \\\\\n\\midrule\n"
@@ -591,7 +591,7 @@ Lean TTFT capture & $n{{=}}6$ Base./Cap.-first & Lean TTFT (ms) & $+44.97$ / $+5
     supp_sb = SUPP_DIR / "supp_tab_s3_streamingbench.tex"
     supp_sb.write_text(
         "% Section S3 StreamingBench 4K replay + 784 focal diagnostic\n"
-        "\\begin{table}[!t]\n\\centering\n"
+        "\\begin{table}[!htbp]\n\\centering\n"
         "\\caption{Matched-Budget StreamingBench 4K Accuracy (Upper) and 784-Slot Small-Cache Diagnostic (Lower).}\n"
         "\\label{tab:supp_sb}\n\\scriptsize\\setlength{\\tabcolsep}{1.1pt}\n"
         "\\begin{tabular}{@{}lrrrrrr@{}}\n\\toprule\n"
