@@ -4921,3 +4921,10 @@ The CPU test replayed all 25 sample 423 FIFO 784 chunks with the archived frame 
 - [VERIFIED] Full `pdflatex`, `bibtex`, and two final `pdflatex` passes produced 11 pages and a 195-word abstract. Zero warnings, overfull boxes, unresolved references, Type 3 fonts, and floats after the conclusion. Three clickable ORCID links and 39 stable bibliography numbers. Coordinate audit passed for all 11 tables, five figures, 39 supplementary table-reference groups and 65 external PDF links. Three placeholder portraits fit on page 11 with 344.21 pt clearance.
 - [VERIFIED] All seven lock `--check` commands passed. `FROZEN_DIFF_COUNT = 0`. The supplementary PDF matches Commit 30 byte for byte.
 - [HYPOTHESIS] Historical guard cause, allocator-safe fit, and independent prospective validation of P1 remain open. The next gate is the Commit 32 pinned-tokenizer prompt-length inventory.
+
+## 232. Commit 32A — Preregister final GPU closure modules (2026-12-23)
+
+- Trigger and objective. Freeze the tokenizer inventory, prospective P1 replay, tensor trace, video-parameter sweep, allocator cap trials and 16K greedy parity in a standalone AutoDL runner.
+- Added `scripts/part3_g6_final_gpu.py` and the [preregistration report](reports/2026-12-23_commit32a_final_gpu_protocol.md). Synchronized project status.
+- [VERIFIED] `python -B scripts/part3_g6_final_gpu.py --dry-run` exited zero and returned the same SHA-256 on both invocations. The plan has 1/34/12/8/4 module jobs and 54 paired frozen predictions. CPU fixtures verified isolated interpreter and allocator routing, verified resume, fixture parity, all 63 archive payload hashes and tamper rejection. Existing lock checks passed 7/7. `FROZEN_DIFF_COUNT = 0`.
+- [HYPOTHESIS] M1–M5 execution and evidence validation remain pending on AutoDL. The next gate is to execute and bundle the preregistered jobs under the pinned environments.
