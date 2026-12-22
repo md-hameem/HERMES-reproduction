@@ -21,6 +21,7 @@ Schedule causality (G1) & OV 0.5B & 4.45 & 8 unseen clips & 72 (72) & CP/QD/VT &
 Allocator and RoPE (G2) & OV 0.5B, 7B & 4.45 & 5 allocator configs + probes & 35 (35) & Alloc./RoPE & 27 OK; 8 OOM \\
 Max-shape probe (G3) & OV 0.5B, 7B & 4.45 & Max-shape cells & 16 (16) & Peak only & 15 OK; 1 guard \\
 Prospective transfer (G4) & OV / IV3 & 4.57.1 & 12 dev + 128 held out & 140 (140) & Stage/peak & 140 OK; full 120/128 cal. \\
+GPU follow-up (P1--P4) & OV / IV3 & 4.45/4.57.1 & Snapshots, rotary, timing & 79 (79) & Diagnostics & 79 OK; post-hoc 128/128 cal. \\
 \bottomrule
 \end{tabular}
 \par\smallskip\footnotesize OV = LLaVA-OneVision; IV3 = InternVL3. Errors in MiB; CPU analytical 82/102 raw, 95/102 cal.

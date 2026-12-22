@@ -11,6 +11,7 @@ TCSVT_DIR = pathlib.Path(__file__).resolve().parents[1]
 LOCK_PATH = TCSVT_DIR / "path_c_numbers_lock.json"
 PART3_LOCK_PATH = TCSVT_DIR / "part3_numbers_lock.json"
 AUDIT_LOCK_PATH = TCSVT_DIR / "audit_closure_lock.json"
+GPU_CLOSURE_LOCK_PATH = TCSVT_DIR / "gpu_closure_lock.json"
 OUT_TEX = TCSVT_DIR / "study_values_tcsvt.tex"
 
 
@@ -607,6 +608,40 @@ def render_audit_tex(macros: dict[str, str]) -> str:
     return "\n".join(lines) + "\n"
 
 
+def render_gpu_closure_tex(lock: dict) -> str:
+    """Append GPU follow-up macros without altering existing numerical macros."""
+    p1, p2, p3, p4 = (lock[k] for k in ("p1", "p2", "p3", "p4"))
+    rescore = p1["rescore"]["g4"]
+    macros = {
+        "GPUClosureReceipts": str(lock["provenance"]["receipts"]),
+        "GPUClosurePayloads": str(lock["provenance"]["verified_payload_members"]),
+        "GPUClosureArchiveSHA": lock["provenance"]["sha256"],
+        "GPUClosureProtocolSHA": lock["provenance"]["protocol_sha256"],
+        "GPUClosureJOneDelta": f'{p2["pairs"][-1]["delta_mib"]:.5f}',
+        "GPUClosureJManyDelta": f'{p2["pairs"][0]["delta_mib"]:.5f}',
+        "GPUClosureColdLoads": str(len(p3["cold_loads"])),
+        "GPUClosureNulls": str(p3["g1_retry"]["completed_passing_nulls"]),
+        "GPUClosureGThreeN": str(p3["g3_completed"]),
+        "GPUClosureGThreeMedAE": f'{p3["g3_updated_medae_mib"]:.2f}',
+        "GPUClosureTimingPairs": str(p4["pairs"]),
+        "GPUClosureTTFT": f'{p4["pooled"]["stream_ttft_ms"]["median"]:+.2f}',
+        "GPUClosureTTFTP": f'{p4["pooled"]["stream_ttft_ms"]["wilcoxon_p"]:.4f}',
+        "GPUClosureFPS": f'{p4["pooled"]["frames_s"]["median"]:+.3f}',
+        "GPUClosureFPSP": f'{p4["pooled"]["frames_s"]["wilcoxon_p"]:.4f}',
+        "GPUClosureQATTFTP": f'{p4["pooled"]["qa_ttft_ms"]["wilcoxon_p"]:.3f}',
+        "GPUClosureDistinct": f'{rescore["distinct_configs"]["p1"]["cal"]}/16',
+    }
+    for mode in ("raw", "cal"):
+        x = rescore["metrics"]["p1"][mode]
+        prefix = "GPUClosure" + mode.title()
+        macros[prefix + "Hits"] = f'{x["hits"]}/{x["n"]}'
+        macros[prefix + "MedAE"] = f'{x["medae_mib"]:.2f}'
+        macros[prefix + "MaxAE"] = f'{x["maxae_mib"]:.2f}'
+    lines = ["% GPU closure macros generated deterministically from gpu_closure_lock.json."]
+    lines.extend(rf"\newcommand{{\{key}}}{{{value}}}" for key, value in macros.items())
+    return "\n".join(lines) + "\n"
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--check", action="store_true")
@@ -615,8 +650,9 @@ def main() -> None:
     lock = json.loads(LOCK_PATH.read_text(encoding="utf-8"))
     part3 = json.loads(PART3_LOCK_PATH.read_text(encoding="utf-8"))
     audit = json.loads(AUDIT_LOCK_PATH.read_text(encoding="utf-8"))
+    gpu_closure = json.loads(GPU_CLOSURE_LOCK_PATH.read_text(encoding="utf-8"))
     rendered = (render_tex(build_macros(lock)) + render_part3_tex(build_part3_macros(part3))
-                + render_audit_tex(build_audit_macros(audit)))
+                + render_audit_tex(build_audit_macros(audit)) + render_gpu_closure_tex(gpu_closure))
     if args.check:
         if not OUT_TEX.exists() or OUT_TEX.read_text(encoding="utf-8") != rendered:
             raise SystemExit(f"Drift detected in {OUT_TEX}")

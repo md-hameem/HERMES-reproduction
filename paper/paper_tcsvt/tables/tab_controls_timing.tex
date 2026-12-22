@@ -17,8 +17,9 @@ Lean TTFT capture & $n{=}6$ Base./Cap.-first & Lean TTFT (ms) & $+44.97$ / $+52.
 0.5B Stack vs.\ Nat. & Clip~453 (4K, N/S-first) & Stream TTFT & $-53.25$ / $-83.03$~ms & Wilcoxon $p{=}0.0024$ (N-first CI $[-83.86,+12.65]$) \\
 7B Stack vs.\ Nat. & Clip~453 (4K, N/S-first) & Stream TTFT & $-211.91$ / $-198.69$~ms & Wilcoxon $p{=}0.0010$ (both orders pass) \\
 7B QA / Throughput & Clip~453 (4K, N/S-first) & QA / fps & $-0.011$ / $-0.019$;\; $+0.383$ / $+0.384$ & QA $p{=}0.6221$; fps $+3\%$ ($p{=}0.0005$) \\
+7B follow-up & Clips 245/408/227 ($n{=}18$) & TTFT / fps & $\GPUClosureTTFT$~ms / $\GPUClosureFPS$ & $p{=}\GPUClosureTTFTP/\GPUClosureFPSP$; QA $p{=}\GPUClosureQATTFTP$; 18/18 parity \\
 \midrule
-\multicolumn{5}{@{}p{0.96\textwidth}@{}}{\footnotesize Lower panel reports marginal medians and median paired differences $\Delta$ ($n{=}6$/order, 10,000-resample percentile bootstrap CI, pooled exact two-sided Wilcoxon $p$ across 12 pairs). Upper CUDA tower deltas span $-0.38$ to $+2.93$~ms across individual pairs.} \\
+\multicolumn{5}{@{}p{0.96\textwidth}@{}}{\footnotesize Clip 453 uses median paired-question differences ($n{=}6$/order). Follow-up uses differences of arm medians ($n{=}18$ pairs). Both report exact two-sided Wilcoxon $p$. Upper CUDA tower deltas span $-0.38$ to $+2.93$~ms across individual pairs.} \\
 \bottomrule
 \end{tabular}
 \end{table*}

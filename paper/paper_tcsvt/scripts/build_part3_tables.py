@@ -90,9 +90,11 @@ def cpu_reference_peaks(audit, methods):
     return original
 
 
-def write_part3_tables(lock: dict, tab_dir: Path, supp_dir: Path, audit: dict | None = None) -> list[Path]:
+def write_part3_tables(lock: dict, tab_dir: Path, supp_dir: Path, audit: dict | None = None, gpu: dict | None = None) -> list[Path]:
     if audit is None:
         audit = json.loads((Path(__file__).resolve().parent.parent / "audit_closure_lock.json").read_text(encoding="utf-8"))
+    if gpu is None:
+        gpu = json.loads((Path(__file__).resolve().parent.parent / "gpu_closure_lock.json").read_text(encoding="utf-8"))
     ledgers = audit["ledgers"]
     cpu_audit = ledgers["cpu"]
     g4_audit = audit["g4"]
@@ -167,6 +169,10 @@ def write_part3_tables(lock: dict, tab_dir: Path, supp_dir: Path, audit: dict | 
         raw, cal = m["raw"], m["cal"]
         rows.append([label, hits(raw), num(raw["median_ae_mib"]), num(raw["max_ae_mib"]),
                      hits(cal), num(cal["median_ae_mib"]), num(cal["max_ae_mib"])])
+    p1 = gpu["p1"]["rescore"]["g4"]["metrics"]["p1"]
+    raw, cal = p1["raw"], p1["cal"]
+    rows.append(["+ P1 3-mask (post-hoc)", hits(raw), num(raw["medae_mib"]), num(raw["maxae_mib"]),
+                 hits(cal), num(cal["medae_mib"]), num(cal["maxae_mib"])])
     strat = prospective["ablation_metrics"]
     groups = []
     for caption, key in (("OneVision", "family:OneVision"), ("InternVL3", "family:InternVL3"),
@@ -180,9 +186,9 @@ def write_part3_tables(lock: dict, tab_dir: Path, supp_dir: Path, audit: dict | 
         "Errors in MiB; 128/128 replay cells completed. Full calibrated strata: "
         + "; ".join(groups) + ". All eight misses are InternVL3-1B/16K/all. Distinct configurations: full 15/16, cache-only 16/16. "
         + rf"Simple baseline MedAE: $W+\kappa B$, {num(baselines['w_kb']['median_ae_mib'])}; "
-        + rf"$W+\kappa B+\mathrm{{vis}}$, {num(baselines['w_kb_vis']['median_ae_mib'])} (Supplementary Tables~XXXVII--XXXVIII).",
+        + rf"$W+\kappa B+\mathrm{{vis}}$, {num(baselines['w_kb_vis']['median_ae_mib'])} (Supplementary Tables~XXXVII--XXXVIII). P1 is post-hoc with zero fitted parameters.",
         small="scriptsize",
-    ))
+    ).replace("\n+ P1 3-mask", "\n\\midrule\n+ P1 3-mask"))
 
     rows = []
     for group, a in sorted(lock["archives"].items()):

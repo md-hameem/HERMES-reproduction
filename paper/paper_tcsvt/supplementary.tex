@@ -104,6 +104,13 @@ m_{\rm PP}^{\rm IV3}&=E+a+h_p+\max(h_p,2y).\tag{S9}
 \end{align}
 Eq.~(S9) replaces the legacy projector Eq.~(S3). All 12 G4 development traces resolve five $a$ blocks, two $4a$ FFN blocks and 1 and 8.125~MiB scratch. The prospective G4 vision switch fixed before development uses $13a+18.90$~MiB as its nonresident term (bytes $13a+\operatorname{round}(18.90\cdot2^{20})$). The trace's 9.125~MiB intercept was never substituted into frozen prospective predictions. The G4 error tables retain the preregistered intercept.
 
+\textbf{Post-hoc P1 attention coexistence.} Replace only $\alpha$ in Eq.~(S6) by
+\begin{equation}
+\alpha_{\rm mod}^{\rm P1}=4kd+8qd+\mu_1+\mu_0+\mu_{\rm bool},
+\tag{S10}
+\end{equation}
+where $\mu_{\rm bool}=\mu_1/2$ (zero when the mask is absent). This retains the frozen $k+1$ mask layout, offsets and all remaining terms. The separate retrospective P1 results appear in Section~S6.
+
 \textbf{Exact shared-RoPE arithmetic.}
 For collapsed cutoffs on clips 113 and 333, $P=32768$, $P'=32941$, $d_h=64$, $q=1568$, and $k=5581$. Rotary scratch is $64(16\cdot32941+4\cdot32768)=42{,}120{,}192$~B. MLP-minus-attention is $25{,}758{,}208$~B, hence $\Gamma-R(P')=16{,}361{,}984$~B ($15.604003906$~MiB). The persistent difference is $4\cdot64\cdot173=44{,}288$~B ($0.042236328$~MiB); total $15.646240234$~MiB (previously displayed as $15.64$; nearest rounding gives $15.65$).
 For G1 constant-$Q$ timing $P'=33137$ gives $42{,}320{,}896$~B scratch and the same $25{,}758{,}208$~B subtraction. The transient is $16{,}562{,}688$~B ($15.795410156$~MiB) and the $369$-row persistent increment is $94{,}464$~B ($0.090087891$~MiB), totaling $15.885498047$~MiB ($15.89$). Observed gap difference $0.042480469$~MiB equals $44{,}544$~B, arithmetically equivalent to $4\cdot64\cdot174$ bytes. The archived capacity change is 369 rows, so the observed difference cannot be identified as the exact persistent table increment. Section~S4 evaluates suppression of $\Gamma$ at $J=1$ with frozen offsets.
@@ -222,6 +229,17 @@ G1 pairs isolate prompt placement and fixed-length timing (Tables~\ref{tab:supp-
 \input{supp_tables/supp_tab_part3_provenance}
 \input{supp_tables/supp_tab_part3_30_g1_g2_g3}
 \input{supp_tables/supp_tab_part3_g4_full}
+\clearpage
+\section*{S6. Final GPU Follow-up: Snapshot Accounting, Rotary and Timing}
+The independent GPU closure archive \texttt{path\_d\_g5\_gpu\_closure.zip} has 79 successful receipts (P1/P2/P3/P4: 10/10/23/36), 80 SHA-256-verified payloads including protocol, plus its digest manifest (81 ZIP members, zero CRC or digest failures). Outer SHA-256:
+\texttt{5fd13a7b61cb609e0bbf88c955a5cfe7}\allowbreak\texttt{56596e7095b7c9afb8a53d5d01d30f82}.
+Protocol: \texttt{cab16b65a94753b07df5cf8c37707db8}\allowbreak\texttt{b604c627be142370d290a5971386e7f0}.
+P1 uses transformers 4.57.1 and P2--P4 the pinned 4.45.0.dev0 environment. The original prospective equations and predictions remain frozen.
+
+\textbf{P1.} The traced allocator histories contain five matching mask/attention size signatures (Table~\ref{tab:supp-gpu-p1}). Four lean/traced peaks agree; for 349/1B/16K, 2544.37 versus 2542.75 MiB. The archive contains grouped allocation histories rather than direct shape/dtype records, and C++ stack prefixes do not identify individual tensor operators. The reconstructed peak is below the reported peak on each trace. Three coexisting mask sizes and attention-sized blocks motivate Eq.~(S10); the zero-parameter post-hoc rescore (Table~\ref{tab:supp-gpu-rescore}) retains all prior offsets and the prospective vision intercept. The same cells were used to evaluate the post-hoc change, including one of the traced configurations; independent prospective testing remains necessary.
+
+\textbf{P2--P4.} Rotary event peaks fall below the prefill peak under either sharing mode (Table~\ref{tab:supp-gpu-p2}). Fresh CUDA cosine/sine recomputation against initially loaded tables gives the one-ULP discrepancy, consistent with CPU/CUDA transcendental rounding, but none of the 20 cold loads reproduces the historical layer mismatch (Table~\ref{tab:supp-gpu-p3}). Both formerly guarded jobs complete in clean retries. The three-clip timing follow-up (Table~\ref{tab:supp-gpu-p4}) retains pair order and greedy token parity. It uses differences of per-arm medians; median of within-question differences, the original timing estimator, is also reported as a sensitivity check.
+\input{supp_tables/supp_tab_gpu_closure}
 \clearpage
 \noindent{\footnotesize\textbf{Main $\to$ Supp.~references:} [1]$\to$[1], [32]$\to$[2], [33]$\to$[3], [5]$\to$[4], [37]$\to$[5], [38]$\to$[6], [35]$\to$[7] (SigLIP~\cite{zhai2023siglip}).}
 \bibliographystyle{IEEEtran}

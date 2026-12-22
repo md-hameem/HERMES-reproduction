@@ -1,0 +1,119 @@
+% Generated from gpu_closure_lock.json.
+\begin{table}[H]
+\centering
+\caption{P1 allocator peak size signatures, five all-arm cells.}
+\label{tab:supp-gpu-p1}
+\scriptsize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}lrrrrrrrrr@{}}
+\toprule
+Clip/model/$B$ & $q$ & $k$ & Lean & Trace & $\mu_0$ (B) & $\mu_1$ (B) & Bool (B) & $4kd$ (B) & $2qd$ blocks \\
+\midrule
+245/0.5b/16K & 3136 & 19149 & 2351.85 & 2351.85 & 120,102,528 & 120,121,344 & 60,060,672 & 68,630,016 & 4 \\
+245/1b/50K & 4096 & 54110 & 3726.89 & 3726.89 & 443,269,120 & 443,285,504 & 221,642,752 & 193,930,240 & 5 \\
+245/7b/50K & 3136 & 53149 & 19906.30 & 19906.30 & 333,350,528 & 333,369,344 & 166,684,672 & 761,944,064 & 4 \\
+245/8b/50K & 4096 & 54110 & 20086.00 & 20086.00 & 443,269,120 & 443,285,504 & 221,642,752 & 775,720,960 & 5 \\
+349/1b/16K & 4096 & 20110 & 2544.37 & 2542.75 & 164,741,120 & 164,757,504 & 82,378,752 & 72,074,240 & 5 \\
+\bottomrule
+\end{tabular}
+\par\smallskip
+\begin{minipage}{0.98\textwidth}
+\footnotesize Lean/trace in MiB. Three matched-size mask blocks are consistent with $2qk$, $16q\lceil k/8\rceil$, and $8q\lceil k/8\rceil$ bytes. Two $2kd$ allocations and four or five $2qd$ blocks coexist in the reconstructed peak. Sizes imply the candidate shapes; allocator stacks are truncated and reconstruction is 14.16--53.58 MiB below measured peak.
+\end{minipage}
+\end{table}
+
+\begin{table}[H]
+\centering
+\caption{Post-hoc three-mask attention rescore, all 128 G4 and 26 retrospective cells.}
+\label{tab:supp-gpu-rescore}
+\scriptsize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}llrrrrrr@{}}
+\toprule
+Cohort & Equation & Raw hits & Raw MedAE & Raw MaxAE & Cal. hits & Cal. MedAE & Cal. MaxAE \\
+\midrule
+G4 & Full & 120/128 & 95.35 & 696.41 & 120/128 & 84.79 & 696.41 \\
+G4 & + P1 (post-hoc) & 128/128 & 23.86 & 81.68 & 128/128 & 16.66 & 60.56 \\
+C1+C4 & Full & 23/26 & 65.97 & 696.57 & 23/26 & 32.81 & 696.57 \\
+C1+C4 & + P1 (post-hoc) & 26/26 & 20.52 & 81.67 & 26/26 & 17.39 & 60.55 \\
+C1 & Full & 10/10 & 77.42 & 548.32 & 10/10 & 23.56 & 505.22 \\
+C1 & + P1 (post-hoc) & 10/10 & 46.96 & 81.67 & 10/10 & 20.04 & 30.07 \\
+C4 & Full & 13/16 & 49.08 & 696.57 & 13/16 & 49.08 & 696.57 \\
+C4 & + P1 (post-hoc) & 16/16 & 4.93 & 60.55 & 16/16 & 4.93 & 60.55 \\
+\bottomrule
+\end{tabular}
+\par\smallskip
+\begin{minipage}{0.98\textwidth}
+\footnotesize Errors in MiB. Full is the unchanged 4.57.1 prospective equation applied to each cohort; it differs from the earlier C1/C4 retrospective correction. P1 uses no fitted parameters; G4 calibrated distinct configurations 16/16. This is retrospective evaluation on existing cells, including one snapshot cell.
+\end{minipage}
+\end{table}
+
+\clearpage
+\begin{table}[H]
+\centering
+\caption{P2 rotary growth: fixed-length timing contrast, 322 versus 326 s.}
+\label{tab:supp-gpu-p2}
+\scriptsize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}rrrrrrrrr@{}}
+\toprule
+Clip & $J$ & VT (MiB) & CP 322 & CP 326 & Gap delta & Events & Growth delta (B) & New peak (MB) \\
+\midrule
+84 & 24 & 2133.72266 & 2128.64600 & 2127.16211 & +1.48389 & 24 & 2,285,568 & 26.18 \\
+177 & 24 & 2133.72266 & 2128.64600 & 2127.16211 & +1.48389 & 24 & 2,285,568 & 26.18 \\
+370 & 24 & 2133.72266 & 2128.64600 & 2127.16211 & +1.48389 & 24 & 2,285,568 & 26.18 \\
+84 & 1 & 1949.71143 & 1942.73877 & 1942.69629 & +0.04248 & 1 & 671,744 & 26.21 \\
+\bottomrule
+\end{tabular}
+\par\smallskip
+\begin{minipage}{0.98\textwidth}
+\footnotesize All winners VT; CP columns and gap delta in MiB. Growth capacity 32768 to 33137. For $J=24$, 24 events each add 95,232 B; for $J=1$, the one measured growth event adds 671,744 B including other live allocations. The latter differs from the overall CP--VT delta (44,544 B). Traced/untraced $J=24$ on clip 84 agree.
+\end{minipage}
+\end{table}
+
+\begin{table}[H]
+\centering
+\caption{P3 cold-load rotary audit and clean retry ledger.}
+\label{tab:supp-gpu-p3}
+\scriptsize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}llrrl@{}}
+\toprule
+Probe & OK & Unique inv/cos/sin hashes & Recompute ULP cos/sin & Outcome \\
+\midrule
+Cold loads (113) & 10/10 & 1 / 1 / 1 & 1 / 1 & 0 guards \\
+Cold loads (132) & 10/10 & 1 / 1 / 1 & 1 / 1 & 0 guards \\
+492-saturated20/140 & 2/2 & -- & -- & 2456.9629 / 2456.6206 MiB \\
+158 max-shape & 1/1 & -- & -- & 2113.83 / 2174.13 MiB \\
+\bottomrule
+\end{tabular}
+\par\smallskip
+\begin{minipage}{0.98\textwidth}
+\footnotesize 20/20 cold loads: FP32 inverse frequencies and FP16 tables identical across layers. GPU recomputation differs by one ULP; historical offending-layer mismatch did not recur. G1 saturated null gap +0.342285 MiB, both QD, 8/8 nulls pass after retry. G3 error 60.30 MiB, 0.257 s, 16/16 complete, combined MedAE 11.93 MiB (historical reference precision); stage N/A.
+\end{minipage}
+\end{table}
+
+\begin{table}[H]
+\centering
+\caption{P4 multi-clip 7B/4K alternating-order timing.}
+\label{tab:supp-gpu-p4}
+\scriptsize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}llrrrrr@{}}
+\toprule
+Clip & Order & Pairs & Stream TTFT (ms) & QA TTFT (ms) & Answer (ms) & Frames/s \\
+\midrule
+245 & native first & 3 & $-131.30$ & $+0.630$ & $-227.57$ & $+0.316$ \\
+245 & stack first & 3 & $-288.42$ & $-0.090$ & $-283.87$ & $+0.524$ \\
+408 & native first & 3 & $-576.56$ & $-0.426$ & $-443.01$ & $+0.663$ \\
+408 & stack first & 3 & $-150.09$ & $+0.192$ & $+24.64$ & $+0.142$ \\
+227 & native first & 3 & $-164.97$ & $+0.304$ & $-169.42$ & $+0.273$ \\
+227 & stack first & 3 & $-280.13$ & $-0.600$ & $-219.04$ & $+0.653$ \\
+All & both & 18 & $-167.11$ & $+0.022$ & $-222.26$ & $+0.355$ \\
+\bottomrule
+\end{tabular}
+\par\smallskip
+\begin{minipage}{0.98\textwidth}
+\footnotesize All 36 workers OK, 18/18 pairs exact greedy parity. Difference of within-arm question medians, pooled over pairs: stream $-167.11$ ms, 95\% CI $[-323.11,-98.43]$, 15/18 faster, $p=0.0120$; frames/s $+0.355$, $[+0.191,+0.595]$, 14/18 faster, $p=0.0077$; QA TTFT $p=0.580$. Percentile bootstrap, 10,000 draws, seed 20261222; exact two-sided signed rank. Using historical median of question-paired differences instead gives stream $-169.99$ ms ($p=0.00019$). Descriptive follow-up across three clips.
+\end{minipage}
+\end{table}

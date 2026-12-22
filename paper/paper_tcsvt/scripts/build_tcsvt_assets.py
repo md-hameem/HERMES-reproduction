@@ -22,7 +22,7 @@ from make_fig4 import build_fig4
 from make_fig5 import build_fig5
 from make_orcid_icon import build_orcid_icon
 from make_supp_fig1 import build_supp_fig1
-from build_part3_tables import write_part3_tables
+from build_part3_tables import num, table, write_part3_tables
 
 LOCK_PATH = TCSVT_DIR / "path_c_numbers_lock.json"
 FIG_DIR = TCSVT_DIR / "figures"
@@ -48,6 +48,7 @@ def write_tables(lock: dict) -> list[pathlib.Path]:
     paths: list[pathlib.Path] = []
     part3 = json.loads((TCSVT_DIR / "part3_numbers_lock.json").read_text(encoding="utf-8"))
     audit = json.loads((TCSVT_DIR / "audit_closure_lock.json").read_text(encoding="utf-8"))
+    gpu = json.loads((TCSVT_DIR / "gpu_closure_lock.json").read_text(encoding="utf-8"))
     ledgers = audit["ledgers"]
     audit_c2 = audit["c2"]
     fake = part3["cpu_faketensor"]["methods"]["fake"]
@@ -85,6 +86,7 @@ Schedule causality (G1) & OV 0.5B & 4.45 & 8 unseen clips & 72 (72) & CP/QD/VT &
 Allocator and RoPE (G2) & OV 0.5B, 7B & 4.45 & 5 allocator configs + probes & 35 (35) & Alloc./RoPE & 27 OK; 8 OOM \\
 Max-shape probe (G3) & OV 0.5B, 7B & 4.45 & Max-shape cells & 16 (16) & Peak only & 15 OK; 1 guard \\
 Prospective transfer (G4) & OV / IV3 & 4.57.1 & 12 dev + 128 held out & 140 (140) & Stage/peak & 140 OK; full 120/128 cal. \\
+GPU follow-up (P1--P4) & OV / IV3 & 4.45/4.57.1 & Snapshots, rotary, timing & 79 (79) & Diagnostics & 79 OK; post-hoc 128/128 cal. \\
 \bottomrule
 \end{{tabular}}
 \par\smallskip\footnotesize OV = LLaVA-OneVision; IV3 = InternVL3. Errors in MiB; CPU analytical 82/102 raw, 95/102 cal.
@@ -549,8 +551,9 @@ Lean TTFT capture & $n{{=}}6$ Base./Cap.-first & Lean TTFT (ms) & $+44.97$ / $+5
 0.5B Stack vs.\ Nat. & Clip~453 (4K, N/S-first) & Stream TTFT & ${s_nf_ttft:+.2f}$ / ${s_sf_ttft:+.2f}$~ms & Wilcoxon $p{{=}}{sa_pool['0.5b']['stream_ttft_ms']['wilcoxon_p']:.4f}$ (N-first CI $[-83.86,+12.65]$) \\
 7B Stack vs.\ Nat. & Clip~453 (4K, N/S-first) & Stream TTFT & ${l_nf_ttft:+.2f}$ / ${l_sf_ttft:+.2f}$~ms & Wilcoxon $p{{=}}{sa_pool['7b']['stream_ttft_ms']['wilcoxon_p']:.4f}$ (both orders pass) \\
 7B QA / Throughput & Clip~453 (4K, N/S-first) & QA / fps & ${l_nf_qa:+.3f}$ / ${l_sf_qa:+.3f}$;\; ${l_nf_fps:+.3f}$ / ${l_sf_fps:+.3f}$ & QA $p{{=}}{sa_pool['7b']['qa_ttft_ms']['wilcoxon_p']:.4f}$; fps $+3\%$ ($p{{=}}{sa_pool['7b']['frames_s']['wilcoxon_p']:.4f}$) \\
+7B follow-up & Clips 245/408/227 ($n{{=}}18$) & TTFT / fps & $\GPUClosureTTFT$~ms / $\GPUClosureFPS$ & $p{{=}}\GPUClosureTTFTP/\GPUClosureFPSP$; QA $p{{=}}\GPUClosureQATTFTP$; 18/18 parity \\
 \midrule
-\multicolumn{{5}}{{@{{}}p{{0.96\textwidth}}@{{}}}}{{\footnotesize Lower panel reports marginal medians and median paired differences $\Delta$ ($n{{=}}6$/order, 10,000-resample percentile bootstrap CI, pooled exact two-sided Wilcoxon $p$ across 12 pairs). Upper CUDA tower deltas span $-0.38$ to $+2.93$~ms across individual pairs.}} \\
+\multicolumn{{5}}{{@{{}}p{{0.96\textwidth}}@{{}}}}{{\footnotesize Clip 453 uses median paired-question differences ($n{{=}}6$/order). Follow-up uses differences of arm medians ($n{{=}}18$ pairs). Both report exact two-sided Wilcoxon $p$. Upper CUDA tower deltas span $-0.38$ to $+2.93$~ms across individual pairs.}} \\
 \bottomrule
 \end{{tabular}}
 \end{{table*}}
@@ -862,9 +865,70 @@ Lean TTFT capture & $n{{=}}6$ Base./Cap.-first & Lean TTFT (ms) & $+44.97$ / $+5
     paths.append(supp_c2s)
 
     paths.append(write_s4_closure(audit))
-    paths.extend(write_part3_tables(part3, TAB_DIR, SUPP_DIR))
+    paths.extend(write_part3_tables(part3, TAB_DIR, SUPP_DIR, audit, gpu))
+    paths.append(write_gpu_closure_tables(gpu))
     return paths
 
+
+
+def write_gpu_closure_tables(gpu: dict) -> pathlib.Path:
+    """Generate the final GPU follow-up tables from the independent lock."""
+    p1, p2, p3, p4 = (gpu[k] for k in ("p1", "p2", "p3", "p4"))
+    parts = []
+    rows = []
+    for r in p1["snapshots"]:
+        clip = r["cell"].split("-")[0]
+        label = f"{clip}/{r['model']}/{int(r['k']-r['q']-(14 if r['model'] in ('1b','8b') else 13))//1000}K"
+        rows.append([label, r["q"], r["k"], f"{r['lean_mib']:.2f}", f"{r['traced_mib']:.2f}",
+                     f"{r['mask0_bytes']:,}", f"{r['mask1_bytes']:,}", f"{r['bool_aligned_bytes']:,}",
+                     f"{r['kv_repeat_bytes']:,}", str(r["hidden_block_count"])])
+    parts.append(table("tab:supp-gpu-p1", "P1 allocator peak size signatures, five all-arm cells.", "lrrrrrrrrr",
+        ["Clip/model/$B$", "$q$", "$k$", "Lean", "Trace", r"$\mu_0$ (B)", r"$\mu_1$ (B)", "Bool (B)", "$4kd$ (B)", "$2qd$ blocks"], rows,
+        r"Lean/trace in MiB. Three matched-size mask blocks are consistent with $2qk$, $16q\lceil k/8\rceil$, and $8q\lceil k/8\rceil$ bytes. Two $2kd$ allocations and four or five $2qd$ blocks coexist in the reconstructed peak. Sizes imply the candidate shapes; allocator stacks are truncated and reconstruction is 14.16--53.58 MiB below measured peak.",spacing=3,anchored=True))
+    rows=[]
+    for group, metrics in [("G4",p1["rescore"]["g4"]["metrics"]),
+                           *(("C1+C4" if group == "all" else group.upper(),data) for group,data in p1["rescore"]["retrospective"]["metrics"].items())]:
+        for key,label in (("full","Full"),("p1","+ P1 (post-hoc)")):
+            r,c=metrics[key]["raw"],metrics[key]["cal"]
+            rows.append([group,label,f'{r["hits"]}/{r["n"]}',f'{r["medae_mib"]:.2f}',f'{r["maxae_mib"]:.2f}',
+                         f'{c["hits"]}/{c["n"]}',f'{c["medae_mib"]:.2f}',f'{c["maxae_mib"]:.2f}'])
+    parts.append(table("tab:supp-gpu-rescore","Post-hoc three-mask attention rescore, all 128 G4 and 26 retrospective cells.","llrrrrrr",
+        ["Cohort","Equation","Raw hits","Raw MedAE","Raw MaxAE","Cal. hits","Cal. MedAE","Cal. MaxAE"],rows,
+        r"Errors in MiB. Full is the unchanged 4.57.1 prospective equation applied to each cohort; it differs from the earlier C1/C4 retrospective correction. P1 uses no fitted parameters; G4 calibrated distinct configurations 16/16. This is retrospective evaluation on existing cells, including one snapshot cell.",spacing=4,anchored=True))
+    rows=[]
+    by_id={r["id"]:r for r in p2["rows"]}
+    for r in p2["pairs"]:
+        a,b=by_id[r["first"]],by_id[r["second"]]
+        rows.append([r["sample"],r["copies"],f'{a["vt_mib"]:.5f}',f'{a["cp_mib"]:.5f}',f'{b["cp_mib"]:.5f}',
+                     f'{r["delta_mib"]:+.5f}',len(a["growth_events"]),f'{a["growth_delta_bytes"]:,}',f'{a["growth_new_peak_bytes"]/1e6:.2f}'])
+    parts.append(r"\clearpage")
+    parts.append(table("tab:supp-gpu-p2","P2 rotary growth: fixed-length timing contrast, 322 versus 326 s.","rrrrrrrrr",
+        ["Clip","$J$","VT (MiB)","CP 322","CP 326","Gap delta","Events","Growth delta (B)","New peak (MB)"],rows,
+        r"All winners VT; CP columns and gap delta in MiB. Growth capacity 32768 to 33137. For $J=24$, 24 events each add 95,232 B; for $J=1$, the one measured growth event adds 671,744 B including other live allocations. The latter differs from the overall CP--VT delta (44,544 B). Traced/untraced $J=24$ on clip 84 agree.",spacing=3,anchored=True))
+    r=p3["g1_retry"]; g=p3["g3_retry"]
+    rows=[
+        ["Cold loads (113)","10/10","1 / 1 / 1","1 / 1","0 guards"],
+        ["Cold loads (132)","10/10","1 / 1 / 1","1 / 1","0 guards"],
+        ["492-saturated20/140","2/2","--","--",f'{r["saturated20_mib"]:.4f} / {r["saturated140_mib"]:.4f} MiB'],
+        ["158 max-shape","1/1","--","--",f'{g["peak_mib"]:.2f} / {g["measured_mib"]:.2f} MiB'],
+    ]
+    parts.append(table("tab:supp-gpu-p3","P3 cold-load rotary audit and clean retry ledger.","llrrl",
+        ["Probe","OK","Unique inv/cos/sin hashes","Recompute ULP cos/sin","Outcome"],rows,
+        rf"20/20 cold loads: FP32 inverse frequencies and FP16 tables identical across layers. GPU recomputation differs by one ULP; historical offending-layer mismatch did not recur. G1 saturated null gap {r['delta_mib']:+.6f} MiB, both QD, 8/8 nulls pass after retry. G3 error {g['abs_error_mib']:.2f} MiB, {g['gpu_wall_s']:.3f} s, 16/16 complete, combined MedAE {p3['g3_updated_medae_mib']:.2f} MiB (historical reference precision); stage N/A.",spacing=4,anchored=True))
+    rows=[]
+    for r in p4["by_clip_order"]:
+        m=r["medians"]
+        rows.append([r["clip"],r["order"].replace("_"," "),r["pairs"],num(m["stream_ttft_ms"], 2, signed=True),
+                     num(m["qa_ttft_ms"], 3, signed=True),num(m["answer_ms"], 2, signed=True),num(m["frames_s"], 3, signed=True)])
+    m=p4["pooled"]
+    rows.append(["All","both",18,num(m["stream_ttft_ms"]["median"], 2, signed=True),num(m["qa_ttft_ms"]["median"], 3, signed=True),
+                 num(m["answer_ms"]["median"], 2, signed=True),num(m["frames_s"]["median"], 3, signed=True)])
+    parts.append(table("tab:supp-gpu-p4","P4 multi-clip 7B/4K alternating-order timing.","llrrrrr",
+        ["Clip","Order","Pairs","Stream TTFT (ms)","QA TTFT (ms)","Answer (ms)","Frames/s"],rows,
+        r"All 36 workers OK, 18/18 pairs exact greedy parity. Difference of within-arm question medians, pooled over pairs: stream $-167.11$ ms, 95\% CI $[-323.11,-98.43]$, 15/18 faster, $p=0.0120$; frames/s $+0.355$, $[+0.191,+0.595]$, 14/18 faster, $p=0.0077$; QA TTFT $p=0.580$. Percentile bootstrap, 10,000 draws, seed 20261222; exact two-sided signed rank. Using historical median of question-paired differences instead gives stream $-169.99$ ms ($p=0.00019$). Descriptive follow-up across three clips.",spacing=4,anchored=True))
+    path=SUPP_DIR/"supp_tab_gpu_closure.tex"
+    path.write_text("% Generated from gpu_closure_lock.json.\n"+"\n".join(parts),encoding="utf-8")
+    return path
 
 
 def write_s4_closure(audit: dict) -> pathlib.Path:
