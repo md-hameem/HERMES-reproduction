@@ -1,4 +1,4 @@
-"""Generate deterministic study_values_tcsvt.tex macros from path_c_numbers_lock.json."""
+"""Generate deterministic study_values_tcsvt.tex macros from the three paper locks."""
 
 from __future__ import annotations
 
@@ -10,6 +10,7 @@ import statistics
 TCSVT_DIR = pathlib.Path(__file__).resolve().parents[1]
 LOCK_PATH = TCSVT_DIR / "path_c_numbers_lock.json"
 PART3_LOCK_PATH = TCSVT_DIR / "part3_numbers_lock.json"
+AUDIT_LOCK_PATH = TCSVT_DIR / "audit_closure_lock.json"
 OUT_TEX = TCSVT_DIR / "study_values_tcsvt.tex"
 
 
@@ -442,6 +443,170 @@ def render_part3_tex(macros: dict[str, str]) -> str:
     return "\n".join(lines) + "\n"
 
 
+def build_audit_macros(lock: dict) -> dict[str, str]:
+    """Expose the closure metrics with explicit source precision and letter-only names."""
+    macros = {}
+
+    def put(name, value, decimals=None):
+        macros["Audit" + name] = str(value) if decimals is None else f"{value:,.{decimals}f}"
+
+    def fraction(name, numerator, denominator):
+        put(name, f"{numerator}/{denominator}")
+
+    def score(name, metrics, med_key="medae_mib", max_key="maxae_mib"):
+        fraction(name + "Hits", metrics["hits"], metrics["n"])
+        put(name + "MedAE", metrics[med_key], 2)
+        put(name + "MaxAE", metrics[max_key], 2)
+
+    c2, c3, g4 = lock["c2"], lock["c3"], lock["g4"]
+    ledgers = lock["ledgers"]
+    gamma_arms = {"Aware": "aware", "End": "blind_end", "Uniform": "uniform",
+                  "Factual": "factual_relocation", "Saturated": "saturated"}
+    for label, key in (("Enabled", "gamma_enabled"), ("Suppressed", "gamma_suppressed_j1")):
+        prefix = "Gamma" + label
+        for name, arm in gamma_arms.items():
+            metrics = c2["gamma_ablation"][key][arm]
+            score(prefix + name, metrics)
+            put(prefix + name + "EqualClipPct", 100 * metrics["equal_clip_accuracy"], 2)
+        contrast = c2["paired_schedule_aware_vs_blind"][key]
+        put(prefix + "ClipP", contrast["permutation_p"])
+        put(prefix + "McNemarP", contrast["mcnemar_exact_p"])
+        put(prefix + "CellDeltaPp", 100 * contrast["cell_accuracy_difference"], 2)
+        put(prefix + "ClipDeltaPp", 100 * contrast["equal_clip_accuracy_difference"], 2)
+        for label, source in (("Unstratified", "unstratified_clip_bootstrap"),
+                              ("Stratified", "duration_stratified_bootstrap")):
+            for metric, ci in (("Cell", "cell_level_ci95"), ("Clip", "equal_clip_ci95")):
+                low, high = contrast[source][ci]
+                put(prefix + label + metric + "CILow", 100 * low, 2)
+                put(prefix + label + metric + "CIHigh", 100 * high, 2)
+
+    for name, key in (("Small", "0.5b"), ("Large", "7b")):
+        score("Ctwo" + name, c2["per_scale"][key])
+    subarms = {"SmallSixteenAll": "0.5b_f16_kv16k_all", "SmallSixteenNative": "0.5b_f16_kv16k_native",
+               "SmallFourAll": "0.5b_f8_kv4k_all", "LargeEightAll": "7b_f16_kv8k_all",
+               "LargeNineFiveAll": "7b_f16_kv9.5k_all"}
+    for name, key in subarms.items():
+        subarm = c2["distinct_peaks_by_subarm"][key]
+        for mode in ("raw", "cal"):
+            fraction("Ctwo" + name + "Distinct" + mode.title(), subarm[f"distinct_{mode}_predicted_peaks"], subarm["n"])
+    loco = c2["loco_verification"]
+    put("CtwoLocoOverallMedAE", loco["overall_loco_medae_mib"], 4)
+    put("CtwoLocoUnsaturatedMedAE", loco["unsaturated_loco_medae_mib"], 4)
+    put("CtwoLocoUnsaturatedN", loco["unsaturated_n"])
+    put("CtwoUniformOutlierDisplayedAE", c2["uniform_outlier"]["error_using_displayed_meas_mib"], 2)
+
+    blind = c2["rotary_arithmetic"]["113-0.5b-f8-kv4000-all"]
+    terms = blind["blind_cp_max"]
+    put("RotaryBlindOldRows", terms["old_P"])
+    put("RotaryBlindNewRows", terms["new_P"])
+    put("RotaryBlindDeltaRows", terms["new_P"] - terms["old_P"])
+    put("RotaryBlindTransientBytes", terms["Gamma_minus_R_bytes"])
+    put("RotaryBlindPersistentBytes", terms["persistent_delta_bytes"])
+    put("RotaryBlindTransientMiB", terms["Gamma_minus_R_mib"], 8)
+    put("RotaryBlindTotalMiB", blind["persistent_plus_transient_mib"], 8)
+    g1 = c2["rotary_arithmetic"]["g1"]
+    g1_terms = g1["pair"]["time322-344"]["cp_peak_terms"]
+    put("GOneMeasuredMiB", g1["measured_difference_mib"], 8)
+    put("GOneMeasuredBytes", g1["measured_delta_bytes"])
+    put("GOneMeasuredRows", g1["equivalent_delta_P_rows_from_measured_bytes"], 0)
+    put("GOneCapacityRows", g1["observed_cp_rope_capacity_difference_rows"])
+    put("GOnePredictedMiB", g1["predicted_difference_mib"], 2)
+    put("GOnePredictedMiBExact", g1["predicted_difference_mib"], 8)
+    put("GOneTransientMiB", g1_terms["Gamma_minus_R_mib"], 8)
+    put("GOnePersistentMiB", g1["persistent_delta_observed_table_shape_mib"], 8)
+    put("GOnePersistentBytes", g1_terms["persistent_delta_bytes"])
+    put("GOneTransientBytes", g1_terms["Gamma_minus_R_bytes"])
+    put("GOneNewRows", g1_terms["new_P"])
+
+    prefixes = ledgers["prefix_and_snapshot"]["g4_prefixes"]
+    put("PrefixInternVL", prefixes["1b"][0])
+    put("PrefixOneVision", prefixes["0.5b"][0])
+    anchor = ledgers["anchor"]
+    put("AnchorLogitsSharePct", anchor["logits16_share_of_native_to_all_reduction_pct"], 1)
+    put("PruningBarGiB", anchor["pruning_bar"]["gib"], 2)
+
+    annotations = c3["annotations"]
+    put("AnnotationClips", annotations["clips"])
+    put("AnnotationQuestions", annotations["questions"], 0)
+    put("AnnotationTokenizedQuestions", annotations["exact_archived_token_lengths"]["n"])
+    put("AnnotationTokenizedClips", annotations["exact_tokenized_clips"])
+    for statistic in ("min", "max", "median", "mean"):
+        put("AnnotationTokens" + statistic.title(), annotations["exact_archived_token_lengths"][statistic])
+
+    for model, values in c3["anchor_regression"]["models"].items():
+        for cohort, key in (("Ctwo", "C2"), ("Overall", "benchmark_102")):
+            metrics = values[key]["stagewise_peak"]
+            prefix = "Anchor" + model.title() + cohort
+            fraction(prefix + "Hits", metrics["stage_hits"], metrics["n"])
+            put(prefix + "MedAE", metrics["median_abs_error_mib"], 2)
+            put(prefix + "MaxAE", metrics["max_abs_error_mib"], 2)
+
+    confusion_labels = {"Analytical": "full_analytical_cal_mib", "Probe": "g3_probe_mib",
+                        "Scalar": "scalar_cal_mib", "ScalarPrefix": "scalar_with_prefix_cal_mib",
+                        "EnvelopeCal": "upper_cal_mib", "EnvelopeRaw": "upper_raw_mib"}
+    for label, key in confusion_labels.items():
+        cohort = c3["c3_confusion"]["cohorts"][key]
+        for cap_label, cap in (("Pool", "target_pool_cap_mib"), ("Usable", "effective_usable_cap_mib")):
+            for allocator_label, allocator in (("Default", "default"), ("Expandable", "expandable_segments:True")):
+                for group_label, group in (("Pairs", "pairs"), ("Configs", "distinct_configs")):
+                    stats = cohort[cap][allocator][group]
+                    prefix = "CThree" + label + cap_label + allocator_label + group_label
+                    for suffix, name in (("Precision", "precision"), ("Recall", "recall"), ("Abstain", "abstain_rate")):
+                        val = stats[name]
+                        put(prefix + suffix, "N/A" if val is None else f"{100 * val:.1f}")
+                    for classification, name in (("EXCEEDS", "Exceeds"), ("BOUNDARY_ABSTAIN", "Abstain")):
+                        for outcome in ("OK", "OOM"):
+                            put(prefix + name + outcome.title(), stats["table"][classification][outcome])
+    envelope = c3["schedule_free_envelope"]["C2_calibrated"]
+    fraction("CThreeEnvelopeHits", envelope["overestimates_or_equal"], envelope["n"])
+    put("CThreeEnvelopeMedAE", envelope["median_abs_error_mib"], 2)
+
+    variants = {"Legacy": "legacy_445", "RotaryOnly": "rotary_only", "VisionOnly": "vision_only",
+                "CastOnly": "cast_only", "CacheOnly": "cache_only", "Full": "full_4571",
+                "FullMinusVision": "full_minus_vision", "FullMinusRotary": "full_minus_rotary",
+                "FullMinusCast": "full_minus_cast", "FullMinusCache": "full_minus_cache",
+                "CastCache": "cast_cache", "CastRotary": "cast_rotary", "CacheRotary": "cache_rotary"}
+    for name, key in variants.items():
+        for mode in ("raw", "cal"):
+            metrics = g4["factorial_metrics"]["all"][key][mode]
+            score("GFour" + name + mode.title(), metrics, "median_ae_mib", "max_ae_mib")
+            config = g4["distinct_configuration_accuracy"][key][mode]
+            fraction("GFour" + name + "Distinct" + mode.title(), config["all_cells_correct_configs"], config["n_configs"])
+    for name, key in (("WeightsKV", "w_kb"), ("WeightsKVVision", "w_kb_vis"),
+                      ("WeightsKVPrefix", "w_kp0b"), ("WeightsKVPrefixVision", "w_kp0b_vis")):
+        metrics = g4["simple_baselines"]["all"][key]
+        for suffix, metric in (("MedAE", "median_ae_mib"), ("MaxAE", "max_ae_mib"), ("MeanAE", "mean_ae_mib")):
+            put("GFour" + name + suffix, metrics[metric], 2)
+    equal = g4["max_error_equality"]
+    fraction("GFourEqualMaxAE", equal["equal_exact_and_zero_delta_iv3_count"], equal["comparisons"])
+
+    timing = lock["local_timing_observation"]
+    put("LocalThirtySeconds", timing["local_median_batch_wall_s"], 7)
+    put("LocalThirtyRatio", timing["cross_run_speedup_ratio_historical_fake_over_local_analytical"], 0)
+    cpu = ledgers["cpu"]
+    for label in ("analytical", "fake"):
+        for kind in ("cold", "batch", "warm"):
+            put("Cpu" + label.title() + kind.title() + "Seconds", cpu["timing"][label]["seconds"][kind], 6)
+    for kind, ratio in cpu["speedups"].items():
+        put("Cpu" + kind.title() + "Ratio", ratio, 1)
+
+    rounding = ledgers["rounding"]
+    put("RoundingCtwoMaxAE", c2["rounding_audit"]["error_full_mib"], 2)
+    put("RoundingSweepMaxAE", rounding["66.86/66.85"]["archive_exact"], 2)
+    put("RoundingPathBMaxAE", rounding["49.47/49.46"]["archive_exact"], 2)
+    put("CThreeGapMiB", rounding["57.80/57.81"]["exact"], 2)
+    put("CThreeGapRoundedEndpointsMiB", rounding["57.80/57.81"]["rounded_endpoints"], 2)
+    put("RoundingSaturatedMedAE", loco["saturated_frozen_cal_job_medae_mib"], 2)
+    put("RoundingUnsaturatedMedAE", loco["unsaturated_frozen_cal_job_medae_mib"], 2)
+    return macros
+
+
+def render_audit_tex(macros: dict[str, str]) -> str:
+    lines = ["% Audit closure macros generated deterministically from audit_closure_lock.json."]
+    lines.extend(rf"\newcommand{{\{key}}}{{{value}}}" for key, value in macros.items())
+    return "\n".join(lines) + "\n"
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--check", action="store_true")
@@ -449,7 +614,9 @@ def main() -> None:
 
     lock = json.loads(LOCK_PATH.read_text(encoding="utf-8"))
     part3 = json.loads(PART3_LOCK_PATH.read_text(encoding="utf-8"))
-    rendered = render_tex(build_macros(lock)) + render_part3_tex(build_part3_macros(part3))
+    audit = json.loads(AUDIT_LOCK_PATH.read_text(encoding="utf-8"))
+    rendered = (render_tex(build_macros(lock)) + render_part3_tex(build_part3_macros(part3))
+                + render_audit_tex(build_audit_macros(audit)))
     if args.check:
         if not OUT_TEX.exists() or OUT_TEX.read_text(encoding="utf-8") != rendered:
             raise SystemExit(f"Drift detected in {OUT_TEX}")

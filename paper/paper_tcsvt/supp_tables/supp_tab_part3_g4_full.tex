@@ -1,10 +1,10 @@
-% Generated from part3_numbers_lock.json; do not edit.
-\begin{table*}[!t]
+% Generated from Part 3 and audit closure locks; do not edit.
+\begin{table}[H]
 \centering
 \caption{G4 development trace ledger (Clip 453).}
 \label{tab:supp-part3-g4-dev}
 \scriptsize
-\setlength{\tabcolsep}{5pt}
+\setlength{\tabcolsep}{4pt}
 \begin{tabular}{@{}llrllllrr@{}}
 \toprule
 Run & Model & Frames & Arm & Requested & Returned & Nonresident & $a$ MiB & MiB \\
@@ -25,16 +25,16 @@ dev-8b-16-all & 8b & 16 & all & no & no & \mbox{$13a+9.125$} & 32.03125 & 425.53
 \end{tabular}
 \par\smallskip
 \begin{minipage}{0.98\textwidth}
-\footnotesize 12/12 traces. Nonresident blocks: five $a$, two $4a$, 1 MiB and 8.125 MiB. No prospective refit.
+\footnotesize 12/12 traces. Requested records native-arm intent for \texttt{output\_hidden\_states}; the keyword is passed only if supported by the forward signature. Returned records whether the output actually contains hidden states. Measured nonresident blocks: five $a$, two $4a$, 1 MiB and 8.125 MiB. Prospective predictor used the preregistered $13a+18.90$ MiB. No prospective refit.
 \end{minipage}
-\end{table*}
+\end{table}
 
-\begin{table*}[!t]
+\begin{table}[H]
 \centering
 \caption{G4 ablation: overall, arm, and family strata.}
 \label{tab:supp-part3-g4-strata-1}
 \scriptsize
-\setlength{\tabcolsep}{5pt}
+\setlength{\tabcolsep}{4pt}
 \begin{tabular}{@{}llrrrrrr@{}}
 \toprule
 Stratum & Variant & Raw hits & Raw MedAE & Raw MaxAE & Cal. hits & Cal. MedAE & Cal. MaxAE \\
@@ -97,16 +97,16 @@ family:OneVision/native & Full (4.57.1) & 16/16 & 47.49 & 75.10 & 16/16 & 27.61 
 \end{tabular}
 \par\smallskip
 \begin{minipage}{0.98\textwidth}
-\footnotesize Errors in MiB. Full precision, MeanAE and Wilson 95\% intervals are in the Part 3 lock.
+\footnotesize Errors in MiB. All 62 of 126 equal raw/cal. MaxAEs arise from InternVL3 maxima with zero applied calibration ($\delta_s=0$). Full precision, MeanAE and Wilson 95\% intervals are in the Part 3 lock.
 \end{minipage}
-\end{table*}
+\end{table}
 
-\begin{table*}[!t]
+\begin{table}[H]
 \centering
 \caption{G4 ablation: 0.5B and 1B model strata.}
 \label{tab:supp-part3-g4-strata-2}
 \scriptsize
-\setlength{\tabcolsep}{5pt}
+\setlength{\tabcolsep}{4pt}
 \begin{tabular}{@{}llrrrrrr@{}}
 \toprule
 Stratum & Variant & Raw hits & Raw MedAE & Raw MaxAE & Cal. hits & Cal. MedAE & Cal. MaxAE \\
@@ -151,16 +151,16 @@ model:1b/native & Full (4.57.1) & 8/8 & 20.54 & 20.54 & 8/8 & 20.54 & 20.54 \\
 \end{tabular}
 \par\smallskip
 \begin{minipage}{0.98\textwidth}
-\footnotesize Errors in MiB. Full precision, MeanAE and Wilson 95\% intervals are in the Part 3 lock.
+\footnotesize Errors in MiB. All 62 of 126 equal raw/cal. MaxAEs arise from InternVL3 maxima with zero applied calibration ($\delta_s=0$). Full precision, MeanAE and Wilson 95\% intervals are in the Part 3 lock.
 \end{minipage}
-\end{table*}
+\end{table}
 
-\begin{table*}[!t]
+\begin{table}[H]
 \centering
 \caption{G4 ablation: 7B and 8B model strata.}
 \label{tab:supp-part3-g4-strata-3}
 \scriptsize
-\setlength{\tabcolsep}{5pt}
+\setlength{\tabcolsep}{4pt}
 \begin{tabular}{@{}llrrrrrr@{}}
 \toprule
 Stratum & Variant & Raw hits & Raw MedAE & Raw MaxAE & Cal. hits & Cal. MedAE & Cal. MaxAE \\
@@ -205,37 +205,94 @@ model:8b/native & Full (4.57.1) & 8/8 & 60.56 & 60.56 & 8/8 & 60.56 & 60.56 \\
 \end{tabular}
 \par\smallskip
 \begin{minipage}{0.98\textwidth}
-\footnotesize Errors in MiB. Full precision, MeanAE and Wilson 95\% intervals are in the Part 3 lock.
+\footnotesize Errors in MiB. All 62 of 126 equal raw/cal. MaxAEs arise from InternVL3 maxima with zero applied calibration ($\delta_s=0$). Full precision, MeanAE and Wilson 95\% intervals are in the Part 3 lock.
 \end{minipage}
-\end{table*}
+\end{table}
 
-\begin{table*}[!t]
+\begin{table}[H]
 \centering
-\caption{G4 full-model stage misses (all eight 1B/16K/all cells).}
-\label{tab:supp-part3-g4-misses}
+\caption{G4 component leave-one-out and pairwise factorial ablations.}
+\label{tab:supp-part3-g4-factorial}
 \scriptsize
-\setlength{\tabcolsep}{7pt}
-\begin{tabular}{@{}lllrrr@{}}
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}lrrrrrrr@{}}
 \toprule
-Cell & Observed & Predicted & Meas. CP--VT & Pred. CP--VT & CP residual \\
+Components & Raw hits & Raw MedAE & Raw MaxAE & Cal. hits & Cal. MedAE & Cal. MaxAE & Cal. configs \\
 \midrule
-test-349-1b-16000-all & chunk\_prefill & vision\_tower & $+75.59$ & $-65.06$ & $-174.07$ \\
-test-5-1b-16000-all & chunk\_prefill & vision\_tower & $+75.32$ & $-65.06$ & $-175.25$ \\
-test-330-1b-16000-all & chunk\_prefill & vision\_tower & $+75.32$ & $-65.06$ & $-175.25$ \\
-test-490-1b-16000-all & chunk\_prefill & vision\_tower & $+80.93$ & $-65.06$ & $-175.69$ \\
-test-328-1b-16000-all & chunk\_prefill & vision\_tower & $+80.93$ & $-65.06$ & $-175.69$ \\
-test-12-1b-16000-all & chunk\_prefill & vision\_tower & $+79.31$ & $-65.06$ & $-175.69$ \\
-test-109-1b-16000-all & chunk\_prefill & vision\_tower & $+75.84$ & $-65.06$ & $-175.77$ \\
-test-493-1b-16000-all & chunk\_prefill & vision\_tower & $+75.84$ & $-65.06$ & $-175.77$ \\
+Full $-$ Vision & 128/128 & 123.20 & 696.41 & 128/128 & 117.94 & 696.41 & 16/16 \\
+Full $-$ Rotary & 120/128 & 165.45 & 540.29 & 120/128 & 144.22 & 540.29 & 15/16 \\
+Full $-$ Cast & 120/128 & 223.55 & 2,349.37 & 120/128 & 182.29 & 2,349.37 & 15/16 \\
+Full $-$ Cache & 79/128 & 27.89 & 4,653.36 & 79/128 & 27.13 & 4,689.81 & 9/16 \\
++ Cast + Cache & 128/128 & 169.65 & 540.29 & 128/128 & 169.65 & 540.29 & 16/16 \\
++ Cast + Rotary & 79/128 & 56.60 & 4,653.36 & 79/128 & 46.64 & 4,689.81 & 9/16 \\
++ Cache + Rotary & 128/128 & 225.76 & 2,349.37 & 128/128 & 204.21 & 2,349.37 & 16/16 \\
+Full (4.57.1) & 120/128 & 95.35 & 696.41 & 120/128 & 84.79 & 696.41 & 15/16 \\
++ Cache only & 128/128 & 200.46 & 2,766.26 & 128/128 & 178.91 & 2,766.26 & 16/16 \\
 \bottomrule
 \end{tabular}
 \par\smallskip
 \begin{minipage}{0.98\textwidth}
-\footnotesize CP residual = Pred. minus Meas. (MiB); Table XIV uses the opposite measured-minus-predicted convention.
+\footnotesize Errors in MiB. Distinct configurations require all eight clip replicates in each model/arm/budget combination to be hits; full model 15/16, cache-only 16/16. Frozen predictor components and offsets; no refit.
 \end{minipage}
-\end{table*}
+\end{table}
 
-\begin{table*}[!t]
+\begin{table}[H]
+\centering
+\caption{G4 simple peak-only memory baselines (4.57.1).}
+\label{tab:supp-part3-g4-baselines}
+\scriptsize
+\setlength{\tabcolsep}{5pt}
+\begin{tabular}{@{}llrrrr@{}}
+\toprule
+Model & Stratum & Cells & MedAE & MaxAE & MeanAE \\
+\midrule
+$W+\kappa B$ & all & 128 & 985.74 & 2,198.77 & 1,011.57 \\
+$W+\kappa B$ & arm:all & 96 & 855.03 & 2,198.77 & 933.87 \\
+$W+\kappa B$ & arm:native & 32 & 1,237.04 & 1,518.83 & 1,244.66 \\
+$W+\kappa B+\mathrm{vis}$ & all & 128 & 567.19 & 2,198.48 & 749.53 \\
+$W+\kappa B+\mathrm{vis}$ & arm:all & 96 & 854.74 & 2,198.48 & 933.58 \\
+$W+\kappa B+\mathrm{vis}$ & arm:native & 32 & 189.59 & 333.87 & 197.40 \\
+$W+\kappa(p_0+B)$ & all & 128 & 985.59 & 2,198.01 & 1,011.12 \\
+$W+\kappa(p_0+B)$ & arm:all & 96 & 854.26 & 2,198.01 & 933.42 \\
+$W+\kappa(p_0+B)$ & arm:native & 32 & 1,236.60 & 1,518.06 & 1,244.21 \\
+$W+\kappa(p_0+B)+\mathrm{vis}$ & all & 128 & 567.03 & 2,197.72 & 749.09 \\
+$W+\kappa(p_0+B)+\mathrm{vis}$ & arm:all & 96 & 853.97 & 2,197.72 & 933.13 \\
+$W+\kappa(p_0+B)+\mathrm{vis}$ & arm:native & 32 & 189.15 & 333.11 & 196.96 \\
+\bottomrule
+\end{tabular}
+\par\smallskip
+\begin{minipage}{0.98\textwidth}
+\footnotesize Errors in MiB. Frozen $W$ and $\kappa$; modern visual logits $\mathrm{vis}=2Vn$, with $n=F\,\mathrm{tokens/frame}$ for native and $n=1$ for all. Stage N/A. Prefix-inclusive sensitivity uses the historical scalar definition; no inherited intercept.
+\end{minipage}
+\end{table}
+
+\begin{table}[H]
+\centering
+\caption{G4 full-model stage misses and stage residual decomposition (all eight 1B/16K/all cells).}
+\label{tab:supp-part3-g4-misses}
+\scriptsize
+\setlength{\tabcolsep}{2pt}
+\begin{tabular}{@{}lrrrrrrrr@{}}
+\toprule
+Cell & Meas. VT & Pred. VT & VT residual & Meas. CP & Pred. CP & CP residual & Meas. gap & Pred. gap \\
+\midrule
+test-349-1b-16000-all & 2,467.16 & 2,433.74 & $-33.42$ & 2,542.75 & 2,368.67 & $-174.07$ & $+75.59$ & $-65.06$ \\
+test-5-1b-16000-all & 2,468.61 & 2,433.74 & $-34.87$ & 2,543.92 & 2,368.67 & $-175.25$ & $+75.32$ & $-65.06$ \\
+test-330-1b-16000-all & 2,468.61 & 2,433.74 & $-34.87$ & 2,543.92 & 2,368.67 & $-175.25$ & $+75.32$ & $-65.06$ \\
+test-490-1b-16000-all & 2,463.43 & 2,433.74 & $-29.69$ & 2,544.37 & 2,368.67 & $-175.69$ & $+80.93$ & $-65.06$ \\
+test-328-1b-16000-all & 2,463.43 & 2,433.74 & $-29.69$ & 2,544.37 & 2,368.67 & $-175.69$ & $+80.93$ & $-65.06$ \\
+test-12-1b-16000-all & 2,465.06 & 2,433.74 & $-31.32$ & 2,544.37 & 2,368.67 & $-175.69$ & $+79.31$ & $-65.06$ \\
+test-109-1b-16000-all & 2,468.61 & 2,433.74 & $-34.87$ & 2,544.44 & 2,368.67 & $-175.77$ & $+75.84$ & $-65.06$ \\
+test-493-1b-16000-all & 2,468.61 & 2,433.74 & $-34.87$ & 2,544.44 & 2,368.67 & $-175.77$ & $+75.84$ & $-65.06$ \\
+\bottomrule
+\end{tabular}
+\par\smallskip
+\begin{minipage}{0.98\textwidth}
+\footnotesize Measured winner CP and predicted winner VT for all eight. Residual = prediction minus measurement; gap = CP minus VT (MiB).
+\end{minipage}
+\end{table}
+
+\begin{table}[H]
 \centering
 \caption{G4 full-model prefill residuals (all arm).}
 \label{tab:supp-part3-g4-residual}
@@ -263,4 +320,26 @@ Model & Budget & Peak $k$ range & Min & Median & Max \\
 \begin{minipage}{0.98\textwidth}
 \footnotesize Signed residuals are prediction minus measurement (MiB), opposite to Table XIV. At 50K, worst 7B and 8B underprediction is 505.44 and 696.41 MiB.
 \end{minipage}
-\end{table*}
+\end{table}
+
+\begin{table}[H]
+\centering
+\caption{G4 quantitative 16K mask-term comparison (all arm).}
+\label{tab:supp-part3-g4-mask}
+\scriptsize
+\setlength{\tabcolsep}{5pt}
+\begin{tabular}{@{}lrrrrrr@{}}
+\toprule
+Model & $q$ & $k$ & CP residual & $2q(k+1)$ & 16-aligned & Residual + mask \\
+\midrule
+0.5b & 3136 & 19149 & $-128.25$ & 114.54 & 114.56 & $-13.69$ \\
+1b & 4096 & 20110 & $-175.69$ & 157.12 & 157.12 & $-18.57$ \\
+7b & 3136 & 19149 & $-121.73$ & 114.54 & 114.56 & $-7.17$ \\
+8b & 4096 & 20110 & $-131.77$ & 157.12 & 157.12 & $+25.35$ \\
+\bottomrule
+\end{tabular}
+\par\smallskip
+\begin{minipage}{0.98\textwidth}
+\footnotesize Memory in MiB; median CP residual (prediction minus measurement), candidate FP16 mask $2q(k+1)$ bytes and 16-aligned version. The final column adds the aligned mask to the observed residual. This diagnostic is a post-hoc hypothesis, not a validated correction.
+\end{minipage}
+\end{table}

@@ -4,37 +4,37 @@
 \caption{Complete C1 and C4 Per-Cell Measurements vs.\ Author-Designated and Retrospective Zero-Parameter 4.57.1 Lifecycle Rescoring (\texttt{Meas.} from \texttt{lean} worker; \texttt{CP/QD Res.} $= \text{attr.\ peak} - \text{Adj.}$, MiB, explaining $\le 2.1$~MiB lean-vs.-attr.\ offset on \texttt{245-7b-f16-kv4000-all} and \texttt{iv3-245-8b-f16-kv4000-all}).}
 \label{tab:supp_c1_c4_26}
 \scriptsize
-\setlength{\tabcolsep}{3pt}
-\begin{tabular}{@{}llrlrrlrr@{}}
+\setlength{\tabcolsep}{2pt}
+\begin{tabular}{@{}llrlrlrlrr@{}}
 \toprule
-Suite & Cell & Meas. & Stage & Auth.-D. & Retrosp. & Adj. Stage & CP Res. & QD Res. \\
+Suite & Cell & Meas. & Stage & Auth.-D. & Auth. Stage & Retrosp. & Adj. Stage & CP Res. & QD Res. \\
 \midrule
-C1 & \texttt{245-0.5b-f8-kv784-native} & 2,221.70 & \texttt{chunk\_prefill} & 3,115.34 & 2,196.82 & \texttt{chunk\_prefill} & +24.9 & -2.5 \\
-C1 & \texttt{245-0.5b-f16-kv784-native} & 2,699.47 & \texttt{chunk\_prefill} & 4,507.30 & 2,679.60 & \texttt{chunk\_prefill} & +19.9 & -2.5 \\
-C1 & \texttt{245-0.5b-f16-kv784-all} & 2,051.98 & \texttt{vision\_tower} & 1,970.31 & 1,970.31 & \texttt{vision\_tower} & +8.1 & -2.5 \\
-C1 & \texttt{245-0.5b-f16-kv4000-all} & 2,090.25 & \texttt{vision\_tower} & 2,008.58 & 2,008.58 & \texttt{vision\_tower} & +22.5 & -2.7 \\
-C1 & \texttt{245-0.5b-f16-kv50000-all} & 3,367.39 & \texttt{chunk\_prefill} & 3,679.97 & 2,992.02 & \texttt{chunk\_prefill} & +375.4 & -141.8 \\
-C1 & \texttt{245-7b-f16-kv784-native} & 16,552.39 & \texttt{chunk\_prefill} & 18,342.70 & 16,479.22 & \texttt{chunk\_prefill} & +73.2 & +18.9 \\
-C1 & \texttt{245-7b-f16-kv784-all} & 16,040.59 & \texttt{chunk\_prefill} & 16,019.22 & 15,975.63 & \texttt{chunk\_prefill} & +65.0 & +18.9 \\
-C1 & \texttt{245-7b-f16-kv4000-all} & 16,238.42 & \texttt{chunk\_prefill} & 16,390.90 & 16,171.44 & \texttt{chunk\_prefill} & +66.7 & -9.5 \\
-C1 & \texttt{245-7b-f16-kv16000-all} & 17,067.54 & \texttt{chunk\_prefill} & 18,225.52 & 16,902.03 & \texttt{chunk\_prefill} & +165.5 & -160.4 \\
-C1 & \texttt{245-7b-f16-kv50000-all} & 19,907.06 & \texttt{chunk\_prefill} & 24,260.28 & 19,358.74 & \texttt{chunk\_prefill} & +548.3 & -589.6 \\
-C4 & \texttt{iv3-453-1b-f16-kv784-native} & 3,078.80 & \texttt{chunk\_prefill} & 5,437.54 & 3,058.28 & \texttt{chunk\_prefill} & +20.5 & -6.0 \\
-C4 & \texttt{iv3-453-1b-f16-kv784-all} & 2,252.63 & \texttt{vision\_tower} & 2,137.65 & 2,137.65 & \texttt{vision\_tower} & +2.4 & -6.0 \\
-C4 & \texttt{iv3-245-1b-f8-kv784-all} & 2,035.25 & \texttt{vision\_tower} & 1,968.30 & 1,968.30 & \texttt{vision\_tower} & +7.7 & -11.7 \\
-C4 & \texttt{iv3-245-1b-f16-kv784-native} & 3,078.81 & \texttt{chunk\_prefill} & 5,437.54 & 3,058.28 & \texttt{chunk\_prefill} & +20.5 & -11.7 \\
-C4 & \texttt{iv3-245-1b-f16-kv784-all} & 2,252.64 & \texttt{vision\_tower} & 2,137.65 & 2,137.65 & \texttt{vision\_tower} & +2.4 & -11.7 \\
-C4 & \texttt{iv3-245-1b-f16-kv4000-all} & 2,290.91 & \texttt{vision\_tower} & 2,175.92 & 2,175.92 & \texttt{vision\_tower} & +16.9 & -9.2 \\
-C4 & \texttt{iv3-245-1b-f16-kv16000-all} & 2,547.38 & \texttt{chunk\_prefill} & 2,556.34 & 2,368.68 & \texttt{chunk\_prefill} & +178.7 & -35.5 \\
-C4 & \texttt{iv3-245-1b-f16-kv50000-all} & 3,726.89 & \texttt{chunk\_prefill} & 3,890.69 & 3,304.59 & \texttt{chunk\_prefill} & +422.3 & -154.9 \\
-C4 & \texttt{iv3-245-8b-f8-kv784-all} & 15,648.52 & \texttt{chunk\_prefill} & 15,637.45 & 15,593.81 & \texttt{chunk\_prefill} & +54.7 & +9.2 \\
-C4 & \texttt{iv3-245-8b-f16-kv784-native} & 16,714.38 & \texttt{chunk\_prefill} & 19,067.38 & 16,653.83 & \texttt{chunk\_prefill} & +60.5 & +9.2 \\
-C4 & \texttt{iv3-245-8b-f16-kv784-all} & 16,050.58 & \texttt{chunk\_prefill} & 16,050.77 & 16,007.13 & \texttt{chunk\_prefill} & +43.5 & +9.2 \\
-C4 & \texttt{iv3-245-8b-f16-kv4000-all} & 16,244.36 & \texttt{chunk\_prefill} & 16,428.33 & 16,208.81 & \texttt{chunk\_prefill} & +33.5 & -14.8 \\
-C4 & \texttt{iv3-245-8b-f16-kv16000-all} & 17,092.51 & \texttt{chunk\_prefill} & 18,061.39 & 16,961.37 & \texttt{chunk\_prefill} & +131.1 & -172.4 \\
-C4 & \texttt{iv3-245-8b-f16-kv50000-all} & 20,086.00 & \texttt{chunk\_prefill} & 24,111.63 & 19,389.43 & \texttt{chunk\_prefill} & +696.6 & -598.0 \\
-C4 & \texttt{iv3-408-1b-f16-kv16000-all} & 2,544.30 & \texttt{chunk\_prefill} & 2,556.34 & 2,368.68 & \texttt{chunk\_prefill} & +175.6 & -41.8 \\
-C4 & \texttt{iv3-227-1b-f16-kv16000-all} & 2,545.90 & \texttt{chunk\_prefill} & 2,556.34 & 2,368.68 & \texttt{chunk\_prefill} & +177.2 & -22.4 \\
+C1 & \texttt{245-0.5b-f8-kv784-native} & 2,221.70 & CP & 3,115.34 & CP & 2,196.82 & CP & $+24.88$ & $-2.46$ \\
+C1 & \texttt{245-0.5b-f16-kv784-native} & 2,699.47 & CP & 4,507.30 & CP & 2,679.60 & CP & $+19.87$ & $-2.46$ \\
+C1 & \texttt{245-0.5b-f16-kv784-all} & 2,051.98 & VT & 1,970.31 & VT & 1,970.31 & VT & $+8.07$ & $-2.46$ \\
+C1 & \texttt{245-0.5b-f16-kv4000-all} & 2,090.25 & VT & 2,008.58 & VT & 2,008.58 & VT & $+22.54$ & $-2.70$ \\
+C1 & \texttt{245-0.5b-f16-kv50000-all} & 3,367.39 & CP & 3,679.97 & QD & 2,992.02 & CP & $+375.37$ & $-141.83$ \\
+C1 & \texttt{245-7b-f16-kv784-native} & 16,552.39 & CP & 18,342.70 & CP & 16,479.22 & CP & $+73.17$ & $+18.90$ \\
+C1 & \texttt{245-7b-f16-kv784-all} & 16,040.59 & CP & 16,019.22 & CP & 15,975.63 & CP & $+64.96$ & $+18.90$ \\
+C1 & \texttt{245-7b-f16-kv4000-all} & 16,238.42 & CP & 16,390.90 & CP & 16,171.44 & CP & $+66.71$ & $-9.46$ \\
+C1 & \texttt{245-7b-f16-kv16000-all} & 17,067.54 & CP & 18,225.52 & QD & 16,902.03 & CP & $+165.51$ & $-160.45$ \\
+C1 & \texttt{245-7b-f16-kv50000-all} & 19,907.06 & CP & 24,260.28 & QD & 19,358.74 & CP & $+548.32$ & $-589.57$ \\
+C4 & \texttt{iv3-453-1b-f16-kv784-native} & 3,078.80 & CP & 5,437.54 & CP & 3,058.28 & CP & $+20.52$ & $-5.98$ \\
+C4 & \texttt{iv3-453-1b-f16-kv784-all} & 2,252.63 & VT & 2,137.65 & VT & 2,137.65 & VT & $+2.42$ & $-5.98$ \\
+C4 & \texttt{iv3-245-1b-f8-kv784-all} & 2,035.25 & VT & 1,968.30 & VT & 1,968.30 & VT & $+7.74$ & $-11.73$ \\
+C4 & \texttt{iv3-245-1b-f16-kv784-native} & 3,078.81 & CP & 5,437.54 & CP & 3,058.28 & CP & $+20.53$ & $-11.73$ \\
+C4 & \texttt{iv3-245-1b-f16-kv784-all} & 2,252.64 & VT & 2,137.65 & VT & 2,137.65 & VT & $+2.43$ & $-11.73$ \\
+C4 & \texttt{iv3-245-1b-f16-kv4000-all} & 2,290.91 & VT & 2,175.92 & VT & 2,175.92 & VT & $+16.93$ & $-9.24$ \\
+C4 & \texttt{iv3-245-1b-f16-kv16000-all} & 2,547.38 & CP & 2,556.34 & CP & 2,368.68 & CP & $+178.70$ & $-35.52$ \\
+C4 & \texttt{iv3-245-1b-f16-kv50000-all} & 3,726.89 & CP & 3,890.69 & CP & 3,304.59 & CP & $+422.30$ & $-154.89$ \\
+C4 & \texttt{iv3-245-8b-f8-kv784-all} & 15,648.52 & CP & 15,637.45 & CP & 15,593.81 & CP & $+54.71$ & $+9.24$ \\
+C4 & \texttt{iv3-245-8b-f16-kv784-native} & 16,714.38 & CP & 19,067.38 & CP & 16,653.83 & CP & $+60.55$ & $+9.24$ \\
+C4 & \texttt{iv3-245-8b-f16-kv784-all} & 16,050.58 & CP & 16,050.77 & CP & 16,007.13 & CP & $+43.45$ & $+9.24$ \\
+C4 & \texttt{iv3-245-8b-f16-kv4000-all} & 16,244.36 & CP & 16,428.33 & CP & 16,208.81 & CP & $+33.48$ & $-14.85$ \\
+C4 & \texttt{iv3-245-8b-f16-kv16000-all} & 17,092.51 & CP & 18,061.39 & QD & 16,961.37 & CP & $+131.14$ & $-172.37$ \\
+C4 & \texttt{iv3-245-8b-f16-kv50000-all} & 20,086.00 & CP & 24,111.63 & QD & 19,389.43 & CP & $+696.57$ & $-597.95$ \\
+C4 & \texttt{iv3-408-1b-f16-kv16000-all} & 2,544.30 & CP & 2,556.34 & CP & 2,368.68 & CP & $+175.62$ & $-41.83$ \\
+C4 & \texttt{iv3-227-1b-f16-kv16000-all} & 2,545.90 & CP & 2,556.34 & CP & 2,368.68 & CP & $+177.22$ & $-22.38$ \\
 \bottomrule
 \end{tabular}
 \end{table*}

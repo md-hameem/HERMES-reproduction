@@ -1,0 +1,120 @@
+\begin{table}[H]
+\centering
+\caption{Stage hits by original calibrated two-stage margin (MiB), common membership across baselines.}
+\label{tab:supp_c2_margin_bins}
+\scriptsize\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}lrrrrr@{}}
+\toprule
+Margin & Heuristic & Clip-245 lookup & Schedule-blind & Ours Raw & Ours Cal \\
+\midrule
+$[0,10)$ & 15/30 & 8/30 & 18/30 & 11/30 & 23/30 \\
+$[10,25)$ & 2/14 & 10/14 & 13/14 & 14/14 & 14/14 \\
+$[25,50)$ & 3/5 & 4/5 & 5/5 & 5/5 & 5/5 \\
+$\ge50$ & 19/23 & 16/23 & 23/23 & 23/23 & 23/23 \\
+\bottomrule
+\end{tabular}
+\par\smallskip\footnotesize Of 72 cells, all 42 with $\Delta_{1,2}\ge10$~MiB are correct after calibration (MedAE 19.23~MiB). The low-margin bin contains all seven misses.
+\end{table}
+
+\begin{table}[H]
+\centering
+\caption{All seven calibrated Stage~C2 misses, predicted margins and measured top-two stage gaps (MiB).}
+\label{tab:supp_c2_margin_misses}
+\scriptsize\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}llllrr@{}}
+\toprule
+Cell & Pred. stage & Meas. winner & Meas. next & Pred. $\Delta_{1,2}$ & Meas. gap \\
+\midrule
+\texttt{9-0.5b-f8-kv4000-all} & VT & QD & VT & 0.84 & 1.30 \\
+\texttt{181-0.5b-f16-kv16000-all} & QD & CP & QD & 6.26 & 0.96 \\
+\texttt{226-0.5b-f8-kv4000-all} & CP & VT & QD & 6.81 & 2.58 \\
+\texttt{130-0.5b-f16-kv16000-all} & QD & CP & QD & 4.42 & 1.34 \\
+\texttt{132-0.5b-f16-kv16000-all} & QD & CP & QD & 4.46 & 0.15 \\
+\texttt{194-0.5b-f8-kv4000-all} & CP & VT & CP & 7.08 & 3.38 \\
+\texttt{282-0.5b-f8-kv4000-all} & CP & VT & QD & 7.01 & 2.97 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[H]
+\centering
+\caption{Schedule ablation with original $\Gamma$ and $\Gamma$ suppressed for $J=1$ (MiB).}
+\label{tab:supp_c2_gamma}
+\scriptsize\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}lrrrrrr@{}}
+\toprule
+Variant & Hits & MedAE & MaxAE & Supp. hits & Supp. MedAE & Supp. MaxAE \\
+\midrule
+Schedule-aware & 65/72 & 7.27 & 51.77 & 67/72 & 6.92 & 51.77 \\
+End collapse & 59/72 & 9.02 & 51.85 & 63/72 & 7.10 & 51.85 \\
+Uniform cutoff & 65/72 & 6.79 & 982.24 & 64/72 & 6.65 & 982.24 \\
+Factual relocation & 61/72 & 8.06 & 51.77 & 63/72 & 6.91 & 51.77 \\
+Saturated & 57/72 & 11.21 & 329.18 & 57/72 & 11.21 & 329.18 \\
+\bottomrule
+\end{tabular}
+\par\smallskip\footnotesize Suppressed: clip-sign/permutation $p=0.25$, secondary McNemar $p=0.125$, cell contrast $+5.56$ pp, stratified clip CI $[0,12.28]$ pp. Uniform MaxAE is 982.24~MiB (historical displayed measured endpoint; archive-exact 982.234863 MiB), on \texttt{158-0.5b-f16-kv16000-native}. With $J=24$, both maxima use branch $R$ of Eq.~(2) within chunk-prefill Eq.~(5). Regridding the cutoffs reduces the largest visual chunk from $q=3136$ at 84~s to $1960$ at 100~s, reducing the native $6Vq$ projection by 1,072,512,000~B (1022.83~MiB); other terms increase by 55,805,952~B (53.22~MiB). The 969.61~MiB net reduction moves the calibrated peak from 4834.22 to 3864.61~MiB versus 4846.85~MiB measured; neither schedule grows rotary capacity.
+\end{table}
+
+\begin{table}[H]
+\centering
+\caption{Algorithm~1 two-by-two screening contingency counts for C3, with baseline screening at pair and distinct-configuration levels.}
+\label{tab:supp_c3_screening}
+\scriptsize\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}llllrrrrrrrr@{}}
+\toprule
+Predictor & Threshold & Allocator & Unit & $n$ & E/OOM & E/OK & A/OOM & A/OK & Precision & Recall & Abstain \\
+\midrule
+Analytical cal. & $C_{\mathrm{pool}}$ & Default & Pairs & 17 & 6 & 0 & 10 & 1 & 1.000 & 0.375 & 0.647 \\
+Analytical cal. & $C_{\mathrm{pool}}$ & Default & Distinct & 11 & 4 & 0 & 6 & 1 & 1.000 & 0.400 & 0.636 \\
+Analytical cal. & $C_{\mathrm{pool}}$ & Expand. & Pairs & 17 & 6 & 0 & 2 & 9 & 1.000 & 0.750 & 0.647 \\
+Analytical cal. & $C_{\mathrm{pool}}$ & Expand. & Distinct & 11 & 4 & 0 & 1 & 6 & 1.000 & 0.800 & 0.636 \\
+Analytical cal. & $C_{\mathrm{usable}}$ & Default & Pairs & 17 & 12 & 0 & 4 & 1 & 1.000 & 0.750 & 0.294 \\
+Analytical cal. & $C_{\mathrm{usable}}$ & Default & Distinct & 11 & 7 & 0 & 3 & 1 & 1.000 & 0.700 & 0.364 \\
+Analytical cal. & $C_{\mathrm{usable}}$ & Expand. & Pairs & 17 & 8 & 4 & 0 & 5 & 0.667 & 1.000 & 0.294 \\
+Analytical cal. & $C_{\mathrm{usable}}$ & Expand. & Distinct & 11 & 5 & 2 & 0 & 4 & 0.714 & 1.000 & 0.364 \\
+$W+\kappa B+\delta_{\mathrm{base}}$ & $C_{\mathrm{pool}}$ & Default & Pairs & 17 & 8 & 0 & 8 & 1 & 1.000 & 0.500 & 0.529 \\
+$W+\kappa B+\delta_{\mathrm{base}}$ & $C_{\mathrm{pool}}$ & Default & Distinct & 11 & 4 & 0 & 6 & 1 & 1.000 & 0.400 & 0.636 \\
+$W+\kappa B+\delta_{\mathrm{base}}$ & $C_{\mathrm{pool}}$ & Expand. & Pairs & 17 & 6 & 2 & 2 & 7 & 0.750 & 0.750 & 0.529 \\
+$W+\kappa B+\delta_{\mathrm{base}}$ & $C_{\mathrm{pool}}$ & Expand. & Distinct & 11 & 3 & 1 & 2 & 5 & 0.750 & 0.600 & 0.636 \\
+$W+\kappa B+\delta_{\mathrm{base}}$ & $C_{\mathrm{usable}}$ & Default & Pairs & 17 & 11 & 0 & 5 & 1 & 1.000 & 0.688 & 0.353 \\
+$W+\kappa B+\delta_{\mathrm{base}}$ & $C_{\mathrm{usable}}$ & Default & Distinct & 11 & 6 & 0 & 4 & 1 & 1.000 & 0.600 & 0.455 \\
+$W+\kappa B+\delta_{\mathrm{base}}$ & $C_{\mathrm{usable}}$ & Expand. & Pairs & 17 & 7 & 4 & 1 & 5 & 0.636 & 0.875 & 0.353 \\
+$W+\kappa B+\delta_{\mathrm{base}}$ & $C_{\mathrm{usable}}$ & Expand. & Distinct & 11 & 4 & 2 & 1 & 4 & 0.667 & 0.800 & 0.455 \\
+G3 probe & $C_{\mathrm{pool}}$ & Default & Pairs & 4 & 3 & 0 & 1 & 0 & 1.000 & 0.750 & 0.250 \\
+G3 probe & $C_{\mathrm{pool}}$ & Default & Distinct & 3 & 2 & 0 & 1 & 0 & 1.000 & 0.667 & 0.333 \\
+G3 probe & $C_{\mathrm{pool}}$ & Expand. & Pairs & 4 & 3 & 0 & 1 & 0 & 1.000 & 0.750 & 0.250 \\
+G3 probe & $C_{\mathrm{pool}}$ & Expand. & Distinct & 3 & 2 & 0 & 1 & 0 & 1.000 & 0.667 & 0.333 \\
+G3 probe & $C_{\mathrm{usable}}$ & Default & Pairs & 4 & 4 & 0 & 0 & 0 & 1.000 & 1.000 & 0.000 \\
+G3 probe & $C_{\mathrm{usable}}$ & Default & Distinct & 3 & 3 & 0 & 0 & 0 & 1.000 & 1.000 & 0.000 \\
+G3 probe & $C_{\mathrm{usable}}$ & Expand. & Pairs & 4 & 4 & 0 & 0 & 0 & 1.000 & 1.000 & 0.000 \\
+G3 probe & $C_{\mathrm{usable}}$ & Expand. & Distinct & 3 & 3 & 0 & 0 & 0 & 1.000 & 1.000 & 0.000 \\
+Schedule-free upper cal. & $C_{\mathrm{pool}}$ & Default & Pairs & 17 & 6 & 0 & 10 & 1 & 1.000 & 0.375 & 0.647 \\
+Schedule-free upper cal. & $C_{\mathrm{pool}}$ & Default & Distinct & 11 & 4 & 0 & 6 & 1 & 1.000 & 0.400 & 0.636 \\
+Schedule-free upper cal. & $C_{\mathrm{pool}}$ & Expand. & Pairs & 17 & 6 & 0 & 2 & 9 & 1.000 & 0.750 & 0.647 \\
+Schedule-free upper cal. & $C_{\mathrm{pool}}$ & Expand. & Distinct & 11 & 4 & 0 & 1 & 6 & 1.000 & 0.800 & 0.636 \\
+Schedule-free upper cal. & $C_{\mathrm{usable}}$ & Default & Pairs & 17 & 12 & 0 & 4 & 1 & 1.000 & 0.750 & 0.294 \\
+Schedule-free upper cal. & $C_{\mathrm{usable}}$ & Default & Distinct & 11 & 7 & 0 & 3 & 1 & 1.000 & 0.700 & 0.364 \\
+Schedule-free upper cal. & $C_{\mathrm{usable}}$ & Expand. & Pairs & 17 & 8 & 4 & 0 & 5 & 0.667 & 1.000 & 0.294 \\
+Schedule-free upper cal. & $C_{\mathrm{usable}}$ & Expand. & Distinct & 11 & 5 & 2 & 0 & 4 & 0.714 & 1.000 & 0.364 \\
+\bottomrule
+\end{tabular}
+\par\smallskip\footnotesize E (EXCEEDS) when predicted peak strictly exceeds the selected cap, otherwise A (BOUNDARY ABSTAIN). Precision = flagged OOM / all flags; recall = flagged OOM / all OOM; abstain = abstentions / $n$. G3 covers four overlapping successful-probe runs per allocator (three distinct configurations). The scalar offset is 968.87~MiB. The schedule-free envelope covers 61/72 C2 measured peaks, using a factual maximum prompt length as an oracle bound; an online bound must predeclare its prompt limit.
+\end{table}
+
+\begin{table}[H]
+\centering
+\caption{Clip-453 anchor-only linear and ridge baseline transfer.}
+\label{tab:supp_anchor_regression}
+\scriptsize\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}llrrrr@{}}
+\toprule
+Estimator & Set & $\alpha$ & Stage hits & MedAE (MiB) & MaxAE (MiB) \\
+\midrule
+Linear & C2 & 0 & 22/72 & 362.00 & 15109.53 \\
+Linear & All 102 & 0 & 33/102 & 362.43 & 22285.50 \\
+Ridge & C2 & 1 & 22/72 & 285.60 & 15032.70 \\
+Ridge & All 102 & 1 & 33/102 & 286.84 & 22208.67 \\
+\bottomrule
+\end{tabular}
+\par\smallskip\footnotesize OLS minimum-norm and ridge ($\alpha=1$) fits with intercept use five anchors and eight features $(W,B,F,\sigma_{\rm log},\sigma_{\rm cap},J,Q_{\max},\mathrm{saturation})$; all features are centered and standardized on the five anchors. The five constant features have zero slopes. Fit six stage outcomes independently and take their maximum for stage classification; the direct peak is fitted separately. Anchor-only scale, budget and schedule extrapolation is unidentifiable.
+\end{table}

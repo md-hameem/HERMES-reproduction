@@ -8,14 +8,22 @@
 \toprule
 Item / Archive & Scope / Hardware & Verified Value / SHA-256 Digest \\
 \midrule
-Host GPU (Cloud SKU) & NVIDIA GeForce RTX 4080 SUPER (Ada Lovelace) & VBIOS \texttt{95.03.44.00.02}, PCI \texttt{0x270210DE/0x898610DE}, FB \texttt{32760 MiB} \\
+Host GPU (32 GiB cloud SKU) & NVIDIA GeForce RTX 4080 SUPER (Ada Lovelace); modified-VRAM, non-retail (retail 16 GiB) & VBIOS \texttt{95.03.44.00.02}, PCI \texttt{0x270210DE/0x898610DE}, FB \texttt{32,760 MiB} \\
 Drivers \& Visible PyTorch & Parent/Path~C (595.71.05); Path~B (620.73.04) & \texttt{32,230.81} MiB (595.71.05, CUDA 13.2/12.8); \texttt{32,280.31} MiB (620.73.04) \\
 Supporting 16G Control & Operator-reported RTX~4080~SUPER & \texttt{split8}, \texttt{logits16}, capture, tower/lean TTFT (not nvidia-smi verified) \\
-Runtimes & Pinned (\texttt{gate0}) vs.\ Modern & \texttt{torch 2.10.0+cu128}, \texttt{4.45.0.dev0} (\texttt{66bc4def}) vs.\ \texttt{4.57.1}, \texttt{torchvision 0.25.0} \\
+Runtimes & Pinned (\texttt{gate0}) vs.\ Modern & \texttt{torch 2.10.0+cu128}, \texttt{4.45.0.dev0} (\texttt{66bc4def9505fa7c7fe4\allowbreak aa7a248c34a026bb552b}; pinned CPU receipt) vs.\ \texttt{4.57.1}, \texttt{torchvision 0.25.0} \\
 OV Revisions & Hugging Face Checkpoints & \texttt{llava-onevision-qwen2-0.5b-ov-hf} (\texttt{{\scriptsize 74dd0bf867a4cda7950c17663794267c60cf4b40}}); \texttt{-7b-ov-hf} (\texttt{{\scriptsize 0d50680527681998e456c7b78950205bedd8a068}}) \\
-IV3 Revisions & Hugging Face Checkpoints & Resolved from \texttt{OpenGVLab/InternVL3-\{1B,8B\}-hf} default \texttt{main} snapshot (no separate HF \texttt{config.json} SHA-256 stored); archive \texttt{plan\_sha256} \texttt{{\scriptsize 634e019e...}}, deduped bytes \texttt{1,876,386,176} (1B) / \texttt{15,888,747,776} (8B) in \texttt{path\_c4\_internvl.zip} (\texttt{bfloat16}, SDPA) \\
+IV3 C4 Revisions & Historical archive & Separate resolved snapshot and config digest unavailable; deduplicated weights 1,876,386,176 (1B) / 15,888,747,776 (8B) bytes, \texttt{bfloat16}, SDPA. \\
+IV3 G4 1B & Snapshot / config & \texttt{014c0583a0d4bedf29fb\allowbreak e2dbff4f865eb998e171}; \texttt{7dd610d98f11ea7d37f5086a990eca7d\allowbreak f22f0b5d7a36c5dbf41d060b97bdf901} \\
+IV3 G4 8B & Snapshot / config & \texttt{259a3b64a14623c0ec91\allowbreak a045cb43f7c5af5fa6af}; \texttt{2f651cf5dcad81635fcd688dc8aa5697\allowbreak 97a3d829b9d0644f489e1c7272b1c637} \\
 Frozen Offsets (MiB) & Clip 453 (0.5B, $F{=}16$, $B{=}784$) & VT 64.28, PP 38.60, CP 43.10, Comp 35.24, QP 35.53, QD 36.45, Naive 968.87; Global 37.06 (median of 30 stage-arm residuals; median of 6 stage medians is 37.525) \\
-Clip-453 30 Residuals & Per-stage medians (5 arms each) & VT [61.93, 64.28, 91.47, 63.35, 88.61] med 64.28; PP [36.31, 38.60, 44.41, 37.67, 41.81] med 38.60; CP [43.10, 43.20, 45.88, 41.37, 42.27] med 43.10; Comp [35.24, 35.24, 37.92, 33.60, 33.60] med 35.24; QP [35.53, 35.53, 35.53, 35.52, 35.52] med 35.53; QD [36.45, 36.45, 36.45, 35.54, 35.54] med 36.45 \\
+Clip-453 30 Residuals & Order: VT, PP, CP, Comp, QP, QD & Archive keys \texttt{capture}, \texttt{share\_rope} label the corresponding cumulative logits16 arms below. \\
+ & \texttt{native} & [61.93, 36.31, 43.10, 35.24, 35.53, 36.45] \\
+ & \texttt{logits16} & [64.28, 38.60, 43.20, 35.24, 35.53, 36.45] \\
+ & \texttt{logits16+capture} & [91.47, 44.41, 45.88, 37.92, 35.53, 36.45] \\
+ & \texttt{logits16+shared\_rope} & [63.35, 37.67, 41.37, 33.60, 35.52, 35.54] \\
+ & \texttt{all} & [88.61, 41.81, 42.27, 33.60, 35.52, 35.54] \\
+Anchor saving & Order-dependent share & $100(4750.68115234375-2876.3681640625)$ divided by $(4750.68115234375-2067.29638671875)$ = 69.8\% of native-to-all reduction. \\
 C3 OOM Smoke Test & 2,048~MiB allocator pool limit & \texttt{default}: OOM @ 1,792.0 alloc / 1,792.0 res.; \texttt{expandable}: OOM @ 1,792.0 alloc / 1,800.0 res. (pool cap is separate from CUDA context; a hypothetical 2,048~MiB standalone GPU would have 1,790.88~MiB estimated usable after 257.12~MiB ctx) \\
 Path~C 7B Pilot & Cell \texttt{245-7b-f16-kv16000-all} & Decode 61.6~s, replay 40.6~s; 18,309.04~MiB alloc / 19,190.00~MiB res. \\
 \midrule

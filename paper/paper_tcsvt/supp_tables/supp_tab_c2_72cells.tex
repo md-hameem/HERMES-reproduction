@@ -1,87 +1,87 @@
 % Extended C2 72-cell unseen-clip ledger (Supplementary Material)
 {\scriptsize\setlength{\tabcolsep}{3pt}
-\begin{longtable}{@{}lcrrlrl@{}}
+\begin{longtable}{@{}lcrlrlrr@{}}
 \caption{Complete C2 Unseen-Clip Generalization Ledger (72 Cells Across 24 Held-Out Clips).\label{tab:supp_c2_72}}\\
 \toprule
-Cell & Sat. & Meas. (MiB) & Meas. Stage & Cal. (MiB) & Cal. Stage & $|\text{Err}|$ \\
+Cell & Sat. & Meas. (MiB) & Meas. Stage & Cal. (MiB) & Cal. Stage & $|\text{Err}|$ & $\Delta_{1,2}$ \\
 \midrule
 \endfirsthead
-\multicolumn{7}{c}{\scshape\footnotesize Table XII (continued) --- Complete C2 Unseen-Clip Generalization Ledger} \\
+\multicolumn{8}{c}{\scshape\footnotesize Table XII (continued) --- Complete C2 Unseen-Clip Generalization Ledger} \\
 \toprule
-Cell & Sat. & Meas. (MiB) & Meas. Stage & Cal. (MiB) & Cal. Stage & $|\text{Err}|$ \\
+Cell & Sat. & Meas. (MiB) & Meas. Stage & Cal. (MiB) & Cal. Stage & $|\text{Err}|$ & $\Delta_{1,2}$ \\
 \midrule
 \endhead
-\texttt{1-0.5b-f8-kv4000-all} & Y & 1,949.71 & \texttt{vision\_tower} & 1,952.74 & \texttt{vision\_tower} & 3.03 \\
-\texttt{1-0.5b-f16-kv16000-all} & N & 2,270.82 & \texttt{qa\_decode} & 2,267.26 & \texttt{qa\_decode} & 3.55 \\
-\texttt{3-0.5b-f8-kv4000-all} & Y & 1,949.59 & \texttt{vision\_tower} & 1,952.74 & \texttt{vision\_tower} & 3.15 \\
-\texttt{3-0.5b-f16-kv16000-all} & Y & 2,404.89 & \texttt{qa\_decode} & 2,402.42 & \texttt{qa\_decode} & 2.46 \\
-\texttt{3-7b-f16-kv8000-all} & Y & 16,962.15 & \texttt{chunk\_prefill} & 16,910.75 & \texttt{chunk\_prefill} & 51.40 \\
-\texttt{3-7b-f16-kv9500-all} & Y & 17,135.31 & \texttt{qa\_decode} & 17,104.43 & \texttt{qa\_decode} & 30.88 \\
-\texttt{3-0.5b-f16-kv16000-native} & Y & 5,039.86 & \texttt{chunk\_prefill} & 5,010.15 & \texttt{chunk\_prefill} & 29.71 \\
-\texttt{9-0.5b-f8-kv4000-all} & Y & 1,951.01 & \texttt{qa\_decode} & 1,952.74 & \texttt{vision\_tower} & 1.73 \\
-\texttt{9-0.5b-f16-kv16000-all} & N & 2,089.42 & \texttt{qa\_decode} & 2,085.53 & \texttt{qa\_decode} & 3.88 \\
-\texttt{158-0.5b-f8-kv4000-all} & Y & 1,949.70 & \texttt{vision\_tower} & 1,952.74 & \texttt{vision\_tower} & 3.04 \\
-\texttt{158-0.5b-f16-kv16000-all} & N & 2,174.13 & \texttt{qa\_decode} & 2,174.26 & \texttt{qa\_decode} & 0.13 \\
-\texttt{158-7b-f16-kv8000-all} & Y & 16,880.23 & \texttt{qa\_decode} & 16,848.06 & \texttt{qa\_decode} & 32.16 \\
-\texttt{158-7b-f16-kv9500-all} & Y & 17,145.97 & \texttt{qa\_decode} & 17,114.99 & \texttt{qa\_decode} & 30.98 \\
-\texttt{158-0.5b-f16-kv16000-native} & N & 4,846.85 & \texttt{chunk\_prefill} & 4,834.22 & \texttt{chunk\_prefill} & 12.63 \\
-\texttt{161-0.5b-f8-kv4000-all} & Y & 1,949.71 & \texttt{vision\_tower} & 1,952.74 & \texttt{vision\_tower} & 3.03 \\
-\texttt{161-0.5b-f16-kv16000-all} & N & 2,398.49 & \texttt{qa\_decode} & 2,392.15 & \texttt{qa\_decode} & 6.33 \\
-\texttt{376-0.5b-f8-kv4000-all} & Y & 1,981.82 & \texttt{qa\_decode} & 1,976.78 & \texttt{qa\_decode} & 5.04 \\
-\texttt{376-0.5b-f16-kv16000-all} & N & 2,439.55 & \texttt{qa\_decode} & 2,437.06 & \texttt{qa\_decode} & 2.49 \\
-\texttt{22-0.5b-f8-kv4000-all} & Y & 1,949.72 & \texttt{vision\_tower} & 1,952.74 & \texttt{vision\_tower} & 3.01 \\
-\texttt{22-0.5b-f16-kv16000-all} & Y & 2,430.66 & \texttt{chunk\_prefill} & 2,418.60 & \texttt{chunk\_prefill} & 12.06 \\
-\texttt{41-0.5b-f8-kv4000-all} & Y & 1,963.50 & \texttt{qa\_decode} & 1,956.75 & \texttt{qa\_decode} & 6.74 \\
-\texttt{41-0.5b-f16-kv16000-all} & Y & 2,425.43 & \texttt{chunk\_prefill} & 2,418.60 & \texttt{chunk\_prefill} & 6.83 \\
-\texttt{207-0.5b-f8-kv4000-all} & Y & 1,949.71 & \texttt{vision\_tower} & 1,952.74 & \texttt{vision\_tower} & 3.03 \\
-\texttt{207-0.5b-f16-kv16000-all} & Y & 2,416.26 & \texttt{qa\_decode} & 2,410.92 & \texttt{qa\_decode} & 5.34 \\
-\texttt{213-0.5b-f8-kv4000-all} & Y & 1,949.71 & \texttt{vision\_tower} & 1,952.74 & \texttt{vision\_tower} & 3.03 \\
-\texttt{213-0.5b-f16-kv16000-all} & Y & 2,430.07 & \texttt{chunk\_prefill} & 2,418.60 & \texttt{chunk\_prefill} & 11.47 \\
-\texttt{213-7b-f16-kv8000-all} & Y & 16,958.54 & \texttt{chunk\_prefill} & 16,910.75 & \texttt{chunk\_prefill} & 47.79 \\
-\texttt{213-7b-f16-kv9500-all} & Y & 17,138.64 & \texttt{qa\_decode} & 17,109.36 & \texttt{qa\_decode} & 29.28 \\
-\texttt{213-0.5b-f16-kv16000-native} & Y & 5,122.20 & \texttt{chunk\_prefill} & 5,101.04 & \texttt{chunk\_prefill} & 21.16 \\
-\texttt{342-0.5b-f8-kv4000-all} & Y & 1,979.80 & \texttt{qa\_decode} & 1,975.57 & \texttt{qa\_decode} & 4.23 \\
-\texttt{342-0.5b-f16-kv16000-all} & Y & 2,436.79 & \texttt{qa\_decode} & 2,433.37 & \texttt{qa\_decode} & 3.41 \\
-\texttt{342-7b-f16-kv8000-all} & Y & 16,957.37 & \texttt{chunk\_prefill} & 16,910.75 & \texttt{chunk\_prefill} & 46.62 \\
-\texttt{342-7b-f16-kv9500-all} & Y & 17,177.31 & \texttt{qa\_decode} & 17,145.24 & \texttt{qa\_decode} & 32.07 \\
-\texttt{342-0.5b-f16-kv16000-native} & Y & 5,057.65 & \texttt{chunk\_prefill} & 5,051.81 & \texttt{chunk\_prefill} & 5.84 \\
-\texttt{500-0.5b-f8-kv4000-all} & Y & 1,949.59 & \texttt{vision\_tower} & 1,952.74 & \texttt{vision\_tower} & 3.15 \\
-\texttt{500-0.5b-f16-kv16000-all} & Y & 2,430.01 & \texttt{chunk\_prefill} & 2,418.60 & \texttt{chunk\_prefill} & 11.41 \\
-\texttt{83-0.5b-f8-kv4000-all} & Y & 1,949.71 & \texttt{vision\_tower} & 1,952.74 & \texttt{vision\_tower} & 3.03 \\
-\texttt{83-0.5b-f16-kv16000-all} & Y & 2,430.28 & \texttt{chunk\_prefill} & 2,418.60 & \texttt{chunk\_prefill} & 11.68 \\
-\texttt{83-7b-f16-kv8000-all} & Y & 16,960.11 & \texttt{chunk\_prefill} & 16,910.75 & \texttt{chunk\_prefill} & 49.37 \\
-\texttt{83-7b-f16-kv9500-all} & Y & 17,135.91 & \texttt{qa\_decode} & 17,103.03 & \texttt{qa\_decode} & 32.88 \\
-\texttt{83-0.5b-f16-kv16000-native} & Y & 5,132.26 & \texttt{chunk\_prefill} & 5,101.04 & \texttt{chunk\_prefill} & 31.22 \\
-\texttt{181-0.5b-f8-kv4000-all} & Y & 1,968.54 & \texttt{qa\_decode} & 1,961.61 & \texttt{qa\_decode} & 6.94 \\
-\texttt{181-0.5b-f16-kv16000-all} & Y & 2,430.93 & \texttt{chunk\_prefill} & 2,426.70 & \texttt{qa\_decode} & 4.23 \\
-\texttt{226-0.5b-f8-kv4000-all} & Y & 1,949.77 & \texttt{vision\_tower} & 1,959.60 & \texttt{chunk\_prefill} & 9.83 \\
-\texttt{226-0.5b-f16-kv16000-all} & Y & 2,429.55 & \texttt{chunk\_prefill} & 2,422.35 & \texttt{chunk\_prefill} & 7.20 \\
-\texttt{333-0.5b-f8-kv4000-all} & Y & 1,949.71 & \texttt{vision\_tower} & 1,952.74 & \texttt{vision\_tower} & 3.03 \\
-\texttt{333-0.5b-f16-kv16000-all} & Y & 2,431.74 & \texttt{chunk\_prefill} & 2,418.60 & \texttt{chunk\_prefill} & 13.14 \\
-\texttt{333-7b-f16-kv8000-all} & Y & 16,962.28 & \texttt{chunk\_prefill} & 16,910.75 & \texttt{chunk\_prefill} & 51.54 \\
-\texttt{333-7b-f16-kv9500-all} & Y & 17,136.53 & \texttt{qa\_decode} & 17,107.25 & \texttt{qa\_decode} & 29.28 \\
-\texttt{333-0.5b-f16-kv16000-native} & Y & 5,130.91 & \texttt{chunk\_prefill} & 5,101.04 & \texttt{chunk\_prefill} & 29.87 \\
-\texttt{404-0.5b-f8-kv4000-all} & Y & 1,971.64 & \texttt{qa\_decode} & 1,966.55 & \texttt{qa\_decode} & 5.08 \\
-\texttt{404-0.5b-f16-kv16000-all} & Y & 2,436.51 & \texttt{qa\_decode} & 2,432.03 & \texttt{qa\_decode} & 4.48 \\
-\texttt{429-0.5b-f8-kv4000-all} & Y & 1,950.04 & \texttt{chunk\_prefill} & 1,959.60 & \texttt{chunk\_prefill} & 9.56 \\
-\texttt{429-0.5b-f16-kv16000-all} & Y & 2,432.11 & \texttt{chunk\_prefill} & 2,422.35 & \texttt{chunk\_prefill} & 9.76 \\
-\texttt{112-0.5b-f8-kv4000-all} & Y & 1,974.63 & \texttt{qa\_decode} & 1,967.72 & \texttt{qa\_decode} & 6.91 \\
-\texttt{112-0.5b-f16-kv16000-all} & Y & 2,437.85 & \texttt{qa\_decode} & 2,433.19 & \texttt{qa\_decode} & 4.66 \\
-\texttt{112-7b-f16-kv8000-all} & Y & 16,963.45 & \texttt{chunk\_prefill} & 16,911.67 & \texttt{chunk\_prefill} & 51.77 \\
-\texttt{112-7b-f16-kv9500-all} & Y & 17,168.32 & \texttt{qa\_decode} & 17,136.94 & \texttt{qa\_decode} & 31.38 \\
-\texttt{112-0.5b-f16-kv16000-native} & Y & 5,128.57 & \texttt{chunk\_prefill} & 5,111.24 & \texttt{chunk\_prefill} & 17.33 \\
-\texttt{113-0.5b-f8-kv4000-all} & Y & 1,949.72 & \texttt{vision\_tower} & 1,952.74 & \texttt{vision\_tower} & 3.01 \\
-\texttt{113-0.5b-f16-kv16000-all} & Y & 2,430.14 & \texttt{chunk\_prefill} & 2,418.63 & \texttt{chunk\_prefill} & 11.52 \\
-\texttt{130-0.5b-f8-kv4000-all} & Y & 1,969.56 & \texttt{qa\_decode} & 1,962.22 & \texttt{qa\_decode} & 7.34 \\
-\texttt{130-0.5b-f16-kv16000-all} & Y & 2,431.00 & \texttt{chunk\_prefill} & 2,427.30 & \texttt{qa\_decode} & 3.70 \\
-\texttt{132-0.5b-f8-kv4000-all} & Y & 1,968.54 & \texttt{qa\_decode} & 1,961.61 & \texttt{qa\_decode} & 6.94 \\
-\texttt{132-0.5b-f16-kv16000-all} & Y & 2,431.82 & \texttt{chunk\_prefill} & 2,427.20 & \texttt{qa\_decode} & 4.62 \\
-\texttt{194-0.5b-f8-kv4000-all} & Y & 1,950.34 & \texttt{vision\_tower} & 1,959.93 & \texttt{chunk\_prefill} & 9.59 \\
-\texttt{194-0.5b-f16-kv16000-all} & Y & 2,433.96 & \texttt{chunk\_prefill} & 2,422.74 & \texttt{chunk\_prefill} & 11.22 \\
-\texttt{282-0.5b-f8-kv4000-all} & Y & 1,950.91 & \texttt{vision\_tower} & 1,959.83 & \texttt{chunk\_prefill} & 8.93 \\
-\texttt{282-0.5b-f16-kv16000-all} & Y & 2,428.31 & \texttt{chunk\_prefill} & 2,422.83 & \texttt{chunk\_prefill} & 5.48 \\
-\texttt{282-7b-f16-kv8000-all} & Y & 16,962.08 & \texttt{chunk\_prefill} & 16,910.93 & \texttt{chunk\_prefill} & 51.15 \\
-\texttt{282-7b-f16-kv9500-all} & Y & 17,142.30 & \texttt{qa\_decode} & 17,113.06 & \texttt{qa\_decode} & 29.24 \\
-\texttt{282-0.5b-f16-kv16000-native} & Y & 5,134.25 & \texttt{chunk\_prefill} & 5,113.12 & \texttt{chunk\_prefill} & 21.14 \\
+\texttt{1-0.5b-f8-kv4000-all} & Y & 1,949.71 & \texttt{vision\_tower} & 1,952.74 & \texttt{vision\_tower} & 3.03 & 8.79 \\
+\texttt{1-0.5b-f16-kv16000-all} & N & 2,270.82 & \texttt{qa\_decode} & 2,267.26 & \texttt{qa\_decode} & 3.55 & 100.93 \\
+\texttt{3-0.5b-f8-kv4000-all} & Y & 1,949.59 & \texttt{vision\_tower} & 1,952.74 & \texttt{vision\_tower} & 3.15 & 8.79 \\
+\texttt{3-0.5b-f16-kv16000-all} & Y & 2,404.89 & \texttt{qa\_decode} & 2,402.42 & \texttt{qa\_decode} & 2.46 & 114.27 \\
+\texttt{3-7b-f16-kv8000-all} & Y & 16,962.15 & \texttt{chunk\_prefill} & 16,910.75 & \texttt{chunk\_prefill} & 51.40 & 73.24 \\
+\texttt{3-7b-f16-kv9500-all} & Y & 17,135.31 & \texttt{qa\_decode} & 17,104.43 & \texttt{qa\_decode} & 30.88 & 20.31 \\
+\texttt{3-0.5b-f16-kv16000-native} & Y & 5,039.86 & \texttt{chunk\_prefill} & 5,010.15 & \texttt{chunk\_prefill} & 29.71 & 2007.53 \\
+\texttt{9-0.5b-f8-kv4000-all} & Y & 1,951.01 & \texttt{qa\_decode} & 1,952.74 & \texttt{vision\_tower} & 1.73 & 0.84 \\
+\texttt{9-0.5b-f16-kv16000-all} & N & 2,089.42 & \texttt{qa\_decode} & 2,085.53 & \texttt{qa\_decode} & 3.88 & 28.95 \\
+\texttt{158-0.5b-f8-kv4000-all} & Y & 1,949.70 & \texttt{vision\_tower} & 1,952.74 & \texttt{vision\_tower} & 3.04 & 3.27 \\
+\texttt{158-0.5b-f16-kv16000-all} & N & 2,174.13 & \texttt{qa\_decode} & 2,174.26 & \texttt{qa\_decode} & 0.13 & 85.02 \\
+\texttt{158-7b-f16-kv8000-all} & Y & 16,880.23 & \texttt{qa\_decode} & 16,848.06 & \texttt{qa\_decode} & 32.16 & 318.24 \\
+\texttt{158-7b-f16-kv9500-all} & Y & 17,145.97 & \texttt{qa\_decode} & 17,114.99 & \texttt{qa\_decode} & 30.98 & 533.23 \\
+\texttt{158-0.5b-f16-kv16000-native} & N & 4,846.85 & \texttt{chunk\_prefill} & 4,834.22 & \texttt{chunk\_prefill} & 12.63 & 1920.25 \\
+\texttt{161-0.5b-f8-kv4000-all} & Y & 1,949.71 & \texttt{vision\_tower} & 1,952.74 & \texttt{vision\_tower} & 3.03 & 8.79 \\
+\texttt{161-0.5b-f16-kv16000-all} & N & 2,398.49 & \texttt{qa\_decode} & 2,392.15 & \texttt{qa\_decode} & 6.33 & 109.78 \\
+\texttt{376-0.5b-f8-kv4000-all} & Y & 1,981.82 & \texttt{qa\_decode} & 1,976.78 & \texttt{qa\_decode} & 5.04 & 24.04 \\
+\texttt{376-0.5b-f16-kv16000-all} & N & 2,439.55 & \texttt{qa\_decode} & 2,437.06 & \texttt{qa\_decode} & 2.49 & 143.09 \\
+\texttt{22-0.5b-f8-kv4000-all} & Y & 1,949.72 & \texttt{vision\_tower} & 1,952.74 & \texttt{vision\_tower} & 3.01 & 3.87 \\
+\texttt{22-0.5b-f16-kv16000-all} & Y & 2,430.66 & \texttt{chunk\_prefill} & 2,418.60 & \texttt{chunk\_prefill} & 12.06 & 11.32 \\
+\texttt{41-0.5b-f8-kv4000-all} & Y & 1,963.50 & \texttt{qa\_decode} & 1,956.75 & \texttt{qa\_decode} & 6.74 & 4.02 \\
+\texttt{41-0.5b-f16-kv16000-all} & Y & 2,425.43 & \texttt{chunk\_prefill} & 2,418.60 & \texttt{chunk\_prefill} & 6.83 & 14.97 \\
+\texttt{207-0.5b-f8-kv4000-all} & Y & 1,949.71 & \texttt{vision\_tower} & 1,952.74 & \texttt{vision\_tower} & 3.03 & 6.91 \\
+\texttt{207-0.5b-f16-kv16000-all} & Y & 2,416.26 & \texttt{qa\_decode} & 2,410.92 & \texttt{qa\_decode} & 5.34 & 12.29 \\
+\texttt{213-0.5b-f8-kv4000-all} & Y & 1,949.71 & \texttt{vision\_tower} & 1,952.74 & \texttt{vision\_tower} & 3.03 & 8.12 \\
+\texttt{213-0.5b-f16-kv16000-all} & Y & 2,430.07 & \texttt{chunk\_prefill} & 2,418.60 & \texttt{chunk\_prefill} & 11.47 & 8.90 \\
+\texttt{213-7b-f16-kv8000-all} & Y & 16,958.54 & \texttt{chunk\_prefill} & 16,910.75 & \texttt{chunk\_prefill} & 47.79 & 68.31 \\
+\texttt{213-7b-f16-kv9500-all} & Y & 17,138.64 & \texttt{qa\_decode} & 17,109.36 & \texttt{qa\_decode} & 29.28 & 25.23 \\
+\texttt{213-0.5b-f16-kv16000-native} & Y & 5,122.20 & \texttt{chunk\_prefill} & 5,101.04 & \texttt{chunk\_prefill} & 21.16 & 2052.63 \\
+\texttt{342-0.5b-f8-kv4000-all} & Y & 1,979.80 & \texttt{qa\_decode} & 1,975.57 & \texttt{qa\_decode} & 4.23 & 22.83 \\
+\texttt{342-0.5b-f16-kv16000-all} & Y & 2,436.79 & \texttt{qa\_decode} & 2,433.37 & \texttt{qa\_decode} & 3.41 & 88.90 \\
+\texttt{342-7b-f16-kv8000-all} & Y & 16,957.37 & \texttt{chunk\_prefill} & 16,910.75 & \texttt{chunk\_prefill} & 46.62 & 32.43 \\
+\texttt{342-7b-f16-kv9500-all} & Y & 17,177.31 & \texttt{qa\_decode} & 17,145.24 & \texttt{qa\_decode} & 32.07 & 61.12 \\
+\texttt{342-0.5b-f16-kv16000-native} & Y & 5,057.65 & \texttt{chunk\_prefill} & 5,051.81 & \texttt{chunk\_prefill} & 5.84 & 2028.20 \\
+\texttt{500-0.5b-f8-kv4000-all} & Y & 1,949.59 & \texttt{vision\_tower} & 1,952.74 & \texttt{vision\_tower} & 3.15 & 3.87 \\
+\texttt{500-0.5b-f16-kv16000-all} & Y & 2,430.01 & \texttt{chunk\_prefill} & 2,418.60 & \texttt{chunk\_prefill} & 11.41 & 4.65 \\
+\texttt{83-0.5b-f8-kv4000-all} & Y & 1,949.71 & \texttt{vision\_tower} & 1,952.74 & \texttt{vision\_tower} & 3.03 & 8.79 \\
+\texttt{83-0.5b-f16-kv16000-all} & Y & 2,430.28 & \texttt{chunk\_prefill} & 2,418.60 & \texttt{chunk\_prefill} & 11.68 & 14.36 \\
+\texttt{83-7b-f16-kv8000-all} & Y & 16,960.11 & \texttt{chunk\_prefill} & 16,910.75 & \texttt{chunk\_prefill} & 49.37 & 74.64 \\
+\texttt{83-7b-f16-kv9500-all} & Y & 17,135.91 & \texttt{qa\_decode} & 17,103.03 & \texttt{qa\_decode} & 32.88 & 18.90 \\
+\texttt{83-0.5b-f16-kv16000-native} & Y & 5,132.26 & \texttt{chunk\_prefill} & 5,101.04 & \texttt{chunk\_prefill} & 31.22 & 2052.63 \\
+\texttt{181-0.5b-f8-kv4000-all} & Y & 1,968.54 & \texttt{qa\_decode} & 1,961.61 & \texttt{qa\_decode} & 6.94 & 2.01 \\
+\texttt{181-0.5b-f16-kv16000-all} & Y & 2,430.93 & \texttt{chunk\_prefill} & 2,426.70 & \texttt{qa\_decode} & 4.23 & 6.26 \\
+\texttt{226-0.5b-f8-kv4000-all} & Y & 1,949.77 & \texttt{vision\_tower} & 1,959.60 & \texttt{chunk\_prefill} & 9.83 & 6.81 \\
+\texttt{226-0.5b-f16-kv16000-all} & Y & 2,429.55 & \texttt{chunk\_prefill} & 2,422.35 & \texttt{chunk\_prefill} & 7.20 & 9.79 \\
+\texttt{333-0.5b-f8-kv4000-all} & Y & 1,949.71 & \texttt{vision\_tower} & 1,952.74 & \texttt{vision\_tower} & 3.03 & 8.79 \\
+\texttt{333-0.5b-f16-kv16000-all} & Y & 2,431.74 & \texttt{chunk\_prefill} & 2,418.60 & \texttt{chunk\_prefill} & 13.14 & 10.72 \\
+\texttt{333-7b-f16-kv8000-all} & Y & 16,962.28 & \texttt{chunk\_prefill} & 16,910.75 & \texttt{chunk\_prefill} & 51.54 & 70.42 \\
+\texttt{333-7b-f16-kv9500-all} & Y & 17,136.53 & \texttt{qa\_decode} & 17,107.25 & \texttt{qa\_decode} & 29.28 & 23.12 \\
+\texttt{333-0.5b-f16-kv16000-native} & Y & 5,130.91 & \texttt{chunk\_prefill} & 5,101.04 & \texttt{chunk\_prefill} & 29.87 & 2052.63 \\
+\texttt{404-0.5b-f8-kv4000-all} & Y & 1,971.64 & \texttt{qa\_decode} & 1,966.55 & \texttt{qa\_decode} & 5.08 & 6.72 \\
+\texttt{404-0.5b-f16-kv16000-all} & Y & 2,436.51 & \texttt{qa\_decode} & 2,432.03 & \texttt{qa\_decode} & 4.48 & 9.43 \\
+\texttt{429-0.5b-f8-kv4000-all} & Y & 1,950.04 & \texttt{chunk\_prefill} & 1,959.60 & \texttt{chunk\_prefill} & 9.56 & 6.81 \\
+\texttt{429-0.5b-f16-kv16000-all} & Y & 2,432.11 & \texttt{chunk\_prefill} & 2,422.35 & \texttt{chunk\_prefill} & 9.76 & 24.18 \\
+\texttt{112-0.5b-f8-kv4000-all} & Y & 1,974.63 & \texttt{qa\_decode} & 1,967.72 & \texttt{qa\_decode} & 6.91 & 8.13 \\
+\texttt{112-0.5b-f16-kv16000-all} & Y & 2,437.85 & \texttt{qa\_decode} & 2,433.19 & \texttt{qa\_decode} & 4.66 & 10.84 \\
+\texttt{112-7b-f16-kv8000-all} & Y & 16,963.45 & \texttt{chunk\_prefill} & 16,911.67 & \texttt{chunk\_prefill} & 51.77 & 41.65 \\
+\texttt{112-7b-f16-kv9500-all} & Y & 17,168.32 & \texttt{qa\_decode} & 17,136.94 & \texttt{qa\_decode} & 31.38 & 51.97 \\
+\texttt{112-0.5b-f16-kv16000-native} & Y & 5,128.57 & \texttt{chunk\_prefill} & 5,111.24 & \texttt{chunk\_prefill} & 17.33 & 2052.63 \\
+\texttt{113-0.5b-f8-kv4000-all} & Y & 1,949.72 & \texttt{vision\_tower} & 1,952.74 & \texttt{vision\_tower} & 3.01 & 4.48 \\
+\texttt{113-0.5b-f16-kv16000-all} & Y & 2,430.14 & \texttt{chunk\_prefill} & 2,418.63 & \texttt{chunk\_prefill} & 11.52 & 5.26 \\
+\texttt{130-0.5b-f8-kv4000-all} & Y & 1,969.56 & \texttt{qa\_decode} & 1,962.22 & \texttt{qa\_decode} & 7.34 & 9.48 \\
+\texttt{130-0.5b-f16-kv16000-all} & Y & 2,431.00 & \texttt{chunk\_prefill} & 2,427.30 & \texttt{qa\_decode} & 3.70 & 4.42 \\
+\texttt{132-0.5b-f8-kv4000-all} & Y & 1,968.54 & \texttt{qa\_decode} & 1,961.61 & \texttt{qa\_decode} & 6.94 & 8.87 \\
+\texttt{132-0.5b-f16-kv16000-all} & Y & 2,431.82 & \texttt{chunk\_prefill} & 2,427.20 & \texttt{qa\_decode} & 4.62 & 4.46 \\
+\texttt{194-0.5b-f8-kv4000-all} & Y & 1,950.34 & \texttt{vision\_tower} & 1,959.93 & \texttt{chunk\_prefill} & 9.59 & 7.08 \\
+\texttt{194-0.5b-f16-kv16000-all} & Y & 2,433.96 & \texttt{chunk\_prefill} & 2,422.74 & \texttt{chunk\_prefill} & 11.22 & 11.32 \\
+\texttt{282-0.5b-f8-kv4000-all} & Y & 1,950.91 & \texttt{vision\_tower} & 1,959.83 & \texttt{chunk\_prefill} & 8.93 & 7.01 \\
+\texttt{282-0.5b-f16-kv16000-all} & Y & 2,428.31 & \texttt{chunk\_prefill} & 2,422.83 & \texttt{chunk\_prefill} & 5.48 & 10.00 \\
+\texttt{282-7b-f16-kv8000-all} & Y & 16,962.08 & \texttt{chunk\_prefill} & 16,910.93 & \texttt{chunk\_prefill} & 51.15 & 64.79 \\
+\texttt{282-7b-f16-kv9500-all} & Y & 17,142.30 & \texttt{qa\_decode} & 17,113.06 & \texttt{qa\_decode} & 29.24 & 28.04 \\
+\texttt{282-0.5b-f16-kv16000-native} & Y & 5,134.25 & \texttt{chunk\_prefill} & 5,113.12 & \texttt{chunk\_prefill} & 21.14 & 2052.63 \\
 \bottomrule
 \end{longtable}}

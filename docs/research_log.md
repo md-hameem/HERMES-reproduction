@@ -4792,3 +4792,61 @@ The CPU test replayed all 25 sample 423 FIFO 784 chunks with the archived frame 
 - [VERIFIED] Extracted 16 sweep raw predictions/offsets, 72 C2 margins, 26 author-designated stages (7/10 and 14/16), frozen cos_cached traceback/completion, exact pinned fake offsets and environment, 276 CRC/271 internal SHA-256/264 receipt totals, exact CPU timings/ratios, 5 anchor arms and 69.84883466% ordered logits attribution, 11.70878077 GiB pruning source, all G1 schedules/winners/null/EOS and wall-clock details. C4 and G4 prefix 14, OneVision 13; G4 resolved config/snapshot SHA records verified. Historical C4 archive lacks resolved revision/config digests. All requested rounding source pairs reconciled, including distinct C4 vs G4 long-context residuals.
 - [VERIFIED] python -B paper/paper_tcsvt/scripts/build_audit_closure.py --check plus python -B paper/paper_tcsvt/scripts/build_part3_lock.py --check, python -B paper/paper_tcsvt/scripts/build_tcsvt_lock.py --check, python -B paper/paper_tcsvt/scripts/build_tcsvt_values.py --check and python -B scripts/lock_paper_numbers.py --check PASS. FROZEN_DIFF_COUNT = 0. No GPU runs, no manuscript/PDF/old-lock/figure/frozen archive changes. Pre-existing local ORCID asset edit and transport files excluded.
 - [HYPOTHESIS] Post-hoc Gamma and factorial results need interpretive review; residual mechanism and safe headroom remain open. Next action: inspect the closure report and update supplementary material in Commit 26, main manuscript in Commit 27.
+
+## 224. Commit 26 — Complete supplementary overhaul (2026-12-22)
+
+- Objective. Integrate all Commit 25 CPU audit closure findings, explicit modern equations and supplementary ledger completeness without modifying the main manuscript, existing evidence or locks.
+- Files. Updated supplementary.tex, supplementary.pdf, build_tcsvt_values.py, build_tcsvt_assets.py, build_part3_tables.py, study_values_tcsvt.tex, 15 existing supplementary fragments and new supp_tab_s4_closure.tex. Appended 599 Audit macros to the Git-normalized 20,414-byte pre-Commit-26 prefix. Existing SigLIP bibliography entry used as supplementary reference [7]. No reference metadata edits. All 27 table fragments regenerate byte-identically; all main table fragments preserve Commit 25 bytes.
+- [VERIFIED] S1 equations S6--S9 give dynamic RoPE max(18qd_h, 4qd_h+workspace), 2Vn modern logits, eventwise cache overlap corrections (retained r at compaction), InternViT 10a C4 and 13a+9.125 MiB trace decomposition, and distinct h_p projector grid. The locked G4 predictor uses the preregistered 13a+18.90 MiB, never refitted to the trace. Prefix p_0 is 13 OneVision, 14 InternVL3. C2 collapse exact 15.646240234 MiB (15.65 by nearest rounding, earlier displayed 15.64); G1 predicted 15.885498047 vs measured 0.042480469 MiB, 174-row arithmetic equivalent vs 369 observed capacity rows. The measured gap is not an identified exact persistent delta.
+- [VERIFIED] CPU-only EOS check: cloned the frozen stage_bytes function in memory, changed the 16-step loop to executed non-EOS token counts from successful C2 lean receipts, and compared raw six-stage maxima on all 72 cells. Terminal EOS 151645; zero QD and overall peak changes on both scales. Stable-capacity 13-step slope bound 0.351501/1.602386 MiB (approximately 0.35/1.60); if 3 tokens include EOS and only two forwards execute, 14-step bound 0.378540/1.725647 MiB. G1 forces 16 forwards; ordinary replays stop before EOS decode.
+- [VERIFIED] Page-1 AI disclosure, full pinned commit and G4 snapshot/config digests, modified-VRAM cloud SKU and operator-reported control provenance, five anchor arm residual arrays, 69.8% ordered anchor share, 11.71 GiB pruning source, 175/2,495 exact archived token lengths and local 30-cell timing 0.0084421 s (59,522x descriptive cross-run ratio, historical host unknown) are included. C4 historical resolved snapshot/config hashes remain unavailable. G4 Requested means native-arm intent, with the keyword passed only when supported by the signature; Returned reflects actual output.
+- [VERIFIED] Extracted and regenerated 16 raw/offset sweep values, 72 rendered exact C2 margins, 26 author-designated stages (21 hits), 15 G3 original lean-based probe/analytical AEs and all 8x8 G4 rendered miss fields. All 15 Sin max ULP zeros align with unwrapped IDs; G4 panel retains 126 rows and 21 of each + single-component label. C3 confusion table has 32 pair/distinct rows for four predictors across both ceilings/allocators. CPU stratification uses original full-precision lean measurements before rounding (66.86, 49.47, 51.77). 57.80 is explicitly the subtraction of displayed allocator endpoints; exact archived span 57.805664. Uniform outlier 982.24 uses the labeled historical rounded reference, exact 982.234863. No audited rounding mismatches remain between displayed tables and their declared source convention.
+- [VERIFIED] Isolated pdflatex -> bibtex -> pdflatex x2 rebuilt supplementary 22 pages (453,352 B); zero LaTeX/BibTeX warnings, unresolved references/citations, Type3 fonts, and overfull 0.00 pt. Three clickable ORCID links. All 41 numbered actual caption title/header coordinates pass (minimum gap 9.18 pt); continued Table XII caption also above header, all references final page 22 (7 references, cross-walk verified, SigLIP [7]). No host-path strings, deterministic G1 p-values or raw hyphen-minus numerical values; sole model-slug hyphen is -7b-ov-hf. Rendered and visually inspected all 22 pages, re-inspected changed layouts, removed all temporary PNGs. Main PDF SHA-256 cbc2b0a5e8c799f33fdd99075cb795210dc29bf069f3fd0990c95a69dd4ea37e, remains exactly 11 pages and byte-identical.
+- [VERIFIED] python -B paper/paper_tcsvt/scripts/build_audit_closure.py --check, python -B paper/paper_tcsvt/scripts/build_part3_lock.py --check, python -B paper/paper_tcsvt/scripts/build_tcsvt_lock.py --check, python -B paper/paper_tcsvt/scripts/build_tcsvt_values.py --check and python -B scripts/lock_paper_numbers.py --check PASS. FROZEN_DIFF_COUNT = 0, all five prior locks held. Pre-existing local ORCID asset edit and transport files excluded.
+- [HYPOTHESIS] Retrospective Gamma suppression, mask residual and factorial mechanisms require bounded interpretation; safe-fit certification remains unsupported. Next gate: Commit 27 main integration and cross-reference reconciliation. Supplementary section starts S1 p.1, S2 p.3, S3 p.4, S4 p.9, S5 p.14; Fig. 1 p.5 and references p.22.
+
+### Supplementary final table cross-reference map (Commit 26)
+
+| Table | Page | LaTeX label |
+| --- | ---: | --- |
+| I | 3 | `tab:supp_params` |
+| II | 3 | `tab:supp_s1_notation` |
+| III | 4 | `tab:supp_s2_prov` |
+| IV | 5 | `tab:supp_sb` |
+| V | 6 | `tab:supp_clip245` |
+| VI | 6 | `tab:supp_pathb` |
+| VII | 6 | `tab:supp_controls_capture` |
+| VIII | 6 | `tab:supp_cap_parity` |
+| IX | 7 | `tab:supp_t7_stack` |
+| X | 7 | `tab:supp_faketensor_30` |
+| XI | 9 | `tab:supp_c2_summary` |
+| XII | 9--10 | `tab:supp_c2_72` |
+| XIII | 11 | `tab:supp_c3_34` |
+| XIV | 11 | `tab:supp_c1_c4_26` |
+| XV | 11 | `tab:supp_cos_cached` |
+| XVI | 12 | `tab:supp_c2_margin_bins` |
+| XVII | 12 | `tab:supp_c2_margin_misses` |
+| XVIII | 12 | `tab:supp_c2_gamma` |
+| XIX | 13 | `tab:supp_c3_screening` |
+| XX | 13 | `tab:supp_anchor_regression` |
+| XXI | 14 | `tab:supp-part3-provenance` |
+| XXII | 15 | `tab:supp-part3-cpu-1` |
+| XXIII | 15 | `tab:supp-part3-g1-1` |
+| XXIV | 15 | `tab:supp-part3-g1-2` |
+| XXV | 16 | `tab:supp-part3-g1-factorial` |
+| XXVI | 16 | `tab:supp-part3-g1-schedules` |
+| XXVII | 16 | `tab:supp-part3-g1-wall` |
+| XXVIII | 16 | `tab:supp-part3-g1-guard` |
+| XXIX | 17 | `tab:supp-part3-g2-pairs` |
+| XXX | 17 | `tab:supp-part3-g2-guard` |
+| XXXI | 17 | `tab:supp-part3-g3` |
+| XXXII | 17 | `tab:supp-part3-g3-guard` |
+| XXXIII | 18 | `tab:supp-part3-g4-dev` |
+| XXXIV | 18 | `tab:supp-part3-g4-strata-1` |
+| XXXV | 19 | `tab:supp-part3-g4-strata-2` |
+| XXXVI | 20 | `tab:supp-part3-g4-strata-3` |
+| XXXVII | 20 | `tab:supp-part3-g4-factorial` |
+| XXXVIII | 21 | `tab:supp-part3-g4-baselines` |
+| XXXIX | 21 | `tab:supp-part3-g4-misses` |
+| XL | 21 | `tab:supp-part3-g4-residual` |
+| XLI | 21 | `tab:supp-part3-g4-mask` |
