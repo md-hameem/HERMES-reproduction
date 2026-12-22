@@ -389,7 +389,7 @@ C1: OV (10) & Auth.-Desig.\ 4.45 Cal. & {c1_s['cal_stage_acc']} & {c1_s['cal_med
 C4: IV3 (16) & Auth.-Desig.\ Zero-Cal & {c4_s['raw_stage_acc']} & {c4_s['raw_median_abs_err_mib']:.2f} & {c4_s['raw_max_abs_err_mib']:,.2f} \\
 \textbf{{C4: IV3 (16)}} & \textbf{{Retrosp.\ 4.57.1 Diff}} & \textbf{{{c4_ph['stage_acc']}}} & \textbf{{{c4_ph['median_abs_err_mib']:.2f}}} & {c4_ph['max_abs_err_mib']:.2f} \\
 \midrule
-\multicolumn{{5}}{{@{{}}p{{0.96\textwidth}}@{{}}}}{{\footnotesize Errors in MiB. Retrospective \texttt{{4.57.1}} rescoring includes dynamic RoPE ($18qd_h/4qd_h$), $-4Vn$ (FP32 logit cast in CP), and $-\kappa c$/$-2\kappa c$ (tuple duplication superseded by \texttt{{DynamicCache}}). Remaining 16K/50K CP underpredictions (131.1--696.6~MiB) may reflect mask and cache concatenation scaling.}} \\
+\multicolumn{{5}}{{@{{}}p{{0.96\textwidth}}@{{}}}}{{\footnotesize Errors in MiB. Retrospective \texttt{{4.57.1}} rescoring includes dynamic RoPE ($18qd_h/4qd_h$), $-4Vn$ (FP32 logit cast in CP), and $-\kappa c$/$-2\kappa c$ (tuple duplication superseded by \texttt{{DynamicCache}}). Remaining 16K/50K CP underpredictions (131.1--696.6~MiB) are closed post hoc by three-mask attention coexistence (Table XI; Supplementary Table~XLIII).}} \\
 \bottomrule
 \end{{tabular*}}
 \end{{table*}}
@@ -900,11 +900,11 @@ def write_gpu_closure_tables(gpu: dict) -> pathlib.Path:
     for r in p2["pairs"]:
         a,b=by_id[r["first"]],by_id[r["second"]]
         rows.append([r["sample"],r["copies"],f'{a["vt_mib"]:.5f}',f'{a["cp_mib"]:.5f}',f'{b["cp_mib"]:.5f}',
-                     f'{r["delta_mib"]:+.5f}',len(a["growth_events"]),f'{a["growth_delta_bytes"]:,}',f'{a["growth_new_peak_bytes"]/1e6:.2f}'])
+                     f'{r["delta_mib"]:+.5f}',len(a["growth_events"]),f'{a["growth_delta_bytes"]:,}',f'{a["growth_new_peak_bytes"]/2**20:.2f}'])
     parts.append(r"\clearpage")
     parts.append(table("tab:supp-gpu-p2","P2 rotary growth: fixed-length timing contrast, 322 versus 326 s.","rrrrrrrrr",
-        ["Clip","$J$","VT (MiB)","CP 322","CP 326","Gap delta","Events","Growth delta (B)","New peak (MB)"],rows,
-        r"All winners VT; CP columns and gap delta in MiB. Growth capacity 32768 to 33137. For $J=24$, 24 events each add 95,232 B; for $J=1$, the one measured growth event adds 671,744 B including other live allocations. The latter differs from the overall CP--VT delta (44,544 B). Traced/untraced $J=24$ on clip 84 agree.",spacing=3,anchored=True))
+        ["Clip","$J$","VT (MiB)","CP 322","CP 326","Gap delta","Events","Growth delta (B)","New peak (MiB)"],rows,
+        r"All winners VT; CP columns and gap delta in MiB. Growth capacity 32768 to 33137. For $J=24$, 24 events each add 95,232 B; for $J=1$, the one measured growth event adds 671,744 B including other live allocations. The latter differs from the overall CP--VT delta (44,544 B). Traced/untraced $J=24$ on clip 84 agree.",spacing=4,anchored=True))
     r=p3["g1_retry"]; g=p3["g3_retry"]
     rows=[
         ["Cold loads (113)","10/10","1 / 1 / 1","1 / 1","0 guards"],

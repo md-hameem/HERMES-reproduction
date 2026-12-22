@@ -156,7 +156,7 @@ def write_part3_tables(lock: dict, tab_dir: Path, supp_dir: Path, audit: dict | 
         f"CPU and peak-probe errors are MedAE / MaxAE. Analytical CPU speedups over FakeTensor: "
         f"{speed['cold']:,.1f}$\\times$ cold, {speed['batch']:,.0f}$\\times$ batch and "
         f"{speed['warm_median']:,.0f}$\\times$ median warm. Prompt-length and timestamp contrasts replicate one configuration across eight clips. "
-        "One saturated pair was guarded. Null tolerance is 1 MiB.", small="scriptsize", spacing=2,
+        "One saturated pair was guarded. Null tolerance is 1 MiB. Follow-up retries complete 8/8 saturated nulls and 16/16 probes (Supplementary Table~XLV).", small="scriptsize", spacing=2,
     ))
     variants = prospective["ablation_metrics"]["all"]
     rows = []
@@ -186,7 +186,7 @@ def write_part3_tables(lock: dict, tab_dir: Path, supp_dir: Path, audit: dict | 
         "Errors in MiB; 128/128 replay cells completed. Full calibrated strata: "
         + "; ".join(groups) + ". All eight misses are InternVL3-1B/16K/all. Distinct configurations: full 15/16, cache-only 16/16. "
         + rf"Simple baseline MedAE: $W+\kappa B$, {num(baselines['w_kb']['median_ae_mib'])}; "
-        + rf"$W+\kappa B+\mathrm{{vis}}$, {num(baselines['w_kb_vis']['median_ae_mib'])} (Supplementary Tables~XXXVII--XXXVIII). P1 is post-hoc with zero fitted parameters.",
+        + rf"$W+\kappa B+\mathrm{{vis}}$, {num(baselines['w_kb_vis']['median_ae_mib'])} (Supplementary Tables~XXXVII--XXXVIII, XLII--XLIII). P1 is post-hoc with zero fitted parameters.",
         small="scriptsize",
     ).replace("\n+ P1 3-mask", "\n\\midrule\n+ P1 3-mask"))
 
