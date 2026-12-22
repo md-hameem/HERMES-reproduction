@@ -70,7 +70,7 @@ def build_fig2() -> pathlib.Path:
         qd_a.append((st["qa_decode"] / 2**20 + cal["qa_decode"]) / 1024.0)
 
     fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(7.16, 3.07))
-    fig.subplots_adjust(left=0.090, right=0.985, top=0.65, bottom=0.18, wspace=0.29)
+    fig.subplots_adjust(left=0.090, right=0.985, top=0.65, bottom=0.23, wspace=0.29)
 
     # -------------------------------------------------------------------------
     # Panel (a): 7B F=16 Clip 245 Crossover + Proposition 1 Slope Bands
@@ -110,7 +110,7 @@ def build_fig2() -> pathlib.Path:
     ax1.set_xticks([784, 4000, 8904, 16000, 50000])
     ax1.set_xticklabels(["784", "4K", "8.9K", "16K", "50K"])
     ax1.get_xticklabels()[3].set_y(-0.06)
-    ax1.xaxis.labelpad = 8
+    ax1.xaxis.labelpad = 6
     ax1.set_xlim(650, 62000)
     ax1.set_ylim(14.0, 26.4)
     ax1.set_xlabel("FIFO KV budget (log slots)")
@@ -178,11 +178,13 @@ def build_fig2() -> pathlib.Path:
     ax2.set_ylim(-124.0, 54.0)
     ax2.set_xticks([4, 8, 12, 16, 20])
     ax2.set_xlabel("FIFO KV budget (K slots)")
+    ax2.xaxis.labelpad = 6
     ax2.set_ylabel("QA Decode \u2212 Chunk Prefill (MiB)")
     fig.text(0.60,0.98,"(b) 0.5B, F=16: clip flip at 16K",weight="bold",fontsize=10,va="top")
     style_axes(ax2, grid_axis="y")
     subtle_legend(ax2, loc="lower left", bbox_to_anchor=(0.0, 1.065), ncol=2, frameon=False, columnspacing=0.55, handlelength=1.1, handletextpad=0.3)
 
+    fig.align_xlabels([ax1, ax2])
     OUT_PDF.parent.mkdir(parents=True, exist_ok=True)
     fig.savefig(OUT_PDF, bbox_inches=None)
     plt.close(fig)

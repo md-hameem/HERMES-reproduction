@@ -284,7 +284,7 @@ Clip-245 lookup & {bl['clip_245_lookup']['stage_acc']} (41.4--63.9\%) & {bl['cli
 Anchor ridge & {ridge['stage_hits']}/{ridge['n']} & {ridge['median_abs_error_mib']:.2f} & {ridge['max_abs_error_mib']:,.2f} \\
 $W{{+}}\kappa B{{+}}\text{{vis.}}{{+}}\delta$ (peak) & -- & {bl['weights_kv_visual_logits_offset']['median_abs_err_mib']:.2f} & {bl['weights_kv_visual_logits_offset']['max_abs_err_mib']:.2f} \\
 \texttt{{FakeTensor}} (1-fwd) & -- & {bl['faketensor_single_forward']['median_abs_err_mib']:.2f} & {bl['faketensor_single_forward']['max_abs_err_mib']:,.2f} \\
-End collapse (cal.) & {c2_sb['cal_stage_acc']} ({100*sb_ci[0]:.1f}--{100*sb_ci[1]:.1f}\%) & {c2_sb['cal_median_abs_err_mib']:.2f} & {c2_sb['cal_max_abs_err_mib']:.2f} \\
+End collapse (cal.) & {c2_sb['cal_stage_acc']} ({100*sb_ci[0]:.1f}--{100*sb_ci[1]:.1f}\%) & {audit_c2['gamma_ablation']['gamma_enabled']['blind_end']['medae_mib']:.2f} & {c2_sb['cal_max_abs_err_mib']:.2f} \\
 \midrule
 Ours (raw, $\delta_s{{=}}0$) & {c2['raw_stage_acc']} ({100*raw_ci[0]:.1f}--{100*raw_ci[1]:.1f}\%) & {c2['raw_median_abs_err_mib']:.2f} & {c2['raw_max_abs_err_mib']:.2f} \\
 \textbf{{Ours (frozen cal.)}} & \textbf{{{c2['cal_stage_acc']}}} ({100*cal_ci[0]:.1f}--{100*cal_ci[1]:.1f}\%) & \textbf{{{c2['cal_median_abs_err_mib']:.2f}}} & \textbf{{{c2['cal_max_abs_err_mib']:.2f}}} \\
@@ -458,7 +458,7 @@ C4: IV3 (16) & Auth.-Desig.\ Zero-Cal & {c4_s['raw_stage_acc']} & {c4_s['raw_med
     supp_c14.write_text(
         "% Extended C1 (10 cells) + C4 (16 cells) ledger (Supplementary Material)\n"
         "\\begin{table*}[!t]\n\\centering\n\\caption{Complete C1 and C4 Per-Cell Measurements vs.\\ Author-Designated and Retrospective Zero-Parameter 4.57.1 Lifecycle Rescoring (\\texttt{Meas.} from \\texttt{lean} worker; \\texttt{CP/QD Res.} $= \\text{attr.\\ peak} - \\text{Adj.}$, MiB, explaining $\\le 2.1$~MiB lean-vs.-attr.\\ offset on \\texttt{245-7b-f16-kv4000-all} and \\texttt{iv3-245-8b-f16-kv4000-all}).}\n\\label{tab:supp_c1_c4_26}\n\\scriptsize\n"
-        "\\setlength{\\tabcolsep}{2pt}\n\\begin{tabular}{@{}llrlrlrlrr@{}}\n\\toprule\nSuite & Cell & Meas. & Stage & Auth.-D. & Auth. Stage & Retrosp. & Adj. Stage & CP Res. & QD Res. \\\\\n\\midrule\n"
+        "\\setlength{\\tabcolsep}{4pt}\n\\begin{tabular}{@{}llrlrlrlrr@{}}\n\\toprule\nSuite & Cell & Meas. & Stage & Auth.-D. & Auth. Stage & Retrosp. & Adj. Stage & CP Res. & QD Res. \\\\\n\\midrule\n"
         + "\n".join(c14_lines)
         + "\n\\bottomrule\n\\end{tabular}\n\\end{table*}\n",
         encoding="utf-8",
@@ -774,7 +774,7 @@ Lean TTFT capture & $n{{=}}6$ Base./Cap.-first & Lean TTFT (ms) & $+44.97$ / $+5
         "\\bottomrule\n\\end{tabular}\n\\end{table*}\n\n"
         "\\begin{table*}[!t]\n\\centering\n"
         "\\caption{Complete 12-Row Alternating-Order Full-Stack Timing Matrix on Clip~453 (4K, $F{=}16$; $n{=}6$ Pairs/Order, Pooled Exact Wilcoxon $p$, Bonferroni $\\alpha/12=0.00417$).}\n"
-        "\\label{tab:supp_t7_stack}\n\\scriptsize\\setlength{\\tabcolsep}{1.8pt}\n"
+        "\\label{tab:supp_t7_stack}\n\\scriptsize\\setlength{\\tabcolsep}{3.5pt}\n"
         "\\begin{tabular}{@{}llrrrrrrr@{}}\n\\toprule\n"
         "& & \\multicolumn{3}{c}{Native First ($n{=}6$)} & \\multicolumn{3}{c}{Stack First ($n{=}6$)} & \\\\\n"
         "\\cmidrule(lr){3-5}\\cmidrule(lr){6-8}\nScale & Metric & N & S & $\\Delta$ [95\\% CI] & N & S & $\\Delta$ [95\\% CI] & $p$ \\\\\n\\midrule\n"

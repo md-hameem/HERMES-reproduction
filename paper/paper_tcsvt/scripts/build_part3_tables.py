@@ -97,6 +97,7 @@ def write_part3_tables(lock: dict, tab_dir: Path, supp_dir: Path, audit: dict | 
     cpu_audit = ledgers["cpu"]
     g4_audit = audit["g4"]
     cpu = lock["cpu_faketensor"]
+    original_peaks = cpu_reference_peaks(audit, cpu["methods"])
     g1 = lock["g1_timing_causality"]
     g2 = lock["g2_allocator_instrumentation"]
     g3 = lock["g3_maxshape_probe"]
@@ -114,8 +115,13 @@ def write_part3_tables(lock: dict, tab_dir: Path, supp_dir: Path, audit: dict | 
     for method in ("analytical", "fake"):
         for mode in ("raw", "cal"):
             m = cpu["methods"][method]["metrics"]["all"][mode]
+            # Use the original lean references for the calibrated analytical maximum, as in Table XXII.
+            maxae = m["maxae_mib"]
+            if method == "analytical" and mode == "cal":
+                maxae = max(abs(row[mode]["peak_mib"] - original_peaks[row["cell"]])
+                            for row in cpu["methods"][method]["rows"])
             rows.append(["Pinned CPU", ("Analytical" if method == "analytical" else "FakeTensor") + " " + mode, hits(m),
-                         f"{num(m['medae_mib'])} / {num(m['maxae_mib'])}",
+                         f"{num(m['medae_mib'])} / {num(maxae)}",
                          "102 matched evaluation cells"])
     for label, c in (("Prompt length at saturation", g1["primary"]["prompt_order"]),
                      ("Constant-$Q$ timing", g1["primary"]["constant_q_timing"]),
@@ -208,7 +214,6 @@ def write_part3_tables(lock: dict, tab_dir: Path, supp_dir: Path, audit: dict | 
         ["Archive", "Outer SHA-256", "Receipts", "CRC", "Payload SHA", "Bad"], rows, note, spacing=2, anchored=True
     ))
 
-    original_peaks = cpu_reference_peaks(audit, cpu["methods"])
     cpu_rows = []
     for method in ("analytical", "fake"):
         for cohort, metrics in cpu["methods"][method]["metrics"].items():
@@ -265,7 +270,7 @@ def write_part3_tables(lock: dict, tab_dir: Path, supp_dir: Path, audit: dict | 
                               num(mean(values), 4, True), num(stdev(values), 4), num(max(values), 4, True)])
     fragments.append(table("tab:supp-part3-g1-wall", "G1 complete-pair wall-clock delta summaries.", "lrrrrrr",
                            ["Contrast", "Pairs", "Min", "Median", "Mean", "SD", "Max"], wall_rows,
-                           "Seconds; left minus right, including worker setup and replay. SD is sample standard deviation.", spacing=4, anchored=True))
+                           "Seconds; left minus right, including worker setup and replay. SD is sample standard deviation.", spacing=7, anchored=True))
     fragments.append(trace_table("tab:supp-part3-g1-guard", "G1 saturated placement guard receipt.",
                                  next(r for r in g1["rows"] if r["status"] == "guard"), "No paired retry in the locked G1 receipts; excluded from complete pairs."))
     g2_rows = {r["id"]: r for r in g2["allocator_rows"]}
@@ -349,7 +354,7 @@ def write_part3_tables(lock: dict, tab_dir: Path, supp_dir: Path, audit: dict | 
                      num(r["measured_cp_minus_vt_mib"], signed=True), num(r["predicted_cp_minus_vt_mib"], signed=True)])
     fragments.append(table("tab:supp-part3-g4-misses", "G4 full-model stage misses and stage residual decomposition (all eight 1B/16K/all cells).", "lrrrrrrrr",
                            ["Cell", "Meas. VT", "Pred. VT", "VT residual", "Meas. CP", "Pred. CP", "CP residual", "Meas. gap", "Pred. gap"], rows,
-                           "Measured winner CP and predicted winner VT for all eight. Residual = prediction minus measurement; gap = CP minus VT (MiB).", spacing=2, anchored=True))
+                           "Measured winner CP and predicted winner VT for all eight. Residual = prediction minus measurement; gap = CP minus VT (MiB).", spacing=4.5, anchored=True))
     rows = []
     for model, data in prospective["prefill_residual_by_model_budget"].items():
         for budget in ("784", "16000", "50000"):
