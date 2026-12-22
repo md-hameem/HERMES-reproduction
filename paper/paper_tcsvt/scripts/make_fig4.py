@@ -104,10 +104,13 @@ def build_fig4() -> pathlib.Path:
             # 1) Cal. Alloc. Pred. — open slate-blue diamond (off-scale arrow for 18.41 GiB native)
             if gib == 16 and i == len(cells) - 1:
                 ax.annotate(
-                    "", xy=(x[i] - dx, 16.46), xytext=(x[i] - dx, 16.08),
+                    "", xy=(x[i] - dx, ylim[1] - 0.055), xytext=(x[i] - dx, 16.08),
                     arrowprops=dict(arrowstyle="-|>", color=SLATE_BLUE, lw=1.3),
                     zorder=5,
                 )
+                ax.scatter([x[i] - dx], [ylim[1]], marker="D", s=38,
+                           facecolors="white", edgecolors=SLATE_BLUE, linewidths=1.3,
+                           clip_on=False, zorder=6)
                 ax.text(
                     x[i] - dx - 0.42, 16.34,
                     f"{cal_vals[i]:.2f} GiB",
@@ -139,9 +142,9 @@ def build_fig4() -> pathlib.Path:
                 )
             else:
                 ax.scatter([x[i] + dx], [exp_res[i]], marker="o", s=58,
-                           facecolors="white", edgecolors=SAGE_TEAL, linewidths=1.25, zorder=5)
+                           facecolors="white", edgecolors=SAGE_TEAL, linewidths=1.7, zorder=5)
                 ax.scatter([x[i] + dx], [exp_res[i]], marker="x", s=34,
-                           color="#B83B2A", linewidths=1.2, zorder=6)
+                           color="#B83B2A", linewidths=1.65, zorder=6)
 
         ax.set_xticks(x)
         ax.set_xticklabels(xlabels, fontsize=9.0, linespacing=1.25)
@@ -161,8 +164,8 @@ def build_fig4() -> pathlib.Path:
     # Clean 2-row x 3-col shared figure legend in top margin
     from matplotlib.legend_handler import HandlerTuple
     default_oom = Line2D([0],[0],marker="x",ls="None",color=TERRACOTTA,mew=1.7,ms=7)
-    ring = Line2D([0],[0],marker="o",ls="None",mfc="white",mec=SAGE_TEAL,mew=1.3,ms=7)
-    cross = Line2D([0],[0],marker="x",ls="None",color=TERRACOTTA,mew=1.2,ms=5)
+    ring = Line2D([0],[0],marker="o",ls="None",mfc="white",mec=SAGE_TEAL,mew=1.7,ms=7)
+    cross = Line2D([0],[0],marker="x",ls="None",color="#B83B2A",mew=1.65,ms=5)
     legend_handles = [
         Line2D([0],[0],marker="D",ls="None",mfc="white",mec=SLATE_BLUE,mew=1.3,ms=6),
         Line2D([0],[0],marker="s",ls="None",mfc=TERRACOTTA,mec="#7C2D12",ms=6),

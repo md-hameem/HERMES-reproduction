@@ -114,10 +114,10 @@ def write_part3_tables(lock: dict, tab_dir: Path, supp_dir: Path, audit: dict | 
     for method in ("analytical", "fake"):
         for mode in ("raw", "cal"):
             m = cpu["methods"][method]["metrics"]["all"][mode]
-            rows.append(["3.0", method.title() + " " + mode, hits(m),
+            rows.append(["Pinned CPU", ("Analytical" if method == "analytical" else "FakeTensor") + " " + mode, hits(m),
                          f"{num(m['medae_mib'])} / {num(m['maxae_mib'])}",
                          "102 matched evaluation cells"])
-    for label, c in (("Prompt order", g1["primary"]["prompt_order"]),
+    for label, c in (("Prompt length at saturation", g1["primary"]["prompt_order"]),
                      ("Constant-$Q$ timing", g1["primary"]["constant_q_timing"]),
                      ("Saturated null", g1["nulls"]["saturated"]),
                      ("Constant-$Q$ null", g1["nulls"]["constant_q"])):
@@ -125,32 +125,30 @@ def write_part3_tables(lock: dict, tab_dir: Path, supp_dir: Path, audit: dict | 
             outcome = f"{c['observed_flips']}/{c['complete_pairs']} handoffs"
         else:
             outcome = f"{c['null_passes']}/{c['complete_pairs']} observed nulls pass"
-        rows.append(["G1", label, f"{c['complete_pairs']}/{c['planned_pairs']}",
+        rows.append(["Schedule causality", label, f"{c['complete_pairs']}/{c['planned_pairs']} pairs",
                      num(c["tests"]["delta"]["median"], signed=True), outcome])
     parity = g2["instrumentation"]
     configs = {(r["budget"], r["cap_gib"]) for r in g2["allocator_pairs"]}
     rescues = {(r["budget"], r["cap_gib"]) for r in g2["allocator_pairs"]
                if r["default_status"] == "oom" and r["expandable_status"] == "ok"}
     rows.extend([
-        ["G2", "Trace parity (alloc./res.)", f"{parity['allocated_parity']}/{parity['pairs']}; {parity['reserved_parity']}/{parity['reserved_observed']}",
+        ["Allocator / RoPE", "Trace parity (alloc./res.)", f"{parity['allocated_parity']}/{parity['pairs']}; {parity['reserved_parity']}/{parity['reserved_observed']}",
          "0.00 / 0.00", "Zero perturbation"],
-        ["G2", "32K default vs. expandable", f"{len(rescues)}/{len(configs)} rescues",
-         f"{num(g2['32k_span']['allocated_mib']['median'])} / {num(g2['32k_span']['reserved_mib']['median'], 0)}", "Alloc./res. spans; 784/50K rescues"],
-        ["G2", "RoPE follow-up", f"{g2['guard_probe']['candidate_ok']}/{g2['guard_probe']['launches']}", "0 ULP", "No mismatch reproduced"],
-        ["G3", "Max-shape probe", f"{g3['statuses']['ok']}/{len(g3['rows'])}",
+        ["Allocator / RoPE", "32K default vs. expandable", f"{len(rescues)}/{len(configs)} rescues",
+         f"57.80 / {num(g2['32k_span']['reserved_mib']['median'], 0)}", "Alloc./res. spans; 784/50K rescues"],
+        ["Allocator / RoPE", "RoPE follow-up", f"{g2['guard_probe']['candidate_ok']}/{g2['guard_probe']['launches']}", "0 ULP", "No mismatch reproduced"],
+        ["Peak probe", "Max-shape probe", f"{g3['statuses']['ok']}/{len(g3['rows'])}",
          f"{num(g3['errors_mib']['probe_absolute_error_mib']['median'])} / {num(g3['errors_mib']['probe_absolute_error_mib']['max'])}",
          "Stage N/A; 1 guard"],
     ])
-    primary_p = "; ".join(f"{label}: sign/permutation $p={g1['primary'][key]['tests']['sign_p_two_sided']:.7f}/{g1['primary'][key]['tests']['permutation_p_two_sided']:.7f}$"
-                          for label, key in (("Order", "prompt_order"), ("Timing", "constant_q_timing")))
     speed = cpu["fake_over_analytical_time_ratio"]
     save(tab_dir, "tab_part3_cpu_g1_g3.tex", table(
-        "tab:part3-cpu-g1-g3", "Part 3 CPU and GPU validation summary.", "llrrl",
-        ["Gate", "Method / contrast", "Count", "Error / delta (MiB)", "Outcome"], rows,
-        f"3.0 and G3 errors are MedAE / MaxAE. Analytical CPU speedups over FakeTensor: "
-        f"{speed['cold']:,.0f}$\\times$ cold, {speed['batch']:,.0f}$\\times$ batch and "
-        f"{speed['warm_median']:,.0f}$\\times$ median warm. G1 order and timing are primary paired tests; "
-        "the measured constant-$Q$ timing effect did not cause a handoff. One saturated pair is guarded. " + primary_p + r"; Bonferroni $\alpha=0.025$."
+        "tab:part3-cpu-g1-g3", "Pinned-Runtime CPU and Causal Diagnostics.", "llrrl",
+        ["Study", "Method / contrast", "Count", "Error / delta (MiB)", "Outcome"], rows,
+        f"CPU and peak-probe errors are MedAE / MaxAE. Analytical CPU speedups over FakeTensor: "
+        f"{speed['cold']:,.1f}$\\times$ cold, {speed['batch']:,.0f}$\\times$ batch and "
+        f"{speed['warm_median']:,.0f}$\\times$ median warm. Prompt-length and timestamp contrasts replicate one configuration across eight clips. "
+        "One saturated pair was guarded. Null tolerance is 1 MiB.", small="scriptsize", spacing=2,
     ))
     variants = prospective["ablation_metrics"]["all"]
     rows = []
@@ -158,17 +156,26 @@ def write_part3_tables(lock: dict, tab_dir: Path, supp_dir: Path, audit: dict | 
         raw, cal = (variants[variant][mode] for mode in ("raw", "cal"))
         rows.append([VARIANT_LABELS[variant], hits(raw), num(raw["medae_mib"]), num(raw["maxae_mib"]),
                      hits(cal), num(cal["medae_mib"]), num(cal["maxae_mib"])])
+    for variant, label in (("full_minus_vision", "Full $-$ Vision"), ("full_minus_rotary", "Full $-$ Rotary")):
+        m = g4_audit["factorial_metrics"]["all"][variant]
+        raw, cal = m["raw"], m["cal"]
+        rows.append([label, hits(raw), num(raw["median_ae_mib"]), num(raw["max_ae_mib"]),
+                     hits(cal), num(cal["median_ae_mib"]), num(cal["max_ae_mib"])])
     strat = prospective["ablation_metrics"]
     groups = []
     for caption, key in (("OneVision", "family:OneVision"), ("InternVL3", "family:InternVL3"),
                          ("Native", "arm:native"), ("All", "arm:all")):
         m = strat[key]["full_4571"]["cal"]
         groups.append(f"{caption} {hits(m)}, {num(m['medae_mib'])} MiB")
+    baselines = g4_audit["simple_baselines"]["all"]
     save(tab_dir, "tab_part3_g4_ablation.tex", table(
-        "tab:part3-g4-ablation", "Prospective G4 ablation on 128 held-out cells.", "lrrrrrr",
+        "tab:part3-g4-ablation", "Prospective Runtime-Transfer Ablation on 128 Held-Out Cells.", "lrrrrrr",
         ["Component", "Raw hits", "Raw MedAE", "Raw MaxAE", "Cal. hits", "Cal. MedAE", "Cal. MaxAE"], rows,
-        "Errors in MiB; 128/128 replay cells completed, no OOM or guards. Full calibrated strata: "
-        + "; ".join(groups) + ". All eight full-model stage misses are InternVL3-1B/16K/all."
+        "Errors in MiB; 128/128 replay cells completed. Full calibrated strata: "
+        + "; ".join(groups) + ". All eight misses are InternVL3-1B/16K/all. Distinct configurations: full 15/16, cache-only 16/16. "
+        + rf"Simple baseline MedAE: $W+\kappa B$, {num(baselines['w_kb']['median_ae_mib'])}; "
+        + rf"$W+\kappa B+\mathrm{{vis}}$, {num(baselines['w_kb_vis']['median_ae_mib'])} (Supplementary Tables~XXXVII--XXXVIII).",
+        small="scriptsize",
     ))
 
     rows = []

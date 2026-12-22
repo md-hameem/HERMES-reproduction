@@ -40,7 +40,7 @@ def build_fig1(*, skip_drawio: bool = False) -> Path:
         # Separate math-formatted lines so their subscript glyphs retain print size.
         top = y + h - (17.0 if h <= 30 else 18.5)
         for line in body.splitlines():
-            size = (10 if h <= 30 else 11.5) if "$" in line else fs
+            size = (10 if h <= 30 else 12.5) if "$" in line else fs
             ax.text(x + w/2, top, line, ha="center", va="top", fontsize=size, color=CHARCOAL)
             top -= 15 if "$" in line and h >= 40 else 11.5
 
@@ -50,7 +50,7 @@ def build_fig1(*, skip_drawio: bool = False) -> Path:
 
     ax.text(8, H-9, "(a) Streaming execution loop and persistent GPU state",
             fontsize=10, weight="bold", va="top", color=CHARCOAL)
-    widths = [62, 71, 75, 86, 86, 79]
+    widths = [59, 71, 75, 86, 92, 76]
     stages = [
         ("Video", "0.5 fps\nf ≤ F\n" + r"$(t_k,Q_k)$", "white", SLATE_GRAY, ":"),
         ("1 Vision tower", "25a tuple\ncapture drops\nretained tuple", SOFT_BLUE, SLATE_BLUE, "-"),
@@ -72,8 +72,8 @@ def build_fig1(*, skip_drawio: bool = False) -> Path:
     ax.add_patch(FancyBboxPatch((state_x,state_y),state_w,state_h,boxstyle="round,pad=0,rounding_size=3",
                                fc="white",ec=SLATE_GRAY,lw=1,linestyle=":"))
     ax.text(state_x+state_w/2,state_y+state_h/2,
-            "State: W | KV κc | ρ(c) | RoPE " + r"$4d_hJP$ ($J=L\to1\to0$)" + " | 4.45 tuple / 4.57.1 DynCache",
-            fontsize=11.5, ha="center",va="center",color=CHARCOAL)
+            "W | KV κc | ρ(c) | RoPE " + r"$4d_hJP$ ($J=L\to1\to0$)" + " | 4.45 tuple / 4.57.1 DynCache",
+            fontsize=12.5, ha="center",va="center",color=CHARCOAL)
     for cx in centers:
         arrow(cx, state_y+state_h, cx, y, both=True)
     ax.plot([6,W-6],[104,104],color=SLATE_GRAY,lw=.8,ls="--")
@@ -82,7 +82,7 @@ def build_fig1(*, skip_drawio: bool = False) -> Path:
 
     by, bh = 29, 47
     boxes = [(6, 80, "Schedule", r"$(t_k,Q_k)$" + "\ngeometry + offsets", "white", SLATE_GRAY, ":"),
-             (96, 83, "Replay", "Eqs. (1)–(8)\n< 1 ms CPU", SOFT_BLUE, SLATE_BLUE, "-"),
+             (96, 83, "Replay", "Runtime mode\n<1 ms warm CPU", SOFT_BLUE, SLATE_BLUE, "-"),
              (189, 78, "Stage max", r"$\hat M,\ \hat s,\ \Delta_{1,2}$", SOFT_PLUM, PLUM, "-")]
     for x,w,title,body,fc,ec,ls in boxes:
         box(x,by,w,bh,title,body,fc,ec,ls)
@@ -93,7 +93,7 @@ def build_fig1(*, skip_drawio: bool = False) -> Path:
     ax.text(cx,cy+6,r"$\hat M>$",ha="center",va="center",fontsize=11.5,color=CHARCOAL)
     ax.text(cx,cy-6,"threshold?",ha="center",va="center",fontsize=9,weight="bold",color=CHARCOAL)
     arrow(267,cy,cx-dx,cy)
-    ax.text(cx,17,r"$C_{\mathrm{pool}}$ or $C_{\mathrm{usable}}$",ha="center",va="center",fontsize=11.5,color=CHARCOAL)
+    ax.text(cx,17,r"$C_{\mathrm{pool}}$ or $C_{\mathrm{usable}}$",ha="center",va="center",fontsize=12.5,color=CHARCOAL)
     outx,outw=382,127
     box(outx,51,outw,30,"Exceeds threshold",r"Flag $\hat s$ and $\hat M$",SOFT_TERRACOTTA,TERRACOTTA,fs=9)
     box(outx,14,outw,28,"Boundary abstain","No safe claim",SOFT_TEAL,SAGE_TEAL,"--",fs=9)

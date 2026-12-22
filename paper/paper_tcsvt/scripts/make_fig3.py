@@ -165,12 +165,12 @@ def build_fig3() -> pathlib.Path:
     sb_ab = c2["schedule_blind_ablation"]
     blind_pct = float(sb_ab["cal_pct"])
 
-    ax2.axhline(heur_pct, color=TERRACOTTA, ls=(0, (6, 2.5)), lw=1.25, zorder=4,
+    ax2.axhline(heur_pct, color=TERRACOTTA, ls=(0, (4, 2)), lw=1.25, zorder=4,
                 label="Heuristic")
     ax2.axhline(70.83, color=SLATE_GRAY, ls="-.", lw=1.15, zorder=4,
                 label="Overall oracle")
-    ax2.axhline(blind_pct, color=PLUM, ls=":", lw=1.45, zorder=4,
-                label="Blind")
+    ax2.axhline(blind_pct, color=PLUM, ls=":", lw=1.6, zorder=4,
+                label="Sched.-blind")
 
     # Counts are above the maximum bar height, away from baseline strokes.
     ax2.text(x_b[0], 130, raw_strs[0] + "\n" + cal_strs[0], ha="center", va="top",
@@ -189,7 +189,7 @@ def build_fig3() -> pathlib.Path:
     style_axes(ax2, grid_axis="y")
     subtle_legend(
         ax2, loc="lower left", bbox_to_anchor=(-.13,1.025), ncol=2, frameon=False,
-        fontsize=9.0, columnspacing=0.6, handlelength=1.2,
+        fontsize=9.0, columnspacing=0.6, handlelength=2.1,
         borderpad=0.25, labelspacing=0.16, handletextpad=0.30,
     )
 
@@ -254,7 +254,7 @@ def build_fig3() -> pathlib.Path:
     style_axes(ax3, grid_axis="y")
     subtle_legend(
         ax3, handles=handles_c, loc="lower left", bbox_to_anchor=(0,1.025), frameon=False,
-        fontsize=9.0, borderpad=0.20, labelspacing=0.16, handlelength=1.25, handletextpad=0.35,
+        fontsize=9.0, borderpad=0.20, labelspacing=0.16, handlelength=2.1, handletextpad=0.35,
     )
 
     OUT_PDF.parent.mkdir(parents=True, exist_ok=True)

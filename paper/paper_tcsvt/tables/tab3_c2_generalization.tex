@@ -1,30 +1,34 @@
 \begin{table}[!t]
 \centering
-\caption{Path~C Stage~C2 Generalization on 72 Unseen Stratified Cells (24 Held-Out Clips) vs.\ Schedule-Blind \& Prior Baselines.}
+\caption{Unseen-Clip Generalization on 72 Stratified Cells (24 Held-Out Clips) and Schedule Ablations.}
 \label{tab:c2_generalization}
-\scriptsize
+\footnotesize
 \setlength{\tabcolsep}{1.5pt}
-\begin{tabular}{@{}llrrr@{}}
+\begin{tabular}{@{}lrrr@{}}
 \toprule
-Method / Cohort & Scope & Stage Acc.\ (95\% CI) & MedAE & MaxAE \\
+Method / Cohort & Hits (95\% CI) & MedAE & MaxAE \\
 \midrule
-Majority class (stage) & 72 cells & 30/72 (31.0--53.2\%) & -- & -- \\
-Heuristic rule (stage) & 72 cells & 39/72 (42.7--65.2\%) & -- & -- \\
-Clip-245 lookup & 72 cells & 38/72 (41.4--63.9\%) & 11.83 & 332.93 \\
-$W{+}\kappa B{+}\text{vis.}{+}\delta$ (peak) & 72 cells & -- & 455.27 & 771.66 \\
-\texttt{FakeTensor} (1-fwd) & 72 cells & -- & 431.63 & 2,473.05 \\
-Schedule-blind (cal.) & 72 cells & 59/72 (71.5--89.1\%) & 9.01 & 51.85 \\
+Majority class & 30/72 (31.0--53.2\%) & -- & -- \\
+Heuristic rule & 39/72 (42.7--65.2\%) & -- & -- \\
+Clip-245 lookup & 38/72 (41.4--63.9\%) & 11.83 & 332.93 \\
+Anchor ridge & 22/72 & 285.60 & 15,032.70 \\
+$W{+}\kappa B{+}\text{vis.}{+}\delta$ (peak) & -- & 455.27 & 771.66 \\
+\texttt{FakeTensor} (1-fwd) & -- & 431.63 & 2,473.05 \\
+End collapse (cal.) & 59/72 (71.5--89.1\%) & 9.01 & 51.85 \\
 \midrule
-\textbf{Ours (Raw, $\delta_s{=}0$)} & 72 cells & 53/72 (62.4--82.4\%) & 46.40 & 94.87 \\
-\textbf{Ours (Frozen Cal.)} & 72 cells & \textbf{65/72} (81.3--95.2\%) & \textbf{7.27} & \textbf{51.77} \\
-Ours (equal-clip) & 24 clips & 86.67\% (79.17--93.75\%) & 7.27 & -- \\
-Ours ($\ge 10$~MiB) & 42 cells & \textbf{42/42} (91.6--100.0\%) & 19.23$^\dagger$ & 51.77 \\
-Ours (LOCO, within) & 72 cells & 64/72 (79.6--94.3\%) & 3.72 & 15.32 \\
-Ours (LOCO, \texttt{7B/all}) & 16 cells & \textbf{16/16} (80.6--100\%) & \textbf{1.60} & 3.56 \\
+Ours (raw, $\delta_s{=}0$) & 53/72 (62.4--82.4\%) & 46.40 & 94.87 \\
+\textbf{Ours (frozen cal.)} & \textbf{65/72} (81.3--95.2\%) & \textbf{7.27} & \textbf{51.77} \\
+\quad 0.5B & 49/56 & 5.66 & 31.22 \\
+\quad 7B & 16/16 & 32.52 & 51.77 \\
+Ours ($\Gamma{=}0$ if $J{=}1$) & 67/72 & 6.92 & 51.77 \\
+Ours (equal-clip) & 86.67\% (79.17--93.75\%) & 7.27 & -- \\
+Ours ($\ge 10$~MiB) & 42/42 (91.6--100.0\%) & 19.23 & 51.77 \\
+Ours (LOCO, within) & 64/72 (79.6--94.3\%) & 3.72 & 15.32 \\
+Ours (LOCO, 7B/all) & 16/16 (80.6--100\%) & 1.60 & 3.56 \\
 \midrule
-2 switches (4 endpts) & 245 / 408 & \textbf{4/4} (raw \& cal) & 6.88 (cal.) & 10.39 \\
+2 switches (4 endpts) & 4/4 (raw \& cal.) & 6.88 & 10.39 \\
 \midrule
-\multicolumn{5}{@{}p{0.96\columnwidth}@{}}{\footnotesize Errors in MiB. Equal-clip 95\% CI uses duration-stratified bootstrap (unstratified 77.5--95.0\%). $^\dagger$Common cal.-margin bins (Cal / Raw): $[0,10)=23/30$ ($4.55$) / 11/30 (36.7\%, 41.53); $[10,25)=14/14$ ($10.49$) / 14/14; $[25,50)=5/5$ ($29.28$) / 5/5; $[50,\infty)=23/23$ ($29.71$) / 23/23. Per-subarm oracle majority: 51/72 (70.8\%); saturated proxy: 57/72 (79.2\%). Schedule-blind equal-clip mean acc.: 76.67\% vs.\ ours 86.67\% (+10.00~pp; primary exact clip sign/perm $p{=}0.0625$, secondary cell McNemar $p{=}0.0312$).} \\
+\multicolumn{4}{@{}p{0.96\columnwidth}@{}}{\footnotesize Errors in MiB. Three-class balanced acc. (mean recall): raw 61.1\%, cal. 88.3\%. Equal-clip CI uses duration-stratified bootstrap. The 10~MiB cutoff is exploratory; ridge and $\Gamma$ diagnostics are in Supplementary Tables~XX and XVIII.} \\
 \bottomrule
 \end{tabular}
 \end{table}

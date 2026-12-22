@@ -70,21 +70,23 @@ def build_fig2() -> pathlib.Path:
         qd_a.append((st["qa_decode"] / 2**20 + cal["qa_decode"]) / 1024.0)
 
     fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(7.16, 3.07))
-    fig.subplots_adjust(left=0.090, right=0.985, top=0.68, bottom=0.18, wspace=0.29)
+    fig.subplots_adjust(left=0.090, right=0.985, top=0.65, bottom=0.18, wspace=0.29)
 
     # -------------------------------------------------------------------------
-    # Panel (a): 7B F=16 Clip 245 Crossover + Lemma 1 Worst-Case & Active-MLP Bands
+    # Panel (a): 7B F=16 Clip 245 Crossover + Proposition 1 Slope Bands
     # -------------------------------------------------------------------------
     # Separate brackets sit above the data, with explicitly printed endpoints.
     for left, right, y, label, color in [
-        (8359, 9449, 1.045, "Worst [8,359, 9,449]", SLATE_BLUE),
-        (8478, 9330, 1.145, "MLP [8,478, 9,330]", TERRACOTTA),
+        (8359, 9449, 1.065, "Worst-branch (MedAE)", SLATE_BLUE),
+        (8478, 9330, 1.17, "MLP [8,478, 9,330]", TERRACOTTA),
     ]:
         transform = ax1.get_xaxis_transform()
         ax1.plot([left,left,right,right],[y-.018,y,y,y-.018],transform=transform,
                  clip_on=False,color=color,lw=1.3)
-        ax1.text(0.54,y+.022,label,transform=ax1.transAxes,ha="right",va="bottom",
+        ax1.text(0.54,y-.009,label,transform=ax1.transAxes,ha="right",va="center",
                  fontsize=9,color=color)
+    ax1.text(0.61, 1.056, "[8,359, 9,449]", transform=ax1.transAxes,
+             ha="left", va="center", fontsize=9, color=SLATE_BLUE)
     ax1.axvline(8904, color=SLATE_BLUE, ls=":", lw=1.0, zorder=2)
 
     b_meas = [r["kv_budget"] for r in rows_7b_all]
@@ -106,7 +108,7 @@ def build_fig2() -> pathlib.Path:
              ha="left",va="center",fontsize=9,color=CHARCOAL)
     ax1.set_xscale("log")
     ax1.set_xticks([784, 4000, 8904, 16000, 50000])
-    ax1.set_xticklabels(["0.78K", "4K", "8.9K", "16K", "50K"])
+    ax1.set_xticklabels(["784", "4K", "8.9K", "16K", "50K"])
     ax1.get_xticklabels()[3].set_y(-0.06)
     ax1.xaxis.labelpad = 8
     ax1.set_xlim(650, 62000)
@@ -115,7 +117,7 @@ def build_fig2() -> pathlib.Path:
     ax1.set_ylabel("Peak Allocated Memory (GiB)")
     fig.text(0.11,0.98,"(a) 7B, F=16, Clip 245: crossover",weight="bold",fontsize=10,va="top")
     style_axes(ax1, grid_axis="y")
-    subtle_legend(ax1, loc="lower left", bbox_to_anchor=(0.0, 1.225), ncol=3, frameon=False, columnspacing=0.55, handlelength=1.05, handletextpad=0.3)
+    subtle_legend(ax1, loc="lower left", bbox_to_anchor=(0.0, 1.30), ncol=3, frameon=False, columnspacing=1.05, handlelength=1.25, handletextpad=0.3)
 
     # -------------------------------------------------------------------------
     # Panel (b): Fixed 0.5B (F=16, All): Clip Flip at 16K

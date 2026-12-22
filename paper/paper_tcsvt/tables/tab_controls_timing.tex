@@ -8,8 +8,8 @@
 \toprule
 Cohort / Contrast & Scope / Order & $\Delta$ / Metric & Delta / Medians & 95\% CI / Raw Pairs / $p$ \\
 \midrule
-\texttt{split8} vs.\ \texttt{base16} & 5 clips (242 fwds) & $-1,338.72$~MiB & $8.361$~s prefill & Slows prefill ($+0.509$~s, $5/5$ parity) \\
-\texttt{logits16} vs.\ \texttt{base16} & 5 clips (128 fwds) & $-1,875.84$~MiB & $6.501$~s prefill & $-17.20\%$ prefill ($-537.12$ vs.\ \texttt{split8}, $25/25$) \\
+\texttt{split8} vs.\ \texttt{base16} & 5 clips (242 fwds) & $-1{,}338.72$~MiB & $8.361$~s prefill & Slows prefill ($+0.509$~s, $5/5$ parity) \\
+\texttt{logits16} vs.\ \texttt{base16} & 5 clips (128 fwds) & $-1{,}875.84$~MiB & $6.501$~s prefill & $-17.20\%$ prefill ($-537.12$ vs.\ \texttt{split8}, $25/25$) \\
 Capture vs.\ \texttt{logits16} & 6 clips (\texttt{BIT\_EXACT}) & $-615.09$~MiB & $-620$~MiB res. & $6/6$ exact answer \& cache parity \\
 CUDA tower capture & $n{=}3$ Base./Cap.-first & Tower (ms) & $+0.47$ / $+0.07$ & Raw $[-0.24, +0.47, +2.93]$ / $[-0.38, +0.07, +0.10]$ \\
 Lean TTFT capture & $n{=}6$ Base./Cap.-first & Lean TTFT (ms) & $+44.97$ / $+52.29$ & 95\% CI $[-425.5, +229.3]$ / $[-154.3, +120.8]$ \\

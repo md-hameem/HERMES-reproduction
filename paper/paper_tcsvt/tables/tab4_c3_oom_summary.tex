@@ -6,7 +6,7 @@
 \setlength{\tabcolsep}{2.2pt}
 \begin{tabular}{@{}lllrlrl@{}}
 \toprule
-Target Cap & $B$ / Arm & Cohort & Cal.\ Pred.\ (MiB) & Default Alloc.\ (Stage at OOM, Res.) & \texttt{expandable\_segments} (Res., $r/a$) & Pool vs.\ Ctx-Adj.\ Fit \\
+Target Cap & $B$ / Arm & Cohort & Cal.\ Pred.\ (MiB) & Default Allocator (Stage, Res.) & \texttt{expandable\_segments} (Res., $r/a$) & Pool vs.\ Usable \\
 \midrule
 16~GiB & 784 / all & \texttt{ALLOC-RESCUE*} & 16,077.6 & OOM (\texttt{vision\_tower}, 16,344$^\dagger$) & OK (16,250) (1.011$\times$) & $\le$Pool / $>$Usable \\
 16~GiB & 2,000 / all & \texttt{ALLOC-RESCUE} & 16,218.2 & OOM (\texttt{vision\_tower}, 16,344$^\dagger$) & OK (16,308) (1.006$\times$) & $\le$Pool / $>$Usable \\

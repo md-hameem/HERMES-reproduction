@@ -1,20 +1,21 @@
 \begin{table*}[!t]
 \centering
-\caption{Positioning Against GPU Memory Estimators, Planners, Tracer Dry Runs, and Streaming Video-Language Systems.}
+\caption{Comparison of Memory Estimators, Planners, Serving Profilers, Tracing, and Streaming Video-Language Systems.}
 \label{tab:related_work}
 \scriptsize
-\setlength{\tabcolsep}{1.5pt}
+\setlength{\tabcolsep}{1.4pt}
 \begin{tabular}{@{}llllll@{}}
 \toprule
-Work / Baseline & Target Scope & Eviction \& RoPE Growth & Pre-Replay Peak & Winning Stage & Exact Parity \\
+Work / Baseline & Scope & Peak / Planning & MedAE (MiB) & Warm CPU & Stage \& Parity \\
 \midrule
-DNNMem~\cite{gao2020dnnmem}, LLMem~\cite{kim2024llmem}, xMem~\cite{shi2025xmem} & Static train/tune & Fixed DAG only & Yes (graph/CPU) & Not modeled & N/A \\
-Checkmate~\cite{jain2020checkmate}, Rockmate~\cite{zhao2023rockmate} & Rematerialization & Fixed DAG only & Budget plan & Not modeled & N/A \\
-FlexGen~\cite{sheng2023flexgen}, VLMOpt~\cite{ukarande2026vlmopt} & Tiering / client & Tiered offloading / overlap & Profiled plan & Not modeled & Not tested \\
-\texttt{FakeTensor} (1-fwd/sched.)~\cite{ansel2024pytorch2} & Submodule trace & Static miss / 91.85~s warm med. & 45.29 / 132.72~MiB & 86/102 raw; 73/102 cal. & N/A \\
-Flash-VStream~\cite{zhang2025flashvstream}, StreamingTOM~\cite{chen2026streamingtom}, HERMES~\cite{zhang2026hermes} & Streaming VLLMs & Heuristic / bounded KV & Not modeled & Not modeled & Compressing cache \\
-\textbf{This work (lifecycle)} & Streaming VLLMs & Explicit FIFO + RoPE / DynCache & $<1$~ms CPU & \textbf{Six-stage model} & \textbf{100 + 10 ($\times$12)} \\
+DNNMem, LLMem, xMem~\cite{gao2020dnnmem,kim2024llmem,shi2025xmem} & Static train/tune & Graph/CPU estimate & -- & -- & -- \\
+Checkmate, Rockmate~\cite{jain2020checkmate,zhao2023rockmate} & Rematerialization & Fixed-graph plan & -- & -- & -- \\
+FlexGen, VLMOpt~\cite{sheng2023flexgen,ukarande2026vlmopt} & Tiering/client & Profiled plan & -- & -- & -- \\
+vLLM~\cite{kwon2023pagedattention} & Serving engine & Cache-pool sizing & -- & -- & -- \\
+\texttt{FakeTensorMode}~\cite{ansel2024pytorch2} & Schedule trace & Operator shapes & 45.29 / 132.72 & 91.85~s & 86/102; 73/102 \\
+Flash-VStream, StreamingTOM, HERMES~\cite{zhang2025flashvstream,chen2026streamingtom,zhang2026hermes} & Streaming VLLMs & Whole-run peak only & -- & -- & Cache compression \\
+\textbf{This work} & FIFO streaming & FIFO, RoPE, dynamic cache & 50.11 / 9.03 & 0.28~ms & Six stages; parity \\
 \bottomrule
 \end{tabular}
-\par\footnotesize FakeTensor schedule-aware results show raw/calibrated MedAE and stage hits under pinned 4.45.0.dev0.
+\par\footnotesize Tracing and lifecycle MedAE, warm CPU median and stage hits (raw/calibrated) use pinned 4.45.0.dev0. Lifecycle exact parity: 100 checks + 10 deterministic comparisons ($\times$12).
 \end{table*}
