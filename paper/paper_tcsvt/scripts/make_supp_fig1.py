@@ -106,7 +106,7 @@ def build_supp_fig1() -> pathlib.Path:
     legend_handles = [
         Patch(facecolor=c_4k_fill, edgecolor=SLATE_BLUE, linewidth=0.85, label="4K (4,013)"),
         Patch(facecolor=TERRACOTTA, edgecolor=c_50k_edge, linewidth=0.85, label="50K (50,013)"),
-        Patch(facecolor="#E2E8F0", edgecolor=CHARCOAL, linewidth=0.85, label="Retained (hatched)"),
+        Patch(facecolor="#E2E8F0", edgecolor=CHARCOAL, linewidth=0.85, hatch="///", label="Retained (hatched)"),
     ]
     subtle_legend(
         ax,

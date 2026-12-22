@@ -1,7 +1,7 @@
 % Section S4 Stage C2 Subarms, Saturation, Cluster Bootstrap, LOCO & 4 Causal Flips
 \begin{table}[H]
 \centering
-\caption{Stage~C2 Subgroup, Saturation, LOCO Per-Cohort, 24-Clip Cluster Bootstrap, and 2 Paired Controlled Schedule-Flip Summary.}
+\caption{Stage~C2 Subgroups, LOCO and Paired Schedule-Flip Summary (Historical $\Gamma$; Upper), Primary $\Gamma=0$ and Magnitude-Qualified Hits (Lower).}
 \label{tab:supp_c2_summary}
 \scriptsize\setlength{\tabcolsep}{2.0pt}
 \begin{tabular}{@{}llrrL{1.70in}L{1.90in}@{}}
@@ -41,5 +41,19 @@ Paired Switch ($t,Q$; 0.5B/16K/all) & Clip & Cutoffs (s) & $Q$ & $f_{\text{last}
 \texttt{ctrl2-408-0.5b-f16-kv16000-all-qd} & 408 & \texttt{180,260,340,420,702} & 161 & 13 & 16,013 & 2,473.02 & \texttt{qa\_decode} & 2,431.41 (OK) & 2,467.86 (OK) \\
 \bottomrule
 \end{tabular}
-\par\footnotesize Duration-stratified 24-clip bootstrap 95\% CI (unstratified 77.5--95.0\%). Primary exact clip sign/perm $p=0.0625$, secondary cell McNemar $p=0.03125$. Cell-level schedule contrast $+8.33$ pp (stratified clip-bootstrap 95\% CI $[2.56,15.94]$ pp). Exact LOCO MedAE overall 3.7156~MiB, unsaturated (6 cells) 2.0969~MiB.
+\par\footnotesize Historical $\Gamma$: duration-stratified 24-clip bootstrap 95\% CI (unstratified 77.5--95.0\%); clip sign/perm $p=0.0625$, secondary cell McNemar $p=0.03125$. Cell-level schedule contrast $+8.33$ pp (stratified clip-bootstrap 95\% CI $[2.56,15.94]$ pp). LOCO MedAE overall 3.72~MiB, unsaturated (6 cells) 2.10~MiB. Primary statistics below use the complete Round-2 clip bootstrap.
+\par\smallskip\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}lrrrrr@{}}
+\toprule
+\multicolumn{6}{@{}l}{Primary $\Gamma=0$ (frozen offsets), magnitude-qualified correct hits} \\
+Scope & Hits & Equal-clip \% [95\% CI] & MedAE & MaxAE & $\leq10/25/50$ MiB \\
+\midrule
+All 72 cells & 67/72 & 89.58 [81.25,97.92] & 6.92 & 51.77 & 35 / 48 / 63 \\
+0.5B & 51/56 & 89.58 [81.25,97.92] & 4.85 & 31.22 & 35 / 48 / 51 \\
+7B & 16/16 & 100.00 [100.00,100.00] & 32.52 & 51.77 & 0 / 0 / 12 \\
+Matched 8 clips, 0.5B & 24/24 & 100.00 [100.00,100.00] & 6.37 & 31.22 & -- \\
+Matched 8 clips, 7B & 16/16 & 100.00 [100.00,100.00] & 32.52 & 51.77 & -- \\
+\bottomrule
+\end{tabular}
+\par\smallskip\footnotesize C2 subarm counts: 24, 24, 8, 8, 8. The unbalanced design has 16 clips $\times 2$ and 8 clips $\times 5$ cells; 7B has 8 clips $\times 2$ budgets. All 16 7B cells underpredict (signed peak-error range $-51.77$ to $-29.24$~MiB; within-7B correlation with peak context $r=-0.898$). Scale features $L,d,\kappa$ are perfectly confounded across the two scales in this design; the correlation does not isolate a unique missing physical term.
 \end{table}

@@ -49,6 +49,7 @@ def write_tables(lock: dict) -> list[pathlib.Path]:
     part3 = json.loads((TCSVT_DIR / "part3_numbers_lock.json").read_text(encoding="utf-8"))
     audit = json.loads((TCSVT_DIR / "audit_closure_lock.json").read_text(encoding="utf-8"))
     gpu = json.loads((TCSVT_DIR / "gpu_closure_lock.json").read_text(encoding="utf-8"))
+    round2 = json.loads((TCSVT_DIR / "audit_round2_lock.json").read_text(encoding="utf-8"))
     ledgers = audit["ledgers"]
     audit_c2 = audit["c2"]
     fake = part3["cpu_faketensor"]["methods"]["fake"]
@@ -171,11 +172,11 @@ $31{,}744;\; 2r(\dots)$ & Comp., Eq.~(6) & \texttt{max\_pos\_emb}$-1{,}024$; rer
         r"""% Section S1 Expanded Tensor-Lifetime Object Map (Units, Lifecycle Boundaries & InternVL3 Substitutions)
 \begin{table*}[!t]
 \centering
-\caption{Expanded Core Notation, Exact Byte Units, Allocation-Release Boundaries, and \texttt{InternVL3} Vision Substitutions.}
+\caption{Expanded Core Notation, Exact Byte Units, Allocation-Release Boundaries, and \capcode{InternVL3} Vision Substitutions.}
 \label{tab:supp_s1_notation}
 \scriptsize
 \setlength{\tabcolsep}{1.8pt}
-\begin{tabular}{@{}lllL{1.85in}L{2.25in}@{}}
+\begin{tabular}{@{}llL{1.35in}L{1.85in}L{2.25in}@{}}
 \toprule
 Symbol & Units & Backbone Value & PyTorch / Transformers Object & Allocation Peak $\to$ Release Point \& \texttt{InternVL3} Delta \\
 \midrule
@@ -184,10 +185,10 @@ $\kappa = 4LH_{\mathrm{kv}}d_h$ & B/slot & OV: 12,288 / 57,344~B & BF16/FP16 K+V
 $\rho(s) = 8Ls$ & Bytes & $192s$ (0.5B), $224s$ (7B) & \texttt{int64} \texttt{position\_ids} per layer & Built per step; dropped at forward exit (IV3/OV \texttt{4.57.1} share dynamic cache pos.) \\
 $P, J$ & Slots, copies & $P_0{=}32{,}768$; $J{\in}\{1,L,0\}$ & Static \texttt{cos}/\texttt{sin\_cached} buffers ($2{\cdot}2d_h P$) & \texttt{4.45} $J{=}L$ vs.\ \texttt{shared\_rope} $J{=}1$; \texttt{4.57.1} computes dynamic RoPE ($J{=}0$, zero persistent buffer) \\
 $x$ & Bytes & $2f{\cdot}3{\cdot}384^2$ (OV); $448^2$ (IV3) & Preprocessed FP16/BF16 chunk pixel tensor & Alloc.\ before ViT; held across VT, PP, and CP; freed on exit of \texttt{chunk\_prefill} \\
-$a, m_v$ & Bytes/layer & $1.60$~MiB, $5.99$~MiB ($f{=}1$) & ViT hidden states ($729{\times}1152$) \& FFN ($4304$) & Native holds 25-layer tuple ($25a$) across ViT + projector ($28a$ live, $27a$ saved); \texttt{capture\_mode} sheds $25a$, keeping $2a{+}2m_v$ / $a$. $(N_{\rm id},N_{\rm vis})=(729,729)$ OV, $(0,1025)$ IV3. IV3 uses 24-layer \texttt{InternViT-300M} ($1025{\times}1024$ patches, BF16) \\
+$a, m_v$ & Bytes/layer & $1.60$~MiB, $5.98$~MiB ($f{=}1$) & ViT hidden states ($729{\times}1152$) \& FFN ($4304$) & Native holds 25-layer tuple ($25a$) across ViT + projector ($28a$ live, $27a$ saved); \texttt{capture\_mode} sheds $25a$, keeping $2a{+}2m_v$ / $a$. $(N_{\rm id},N_{\rm vis})=(729,729)$ OV, $(0,1025)$ IV3. IV3 uses 24-layer \texttt{InternViT-300M} ($1025{\times}1024$ patches, BF16) \\
 $y, z, t_f$ & Bytes, tok/f & $t_f{=}196$ (OV), $256$ (IV3) & Projected visual embeds ($qd$) vs.\ ViT ($729d$) & OV $2{\times}2$ spatial pool; IV3 $2{\times}2$ \texttt{pixel\_shuffle} ($1024 \to 256$ tokens/frame), grid $h_p=2f\cdot1024^2$ bytes + MLP \\
 $\mu_0, \mu_1, \mu_{\mathrm{co}}$ & Bytes & $2q(k{+}1)$, $16q\lceil\frac{k+1}{8}\rceil$ & SDPA causal boolean/4D float mask & $\mu_1{+}\mathbf{1}_{\mu_0\ne\mu_1}\mu_0$ during aligned copy peak inside attention; $0$ when $q{=}1$ or $u{=}0$ \\
-$\lambda = 6Vn$ & Bytes & $V{=}151,936$ (pad.\ 152,000/152,128) & FP16+FP32 visual/QA LM-head logits & $\sigma_{\mathrm{log}}{=}1{\Rightarrow}n_{\mathrm{vis}}{=}1$ saves $6V(q{-}1)$ in OV; \texttt{4.57.1} BF16 LM head omits $4Vn$ ($4Vq$ for $n=q$) upcast \\
+$\lambda = 6Vn$ & Bytes & $151,936$ (Qwen2 unpadded); $152,000/152,128$ (OV padded); $151,674$ (IV3) & FP16+FP32 visual/QA LM-head logits & $\sigma_{\mathrm{log}}{=}1{\Rightarrow}n_{\mathrm{vis}}{=}1$ saves $6V(q{-}1)$ in OV; \texttt{4.57.1} BF16 LM head omits $4Vn$ ($4Vq$ for $n=q$) upcast \\
 \bottomrule
 \end{tabular}
 \end{table*}
@@ -404,21 +405,31 @@ C4: IV3 (16) & Auth.-Desig.\ Zero-Cal & {c4_s['raw_stage_acc']} & {c4_s['raw_med
     # supp_tab_c2_72cells.tex
     supp_c2 = SUPP_DIR / "supp_tab_c2_72cells.tex"
     c2_unseen_rows = [r for r in c2["rows"] if not r["cell"].startswith("ctrl")]
-    c2_margins = {r["cell"]: r["cal_margin_mib"] for r in ledgers["c2_margins"]}
+    stages_short = {"chunk_prefill": "CP", "vision_tower": "VT", "qa_decode": "QD",
+                    "compression": "Comp", "projector_pool": "PP", "qa_prefill": "QP"}
+    gamma_zero = round2["c2"]["gamma_modes"]["gamma_zero"]
     c2_lines = []
     for r in c2_unseen_rows:
+        cell = r["cell"]
+        truth = round2["c2"]["ledger"][cell]
+        pred = gamma_zero["cell_scores"][cell]["cal"]
+        assert pred["signed_error_mib"] == pred["peak_mib"] - truth["measured_peak_mib"]
         sat = "Y" if r.get("is_saturated") else "N"
         c2_lines.append(
-            f"\\texttt{{{tex_escape(r['cell'])}}} & {sat} & {r['measured_peak_mib']:,.2f} & \\texttt{{{tex_escape(r['measured_stage'])}}} & {r['cal_pred_mib']:,.2f} & \\texttt{{{tex_escape(r['cal_pred_stage'])}}} & {r['cal_abs_err_mib']:.2f} & {c2_margins[r['cell']]:.2f} \\\\"
+            f"\\texttt{{{tex_escape(cell)}}} & {sat} & {truth['measured_peak_mib']:,.2f} & {stages_short[truth['measured_stage']]} & "
+            f"{pred['peak_mib']:,.2f} & {stages_short[pred['winner']]} & {abs(pred['signed_error_mib']):.2f} & "
+            f"${pred['signed_error_mib']:+.2f}$ & {pred['margin_mib']:.2f} \\\\"
         )
+    c2_header = r"Cell & Sat. & Meas. (MiB) & Meas. stage & Cal. (MiB) & Cal. stage & $|\text{Err}|$ & Pred. $-$ Meas. & $\Delta_{1,2}$" + r" \\" + "\n"
+    assert len(c2_lines) == 72
     supp_c2.write_text(
         "% Extended C2 72-cell unseen-clip ledger (Supplementary Material)\n"
-        "{\\scriptsize\\setlength{\\tabcolsep}{3pt}\n"
-        "\\begin{longtable}{@{}lcrlrlrr@{}}\n"
-        "\\caption{Complete C2 Unseen-Clip Generalization Ledger (72 Cells Across 24 Held-Out Clips).\\label{tab:supp_c2_72}}\\\\\n"
-        "\\toprule\nCell & Sat. & Meas. (MiB) & Meas. Stage & Cal. (MiB) & Cal. Stage & $|\\text{Err}|$ & $\\Delta_{1,2}$ \\\\\n\\midrule\n\\endfirsthead\n"
-        "\\multicolumn{8}{c}{\\scshape\\footnotesize Table XII (continued) --- Complete C2 Unseen-Clip Generalization Ledger} \\\\\n"
-        "\\toprule\nCell & Sat. & Meas. (MiB) & Meas. Stage & Cal. (MiB) & Cal. Stage & $|\\text{Err}|$ & $\\Delta_{1,2}$ \\\\\n\\midrule\n\\endhead\n"
+        "{\\scriptsize\\setlength{\\tabcolsep}{3.2pt}\n"
+        "\\begin{longtable}{@{}lcrlrlrrr@{}}\n"
+        "\\caption{Complete C2 Unseen-Clip Generalization Ledger (72 Cells Across 24 Held-Out Clips; Primary $\\Gamma=0$, Frozen Offsets). Signed Errors Underpredict 55/72 Overall and 16/16 at 7B.\\label{tab:supp_c2_72}}\\\\\n"
+        "\\toprule\n" + c2_header + "\\midrule\n\\endfirsthead\n"
+        "\\multicolumn{9}{c}{\\scshape\\footnotesize Table \\thetable{} (continued) --- Complete C2 Unseen-Clip Generalization Ledger} \\\\\n"
+        "\\toprule\n" + c2_header + "\\midrule\n\\endhead\n"
         + "\n".join(c2_lines)
         + "\n\\bottomrule\n\\end{longtable}}\n",
         encoding="utf-8",
@@ -436,33 +447,41 @@ C4: IV3 (16) & Auth.-Desig.\ Zero-Cal & {c4_s['raw_stage_acc']} & {c4_s['raw_med
         )
     supp_c3.write_text(
         "% Extended C3 34-run OOM & Allocator ledger (Supplementary Material)\n"
-        "\\begin{table*}[!hb]\n\\centering\n\\caption{Complete 34-Run Stage~C3 OOM and Allocator Trial Matrix (17 Matched Allocator Pairs; 6 Repeated Configs; \\texttt{expandable} = \\texttt{expandable\\_segments:True}; * marks author-designated 4/4 abstain subset).}\n\\label{tab:supp_c3_34}\n\\scriptsize\n"
+        "\\begin{table}[H]\n\\centering\n\\caption{Complete 34-Run Stage~C3 OOM and Allocator Trial Matrix (17 Matched Allocator Pairs; 6 Repeated Configs; \\capcode{expandable} = \\capcode{expandable\\_segments:True}; * Marks Author-Designated 4/4 Abstain Subset). Nine Expandable Passes Across Six Distinct Configs ($r/a \\in [1.006,1.011]$).}\n\\label{tab:supp_c3_34}\n\\scriptsize\n"
         "\\setlength{\\tabcolsep}{2.0pt}\n"
         "\\begin{tabular}{@{}lcllllrrr@{}}\n\\toprule\nRun ID & Cap & Cohort & Allocator & Status & Stage at OOM & Alloc. (MiB) & Res. (MiB) & $r/a$ \\\\\n\\midrule\n"
         + "\n".join(c3_all_lines)
-        + "\n\\midrule\n\\multicolumn{9}{@{}p{0.96\\textwidth}@{}}{\\footnotesize Signed errors (\\text{Pred.}$-$\\text{Meas.}) across all 10 completed runs: \\texttt{784/2K-all exp} $+11.74$~MiB (r1/r2), \\texttt{32K-all def} $-31.21$~MiB, \\texttt{32K-all exp} $+26.59$~MiB ($57.80$~MiB lower peak than \\texttt{def}), \\texttt{45K/48K-all exp} $+26.74$~MiB, \\texttt{50K-all exp} $+26.75$~MiB (r1/r2).}\\\\\n\\bottomrule\n\\end{tabular}\n\\end{table*}\n",
+        + "\n\\midrule\n\\multicolumn{9}{@{}p{0.96\\textwidth}@{}}{\\footnotesize Signed errors (\\text{Pred.}$-$\\text{Meas.}) across all 10 completed runs: \\texttt{784/2K-all exp} $+11.74$~MiB (r1/r2), \\texttt{32K-all def} $-31.21$~MiB, \\texttt{32K-all exp} $+26.59$~MiB ($57.80$~MiB lower peak than \\texttt{def}), \\texttt{45K/48K-all exp} $+26.74$~MiB, \\texttt{50K-all exp} $+26.75$~MiB (r1/r2).}\\\\\n\\bottomrule\n\\end{tabular}\n\\end{table}\n",
         encoding="utf-8",
     )
     paths.append(supp_c3)
 
     # supp_tab_c1_c4_cells.tex
     supp_c14 = SUPP_DIR / "supp_tab_c1_c4_cells.tex"
-    st_abbr_c14 = {"chunk_prefill": "CP", "vision_tower": "VT", "qa_decode": "QD", "compression": "Comp", "projector_pool": "PP", "qa_prefill": "QP"}
-    designated_stage = {r["cell"]: r["author_designated_stage"] for r in ledgers["c1_c4_author_designated_stage"]}
+    st_abbr_c14 = {"chunk_prefill": "CP", "vision_tower": "VT", "qa_decode": "QD",
+                   "compression": "Comp", "projector_pool": "PP", "qa_prefill": "QP"}
     c14_lines = []
-    for suite_lbl, ph_rows in (("C1", c1_ph["rows"]), ("C4", c4_ph["rows"])):
-        for r in ph_rows:
-            cp_res = r["remaining_stage_residuals_meas_minus_adj_mib"]["chunk_prefill"]
-            qd_res = r["remaining_stage_residuals_meas_minus_adj_mib"]["qa_decode"]
-            c14_lines.append(
-                f"{suite_lbl} & \\texttt{{{tex_escape(r['cell'])}}} & {r['measured_peak_mib']:,.2f} & {st_abbr_c14[r['measured_stage']]} & {r['naive_raw_pred_mib']:,.2f} & {st_abbr_c14[designated_stage[r['cell']]]} & {r['adj_pred_mib']:,.2f} & {st_abbr_c14[r['adj_pred_stage']]} & ${cp_res:+.2f}$ & ${qd_res:+.2f}$ \\\\"
-            )
+    c14_ledger = round2["g4"]["table_xiv_predicted_minus_measured"]["rows"]
+    assert len(c14_ledger) == 26
+    for r in c14_ledger:
+        pred = max(r["full_precision_adjusted_stages_mib"].values())
+        peak_res = pred - r["meas_peak_mib"]
+        cp_res = r["full_precision_residual_pred_minus_attr_mib"]["chunk_prefill"]
+        qd_res = r["full_precision_residual_pred_minus_attr_mib"]["qa_decode"]
+        c14_lines.append(
+            f"{r['group'].upper()} & \\texttt{{{tex_escape(r['cell'])}}} & {r['meas_peak_mib']:,.2f} & {st_abbr_c14[r['meas_stage']]} & "
+            f"{r['author_designated_peak_display_mib']:,.2f} & {st_abbr_c14[r['author_designated_stage']]} & {pred:,.2f} & "
+            f"{st_abbr_c14[r['retrospective_stage_display']]} & ${peak_res:+.2f}$ & ${cp_res:+.2f}$ & ${qd_res:+.2f}$ \\\\"
+        )
     supp_c14.write_text(
-        "% Extended C1 (10 cells) + C4 (16 cells) ledger (Supplementary Material)\n"
-        "\\begin{table*}[!t]\n\\centering\n\\caption{Complete C1 and C4 Per-Cell Measurements vs.\\ Author-Designated and Retrospective Zero-Parameter 4.57.1 Lifecycle Rescoring (\\texttt{Meas.} from \\texttt{lean} worker; \\texttt{CP/QD Res.} $= \\text{attr.\\ peak} - \\text{Adj.}$, MiB, explaining $\\le 2.1$~MiB lean-vs.-attr.\\ offset on \\texttt{245-7b-f16-kv4000-all} and \\texttt{iv3-245-8b-f16-kv4000-all}).}\n\\label{tab:supp_c1_c4_26}\n\\scriptsize\n"
-        "\\setlength{\\tabcolsep}{4pt}\n\\begin{tabular}{@{}llrlrlrlrr@{}}\n\\toprule\nSuite & Cell & Meas. & Stage & Auth.-D. & Auth. Stage & Retrosp. & Adj. Stage & CP Res. & QD Res. \\\\\n\\midrule\n"
+        "% Complete C1 (10 cells) + C4 (16 cells) ledger, Predicted minus Measured\n"
+        "\\begin{table}[H]\n\\centering\n"
+        "\\caption{Complete C1 and C4 Per-Cell Measurements and Author-Designated vs.\\ Retrospective Zero-Parameter \\capcode{4.57.1} Lifecycle Rescoring. CP/Peak Res. $= \\text{Retrosp. pred.}-\\text{lean meas.}$ (winning-stage peak; CP only if it wins). CP Stage and QD Res. $= \\text{Retrosp. stage pred.}-\\text{attr. stage meas.}$; all errors in MiB.}\n"
+        "\\label{tab:supp_c1_c4_26}\n\\scriptsize\n"
+        "\\setlength{\\tabcolsep}{3.0pt}\n\\begin{tabular}{@{}llrlrlrlrrr@{}}\n"
+        "\\toprule\nSuite & Cell & Meas. & Stage & Auth.-D. & Auth. Stage & Retrosp. & Adj. Stage & CP/Peak Res. & CP Stage & QD Res. \\\\\n\\midrule\n"
         + "\n".join(c14_lines)
-        + "\n\\bottomrule\n\\end{tabular}\n\\end{table*}\n",
+        + "\n\\bottomrule\n\\end{tabular}\n\\end{table}\n",
         encoding="utf-8",
     )
     paths.append(supp_c14)
@@ -478,10 +497,10 @@ C4: IV3 (16) & Auth.-Desig.\ Zero-Cal & {c4_s['raw_stage_acc']} & {c4_s['raw_med
         )
     supp_cos.write_text(
         "% Live cos_cached 1-ULP guard forensics (Supplementary Material)\n"
-        "\\begin{table*}[!t]\n\\centering\n\\caption{Fail-Closed \\texttt{cos\\_cached} Guard Forensics Across the Frozen Session (1) and Stage~C2 (3 of 152 Workers, Attempt~1). The frozen guard log contains no layer/byte/ULP comparison; its retry succeeded. Two further Part~3 guards appear in Section~S5.}\n\\label{tab:supp_cos_cached}\n\\scriptsize\n"
+        "\\begin{table}[H]\n\\centering\n\\caption{Fail-Closed \\capcode{cos\\_cached} Guard Forensics Across the Frozen Session (1) and Stage~C2 (3 of 152 Workers, Attempt~1). The Frozen Guard Log Has No Layer/Byte/ULP Forensics; One-ULP Evidence Rests on Three C2 Events. Under the C2 Attempt-1 Rate, $P(20/20\\ \\mathrm{pass})=(149/152)^{20}\\approx0.67$. Two Further Part~3 Guards Appear in Section~S5.}\n\\label{tab:supp_cos_cached}\n\\scriptsize\n"
         "\\setlength{\\tabcolsep}{2.5pt}\n\\begin{tabular}{@{}lrrrrlrl@{}}\n\\toprule\nWorker & Mismatch layers & First layer & Diff bytes & First Coord & $|\\Delta|$ (1-ULP) & Dtype & Retry \\\\\n\\midrule\n"
         + "\n".join(cos_lines)
-        + "\n\\bottomrule\n\\end{tabular}\n\\end{table*}\n",
+        + "\n\\bottomrule\n\\end{tabular}\n\\end{table}\n",
         encoding="utf-8",
     )
     paths.append(supp_cos)
@@ -613,10 +632,12 @@ Lean TTFT capture & $n{{=}}6$ Base./Cap.-first & Lean TTFT (ms) & $+44.97$ / $+5
         "\\begin{tabular}{@{}L{2.05in}L{1.75in}L{3.10in}@{}}\n\\toprule\nItem / Archive & Scope / Hardware & Verified Value / SHA-256 Digest \\\\\n\\midrule\n"
         f"Host GPU (32 GiB cloud SKU) & {hw_c3['product_name']} ({hw_c3['product_architecture']}); modified-VRAM, non-retail (retail 16 GiB) & VBIOS \\texttt{{{hw_c3['vbios_version']}}}, PCI \\texttt{{{hw_c3['pci_device_id']}/{hw_c3['pci_subsystem_id']}}}, FB \\texttt{{32,760 MiB}} \\\\\n"
         f"Drivers \\& Visible PyTorch & Parent/Path~C ({hw_c3['driver_version']}); Path~B ({hw_pb['driver'][0]}) & \\texttt{{32,230.81}} MiB ({hw_c3['driver_version']}, CUDA {hw_c3['cuda_version']}/12.8); \\texttt{{32,280.31}} MiB ({hw_pb['driver'][0]}) \\\\\n"
+        "Driver FB minus visible & 595.71.05 / 620.73.04 & 529.19 / 479.69~MiB (second uses common 32,760~MiB SKU reference); CUDA context init 257.12~MiB, so $C_{\\mathrm{usable}}$ is an optimistic upper bound. \\\\n"
         f"Supporting 16G Control & Operator-reported RTX~4080~SUPER & \\texttt{{split8}}, \\texttt{{logits16}}, capture, tower/lean TTFT (not nvidia-smi verified) \\\\\n"
         f"Runtimes & Pinned (\\texttt{{gate0}}) vs.\\ Modern & \\texttt{{torch 2.10.0+cu128}}, \\texttt{{4.45.0.dev0}} (\\texttt{{66bc4def9505fa7c7fe4\\allowbreak aa7a248c34a026bb552b}}; pinned CPU receipt) vs.\\ \\texttt{{4.57.1}}, \\texttt{{torchvision 0.25.0}} \\\\\n"
         "OV Revisions & Hugging Face Checkpoints & \\texttt{llava-onevision-qwen2-0.5b-ov-hf} (\\texttt{{\\scriptsize 74dd0bf867a4cda7950c17663794267c60cf4b40}}); \\texttt{-7b-ov-hf} (\\texttt{{\\scriptsize 0d50680527681998e456c7b78950205bedd8a068}}) \\\\\n"
         "IV3 C4 Revisions & Historical archive & Separate resolved snapshot and config digest unavailable; deduplicated weights 1,876,386,176 (1B) / 15,888,747,776 (8B) bytes, \\texttt{bfloat16}, SDPA. \\\\\n"
+        "IV3 resident byte identity & Tables I / III & $I_{\\mathrm{rot}}=2d_h$ = 128 / 256 B; excluded in analytical $W$, included in the raw deduplicated resident count above. \\\\n"
         + "\n".join(snapshot_rows) + "\n"
         +         f"Frozen Offsets (MiB) & Clip 453 (0.5B, $F{{=}}16$, $B{{=}}784$) & VT {cal_offs['vision_tower']:.2f}, PP {cal_offs['projector_pool']:.2f}, CP {cal_offs['chunk_prefill']:.2f}, Comp {cal_offs['compression']:.2f}, QP {cal_offs['qa_prefill']:.2f}, QD {cal_offs['qa_decode']:.2f}, Naive {cal_offs['naive']:.2f}; Global {diag_b['global_offset_mib']:.2f} (median of 30 stage-arm residuals; median of 6 stage medians is 37.525) \\\\\n"
         "Clip-453 30 Residuals & Order: VT, PP, CP, Comp, QP, QD & Archive keys \\texttt{capture}, \\texttt{share\\_rope} label the corresponding cumulative logits16 arms below. \\\\\n"
@@ -626,7 +647,11 @@ Lean TTFT capture & $n{{=}}6$ Base./Cap.-first & Lean TTFT (ms) & $+44.97$ / $+5
         "Path~C 7B Pilot & Cell \\texttt{245-7b-f16-kv16000-all} & Decode 61.6~s, replay 40.6~s; 18,309.04~MiB alloc / 19,190.00~MiB res. \\\\\n"
         "\\midrule\n"
         + "\n".join(arch_lines)
-        + "\n\\bottomrule\n\\end{tabular}\n\\end{table*}\n",
+        + "\n\\bottomrule\n\\end{tabular}\n"
+        "\\par\\smallskip\\begin{minipage}{0.98\\textwidth}\\footnotesize "
+        "Raw per-run worker JSONs and metadata reside in the 13 historical SHA-256 archives (plus one notebook), "
+        "five Part~3 archives, and \\texttt{path\\_d\\_g5\\_gpu\\_closure.zip} (Section~S6), while consolidated per-configuration ledgers appear in Sections~S3--S6."
+        "\\end{minipage}\n\\end{table*}\n",
         encoding="utf-8",
     )
     paths.append(supp_s2)
@@ -675,7 +700,7 @@ Lean TTFT capture & $n{{=}}6$ Base./Cap.-first & Lean TTFT (ms) & $+44.97$ / $+5
     supp_sw.write_text(
         "% Section S3 complete Clip-245 16-cell ledger\n"
         "\\begin{table*}[!t]\n\\centering\n"
-        "\\caption{Complete 16-Cell Held-Out Sweep Ledger on Clip~245 (LLaVA-OneVision, \\texttt{4.45.0.dev0}; $\\Delta{=}\\text{Pred.}-\\text{Alloc.}$; Raw MedAE 66.86 and MaxAE 106.98~MiB on all 16; 15-Cell Scored MedAE $23.98$~MiB vs.\\ $26.56$~MiB All-16; \\textsuperscript{*}Unscored Capacity Control).}\n"
+        "\\caption{Complete 16-Cell Held-Out Sweep Ledger on Clip~245 (LLaVA-OneVision, \\capcode{4.45.0.dev0}; $\\Delta{=}\\text{Pred.}-\\text{Alloc.}$). All 16/scored 15 MedAE: raw 66.86/67.05~MiB; calibrated 26.56/23.98~MiB. \\textsuperscript{*}The 7B/F16/50K/native capacity-control cell is excluded only from the 15-cell scored subset.}\n"
         "\\label{tab:supp_clip245}\n\\scriptsize\\setlength{\\tabcolsep}{1.1pt}\n"
         "\\begin{tabular}{@{}lrrlrrrrrrrrrllr@{}}\n\\toprule\n"
         "Scale & $F$ & KV & Arm & Raw ($\\delta{=}0$) & $\\delta_s$ & Cal. Pred. & Alloc. & Res. & $\\Delta$ & $|\\Delta|\\,\\%$ & Naive & $r/a$ & Win & Next & Margin \\\\\n\\midrule\n"
@@ -695,7 +720,7 @@ Lean TTFT capture & $n{{=}}6$ Base./Cap.-first & Lean TTFT (ms) & $+44.97$ / $+5
     supp_pb.write_text(
         "% Section S3 complete Path B 14-cell ledger\n"
         "\\begin{table*}[!t]\n\\centering\n"
-        "\\caption{Complete 14-Cell Path~B Transition-Bracket (12 Rows) and Fixed-Configuration Clip 408 vs.\\ 227 (2 Rows) Ledger (Driver \\texttt{620.73.04}).}\n"
+        "\\caption{Complete 14-Cell Path~B Transition-Bracket (12 Rows) and Fixed-Configuration Clip 408 vs.\\ 227 (2 Rows) Ledger (Driver \\capcode{620.73.04}). Pred. Gap and Obs. Gap are unsigned winner-minus-runner-up margins (MiB), distinct from the signed decode-minus-prefill gap.}\n"
         "\\label{tab:supp_pathb}\n\\scriptsize\\setlength{\\tabcolsep}{2.6pt}\n"
         "\\begin{tabular}{@{}rlrrrrrrrrrl@{}}\n\\toprule\n"
         "Clip & Scale & $F$ & KV & Pred. & Alloc. & Res. & $\\Delta$ & $|\\Delta|\\,\\%$ & Pred. Gap & Obs. Gap & Stage \\\\\n\\midrule\n"
@@ -757,6 +782,38 @@ Lean TTFT capture & $n{{=}}6$ Base./Cap.-first & Lean TTFT (ms) & $+44.97$ / $+5
         f"CUDA tower & Capture first & 3 & ${tw_hi['capture_first']['median']:+.2f}$ & Raw $[{tw_cf[0]:+.2f}, {tw_cf[1]:+.2f}, {tw_cf[2]:+.2f}]$ \\\\",
         f"Lean TTFT & Capture first & 6 & ${lh_hi['capture_first']['median_ms']:+.2f}$ & CI $[{lh_hi['capture_first']['ci95_ms'][0]:+.2f}, {lh_hi['capture_first']['ci95_ms'][1]:+.2f}]$ \\\\",
     ]
+    pair_rows = round2["timing"]["clip453"]["rows"]
+    pair_by_scale = {(r["model"], r["pair_idx"]): r for r in pair_rows}
+    assert len(pair_rows) == len(pair_by_scale) == 24
+    pair_metric_keys = ("stream_ttft_ms", "qa_ttft_ms", "answer_ms", "decode_tps", "frames_s", "answers_s")
+    from decimal import Decimal
+    paired_lines = []
+    for scale in ("0.5b", "7b"):
+        rows = [pair_by_scale[scale, idx] for idx in range(1, 13)]
+        original_ttft = [r["paired_question_deltas"]["stream_ttft_ms"] for r in rows]
+        printed_ttft = [float(f"{v:.7g}") for v in original_ttft]
+        # The printed numbers reproduce the exact signed-rank statistic.
+        assert sorted(range(12), key=lambda i: abs(original_ttft[i])) == sorted(range(12), key=lambda i: abs(printed_ttft[i]))
+        assert all((a > 0) == (b > 0) and (a == 0) == (b == 0) for a,b in zip(original_ttft,printed_ttft))
+        for row in rows:
+            assert row["parity"]
+            order = "N" if row["order"] == "native_first" else "S"
+            deltas = " & ".join(f"$ {Decimal(format(row['paired_question_deltas'][m], '+.7g')):+f} $" for m in pair_metric_keys)
+            paired_lines.append(f"{scale.upper()} & {row['pair_idx']} & {order} & {deltas} " + r"\\")
+        if scale == "0.5b":
+            paired_lines.append(r"\midrule")
+    paired_ledger = (
+        r"\par\smallskip" + "\n"
+        r"\setlength{\tabcolsep}{3pt}" + "\n"
+        r"\begin{tabular}{@{}lrc*{6}{r}@{}}" + "\n"
+        r"\toprule" + "\n"
+        r"Scale & Pair & First & Str. & QA & Ans. & Tok/s & Frm/s & Ans/s \\" + "\n"
+        r"\midrule" + "\n" + "\n".join(paired_lines) + "\n"
+        r"\bottomrule" + "\n"
+        r"\end{tabular}" + "\n"
+        r"\par\smallskip\footnotesize Pair differences: all minus native, question-paired latency medians (Str., QA, Ans. in ms); other columns are throughput deltas. "
+        r"N/S identify native/stack first. All 24 pairs have exact token parity; streaming TTFT Wilcoxon $p=0.00244/0.00098$ (0.5B/7B)." + "\n"
+    )
     supp_cpt = SUPP_DIR / "supp_tab_s3_controls_parity_timing.tex"
     supp_cpt.write_text(
         "% Section S3 baseline controls, capacity boundaries, parity, and 12-row alternating timing ledger\n"
@@ -776,13 +833,15 @@ Lean TTFT capture & $n{{=}}6$ Base./Cap.-first & Lean TTFT (ms) & $+44.97$ / $+5
         + "\n\\midrule\n\\multicolumn{5}{@{}l@{}}{\\textbf{4K Greedy Parity:} 0.5B: 50/50 tokens \\& 50/50 choices; 7B: 50/50 \\& 50/50; Total: 100/100 (20/20 trace pairs).} \\\\\n"
         "\\bottomrule\n\\end{tabular}\n\\end{table*}\n\n"
         "\\begin{table*}[!t]\n\\centering\n"
-        "\\caption{Complete 12-Row Alternating-Order Full-Stack Timing Matrix on Clip~453 (4K, $F{=}16$; $n{=}6$ Pairs/Order, Pooled Exact Wilcoxon $p$, Bonferroni $\\alpha/12=0.00417$).}\n"
+        "\\caption{Alternating-Order Full-Stack Timing on Clip~453 (4K, $F{=}16$): 12 Summary Rows (Upper), All 24 Individual Paired Differences (Lower). Six Pairs per Order and Scale; Pooled Exact Wilcoxon $p$, Bonferroni $\\alpha/12=0.00417$.}\n"
         "\\label{tab:supp_t7_stack}\n\\scriptsize\\setlength{\\tabcolsep}{3.5pt}\n"
         "\\begin{tabular}{@{}llrrrrrrr@{}}\n\\toprule\n"
         "& & \\multicolumn{3}{c}{Native First ($n{=}6$)} & \\multicolumn{3}{c}{Stack First ($n{=}6$)} & \\\\\n"
         "\\cmidrule(lr){3-5}\\cmidrule(lr){6-8}\nScale & Metric & N & S & $\\Delta$ [95\\% CI] & N & S & $\\Delta$ [95\\% CI] & $p$ \\\\\n\\midrule\n"
         + "\n".join(t12_rows)
-        + "\n\\bottomrule\n\\end{tabular}\n\\end{table*}\n",
+        + "\n\\bottomrule\n\\end{tabular}\n"
+        + paired_ledger
+        + "\\end{table*}\n",
         encoding="utf-8",
     )
     paths.append(supp_cpt)
@@ -798,13 +857,13 @@ Lean TTFT capture & $n{{=}}6$ Base./Cap.-first & Lean TTFT (ms) & $+44.97$ / $+5
     supp_ft = SUPP_DIR / "supp_tab_s3_faketensor_30cells.tex"
     supp_ft.write_text(
         "% Section S3 complete 30-cell schedule-aware FakeTensor benchmark\n"
-        "\\begin{table*}[!t]\n\\centering\n"
-        "\\caption{Earlier Cross-Version Diagnostic: 30-Cell Schedule-Aware CPU FakeTensorMode (Transformers 5.10.2; 16 Clip~245 and 14 Path~B cells). Historical CPU model unverifiable. Local analytical replay: 0.0084421~s median for the same 30 cells (descriptive cross-run ratio 59,522$\\times$).}\n"
+        "\\begin{table}[H]\n\\centering\n"
+        "\\caption{Earlier Cross-Version Diagnostic: 30-Cell Schedule-Aware CPU \\capcode{FakeTensorMode} (\\capcode{Transformers 5.10.2}; 16 Clip~245 and 14 Path~B cells). Historical CPU model unverifiable; this runtime is not comparable with the pinned \\capcode{4.45.0.dev0} benchmark in Section~S5. Local analytical replay: 0.0084421~s median for the same 30 cells.}\n"
         "\\label{tab:supp_faketensor_30}\n\\scriptsize\\setlength{\\tabcolsep}{2.4pt}\n"
         "\\begin{tabular}{@{}llrrrrrrl@{}}\n\\toprule\n"
         "Suite & Cell & Meas. & Raw Pred. & $|\\text{Raw Err}|$ & Cal. Pred. & $|\\text{Cal Err}|$ & Cal. Stage & Cold (s) \\\\\n\\midrule\n"
         + "\n".join(ft_lines)
-        + "\n\\bottomrule\n\\end{tabular}\n\\end{table*}\n",
+        + "\n\\bottomrule\n\\end{tabular}\n\\end{table}\n",
         encoding="utf-8",
     )
     paths.append(supp_ft)
@@ -843,11 +902,43 @@ Lean TTFT capture & $n{{=}}6$ Base./Cap.-first & Lean TTFT (ms) & $+44.97$ / $+5
         flip_lines.append(
             f"\\texttt{{{tex_escape(f['cell'])}}} & {f['sample']} & \\texttt{{{cuts}}} & {fd['prompt_q']} & {fd['final_chunk_frames']} & {fd['peak_kv_slots']:,} & {f['measured_peak_mib']:,.2f} & \\texttt{{{tex_escape(f['measured_stage'])}}} & {f['raw_pred_mib']:,.2f} ({'OK' if f['raw_hit'] else 'X'}) & {f['cal_pred_mib']:,.2f} ({'OK' if f['cal_hit'] else 'X'}) \\\\"
         )
+    primary_lines = []
+    for scope, label in (("overall", "All 72 cells"), ("0.5b", "0.5B"), ("7b", "7B")):
+        metrics = gamma_zero["metrics"]["c2"]["cal"][scope]
+        qualified = gamma_zero["magnitude_qualified"]["cal"][scope]
+        hit_list = " / ".join(str(qualified[k]) for k in ("10", "25", "50"))
+        lo, hi = metrics["equal_clip_ci95"]
+        primary_lines.append(
+            f"{label} & {metrics['hits']}/{metrics['n']} & {100*metrics['equal_clip_accuracy']:.2f} "
+            f"[{100*lo:.2f},{100*hi:.2f}] & {metrics['medae_mib']:.2f} & {metrics['maxae_mib']:.2f} & {hit_list} " + r"\\"
+        )
+    for scale in ("0.5b", "7b"):
+        metrics = gamma_zero["matched_clip_scale"][scale]
+        lo, hi = metrics["equal_clip_ci95"]
+        primary_lines.append(
+            f"Matched 8 clips, {scale.upper()} & {metrics['hits']}/{metrics['n']} & {100*metrics['equal_clip_accuracy']:.2f} "
+            f"[{100*lo:.2f},{100*hi:.2f}] & {metrics['medae_mib']:.2f} & {metrics['maxae_mib']:.2f} & -- " + r"\\"
+        )
+    bias = gamma_zero["signed_errors"]["7b"]
+    corr = round2["c2"]["diagnostics"]["winning_peak_correlations"]["7b"]["k"]
+    primary_panel = (
+        r"\par\smallskip\setlength{\tabcolsep}{4pt}" + "\n"
+        r"\begin{tabular}{@{}lrrrrr@{}}" + "\n"
+        r"\toprule" + "\n"
+        r"\multicolumn{6}{@{}l}{Primary $\Gamma=0$ (frozen offsets), magnitude-qualified correct hits} \\" + "\n"
+        r"Scope & Hits & Equal-clip \% [95\% CI] & MedAE & MaxAE & $\leq10/25/50$ MiB \\" + "\n"
+        r"\midrule" + "\n" + "\n".join(primary_lines) + "\n"
+        r"\bottomrule" + "\n"
+        r"\end{tabular}" + "\n"
+        r"\par\smallskip\footnotesize C2 subarm counts: 24, 24, 8, 8, 8. The unbalanced design has 16 clips $\times 2$ and 8 clips $\times 5$ cells; 7B has 8 clips $\times 2$ budgets. "
+        rf"All 16 7B cells underpredict (signed peak-error range ${bias['min']:.2f}$ to ${bias['max']:.2f}$~MiB; within-7B correlation with peak context $r={corr:.3f}$). "
+        r"Scale features $L,d,\kappa$ are perfectly confounded across the two scales in this design; the correlation does not isolate a unique missing physical term." + "\n"
+    )
     supp_c2s = SUPP_DIR / "supp_tab_c2_summary.tex"
     supp_c2s.write_text(
         "% Section S4 Stage C2 Subarms, Saturation, Cluster Bootstrap, LOCO & 4 Causal Flips\n"
         "\\begin{table}[H]\n\\centering\n"
-        "\\caption{Stage~C2 Subgroup, Saturation, LOCO Per-Cohort, 24-Clip Cluster Bootstrap, and 2 Paired Controlled Schedule-Flip Summary.}\n"
+        "\\caption{Stage~C2 Subgroups, LOCO and Paired Schedule-Flip Summary (Historical $\\Gamma$; Upper), Primary $\\Gamma=0$ and Magnitude-Qualified Hits (Lower).}\n"
         "\\label{tab:supp_c2_summary}\n\\scriptsize\\setlength{\\tabcolsep}{2.0pt}\n"
         "\\begin{tabular}{@{}llrrL{1.70in}L{1.90in}@{}}\n\\toprule\n"
         "Breakdown Cohort & Scope ($n$) & Raw Acc. & Raw MedAE & Cal./LOCO Acc.\\ (95\\% CI) & MedAE (MiB) \\\\\n\\midrule\n"
@@ -859,22 +950,27 @@ Lean TTFT capture & $n{{=}}6$ Base./Cap.-first & Lean TTFT (ms) & $+44.97$ / $+5
         "\\setlength{\\tabcolsep}{1.6pt}\n"
         "\\begin{tabular}{@{}lrlrrrlrrl@{}}\n\\toprule\nPaired Switch ($t,Q$; 0.5B/16K/all) & Clip & Cutoffs (s) & $Q$ & $f_{\\text{last}}$ & Peak KV & Meas. & Stage & Raw (Hit) & Cal. (Hit) \\\\\n\\midrule\n"
         + "\n".join(flip_lines)
-        + "\n\\bottomrule\n\\end{tabular}\n\\par\\footnotesize Duration-stratified 24-clip bootstrap 95\\% CI (unstratified 77.5--95.0\\%). Primary exact clip sign/perm $p=0.0625$, secondary cell McNemar $p=0.03125$. Cell-level schedule contrast $+8.33$ pp (stratified clip-bootstrap 95\\% CI $[2.56,15.94]$ pp). Exact LOCO MedAE overall 3.7156~MiB, unsaturated (6 cells) 2.0969~MiB.\n\\end{table}\n",
+        + "\n\\bottomrule\n\\end{tabular}\n"
+        "\\par\\footnotesize Historical $\\Gamma$: duration-stratified 24-clip bootstrap 95\\% CI (unstratified 77.5--95.0\\%); clip sign/perm $p=0.0625$, secondary cell McNemar $p=0.03125$. Cell-level schedule contrast $+8.33$ pp (stratified clip-bootstrap 95\\% CI $[2.56,15.94]$ pp). LOCO MedAE overall 3.72~MiB, unsaturated (6 cells) 2.10~MiB. Primary statistics below use the complete Round-2 clip bootstrap.\n"
+        + primary_panel
+        + "\\end{table}\n",
         encoding="utf-8",
     )
     paths.append(supp_c2s)
 
-    paths.append(write_s4_closure(audit))
-    paths.extend(write_part3_tables(part3, TAB_DIR, SUPP_DIR, audit, gpu))
-    paths.append(write_gpu_closure_tables(gpu))
+    paths.append(write_s4_closure(audit, round2))
+    paths.extend(write_part3_tables(part3, TAB_DIR, SUPP_DIR, audit, gpu, round2))
+    paths.append(write_gpu_closure_tables(gpu, round2))
     return paths
 
 
 
-def write_gpu_closure_tables(gpu: dict) -> pathlib.Path:
+def write_gpu_closure_tables(gpu: dict, round2: dict) -> pathlib.Path:
     """Generate the final GPU follow-up tables from the independent lock."""
     p1, p2, p3, p4 = (gpu[k] for k in ("p1", "p2", "p3", "p4"))
     parts = []
+    sensitivity = round2["g4"]["p1_sensitivity"]
+    p4_round2 = round2["timing"]["p4"]
     rows = []
     for r in p1["snapshots"]:
         clip = r["cell"].split("-")[0]
@@ -884,7 +980,9 @@ def write_gpu_closure_tables(gpu: dict) -> pathlib.Path:
                      f"{r['kv_repeat_bytes']:,}", str(r["hidden_block_count"])])
     parts.append(table("tab:supp-gpu-p1", "P1 allocator peak size signatures, five all-arm cells.", "lrrrrrrrrr",
         ["Clip/model/$B$", "$q$", "$k$", "Lean", "Trace", r"$\mu_0$ (B)", r"$\mu_1$ (B)", "Bool (B)", "$4kd$ (B)", "$2qd$ blocks"], rows,
-        r"Lean/trace in MiB. Three matched-size mask blocks are consistent with $2qk$, $16q\lceil k/8\rceil$, and $8q\lceil k/8\rceil$ bytes. Two $2kd$ allocations and four or five $2qd$ blocks coexist in the reconstructed peak. Sizes imply the candidate shapes; allocator stacks are truncated and reconstruction is 14.16--53.58 MiB below measured peak.",spacing=3,anchored=True))
+        r"Lean/trace in MiB. Two approximately $2qk$ mask blocks and one half-size approximately $qk$ Boolean block are consistent with $2qk$, $16q\lceil k/8\rceil$, and $8q\lceil k/8\rceil$ bytes. Two $2kd$ allocations and four or five $2qd$ blocks coexist in the reconstructed peak. The table uses $k$ while Eq.~(S10) uses $k+1$: $\mu_0$ increases by 6,272--8,192 B. The fifth $2qd$ block adds 7.0 MiB (InternVL3-1B) or 28.0 MiB (8B). The 349/1B/16K G4 target is traced "
+        + f"{sensitivity['reference_349_1b_16k']['g4_measured_mib']:.2f} MiB; P1 lean peak is {sensitivity['reference_349_1b_16k']['g5_lean_mib']:.2f} MiB. "
+        + "Sizes imply the candidate shapes; stacks are truncated and reconstruction is 14.16--53.58 MiB below measured peak.",spacing=3,anchored=True))
     rows=[]
     for group, metrics in [("G4",p1["rescore"]["g4"]["metrics"]),
                            *(("C1+C4" if group == "all" else group.upper(),data) for group,data in p1["rescore"]["retrospective"]["metrics"].items())]:
@@ -892,19 +990,31 @@ def write_gpu_closure_tables(gpu: dict) -> pathlib.Path:
             r,c=metrics[key]["raw"],metrics[key]["cal"]
             rows.append([group,label,f'{r["hits"]}/{r["n"]}',f'{r["medae_mib"]:.2f}',f'{r["maxae_mib"]:.2f}',
                          f'{c["hits"]}/{c["n"]}',f'{c["medae_mib"]:.2f}',f'{c["maxae_mib"]:.2f}'])
+    medians = sensitivity["16k_median_configurations"]
+    residuals = "; ".join(
+        f"{model}: {num(data['medians']['p1_cp_residual_mib'], 5, True)} / {num(data['medians']['single_mask_residual_mib'], 5, True)}"
+        for model, data in medians.items()
+    )
+    def medae_for(group, key):
+        return sensitivity[group]["metrics"][key]["cal"]["medae_mib"]
+    sensitivity_note = (
+        " Calibrated sensitivity MedAE (G4 / C1+C4, MiB): "
+        + "; ".join(f"{label} {medae_for('g4', key):.5f} / {medae_for('c1_c4', key):.5f}"
+                    for key, label in (("p1_mask_k", r"$2qk$"), ("p1_iv3_10qd", r"InternVL3 $10qd$"), ("p1_mask_k_iv3_10qd", "both")))
+        + ". Stage hits stay at 128/128 and 26/26, respectively. The 16K-all median CP residuals from Eq.~(S10) / single-mask diagnostic (MiB, prediction minus measurement) are " + residuals + "."
+    )
     parts.append(table("tab:supp-gpu-rescore","Post-hoc three-mask attention rescore, all 128 G4 and 26 retrospective cells.","llrrrrrr",
         ["Cohort","Equation","Raw hits","Raw MedAE","Raw MaxAE","Cal. hits","Cal. MedAE","Cal. MaxAE"],rows,
-        r"Errors in MiB. Full is the unchanged 4.57.1 prospective equation applied to each cohort; it differs from the earlier C1/C4 retrospective correction. P1 uses no fitted parameters; G4 calibrated distinct configurations 16/16. This is retrospective evaluation on existing cells, including one snapshot cell.",spacing=4,anchored=True))
+        r"Errors in MiB. Full is the unchanged 4.57.1 prospective equation applied to each cohort; it differs from the earlier C1/C4 retrospective correction. P1 uses no fitted parameters; G4 calibrated distinct configurations 16/16. This is retrospective evaluation on existing cells, including one snapshot cell." + sensitivity_note,spacing=4,anchored=True))
     rows=[]
     by_id={r["id"]:r for r in p2["rows"]}
     for r in p2["pairs"]:
         a,b=by_id[r["first"]],by_id[r["second"]]
         rows.append([r["sample"],r["copies"],f'{a["vt_mib"]:.5f}',f'{a["cp_mib"]:.5f}',f'{b["cp_mib"]:.5f}',
                      f'{r["delta_mib"]:+.5f}',len(a["growth_events"]),f'{a["growth_delta_bytes"]:,}',f'{a["growth_new_peak_bytes"]/2**20:.2f}'])
-    parts.append(r"\clearpage")
     parts.append(table("tab:supp-gpu-p2","P2 rotary growth: fixed-length timing contrast, 322 versus 326 s.","rrrrrrrrr",
         ["Clip","$J$","VT (MiB)","CP 322","CP 326","Gap delta","Events","Growth delta (B)","New peak (MiB)"],rows,
-        r"All winners VT; CP columns and gap delta in MiB. Growth capacity 32768 to 33137. For $J=24$, 24 events each add 95,232 B; for $J=1$, the one measured growth event adds 671,744 B including other live allocations. The latter differs from the overall CP--VT delta (44,544 B). Traced/untraced $J=24$ on clip 84 agree.",spacing=4,anchored=True))
+        r"All winners VT; CP columns and gap delta in MiB. Growth capacity 32768 to 33137. For $J=24$, 24 events each add $2\lceil369\cdot64\cdot2/512\rceil\cdot512=95{,}232$ B (512-B CUDA allocator blocks); for $J=1$, the one measured growth event adds 671,744 B including other live allocations. The latter differs from the overall CP--VT delta (44,544 B). Traced/untraced $J=24$ on clip 84 agree.",spacing=4,anchored=True))
     r=p3["g1_retry"]; g=p3["g3_retry"]
     rows=[
         ["Cold loads (113)","10/10","1 / 1 / 1","1 / 1","0 guards"],
@@ -923,21 +1033,45 @@ def write_gpu_closure_tables(gpu: dict) -> pathlib.Path:
     m=p4["pooled"]
     rows.append(["All","both",18,num(m["stream_ttft_ms"]["median"], 2, signed=True),num(m["qa_ttft_ms"]["median"], 3, signed=True),
                  num(m["answer_ms"]["median"], 2, signed=True),num(m["frames_s"]["median"], 3, signed=True)])
-    parts.append(table("tab:supp-gpu-p4","P4 multi-clip 7B/4K alternating-order timing.","llrrrrr",
+    arm_med = p4_round2["metrics"]["stream_ttft_arm_med_delta"]
+    q_paired = p4_round2["metrics"]["stream_ttft_qpaired_delta"]
+    note = (
+        "All 36 workers OK; 18/18 exact greedy parity. The All row is the median across all 18 individual pairs (not the median of stratum medians). "
+        f"Stream TTFT arm-median {num(arm_med['pair_median'], 2, True)} ms ($p={arm_med['pair_wilcoxon_p']:.4f}$); "
+        f"question-paired {num(q_paired['pair_median'], 2, True)} ms ($p={q_paired['pair_wilcoxon_p']:.5f}$). "
+        f"{arm_med['negative_clip_medians']}/{arm_med['n_clips']} negative clip medians ($p={arm_med['clip_sign_p']:.2f}$). "
+        r"Two-sided exact signed rank across pairs; exact sign test across three clips. Bonferroni $\alpha/12=0.00417$ and $\alpha/3=0.0167$. "
+        + f"Clip-clustered 95\\% stream median CI (arm-median): [{arm_med['clip_clustered_ci95'][0]:.2f}, {arm_med['clip_clustered_ci95'][1]:.2f}] ms; "
+        + f"question-paired: [{q_paired['clip_clustered_ci95'][0]:.2f}, {q_paired['clip_clustered_ci95'][1]:.2f}] ms (10,000 clip-resampling draws, seed 20261223)."
+    )
+    parts.append(table("tab:supp-gpu-p4",r"P4 multi-clip \capcode{7B/4K} alternating-order timing.","llrrrrr",
         ["Clip","Order","Pairs","Stream TTFT (ms)","QA TTFT (ms)","Answer (ms)","Frames/s"],rows,
-        r"All 36 workers OK, 18/18 pairs exact greedy parity. Difference of within-arm question medians, pooled over pairs: stream $-167.11$ ms, 95\% CI $[-323.11,-98.43]$, 15/18 faster, $p=0.0120$; frames/s $+0.355$, $[+0.191,+0.595]$, 14/18 faster, $p=0.0077$; QA TTFT $p=0.580$. Percentile bootstrap, 10,000 draws, seed 20261222; exact two-sided signed rank. Using historical median of question-paired differences instead gives stream $-169.99$ ms ($p=0.00019$). Descriptive follow-up across three clips.",spacing=4,anchored=True))
+        note,spacing=4,anchored=True))
+    pair_rows = []
+    assert len(p4_round2["rows"]) == 18
+    for r in p4_round2["rows"]:
+        pair_rows.append([
+            r["clip"],r["order"].replace("_"," "),r["pair_idx"],
+            num(r["stream_ttft_arm_med_delta"],6,True),num(r["stream_ttft_qpaired_delta"],6,True),
+            num(r["qa_ttft_delta"],6,True),num(r["answer_ms_delta"],6,True),
+            num(r["fps_delta"],6,True),"yes" if r["parity"] else "no",
+        ])
+    parts.append(table("tab:supp-gpu-p4-pairs","P4 complete individual timing-pair deltas.","llrrrrrrc",
+        ["Clip","Order","Pair",r"Stream $\Delta_a$",r"Stream $\Delta_q$","QA TTFT","Answer","Frames/s","Parity"],
+        pair_rows,
+        r"All values are all minus native; times in ms. $\Delta_a$ is the difference of within-arm medians; $\Delta_q$ is the median of within-question differences. Pair indices are zero-based within clip/order. Exact signed-rank probabilities use the individual differences; the six-decimal display preserves the signed ranks.",spacing=3,anchored=True))
     path=SUPP_DIR/"supp_tab_gpu_closure.tex"
-    path.write_text("% Generated from gpu_closure_lock.json.\n"+"\n".join(parts),encoding="utf-8")
+    path.write_text("% Generated from GPU closure and Round-2 audit locks.\n"+"\n".join(parts),encoding="utf-8")
     return path
 
 
-def write_s4_closure(audit: dict) -> pathlib.Path:
+def write_s4_closure(audit: dict, round2: dict) -> pathlib.Path:
     """Write post-audit supplemental tables from the exact evidence ledger."""
     c2, c3 = audit["c2"], audit["c3"]
     path = SUPP_DIR / "supp_tab_s4_closure.tex"
     rows = []
 
-    def table(caption, label, alignment, header, data, note=""):
+    def table(caption, label, alignment, header, data, note="", panel=""):
         rows.extend([
             r"\begin{table}[H]", r"\centering",
             rf"\caption{{{caption}}}", rf"\label{{{label}}}",
@@ -946,6 +1080,7 @@ def write_s4_closure(audit: dict) -> pathlib.Path:
             r"\toprule", header + r" \\", r"\midrule",
             *[row + r" \\" for row in data],
             r"\bottomrule", r"\end{tabular}",
+            *([panel] if panel else []),
             *([r"\par\smallskip\footnotesize " + note] if note else []),
             r"\end{table}", "",
         ])
@@ -978,68 +1113,111 @@ def write_s4_closure(audit: dict) -> pathlib.Path:
         data,
     )
 
-    ablation = c2["gamma_ablation"]
-    data = []
-    for key, label in (("aware", "Schedule-aware"), ("blind_end", "End collapse"),
-                       ("uniform", "Uniform cutoff"), ("factual_relocation", "Factual relocation"), ("saturated", "Saturated")):
-        enabled = ablation["gamma_enabled"][key]
-        suppressed = ablation["gamma_suppressed_j1"][key]
-        # Uniform MaxAE canonical uses the historical displayed reference (982.24).
-        def metric_cols(record):
-            maximum = (record["maxae_using_displayed_meas_mib"] if key == "uniform" else record["maxae_mib"])
-            return f"{record['hits']}/{record['n']} & {record['medae_mib']:.2f} & {maximum:.2f}"
-        data.append(f"{label} & {metric_cols(enabled)} & {metric_cols(suppressed)}")
-    outlier = c2["uniform_outlier"]
+    modes = round2["c2"]["gamma_modes"]
+    variants = (
+        ("cal", "Schedule-aware"), ("end_collapse", "End collapse"),
+        ("uniform_cutoff", "Uniform cutoff"), ("factual_relocation", "Factual relocation"),
+        ("saturated_proxy", "Saturated proxy"),
+    )
+    def metric_cols(record):
+        return f"{record['hits']}/{record['n']} & {record['medae_mib']:.2f} & {record['maxae_mib']:.2f}"
+    def gamma_metric(mode, variant):
+        return mode["metrics"]["c2"]["cal"]["overall"] if variant=="cal" else mode["schedule_comparisons"][variant]["ablation"]
+    data = [
+        f"{label} & {metric_cols(gamma_metric(modes['gamma_zero'], key))} & {metric_cols(gamma_metric(modes['gamma_enabled'], key))}"
+        for key, label in variants
+    ]
+    paired_test_rows = []
+    for modekey, name in (("gamma_zero", "0"), ("gamma_enabled", "Legacy")):
+        for key, label in variants[1:]:
+            v = modes[modekey]["schedule_comparisons"][key]
+            clip, cell = v["clip"], v["cell"]
+            def pp(a, b): return f"{100*a:+.2f}, {100*b:+.2f}"
+            paired_test_rows.append(
+                f"{name} & {label} & {clip['b']},{clip['c']} & {clip['p_raw']:.6g}/{clip['p_holm']:.6g} & "
+                f"{clip['permutation_p_raw']:.6g}/{clip['permutation_p_holm']:.6g} & {cell['b']},{cell['c']} & "
+                f"{cell['p_raw']:.6g}/{cell['p_holm']:.6g} & [{pp(*v['equal_clip_ci95'])}] & [{pp(*v['cell_weighted_ci95'])}] "
+                + r"\\"
+            )
+    paired_panel = (
+        r"\par\smallskip\setlength{\tabcolsep}{1.7pt}"+"\n"
+        r"\begin{tabular}{@{}ll*{7}{r}@{}}"+"\n"
+        r"\toprule"+"\n"
+        r"$\Gamma$ & Ablation & Clip $(b,c)$ & Sign $p/p_H$ & Perm. $p/p_H$ & Cell $(b,c)$ & McN. $p/p_H$ & Clip CI (pp) & Cell CI (pp) \\"+"\n"
+        r"\midrule"+"\n"+"\n".join(paired_test_rows)+"\n"
+        r"\bottomrule"+"\n"+r"\end{tabular}"
+    )
     table(
-        r"Schedule ablation with original $\Gamma$ and $\Gamma$ suppressed for $J=1$ (MiB).",
+        r"Schedule ablation with Primary $\Gamma=0$ and Historical $\Gamma$ (MiB); Exact Paired Aware-minus-Ablation Inference (Lower).",
         "tab:supp_c2_gamma", "lrrrrrr",
-        r"Variant & Hits & MedAE & MaxAE & Supp. hits & Supp. MedAE & Supp. MaxAE", data,
-        rf"Suppressed: clip-sign/permutation $p=0.25$, secondary McNemar $p=0.125$, cell contrast $+5.56$ pp, stratified clip CI $[0,12.28]$ pp. "
-        rf"Uniform MaxAE is 982.24~MiB (historical displayed measured endpoint; archive-exact 982.234863 MiB), on \texttt{{{tex_escape(outlier['cell'])}}}. "
-        r"With $J=24$, both maxima use branch $R$ of Eq.~(2) within chunk-prefill Eq.~(5). Regridding the cutoffs reduces the largest visual chunk from $q=3136$ at 84~s to $1960$ at 100~s, "
-        r"reducing the native $6Vq$ projection by 1,072,512,000~B (1022.83~MiB); other terms increase by 55,805,952~B (53.22~MiB). "
-        r"The 969.61~MiB net reduction moves the calibrated peak from 4834.22 to 3864.61~MiB versus 4846.85~MiB measured; neither schedule grows rotary capacity.",
+        r"Variant & $\Gamma=0$ hits & MedAE & MaxAE & Legacy hits & MedAE & MaxAE", data,
+        r"$b,c$ count positive/negative paired accuracy effects at clip level and discordant stage hits at cell level. $p_H$ uses Holm across four ablations within each mode and test; two-sided exact sign, clip sign-flip permutation, and cell McNemar. "
+        r"Clip-clustered (10,000 draws) intervals use equal-clip and pooled-cell weighting. The primary Gamma-zero End-collapse clip sign/permutation $p=0.25$, Holm $p=0.75$; historical $p=0.0625$, Holm $p=0.25$. "
+        r"Uniform cutoff outlier: exact MaxAE 982.23~MiB (982.24 against the rounded reference) at \texttt{158-0.5b-f16-kv16000-native}; earlier chunk length reduces the $6Vq$ projection by 1,072,512,000~B and increases other terms by 55,805,952~B (net 969.61~MiB peak decrease).", panel=paired_panel,
     )
 
     data = []
+    def screen_row(record, label, cap_label, alloc_label, scope_label):
+        t = record["table"]
+        tp, fp = (t["EXCEEDS"][key] for key in ("OOM", "OK"))
+        fn, tn = (t["BOUNDARY_ABSTAIN"][key] for key in ("OOM", "OK"))
+        assert tp + fp + fn + tn == record["n"]
+        assert record["precision"] == tp/(tp+fp)
+        assert record["recall"] == tp/(tp+fn)
+        assert record["abstain_rate"] == (fn+tn)/record["n"]
+        return (f"{label} & {cap_label} & {alloc_label} & {scope_label} & {record['n']} & {tp} & {fp} & "
+                f"{fn} & {tn} & {record['precision']:.3f} & {record['recall']:.3f} & {record['abstain_rate']:.3f}")
     for method, label in (("full_analytical_cal_mib", "Analytical cal."),
                           ("scalar_cal_mib", r"$W+\kappa B+\delta_{\mathrm{base}}$"),
-                          ("g3_probe_mib", "G3 probe"), ("upper_cal_mib", "Schedule-free upper cal.")):
+                          ("g3_probe_mib", "G3 probe"), ("upper_cal_mib", "Schedule-free upper cal."),
+                          ("always_flag", "Always-Flag")):
         for cap, cap_label in (("target_pool_cap_mib", r"$C_{\mathrm{pool}}$"),
                                ("effective_usable_cap_mib", r"$C_{\mathrm{usable}}$")):
             for allocator, alloc_label in (("default", "Default"), ("expandable_segments:True", "Expand.")):
                 for scope, scope_label in (("pairs", "Pairs"), ("distinct_configs", "Distinct")):
-                    r = c3["c3_confusion"]["cohorts"][method][cap][allocator][scope]
-                    t = r["table"]
-                    data.append(
-                        f"{label} & {cap_label} & {alloc_label} & {scope_label} & {r['n']} & {t['EXCEEDS']['OOM']} & {t['EXCEEDS']['OK']} & "
-                        f"{t['BOUNDARY_ABSTAIN']['OOM']} & {t['BOUNDARY_ABSTAIN']['OK']} & {r['precision']:.3f} & {r['recall']:.3f} & {r['abstain_rate']:.3f}"
-                    )
+                    if method == "always_flag":
+                        record = round2["c3"]["always_flag"][cap][allocator][scope]
+                    else:
+                        record = c3["c3_confusion"]["cohorts"][method][cap][allocator][scope]
+                    data.append(screen_row(record, label, cap_label, alloc_label, scope_label))
+    assert len(data) == 40
     envelope = c3["schedule_free_envelope"]["C2_calibrated"]
     table(
-        "Algorithm~1 two-by-two screening contingency counts for C3, with baseline screening at pair and distinct-configuration levels.",
+        "Algorithm~1 C3 Screening Contingencies and Always-Flag and Scalar Baselines.",
         "tab:supp_c3_screening", "llllrrrrrrrr",
         "Predictor & Threshold & Allocator & Unit & $n$ & E/OOM & E/OK & A/OOM & A/OK & Precision & Recall & Abstain", data,
-        rf"E (EXCEEDS) when predicted peak strictly exceeds the selected cap, otherwise A (BOUNDARY ABSTAIN). Precision = flagged OOM / all flags; recall = flagged OOM / all OOM; abstain = abstentions / $n$. "
-        rf"G3 covers four overlapping successful-probe runs per allocator (three distinct configurations). "
-        rf"The scalar offset is {c3['c3_confusion']['scalar_offset_mib']:.2f}~MiB. The schedule-free envelope covers {envelope['overestimates_or_equal']}/{envelope['n']} C2 measured peaks, "
-        rf"using a factual maximum prompt length as an oracle bound; an online bound must predeclare its prompt limit.",
+        r"E (EXCEEDS) when predicted peak strictly exceeds cap, otherwise A (BOUNDARY ABSTAIN). Always-Flag selects E for every row. Precision = flagged OOM / flags; recall = flagged OOM / all OOM; abstain = abstentions / $n$. "
+        r"Always-Flag default precision 94.1\% (16/17) or 90.9\% (10/11 distinct); recall 100\%. G3 covers four overlapping successful-probe runs per allocator (three distinct configurations). "
+        rf"Scalar offset {c3['c3_confusion']['scalar_offset_mib']:.2f}~MiB; schedule-free envelope covers {envelope['overestimates_or_equal']}/{envelope['n']} C2 measured peaks (factual maximum prompt length is an oracle bound).",
     )
 
     data = []
     for method, metrics in c3["anchor_regression"]["models"].items():
         for cohort, label in (("C2", "C2"), ("benchmark_102", "All 102")):
             reg = metrics[cohort]["stagewise_peak"]
-            data.append(f"{method.capitalize()} & {label} & {metrics['alpha']} & {reg['stage_hits']}/{reg['n']} & "
-                        f"{reg['median_abs_error_mib']:.2f} & {reg['max_abs_error_mib']:.2f}")
+            direct = metrics[cohort]["direct_peak"]
+            data.append(f"5-anchor & {label} & {method.capitalize()} & {metrics['alpha']} & {reg['stage_hits']}/{reg['n']} & "
+                        f"{reg['median_abs_error_mib']:.2f} & {reg['max_abs_error_mib']:.2f} & {direct['median_abs_error_mib']:.2f} & {direct['max_abs_error_mib']:.2f}")
+    regression = round2["regression"]["results"]
+    for feature, feature_label in (("pooled", "Pooled"), ("per_scale_compact", "Per-scale")):
+        for split, split_label in (("A_clip245", "A"), ("B_clip245_plus_pathB", "B"), ("C_c2_loco", "C")):
+            for method, method_label in (("linear", "OLS"), ("ridge_alpha_1", "Ridge"), ("ridge_cv", "CV-Ridge")):
+                record = regression[feature][split][method]
+                alpha = sorted({f["alpha"] for f in record["fits"]})
+                alpha_text = "/".join(f"{value:g}" for value in alpha)
+                direct = record["direct_peak"]
+                data.append(
+                    f"{feature_label} & {split_label} & {method_label} & {alpha_text} & {record['hits']}/{record['n']} & "
+                    f"{record['medae_mib']:.2f} & {record['maxae_mib']:.2f} & {direct['medae_mib']:.2f} & {direct['maxae_mib']:.2f}"
+                )
+    assert len(data) == 22
     table(
-        "Clip-453 anchor-only linear and ridge baseline transfer.",
-        "tab:supp_anchor_regression", "llrrrr",
-        r"Estimator & Set & $\alpha$ & Stage hits & MedAE (MiB) & MaxAE (MiB)", data,
-        r"OLS minimum-norm and ridge ($\alpha=1$) fits with intercept use five anchors and eight features "
-        r"$(W,B,F,\sigma_{\rm log},\sigma_{\rm cap},J,Q_{\max},\mathrm{saturation})$; all features are centered and standardized on the five anchors. "
-        r"The five constant features have zero slopes. Fit six stage outcomes independently and take their maximum for stage classification; the direct peak is fitted separately. "
-        r"Anchor-only scale, budget and schedule extrapolation is unidentifiable.",
+        "Training-Only Per-Stage Empirical Estimators: Anchor Negative Control, Multi-Budget, Multi-Scale, and Leave-One-Clip-Out Regression.",
+        "tab:supp_anchor_regression", "llllrrrrr",
+        r"Features & Set & Estimator & $\alpha$ & Stage hits & Peak MedAE & Peak MaxAE & Direct MedAE & Direct MaxAE", data,
+        r"All errors (MiB). Anchor five Clip-453 arms use eight features, five constant, hence no identifiable scale/budget extrapolation. Pooled seven features include $W,c_{\max},q_{\max},Q_{\max},\sigma_{\log},\sigma_{\rm cap},J$; compact fits use three variable features per scale. "
+        r"A: 16 Clip-245 cells; B: 30 Clip-245 + Path B cells; C: nested C2 LOCO, 24 clip holdouts. All 18 empirical fits predict every C2 cell; six stage models yield stage and max peak, independent direct model predicts peak only. OLS minimum norm on deficient rank; ridge with training-only standardized features/intercepts. "
+        r"CV uses cell holdout for A (one clip), clip holdout for B/C, selecting from $[10^{-4},10^{-3},10^{-2},0.1,1,10,100]$; multiple printed $\alpha$ are distinct choices over scales/folds.",
     )
     path.write_text("\n".join(rows), encoding="utf-8")
     return path

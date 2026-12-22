@@ -103,7 +103,7 @@ family:OneVision/native & Full (4.57.1) & 16/16 & 47.49 & 75.10 & 16/16 & 27.61 
 
 \begin{table}[H]
 \centering
-\caption{G4 ablation: 0.5B and 1B model strata.}
+\caption{G4 ablation: \capcode{0.5B} and \capcode{1B} model strata.}
 \label{tab:supp-part3-g4-strata-2}
 \scriptsize
 \setlength{\tabcolsep}{4pt}
@@ -151,13 +151,13 @@ model:1b/native & Full (4.57.1) & 8/8 & 20.54 & 20.54 & 8/8 & 20.54 & 20.54 \\
 \end{tabular}
 \par\smallskip
 \begin{minipage}{0.98\textwidth}
-\footnotesize Errors in MiB. All 62 of 126 equal raw/cal. MaxAEs arise from InternVL3 maxima with zero applied calibration ($\delta_s=0$). Full precision, MeanAE and Wilson 95\% intervals are in the Part 3 lock.
+\footnotesize Errors in MiB. Full precision, MeanAE and Wilson 95\% intervals are in the Part 3 lock.
 \end{minipage}
 \end{table}
 
 \begin{table}[H]
 \centering
-\caption{G4 ablation: 7B and 8B model strata.}
+\caption{G4 ablation: \capcode{7B} and \capcode{8B} model strata.}
 \label{tab:supp-part3-g4-strata-3}
 \scriptsize
 \setlength{\tabcolsep}{4pt}
@@ -205,7 +205,7 @@ model:8b/native & Full (4.57.1) & 8/8 & 60.56 & 60.56 & 8/8 & 60.56 & 60.56 \\
 \end{tabular}
 \par\smallskip
 \begin{minipage}{0.98\textwidth}
-\footnotesize Errors in MiB. All 62 of 126 equal raw/cal. MaxAEs arise from InternVL3 maxima with zero applied calibration ($\delta_s=0$). Full precision, MeanAE and Wilson 95\% intervals are in the Part 3 lock.
+\footnotesize Errors in MiB. Full precision, MeanAE and Wilson 95\% intervals are in the Part 3 lock.
 \end{minipage}
 \end{table}
 
@@ -238,7 +238,7 @@ Full (4.57.1) & 120/128 & 95.35 & 696.41 & 120/128 & 84.79 & 696.41 & 15/16 \\
 
 \begin{table}[H]
 \centering
-\caption{G4 simple peak-only memory baselines (4.57.1).}
+\caption{G4 simple peak-only memory baselines (\capcode{4.57.1}).}
 \label{tab:supp-part3-g4-baselines}
 \scriptsize
 \setlength{\tabcolsep}{5pt}
@@ -258,17 +258,19 @@ $W+\kappa(p_0+B)$ & arm:native & 32 & 1,236.60 & 1,518.06 & 1,244.21 \\
 $W+\kappa(p_0+B)+\mathrm{vis}$ & all & 128 & 567.03 & 2,197.72 & 749.09 \\
 $W+\kappa(p_0+B)+\mathrm{vis}$ & arm:all & 96 & 853.97 & 2,197.72 & 933.13 \\
 $W+\kappa(p_0+B)+\mathrm{vis}$ & arm:native & 32 & 189.15 & 333.11 & 196.96 \\
+$W+\kappa B$ + LOCO & all & 128 & 305.56 & 1,213.03 & 378.64 \\
+$W+\kappa B+\mathrm{vis}$ + LOCO & all & 128 & 287.57 & 1,631.33 & 424.84 \\
 \bottomrule
 \end{tabular}
 \par\smallskip
 \begin{minipage}{0.98\textwidth}
-\footnotesize Errors in MiB. Frozen $W$ and $\kappa$; modern visual logits $\mathrm{vis}=2Vn$, with $n=F\,\mathrm{tokens/frame}$ for native and $n=1$ for all. Stage N/A. Prefix-inclusive sensitivity uses the historical scalar definition; no inherited intercept.
+\footnotesize Errors in MiB. Frozen $W$ and $\kappa$; modern visual logits $\mathrm{vis}=2Vn$, with $n=q=t_fF$ tokens for native and $n=1$ for all. Stage N/A. Prefix-inclusive sensitivity uses the historical scalar definition. Zero-offset rows use no intercept; LOCO rows fit one pooled scalar residual median on other clips only.
 \end{minipage}
 \end{table}
 
 \begin{table}[H]
 \centering
-\caption{G4 full-model stage misses and stage residual decomposition (all eight 1B/16K/all cells).}
+\caption{G4 full-model stage misses and stage residual decomposition (all eight \capcode{1B/16K/all} cells).}
 \label{tab:supp-part3-g4-misses}
 \scriptsize
 \setlength{\tabcolsep}{4.5pt}
@@ -318,7 +320,7 @@ Model & Budget & Peak $k$ range & Min & Median & Max \\
 \end{tabular}
 \par\smallskip
 \begin{minipage}{0.98\textwidth}
-\footnotesize Signed residuals are prediction minus measurement (MiB), opposite to Table XIV. At 50K, worst 7B and 8B underprediction is 505.44 and 696.41 MiB.
+\footnotesize Signed residuals are prediction minus measurement (MiB), as in Table XIV. At 50K, worst 7B and 8B underprediction is 505.44 and 696.41 MiB.
 \end{minipage}
 \end{table}
 

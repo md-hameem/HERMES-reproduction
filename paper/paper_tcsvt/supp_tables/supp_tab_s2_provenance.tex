@@ -10,11 +10,11 @@ Item / Archive & Scope / Hardware & Verified Value / SHA-256 Digest \\
 \midrule
 Host GPU (32 GiB cloud SKU) & NVIDIA GeForce RTX 4080 SUPER (Ada Lovelace); modified-VRAM, non-retail (retail 16 GiB) & VBIOS \texttt{95.03.44.00.02}, PCI \texttt{0x270210DE/0x898610DE}, FB \texttt{32,760 MiB} \\
 Drivers \& Visible PyTorch & Parent/Path~C (595.71.05); Path~B (620.73.04) & \texttt{32,230.81} MiB (595.71.05, CUDA 13.2/12.8); \texttt{32,280.31} MiB (620.73.04) \\
-Supporting 16G Control & Operator-reported RTX~4080~SUPER & \texttt{split8}, \texttt{logits16}, capture, tower/lean TTFT (not nvidia-smi verified) \\
+Driver FB minus visible & 595.71.05 / 620.73.04 & 529.19 / 479.69~MiB (second uses common 32,760~MiB SKU reference); CUDA context init 257.12~MiB, so $C_{\mathrm{usable}}$ is an optimistic upper bound. \\nSupporting 16G Control & Operator-reported RTX~4080~SUPER & \texttt{split8}, \texttt{logits16}, capture, tower/lean TTFT (not nvidia-smi verified) \\
 Runtimes & Pinned (\texttt{gate0}) vs.\ Modern & \texttt{torch 2.10.0+cu128}, \texttt{4.45.0.dev0} (\texttt{66bc4def9505fa7c7fe4\allowbreak aa7a248c34a026bb552b}; pinned CPU receipt) vs.\ \texttt{4.57.1}, \texttt{torchvision 0.25.0} \\
 OV Revisions & Hugging Face Checkpoints & \texttt{llava-onevision-qwen2-0.5b-ov-hf} (\texttt{{\scriptsize 74dd0bf867a4cda7950c17663794267c60cf4b40}}); \texttt{-7b-ov-hf} (\texttt{{\scriptsize 0d50680527681998e456c7b78950205bedd8a068}}) \\
 IV3 C4 Revisions & Historical archive & Separate resolved snapshot and config digest unavailable; deduplicated weights 1,876,386,176 (1B) / 15,888,747,776 (8B) bytes, \texttt{bfloat16}, SDPA. \\
-IV3 G4 1B & Snapshot / config & \texttt{014c0583a0d4bedf29fb\allowbreak e2dbff4f865eb998e171}; \texttt{7dd610d98f11ea7d37f5086a990eca7d\allowbreak f22f0b5d7a36c5dbf41d060b97bdf901} \\
+IV3 resident byte identity & Tables I / III & $I_{\mathrm{rot}}=2d_h$ = 128 / 256 B; excluded in analytical $W$, included in the raw deduplicated resident count above. \\nIV3 G4 1B & Snapshot / config & \texttt{014c0583a0d4bedf29fb\allowbreak e2dbff4f865eb998e171}; \texttt{7dd610d98f11ea7d37f5086a990eca7d\allowbreak f22f0b5d7a36c5dbf41d060b97bdf901} \\
 IV3 G4 8B & Snapshot / config & \texttt{259a3b64a14623c0ec91\allowbreak a045cb43f7c5af5fa6af}; \texttt{2f651cf5dcad81635fcd688dc8aa5697\allowbreak 97a3d829b9d0644f489e1c7272b1c637} \\
 Frozen Offsets (MiB) & Clip 453 (0.5B, $F{=}16$, $B{=}784$) & VT 64.28, PP 38.60, CP 43.10, Comp 35.24, QP 35.53, QD 36.45, Naive 968.87; Global 37.06 (median of 30 stage-arm residuals; median of 6 stage medians is 37.525) \\
 Clip-453 30 Residuals & Order: VT, PP, CP, Comp, QP, QD & Archive keys \texttt{capture}, \texttt{share\_rope} label the corresponding cumulative logits16 arms below. \\
@@ -43,4 +43,5 @@ Path~C 7B Pilot & Cell \texttt{245-7b-f16-kv16000-all} & Decode 61.6~s, replay 4
 \texttt{hermes-\allowbreak path-\allowbreak c-\allowbreak v3-\allowbreak run.ipynb} & Executed AutoDL Path C notebook matching C1--C4 & \texttt{\scriptsize 05755d2e341f1aa3281ec07d5aa22b6d\allowbreak 7540c4803b09a757facd557093c146a5} \\
 \bottomrule
 \end{tabular}
+\par\smallskip\begin{minipage}{0.98\textwidth}\footnotesize Raw per-run worker JSONs and metadata reside in the 13 historical SHA-256 archives (plus one notebook), five Part~3 archives, and \texttt{path\_d\_g5\_gpu\_closure.zip} (Section~S6), while consolidated per-configuration ledgers appear in Sections~S3--S6.\end{minipage}
 \end{table*}

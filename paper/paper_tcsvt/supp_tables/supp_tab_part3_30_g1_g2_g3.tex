@@ -1,7 +1,7 @@
 % Generated from Part 3 and audit closure locks; do not edit.
 \begin{table}[H]
 \centering
-\caption{Pinned CPU stratified results.}
+\caption{Pinned CPU stratified results and C2 leave-one-clip-out calibration.}
 \label{tab:supp-part3-cpu-1}
 \scriptsize
 \setlength{\tabcolsep}{3pt}
@@ -29,11 +29,18 @@ fake & sweep & cal & 16/16 & 124.26 & 1,320.69 & 160.01 & \mbox{[80.64, 100.00]}
 fake & sweep & raw & 16/16 & 69.43 & 1,228.69 & 145.94 & \mbox{[80.64, 100.00]} \\
 fake & sweep\_extra & cal & 26/30 & 129.05 & 1,320.69 & 138.03 & \mbox{[70.32, 94.69]} \\
 fake & sweep\_extra & raw & 29/30 & 61.36 & 1,228.69 & 102.50 & \mbox{[83.33, 99.41]} \\
+Analytical ($\Gamma=0$) & all & raw & 79/102 & 51.89 & 106.98 & 57.40 & \mbox{[68.43, 84.48]} \\
+Analytical ($\Gamma=0$) & all & cal & 97/102 & 8.08 & 63.88 & 17.03 & \mbox{[89.03, 97.89]} \\
+Analytical ($\Gamma=0$) & c2 & raw & 51/72 & 47.97 & 94.87 & 54.05 & \mbox{[59.49, 80.06]} \\
+Analytical ($\Gamma=0$) & c2 & cal & 67/72 & 6.92 & 51.77 & 14.81 & \mbox{[84.75, 97.00]} \\
+Analytical ($\Gamma=0$) & c2 & LOCO & 66/72 & 3.82 & 15.32 & 5.77 & \mbox{[82.99, 96.12]} \\
+Analytical (legacy $\Gamma$) & c2 & LOCO & 64/72 & 3.72 & 15.32 & 5.70 & \mbox{[79.58, 94.26]} \\
+FakeTensor & c2 & LOCO & 53/72 & 3.65 & 24.72 & 6.36 & \mbox{[62.42, 82.41]} \\
 \bottomrule
 \end{tabular}
 \par\smallskip
 \begin{minipage}{0.98\textwidth}
-\footnotesize Errors in MiB, evaluated against original full-precision lean peaks before reduction and display rounding. Stage hits and cell-level Wilson intervals (percent) retain the historical Part 3 receipts, which used rounded historical peak references.
+\footnotesize Errors in MiB against original full-precision lean peaks. The legacy analytical rows retain the archived predictor; the new primary analytical rows suppress additive $\Gamma$ while retaining persistent rotary growth. LOCO fits stage offsets within model/arm only on other clips. Zero stage-hit flips between rounded and full-precision lean references; cell-level Wilson intervals are descriptive percentages.
 \end{minipage}
 \end{table}
 
@@ -67,7 +74,7 @@ prompt\_order & 492 & ok/ok & $+26.39941$ & $+36.01184$ & $-0.3185$ & qa\_decode
 \end{tabular}
 \par\smallskip
 \begin{minipage}{0.98\textwidth}
-\footnotesize Peak or CP--VT gap difference in MiB. Positive order delta means order20 minus order140. Both primary measured effects have SD 0; they are deterministic repetitions. Order effect: +26.40 measured versus +36.01 predicted (error $-9.61$ MiB); timing: +0.042 measured versus +15.89 predicted (error $-15.84$ MiB). Timing measured difference corresponds to 174 table rows, versus a 369-row capacity increment; exact attribution remains unsupported.
+\footnotesize Peak or CP--VT gap difference in MiB. Positive order delta means order20 minus order140. Both primary measured effects have SD 0; they are deterministic repetitions. Order effect: raw winning-stage gap +42.65620 plus QD--CP offset difference -6.64436 gives +36.01184 predicted versus +26.39941 measured; excess +9.61243 MiB equals QD residual -2.34924 minus CP residual (-11.96167). Within QD, prompt-logit carry adds +69.58008 MiB, with other bytes adding +3.24463 MiB. Residual differences cannot identify individual tensor lifetimes. Timing: +0.042 measured versus +15.89 predicted (excess +15.84 MiB), corresponding to 174 table rows versus a 369-row capacity increment.
 \end{minipage}
 \end{table}
 

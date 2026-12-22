@@ -6,6 +6,8 @@ from pathlib import Path
 from statistics import mean, median, stdev
 from zipfile import ZipFile
 
+from build_part3_lock import wilson
+
 VARIANTS = ("legacy_445", "rotary_only", "vision_only", "cast_only", "cache_only", "full_4571")
 VARIANT_LABELS = dict(zip(VARIANTS, ("Legacy (4.45)", "+ Rotary only", "+ Vision only", "+ Cast only", "+ Cache only", "Full (4.57.1)"), strict=True))
 
@@ -90,11 +92,13 @@ def cpu_reference_peaks(audit, methods):
     return original
 
 
-def write_part3_tables(lock: dict, tab_dir: Path, supp_dir: Path, audit: dict | None = None, gpu: dict | None = None) -> list[Path]:
+def write_part3_tables(lock: dict, tab_dir: Path, supp_dir: Path, audit: dict | None = None, gpu: dict | None = None, round2: dict | None = None) -> list[Path]:
     if audit is None:
         audit = json.loads((Path(__file__).resolve().parent.parent / "audit_closure_lock.json").read_text(encoding="utf-8"))
     if gpu is None:
         gpu = json.loads((Path(__file__).resolve().parent.parent / "gpu_closure_lock.json").read_text(encoding="utf-8"))
+    if round2 is None:
+        round2 = json.loads((Path(__file__).resolve().parent.parent / "audit_round2_lock.json").read_text(encoding="utf-8"))
     ledgers = audit["ledgers"]
     cpu_audit = ledgers["cpu"]
     g4_audit = audit["g4"]
@@ -211,10 +215,22 @@ def write_part3_tables(lock: dict, tab_dir: Path, supp_dir: Path, audit: dict | 
     note += r"\par Pinned CPU: " + esc(env["cpu"].split(": ", 1)[-1]) + f", {env['threads']} threads, " + esc(env["attention"]) + "/" + esc(env["dtype"]) + r"; \texttt{gate0\_venv} (runbook Python 3.12.3; interpreter version not recorded in CPU receipt), " + "; ".join(esc(k)+" "+esc(v) for k,v in versions.items() if k != "revision") + "."
     note += r"\par Transformers revision: \texttt{" + versions["revision"] + "}."
     note += r"\par \texttt{fake-offsets.json} (MiB): " + "; ".join(esc(k)+" "+num(v,6,True) for k,v in cpu_audit["fake_offsets"].items()) + "."
-    note += r"\par Pinned timing (s; six decimals): " + "; ".join(
-        label + " analytical " + cpu_audit["timing"]["analytical"]["six_decimal_seconds"][key]
-        + ", FakeTensor " + cpu_audit["timing"]["fake"]["six_decimal_seconds"][key]
-        + f", ratio {cpu_audit['speedups'][key]:,.1f}$\\times$" for key,label in (("cold","cold"),("batch","batch"),("warm","median warm"))) + ". Ratios use the full-precision timings. Commit 18d records three analytical warm repeats and one FakeTensor batch observation (repeated in the min/median/max schema)."
+    rt = round2["cpu_timing"]
+    note += r"\par Pinned timing (s; nine significant digits): " + "; ".join(
+        label + " analytical " + rt["archived"]["analytical"]["printed_9sig"][key]
+        + ", FakeTensor " + rt["archived"]["fake"]["printed_9sig"][key]
+        + f", ratio {rt['speedup'][key]['display_1dp']:,.1f}$\\times$"
+        for key, label in (("cold_s", "cold"), ("batch_s", "batch"), ("warm_median_s", "median warm"))
+    ) + ". These displayed inputs reproduce the stated ratios. The pinned analytical warm benchmark uses three repeats and FakeTensor one batch observation."
+    local = rt["local_observation"]
+    first = local["first_clip245"]["summary"]
+    suite = local["all102_round_robin"]["summary"]
+    assert first["n"] == suite["n"] == 10_000
+    note += (r"\par Local uncached analytical medians: "
+             + f"{first['median_s']*1000:.4f} / {suite['median_s']*1000:.4f} ms "
+             + f"for {first['n']:,} calls on the first Clip-245 cell / {suite['n']:,} round-robin calls over all 102 cells "
+             + f"({esc(local['cpu_model'])}, Python {esc(local['python'])}). "
+             + "The local CPU differs from the pinned archive host. The five individual raw FakeTensor anchor vectors were absent from the archived receipt; measured 30 stage values and exact median residuals remain preserved.")
     save(supp_dir, "supp_tab_part3_provenance.tex", table(
         "tab:supp-part3-provenance", "Part 3 archive and execution provenance.", "lp{2.65in}rrrr",
         ["Archive", "Outer SHA-256", "Receipts", "CRC", "Payload SHA", "Bad"], rows, note, spacing=2, anchored=True
@@ -230,11 +246,24 @@ def write_part3_tables(lock: dict, tab_dir: Path, supp_dir: Path, audit: dict | 
                 assert len(errors) == m["n"]
                 canonical = dict(m, medae_mib=median(errors), maxae_mib=max(errors), meanae_mib=mean(errors))
                 cpu_rows.append([method, esc(cohort), mode, *score(canonical), rf"\mbox{{[{lo:.2f}, {hi:.2f}]}}"] )
-    chunks = [cpu_rows[i:i+24] for i in range(0, len(cpu_rows), 24)]
-    fragments = [table(f"tab:supp-part3-cpu-{i+1}", "Pinned CPU stratified results.",
+    methods = round2["cpu_calibration"]["methods"]
+    gamma = methods["analytical_gamma_zero"]
+    def append_cpu_row(label, cohort, mode, m):
+        lo, hi = (100*x for x in wilson(m["hits"], m["n"]))
+        cpu_rows.append([label, cohort, mode, hits(m), num(m["medae_mib"]),
+                         num(m["maxae_mib"]), num(m["mean_ae_mib"]), rf"\mbox{{[{lo:.2f}, {hi:.2f}]}}"])
+    for cohort, key in (("all", "all_full_precision"), ("c2", "c2_full_precision")):
+        for mode in ("raw", "cal"):
+            append_cpu_row(r"Analytical ($\Gamma=0$)", cohort, mode, gamma["reference_scores"][mode][key])
+    for label, method in ((r"Analytical ($\Gamma=0$)", "analytical_gamma_zero"),
+                          (r"Analytical (legacy $\Gamma$)", "analytical_gamma_enabled"),
+                          ("FakeTensor", "fake")):
+        append_cpu_row(label, "c2", "LOCO", methods[method]["loco"]["within_model_arm_stage_offsets"])
+    assert all(not method["reference_scores"][mode]["stage_hit_flips"]
+               for method in methods.values() for mode in ("raw", "cal"))
+    fragments = [table("tab:supp-part3-cpu-1", "Pinned CPU stratified results and C2 leave-one-clip-out calibration.",
                        "lllrrrrr", ["Method", "Cohort", "Mode", "Hits", "MedAE", "MaxAE", "MeanAE", r"Wilson 95\%"],
-                       subset, "Errors in MiB, evaluated against original full-precision lean peaks before reduction and display rounding. Stage hits and cell-level Wilson intervals (percent) retain the historical Part 3 receipts, which used rounded historical peak references.", anchored=True)
-                 for i, subset in enumerate(chunks)]
+                       cpu_rows, r"Errors in MiB against original full-precision lean peaks. The legacy analytical rows retain the archived predictor; the new primary analytical rows suppress additive $\Gamma$ while retaining persistent rotary growth. LOCO fits stage offsets within model/arm only on other clips. Zero stage-hit flips between rounded and full-precision lean references; cell-level Wilson intervals are descriptive percentages.", anchored=True)]
     paired = []
     for label, c in (g1["primary"] | g1["nulls"]).items():
         for pair in c["pairs"]:
@@ -242,8 +271,19 @@ def write_part3_tables(lock: dict, tab_dir: Path, supp_dir: Path, audit: dict | 
                            num(pair.get("delta_mib"), 5, True), num(pair.get("predicted_delta_mib"), 5, True),
                            num(pair.get("elapsed_delta_s"), 4, True),
                            "/".join(esc(w) for w in pair.get("winners", [])) or "--"])
+    prompt = round2["c2"]["g1_prompt_order"]
+    prompt_note = (
+        f"Order effect: raw winning-stage gap {prompt['raw_stage_gap_mib']:+.5f} "
+        f"plus QD--CP offset difference {prompt['offset_QD_minus_CP_mib']:+.5f} "
+        f"gives {prompt['predicted_delta_mib']:+.5f} predicted versus {prompt['measured_delta_mib']:+.5f} "
+        f"measured; excess {prompt['excess_mib']:+.5f} MiB equals QD residual "
+        f"{prompt['QD_residual_mib']:+.5f} minus CP residual ({prompt['CP_residual_mib']:+.5f}). "
+        f"Within QD, prompt-logit carry adds {prompt['QD20_minus_QD140_logit_carry_mib']:+.5f} MiB, "
+        f"with other bytes adding {prompt['QD20_minus_QD140_other_bytes_mib']:+.5f} MiB. "
+        "Residual differences cannot identify individual tensor lifetimes. "
+    )
     for index, (title, note) in enumerate((
-        ("G1 primary paired interventions by clip.", "Peak or CP--VT gap difference in MiB. Positive order delta means order20 minus order140. Both primary measured effects have SD 0; they are deterministic repetitions. Order effect: +26.40 measured versus +36.01 predicted (error $-9.61$ MiB); timing: +0.042 measured versus +15.89 predicted (error $-15.84$ MiB). Timing measured difference corresponds to 174 table rows, versus a 369-row capacity increment; exact attribution remains unsupported."),
+        ("G1 primary paired interventions by clip.", "Peak or CP--VT gap difference in MiB. Positive order delta means order20 minus order140. Both primary measured effects have SD 0; they are deterministic repetitions. " + prompt_note + "Timing: +0.042 measured versus +15.89 predicted (excess +15.84 MiB), corresponding to 174 table rows versus a 369-row capacity increment."),
         ("G1 paired null controls by clip.", "Peak or CP--VT gap differences in MiB; the preregistered null passes when the absolute delta is at most 1 MiB and the stage is unchanged. Maximum observed passing delta was +0.342 MiB (saturated). The incomplete guarded pair is excluded from observed-pair statistics."))):
         fragments.append(table(f"tab:supp-part3-g1-{index+1}", title, "lllrrrl",
                                ["Contrast", "Clip", "Status", "Meas. delta", "Pred. delta", "Wall delta (s)", "Winners"],
@@ -316,8 +356,8 @@ def write_part3_tables(lock: dict, tab_dir: Path, supp_dir: Path, audit: dict | 
                        r"12/12 traces. Requested records native-arm intent for \texttt{output\_hidden\_states}; the keyword is passed only if supported by the forward signature. Returned records whether the output actually contains hidden states. Measured nonresident blocks: five $a$, two $4a$, 1 MiB and 8.125 MiB. Prospective predictor used the preregistered $13a+18.90$ MiB. No prospective refit.", spacing=4, anchored=True)]
     strata = list(prospective["ablation_metrics"].items())
     groups = (("G4 ablation: overall, arm, and family strata.", strata[:9]),
-              ("G4 ablation: 0.5B and 1B model strata.", strata[9:15]),
-              ("G4 ablation: 7B and 8B model strata.", strata[15:]))
+              ("G4 ablation: \\capcode{0.5B} and \\capcode{1B} model strata.", strata[9:15]),
+              ("G4 ablation: \\capcode{7B} and \\capcode{8B} model strata.", strata[15:]))
     for i, (title, group) in enumerate(groups, 1):
         rows = []
         for label, variants in group:
@@ -327,7 +367,7 @@ def write_part3_tables(lock: dict, tab_dir: Path, supp_dir: Path, audit: dict | 
                              hits(c), num(c["medae_mib"]), num(c["maxae_mib"])])
         fragments.append(table(f"tab:supp-part3-g4-strata-{i}", title, "llrrrrrr",
                                ["Stratum", "Variant", "Raw hits", "Raw MedAE", "Raw MaxAE", "Cal. hits", "Cal. MedAE", "Cal. MaxAE"], rows,
-                               r"Errors in MiB. All 62 of 126 equal raw/cal. MaxAEs arise from InternVL3 maxima with zero applied calibration ($\delta_s=0$). Full precision, MeanAE and Wilson 95\% intervals are in the Part 3 lock.", spacing=4, anchored=True))
+                               (r"Errors in MiB. All 62 of 126 equal raw/cal. MaxAEs arise from InternVL3 maxima with zero applied calibration ($\delta_s=0$). " if i == 1 else "Errors in MiB. ") + r"Full precision, MeanAE and Wilson 95\% intervals are in the Part 3 lock.", spacing=4, anchored=True))
     variants = [("full_minus_vision", "Full $-$ Vision"), ("full_minus_rotary", "Full $-$ Rotary"),
                 ("full_minus_cast", "Full $-$ Cast"), ("full_minus_cache", "Full $-$ Cache"),
                 ("cast_cache", "+ Cast + Cache"), ("cast_rotary", "+ Cast + Rotary"),
@@ -350,15 +390,19 @@ def write_part3_tables(lock: dict, tab_dir: Path, supp_dir: Path, audit: dict | 
         for cohort in ("all", "arm:all", "arm:native"):
             m = g4_audit["simple_baselines"][cohort][key]
             rows.append([label, esc(cohort), m["n"], num(m["median_ae_mib"]), num(m["max_ae_mib"]), num(m["mean_ae_mib"])])
-    fragments.append(table("tab:supp-part3-g4-baselines", "G4 simple peak-only memory baselines (4.57.1).", "llrrrr",
+    for key, label in (("W+kB", r"$W+\kappa B$ + LOCO"),
+                       ("W+kB+vis", r"$W+\kappa B+\mathrm{vis}$ + LOCO")):
+        m = round2["g4"]["scalar_baselines"][key]["loco_global_offset"]
+        rows.append([label, "all", m["n"], num(m["medae_mib"]), num(m["maxae_mib"]), num(m["meanae_mib"])])
+    fragments.append(table("tab:supp-part3-g4-baselines", r"G4 simple peak-only memory baselines (\capcode{4.57.1}).", "llrrrr",
                            ["Model", "Stratum", "Cells", "MedAE", "MaxAE", "MeanAE"], rows,
-                           r"Errors in MiB. Frozen $W$ and $\kappa$; modern visual logits $\mathrm{vis}=2Vn$, with $n=F\,\mathrm{tokens/frame}$ for native and $n=1$ for all. Stage N/A. Prefix-inclusive sensitivity uses the historical scalar definition; no inherited intercept.", spacing=5, anchored=True))
+                           r"Errors in MiB. Frozen $W$ and $\kappa$; modern visual logits $\mathrm{vis}=2Vn$, with $n=q=t_fF$ tokens for native and $n=1$ for all. Stage N/A. Prefix-inclusive sensitivity uses the historical scalar definition. Zero-offset rows use no intercept; LOCO rows fit one pooled scalar residual median on other clips only.", spacing=5, anchored=True))
     rows = []
     for r in g4_audit["full_cal_stage_misses"]:
         rows.append([esc(r["id"]), num(r["measured_vt_mib"]), num(r["predicted_vt_mib"]), num(r["vt_residual_pred_minus_meas_mib"], signed=True),
                      num(r["measured_cp_mib"]), num(r["predicted_cp_mib"]), num(r["cp_residual_pred_minus_meas_mib"], signed=True),
                      num(r["measured_cp_minus_vt_mib"], signed=True), num(r["predicted_cp_minus_vt_mib"], signed=True)])
-    fragments.append(table("tab:supp-part3-g4-misses", "G4 full-model stage misses and stage residual decomposition (all eight 1B/16K/all cells).", "lrrrrrrrr",
+    fragments.append(table("tab:supp-part3-g4-misses", "G4 full-model stage misses and stage residual decomposition (all eight \\capcode{1B/16K/all} cells).", "lrrrrrrrr",
                            ["Cell", "Meas. VT", "Pred. VT", "VT residual", "Meas. CP", "Pred. CP", "CP residual", "Meas. gap", "Pred. gap"], rows,
                            "Measured winner CP and predicted winner VT for all eight. Residual = prediction minus measurement; gap = CP minus VT (MiB).", spacing=4.5, anchored=True))
     rows = []
@@ -370,7 +414,7 @@ def write_part3_tables(lock: dict, tab_dir: Path, supp_dir: Path, audit: dict | 
                          num(errors["median"], signed=True), num(errors["max"], signed=True)])
     fragments.append(table("tab:supp-part3-g4-residual", "G4 full-model prefill residuals (all arm).", "llrrrr",
                            ["Model", "Budget", "Peak $k$ range", "Min", "Median", "Max"], rows,
-                           "Signed residuals are prediction minus measurement (MiB), opposite to Table XIV. At 50K, worst 7B and 8B underprediction is 505.44 and 696.41 MiB.", spacing=9, anchored=True))
+                           "Signed residuals are prediction minus measurement (MiB), as in Table XIV. At 50K, worst 7B and 8B underprediction is 505.44 and 696.41 MiB.", spacing=9, anchored=True))
     mask_rows = []
     for model, m in g4_audit["mask_term_hypothesis"].items():
         mask_rows.append([model, m["q"][0], m["k"][0], num(m["cp_residual_pred_minus_meas_mib"], signed=True),
@@ -379,4 +423,108 @@ def write_part3_tables(lock: dict, tab_dir: Path, supp_dir: Path, audit: dict | 
                            ["Model", "$q$", "$k$", "CP residual", "$2q(k+1)$", "16-aligned", "Residual + mask"], mask_rows,
                            "Memory in MiB; median CP residual (prediction minus measurement), candidate FP16 mask $2q(k+1)$ bytes and 16-aligned version. The final column adds the aligned mask to the observed residual. This diagnostic is a post-hoc hypothesis, not a validated correction.", spacing=5, anchored=True))
     save(supp_dir, "supp_tab_part3_g4_full.tex", "\n".join(fragments))
+    save(supp_dir, "supp_tab_part3_g4_round2.tex", round2_g4_tables(round2["g4"]))
     return paths
+
+
+def round2_g4_tables(round2_g4):
+    """Render trace-intercept/gap diagnostics and a precision-checked 128-cell ledger."""
+    intercept = round2_g4["trace_intercept_sensitivity"]
+    rows = []
+    for key, label, value in (
+        ("full_4571", "Full", "18.90"),
+        ("full_trace_intercept", "Full", "9.125"),
+        ("p1", "+ P1", "18.90"),
+        ("p1_trace_intercept", "+ P1", "9.125"),
+    ):
+        r, c = (intercept[key][m] for m in ("raw", "cal"))
+        rows.append([label, value, hits(r), num(r["medae_mib"]), num(r["maxae_mib"]),
+                     hits(c), num(c["medae_mib"]), num(c["maxae_mib"]),
+                     f"{c['all_correct_configs']}/{c['config_count']}"])
+    diagnostic = table(
+        "tab:supp-part3-g4-round2",
+        "Round-2 G4 intercept sensitivity and C2/G4 stage-gap diagnostics.", "llrrrrrrr",
+        ["Equation", "Intercept", "Raw hits", "Raw MedAE", "Raw MaxAE",
+         "Cal. hits", "Cal. MedAE", "Cal. MaxAE", "Cal. cfg."],
+        rows, r"Intercept and errors in MiB. The 18.90 MiB intercept was fixed prospectively; its empirical derivation is not archived. The 9.125 MiB trace intercept replaces it only in this retrospective sensitivity.",
+        spacing=3, anchored=True,
+    )
+    gap_rows = []
+    gap = round2_g4["residual_covariance_and_gap"]
+    for cohort, label, key in (
+        ("G4", "Full", "full_4571"), ("G4", "Cache only", "cache_only"),
+        ("G4", "Full $-$ Vision", "full_minus_vision"), ("G4", "+ P1", "p1"),
+        ("C2", r"Legacy $\Gamma$", "gamma_enabled"),
+        ("C2", r"$\Gamma=0$", "gamma_suppressed_j1"),
+    ):
+        metrics = gap[cohort.lower()][key]
+        r, c = metrics["raw"], metrics["cal"]
+        gap_rows.append([cohort, label] + [
+            num(v[k], 2 if k.endswith("_mib") else 3, signed=k=="top_two_gap_bias_mib")
+            for v in (r, c) for k in ("top_two_gap_bias_mib", "top_two_gap_mae_mib", "matched_measured_pair_gap_mae_mib", "vt_cp_residual_pearson")
+        ])
+    central = round2_g4["full_median_identity"]["all"]["central_order_statistics"]
+    assert central == round2_g4["full_median_identity"]["InternVL3"]["central_order_statistics"]
+    supplementary = table(
+        "unused-label", "", "llrrrrrrrr",
+        ["Cohort", "Equation", "Raw bias", "Raw MAE", "Raw pair", "Raw $r$",
+         "Cal. bias", "Cal. MAE", "Cal. pair", "Cal. $r$"],
+        gap_rows,
+        r"Unsigned top-two stage gaps $\Delta_{1,2}$ use independently sorted maxima. Bias is the mean predicted minus observed gap; MAE is the mean absolute gap error. Pair MAE preserves the measured winner/runner-up ordering. Pearson $r$ is VT/CP stage-residual correlation. All gap quantities in MiB. "
+        + f"Full calibrated overall and InternVL3 MedAE are identical because both distributions have the same central error pair: {num(central[0]['absolute_error_mib'], 5)} and {num(central[1]['absolute_error_mib'], 5)} MiB. "
+        + "Vision-only changes 64 stage vectors and eight maxima but no winning stages; central and extreme absolute-error order statistics stay unchanged versus Legacy.",
+        spacing=3, anchored=True,
+    )
+    # The two metric panels belong to the same table and share a single caption.
+    supplementary = supplementary[supplementary.index(r"\scriptsize"):supplementary.rindex(r"\end{table}")]
+    diagnostic = diagnostic.replace(r"\end{table}", r"\par\medskip" + "\n" + supplementary + r"\end{table}")
+    stage_codes = {
+        "vision_tower": "VT", "projector_pool": "PP", "chunk_prefill": "CP",
+        "compression": "Comp", "qa_prefill": "QP", "qa_decode": "QD",
+    }
+    cells = round2_g4["g4_per_cell_ledger"]
+    assert len(cells) == len({r["cell"] for r in cells}) == 128
+    columns = ("full_4571", "cache_only", "full_minus_vision", "p1")
+    precision = 6
+    # Validate that the actually printed peaks recover every displayed overall score.
+    def printed(value):
+        return f"{value:.{precision}f}"
+    groups = {"all": cells}
+    for stratifier in ("arm", "family", "model"):
+        for value in sorted({r[stratifier] for r in cells}):
+            group = [r for r in cells if r[stratifier] == value]
+            groups[f"{stratifier}:{value}"] = group
+            if stratifier != "arm":
+                for arm in ("all", "native"):
+                    groups[f"{stratifier}:{value}/{arm}"] = [r for r in group if r["arm"] == arm]
+    for group in groups.values():
+        assert group
+        for key in columns:
+            residuals = []
+            printed_residuals = []
+            for r in group:
+                peak = r["calibrated_predictions"][key]["peak_mib"]
+                residuals.append(abs(peak - r["meas_peak_mib"]))
+                printed_residuals.append(abs(float(printed(peak)) - float(printed(r["meas_peak_mib"]))))
+            assert (num(median(residuals)), num(max(residuals))) == (num(median(printed_residuals)), num(max(printed_residuals)))
+    headers = ["Cell", "Measured", "Full", "Cache only", "Full $-$ Vision", "+ P1"]
+    heading = " & ".join(headers) + r" \\"
+    ledger = [
+        # Use stretch-only glue locally: the current LaTeX output routine
+        # splits longtable pages and diagnoses infinite shrink in \vss.
+        r"{\let\vss\vfil\scriptsize\setlength{\tabcolsep}{4pt}",
+        r"\begin{longtable}{@{}lrrrrr@{}}",
+        r"\caption{Complete 128-cell calibrated G4 ledger (peak MiB and winning stage).\label{tab:supp-part3-g4-ledger}}\\",
+        r"\toprule", heading, r"\midrule", r"\endfirsthead",
+        r"\multicolumn{6}{c}{\scshape\footnotesize \tablename~\thetable~(continued) --- Complete calibrated G4 ledger} \\",
+        r"\toprule", heading, r"\midrule", r"\endhead",
+        r"\bottomrule", r"\endfoot",
+    ]
+    def peak_stage(value, stage):
+        return printed(value) + " / " + stage_codes[stage]
+    for r in cells:
+        data = [r"\texttt{" + esc(r["cell"]) + "}", peak_stage(r["meas_peak_mib"], r["meas_stage"])]
+        data.extend(peak_stage(r["calibrated_predictions"][key]["peak_mib"], r["calibrated_predictions"][key]["stage"]) for key in columns)
+        ledger.append(" & ".join(data) + r" \\")
+    ledger += [r"\end{longtable}", r"\noindent\footnotesize All peaks in MiB, printed to six decimal places without thousands separators; stage codes VT (vision tower), PP (projector/pool), CP (chunk prefill), Comp (compression), QP (QA prefill), QD (QA decode). The displayed precision reproduces the two-decimal calibrated MedAE/MaxAE in all 21 reported strata and all stage hits. P1 is retrospective.", r"\par}"]
+    return diagnostic + "\n" + "\n".join(ledger) + "\n"

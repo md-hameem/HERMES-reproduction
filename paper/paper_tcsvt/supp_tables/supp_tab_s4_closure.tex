@@ -38,26 +38,41 @@ Cell & Pred. stage & Meas. winner & Meas. next & Pred. $\Delta_{1,2}$ & Meas. ga
 
 \begin{table}[H]
 \centering
-\caption{Schedule ablation with original $\Gamma$ and $\Gamma$ suppressed for $J=1$ (MiB).}
+\caption{Schedule ablation with Primary $\Gamma=0$ and Historical $\Gamma$ (MiB); Exact Paired Aware-minus-Ablation Inference (Lower).}
 \label{tab:supp_c2_gamma}
 \scriptsize\setlength{\tabcolsep}{3pt}
 \begin{tabular}{@{}lrrrrrr@{}}
 \toprule
-Variant & Hits & MedAE & MaxAE & Supp. hits & Supp. MedAE & Supp. MaxAE \\
+Variant & $\Gamma=0$ hits & MedAE & MaxAE & Legacy hits & MedAE & MaxAE \\
 \midrule
-Schedule-aware & 65/72 & 7.27 & 51.77 & 67/72 & 6.92 & 51.77 \\
-End collapse & 59/72 & 9.02 & 51.85 & 63/72 & 7.10 & 51.85 \\
-Uniform cutoff & 65/72 & 6.79 & 982.24 & 64/72 & 6.65 & 982.24 \\
-Factual relocation & 61/72 & 8.06 & 51.77 & 63/72 & 6.91 & 51.77 \\
-Saturated & 57/72 & 11.21 & 329.18 & 57/72 & 11.21 & 329.18 \\
+Schedule-aware & 67/72 & 6.92 & 51.77 & 65/72 & 7.27 & 51.77 \\
+End collapse & 63/72 & 7.10 & 51.85 & 59/72 & 9.02 & 51.85 \\
+Uniform cutoff & 64/72 & 6.65 & 982.23 & 65/72 & 6.79 & 982.23 \\
+Factual relocation & 63/72 & 6.91 & 51.77 & 61/72 & 8.06 & 51.77 \\
+Saturated proxy & 57/72 & 11.21 & 329.18 & 57/72 & 11.21 & 329.18 \\
 \bottomrule
 \end{tabular}
-\par\smallskip\footnotesize Suppressed: clip-sign/permutation $p=0.25$, secondary McNemar $p=0.125$, cell contrast $+5.56$ pp, stratified clip CI $[0,12.28]$ pp. Uniform MaxAE is 982.24~MiB (historical displayed measured endpoint; archive-exact 982.234863 MiB), on \texttt{158-0.5b-f16-kv16000-native}. With $J=24$, both maxima use branch $R$ of Eq.~(2) within chunk-prefill Eq.~(5). Regridding the cutoffs reduces the largest visual chunk from $q=3136$ at 84~s to $1960$ at 100~s, reducing the native $6Vq$ projection by 1,072,512,000~B (1022.83~MiB); other terms increase by 55,805,952~B (53.22~MiB). The 969.61~MiB net reduction moves the calibrated peak from 4834.22 to 3864.61~MiB versus 4846.85~MiB measured; neither schedule grows rotary capacity.
+\par\smallskip\setlength{\tabcolsep}{1.7pt}
+\begin{tabular}{@{}ll*{7}{r}@{}}
+\toprule
+$\Gamma$ & Ablation & Clip $(b,c)$ & Sign $p/p_H$ & Perm. $p/p_H$ & Cell $(b,c)$ & McN. $p/p_H$ & Clip CI (pp) & Cell CI (pp) \\
+\midrule
+0 & End collapse & 3,0 & 0.25/0.75 & 0.25/0.75 & 4,0 & 0.125/0.375 & [+0.00, +17.50] & [+0.00, +13.33] \\
+0 & Uniform cutoff & 3,0 & 0.25/0.75 & 0.25/0.75 & 3,0 & 0.25/0.375 & [+0.00, +11.25] & [+0.00, +9.52] \\
+0 & Factual relocation & 3,0 & 0.25/0.75 & 0.25/0.75 & 4,0 & 0.125/0.375 & [+0.00, +17.50] & [+0.00, +13.33] \\
+0 & Saturated proxy & 8,0 & 0.0078125/0.03125 & 0.0078125/0.03125 & 10,0 & 0.00195312/0.0078125 & [+7.08, +28.75] & [+5.80, +24.00] \\
+Legacy & End collapse & 5,0 & 0.0625/0.25 & 0.0625/0.25 & 6,0 & 0.03125/0.125 & [+2.08, +20.42] & [+2.38, +16.67] \\
+Legacy & Uniform cutoff & 3,3 & 1/1 & 1/1 & 3,3 & 1/1 & [-8.33, +8.75] & [-6.94, +6.94] \\
+Legacy & Factual relocation & 3,0 & 0.25/0.5 & 0.25/0.5 & 4,0 & 0.125/0.25 & [+0.00, +17.50] & [+0.00, +13.33] \\
+Legacy & Saturated proxy & 9,3 & 0.145996/0.437988 & 0.0737305/0.25 & 11,3 & 0.057373/0.172119 & [+0.83, +27.92] & [+0.00, +22.73] \\
+\bottomrule
+\end{tabular}
+\par\smallskip\footnotesize $b,c$ count positive/negative paired accuracy effects at clip level and discordant stage hits at cell level. $p_H$ uses Holm across four ablations within each mode and test; two-sided exact sign, clip sign-flip permutation, and cell McNemar. Clip-clustered (10,000 draws) intervals use equal-clip and pooled-cell weighting. The primary Gamma-zero End-collapse clip sign/permutation $p=0.25$, Holm $p=0.75$; historical $p=0.0625$, Holm $p=0.25$. Uniform cutoff outlier: exact MaxAE 982.23~MiB (982.24 against the rounded reference) at \texttt{158-0.5b-f16-kv16000-native}; earlier chunk length reduces the $6Vq$ projection by 1,072,512,000~B and increases other terms by 55,805,952~B (net 969.61~MiB peak decrease).
 \end{table}
 
 \begin{table}[H]
 \centering
-\caption{Algorithm~1 two-by-two screening contingency counts for C3, with baseline screening at pair and distinct-configuration levels.}
+\caption{Algorithm~1 C3 Screening Contingencies and Always-Flag and Scalar Baselines.}
 \label{tab:supp_c3_screening}
 \scriptsize\setlength{\tabcolsep}{3pt}
 \begin{tabular}{@{}llllrrrrrrrr@{}}
@@ -96,25 +111,51 @@ Schedule-free upper cal. & $C_{\mathrm{usable}}$ & Default & Pairs & 17 & 12 & 0
 Schedule-free upper cal. & $C_{\mathrm{usable}}$ & Default & Distinct & 11 & 7 & 0 & 3 & 1 & 1.000 & 0.700 & 0.364 \\
 Schedule-free upper cal. & $C_{\mathrm{usable}}$ & Expand. & Pairs & 17 & 8 & 4 & 0 & 5 & 0.667 & 1.000 & 0.294 \\
 Schedule-free upper cal. & $C_{\mathrm{usable}}$ & Expand. & Distinct & 11 & 5 & 2 & 0 & 4 & 0.714 & 1.000 & 0.364 \\
+Always-Flag & $C_{\mathrm{pool}}$ & Default & Pairs & 17 & 16 & 1 & 0 & 0 & 0.941 & 1.000 & 0.000 \\
+Always-Flag & $C_{\mathrm{pool}}$ & Default & Distinct & 11 & 10 & 1 & 0 & 0 & 0.909 & 1.000 & 0.000 \\
+Always-Flag & $C_{\mathrm{pool}}$ & Expand. & Pairs & 17 & 8 & 9 & 0 & 0 & 0.471 & 1.000 & 0.000 \\
+Always-Flag & $C_{\mathrm{pool}}$ & Expand. & Distinct & 11 & 5 & 6 & 0 & 0 & 0.455 & 1.000 & 0.000 \\
+Always-Flag & $C_{\mathrm{usable}}$ & Default & Pairs & 17 & 16 & 1 & 0 & 0 & 0.941 & 1.000 & 0.000 \\
+Always-Flag & $C_{\mathrm{usable}}$ & Default & Distinct & 11 & 10 & 1 & 0 & 0 & 0.909 & 1.000 & 0.000 \\
+Always-Flag & $C_{\mathrm{usable}}$ & Expand. & Pairs & 17 & 8 & 9 & 0 & 0 & 0.471 & 1.000 & 0.000 \\
+Always-Flag & $C_{\mathrm{usable}}$ & Expand. & Distinct & 11 & 5 & 6 & 0 & 0 & 0.455 & 1.000 & 0.000 \\
 \bottomrule
 \end{tabular}
-\par\smallskip\footnotesize E (EXCEEDS) when predicted peak strictly exceeds the selected cap, otherwise A (BOUNDARY ABSTAIN). Precision = flagged OOM / all flags; recall = flagged OOM / all OOM; abstain = abstentions / $n$. G3 covers four overlapping successful-probe runs per allocator (three distinct configurations). The scalar offset is 968.87~MiB. The schedule-free envelope covers 61/72 C2 measured peaks, using a factual maximum prompt length as an oracle bound; an online bound must predeclare its prompt limit.
+\par\smallskip\footnotesize E (EXCEEDS) when predicted peak strictly exceeds cap, otherwise A (BOUNDARY ABSTAIN). Always-Flag selects E for every row. Precision = flagged OOM / flags; recall = flagged OOM / all OOM; abstain = abstentions / $n$. Always-Flag default precision 94.1\% (16/17) or 90.9\% (10/11 distinct); recall 100\%. G3 covers four overlapping successful-probe runs per allocator (three distinct configurations). Scalar offset 968.87~MiB; schedule-free envelope covers 61/72 C2 measured peaks (factual maximum prompt length is an oracle bound).
 \end{table}
 
 \begin{table}[H]
 \centering
-\caption{Clip-453 anchor-only linear and ridge baseline transfer.}
+\caption{Training-Only Per-Stage Empirical Estimators: Anchor Negative Control, Multi-Budget, Multi-Scale, and Leave-One-Clip-Out Regression.}
 \label{tab:supp_anchor_regression}
 \scriptsize\setlength{\tabcolsep}{3pt}
-\begin{tabular}{@{}llrrrr@{}}
+\begin{tabular}{@{}llllrrrrr@{}}
 \toprule
-Estimator & Set & $\alpha$ & Stage hits & MedAE (MiB) & MaxAE (MiB) \\
+Features & Set & Estimator & $\alpha$ & Stage hits & Peak MedAE & Peak MaxAE & Direct MedAE & Direct MaxAE \\
 \midrule
-Linear & C2 & 0 & 22/72 & 362.00 & 15109.53 \\
-Linear & All 102 & 0 & 33/102 & 362.43 & 22285.50 \\
-Ridge & C2 & 1 & 22/72 & 285.60 & 15032.70 \\
-Ridge & All 102 & 1 & 33/102 & 286.84 & 22208.67 \\
+5-anchor & C2 & Linear & 0 & 22/72 & 362.00 & 15109.53 & 362.00 & 15109.53 \\
+5-anchor & All 102 & Linear & 0 & 33/102 & 362.43 & 22285.50 & 362.43 & 22285.50 \\
+5-anchor & C2 & Ridge & 1 & 22/72 & 285.60 & 15032.70 & 321.98 & 15069.08 \\
+5-anchor & All 102 & Ridge & 1 & 33/102 & 286.84 & 22208.67 & 322.85 & 22245.05 \\
+Pooled & A & OLS & 0 & 45/72 & 245.49 & 575.69 & 647.54 & 911.35 \\
+Pooled & A & Ridge & 1 & 51/72 & 257.16 & 1059.40 & 409.24 & 1173.19 \\
+Pooled & A & CV-Ridge & 0.1 & 51/72 & 252.66 & 510.61 & 497.53 & 700.10 \\
+Pooled & B & OLS & 0 & 51/72 & 125.07 & 462.17 & 269.61 & 680.36 \\
+Pooled & B & Ridge & 1 & 46/72 & 182.44 & 631.47 & 237.43 & 670.14 \\
+Pooled & B & CV-Ridge & 0.01 & 51/72 & 126.21 & 449.03 & 262.22 & 649.21 \\
+Pooled & C & OLS & 0 & 44/72 & 9.89 & 125.45 & 8.66 & 136.80 \\
+Pooled & C & Ridge & 1 & 45/72 & 29.56 & 999.77 & 32.53 & 1026.24 \\
+Pooled & C & CV-Ridge & 0.01 & 44/72 & 10.15 & 125.26 & 8.63 & 136.57 \\
+Per-scale & A & OLS & 0 & 30/72 & 995.73 & 1708.32 & 1086.79 & 1617.25 \\
+Per-scale & A & Ridge & 1 & 30/72 & 959.16 & 1744.88 & 1048.84 & 1737.07 \\
+Per-scale & A & CV-Ridge & 0.0001/0.1 & 30/72 & 995.72 & 1708.32 & 1086.78 & 1617.26 \\
+Per-scale & B & OLS & 0 & 31/72 & 503.65 & 2690.00 & 542.22 & 2678.89 \\
+Per-scale & B & Ridge & 1 & 30/72 & 490.80 & 2688.74 & 532.23 & 2674.57 \\
+Per-scale & B & CV-Ridge & 0.0001/10 & 30/72 & 474.13 & 2658.50 & 506.30 & 2631.42 \\
+Per-scale & C & OLS & 0 & 51/72 & 59.73 & 2666.14 & 41.88 & 2597.24 \\
+Per-scale & C & Ridge & 1 & 49/72 & 61.80 & 2409.88 & 48.85 & 2355.75 \\
+Per-scale & C & CV-Ridge & 0.1/1/10 & 50/72 & 80.35 & 2409.88 & 57.20 & 2355.75 \\
 \bottomrule
 \end{tabular}
-\par\smallskip\footnotesize OLS minimum-norm and ridge ($\alpha=1$) fits with intercept use five anchors and eight features $(W,B,F,\sigma_{\rm log},\sigma_{\rm cap},J,Q_{\max},\mathrm{saturation})$; all features are centered and standardized on the five anchors. The five constant features have zero slopes. Fit six stage outcomes independently and take their maximum for stage classification; the direct peak is fitted separately. Anchor-only scale, budget and schedule extrapolation is unidentifiable.
+\par\smallskip\footnotesize All errors (MiB). Anchor five Clip-453 arms use eight features, five constant, hence no identifiable scale/budget extrapolation. Pooled seven features include $W,c_{\max},q_{\max},Q_{\max},\sigma_{\log},\sigma_{\rm cap},J$; compact fits use three variable features per scale. A: 16 Clip-245 cells; B: 30 Clip-245 + Path B cells; C: nested C2 LOCO, 24 clip holdouts. All 18 empirical fits predict every C2 cell; six stage models yield stage and max peak, independent direct model predicts peak only. OLS minimum norm on deficient rank; ridge with training-only standardized features/intercepts. CV uses cell holdout for A (one clip), clip holdout for B/C, selecting from $[10^{-4},10^{-3},10^{-2},0.1,1,10,100]$; multiple printed $\alpha$ are distinct choices over scales/folds.
 \end{table}

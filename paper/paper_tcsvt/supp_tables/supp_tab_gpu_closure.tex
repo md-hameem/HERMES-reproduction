@@ -1,4 +1,4 @@
-% Generated from gpu_closure_lock.json.
+% Generated from GPU closure and Round-2 audit locks.
 \begin{table}[H]
 \centering
 \caption{P1 allocator peak size signatures, five all-arm cells.}
@@ -18,7 +18,7 @@ Clip/model/$B$ & $q$ & $k$ & Lean & Trace & $\mu_0$ (B) & $\mu_1$ (B) & Bool (B)
 \end{tabular}
 \par\smallskip
 \begin{minipage}{0.98\textwidth}
-\footnotesize Lean/trace in MiB. Three matched-size mask blocks are consistent with $2qk$, $16q\lceil k/8\rceil$, and $8q\lceil k/8\rceil$ bytes. Two $2kd$ allocations and four or five $2qd$ blocks coexist in the reconstructed peak. Sizes imply the candidate shapes; allocator stacks are truncated and reconstruction is 14.16--53.58 MiB below measured peak.
+\footnotesize Lean/trace in MiB. Two approximately $2qk$ mask blocks and one half-size approximately $qk$ Boolean block are consistent with $2qk$, $16q\lceil k/8\rceil$, and $8q\lceil k/8\rceil$ bytes. Two $2kd$ allocations and four or five $2qd$ blocks coexist in the reconstructed peak. The table uses $k$ while Eq.~(S10) uses $k+1$: $\mu_0$ increases by 6,272--8,192 B. The fifth $2qd$ block adds 7.0 MiB (InternVL3-1B) or 28.0 MiB (8B). The 349/1B/16K G4 target is traced 2542.75 MiB; P1 lean peak is 2544.37 MiB. Sizes imply the candidate shapes; stacks are truncated and reconstruction is 14.16--53.58 MiB below measured peak.
 \end{minipage}
 \end{table}
 
@@ -44,11 +44,10 @@ C4 & + P1 (post-hoc) & 16/16 & 4.93 & 60.55 & 16/16 & 4.93 & 60.55 \\
 \end{tabular}
 \par\smallskip
 \begin{minipage}{0.98\textwidth}
-\footnotesize Errors in MiB. Full is the unchanged 4.57.1 prospective equation applied to each cohort; it differs from the earlier C1/C4 retrospective correction. P1 uses no fitted parameters; G4 calibrated distinct configurations 16/16. This is retrospective evaluation on existing cells, including one snapshot cell.
+\footnotesize Errors in MiB. Full is the unchanged 4.57.1 prospective equation applied to each cohort; it differs from the earlier C1/C4 retrospective correction. P1 uses no fitted parameters; G4 calibrated distinct configurations 16/16. This is retrospective evaluation on existing cells, including one snapshot cell. Calibrated sensitivity MedAE (G4 / C1+C4, MiB): $2qk$ 16.65680 / 17.38513; InternVL3 $10qd$ 19.88663 / 18.84763; both 19.88272 / 18.84372. Stage hits stay at 128/128 and 26/26, respectively. The 16K-all median CP residuals from Eq.~(S10) / single-mask diagnostic (MiB, prediction minus measurement) are 0.5b: $+15.92126$ / $-13.68860$; 1b: $-0.39355$ / $-18.56641$; 7b: $+14.83731$ / $-7.16928$; 8b: $-9.15155$ / $+25.35236$.
 \end{minipage}
 \end{table}
 
-\clearpage
 \begin{table}[H]
 \centering
 \caption{P2 rotary growth: fixed-length timing contrast, 322 versus 326 s.}
@@ -67,7 +66,7 @@ Clip & $J$ & VT (MiB) & CP 322 & CP 326 & Gap delta & Events & Growth delta (B) 
 \end{tabular}
 \par\smallskip
 \begin{minipage}{0.98\textwidth}
-\footnotesize All winners VT; CP columns and gap delta in MiB. Growth capacity 32768 to 33137. For $J=24$, 24 events each add 95,232 B; for $J=1$, the one measured growth event adds 671,744 B including other live allocations. The latter differs from the overall CP--VT delta (44,544 B). Traced/untraced $J=24$ on clip 84 agree.
+\footnotesize All winners VT; CP columns and gap delta in MiB. Growth capacity 32768 to 33137. For $J=24$, 24 events each add $2\lceil369\cdot64\cdot2/512\rceil\cdot512=95{,}232$ B (512-B CUDA allocator blocks); for $J=1$, the one measured growth event adds 671,744 B including other live allocations. The latter differs from the overall CP--VT delta (44,544 B). Traced/untraced $J=24$ on clip 84 agree.
 \end{minipage}
 \end{table}
 
@@ -95,7 +94,7 @@ Cold loads (132) & 10/10 & 1 / 1 / 1 & 1 / 1 & 0 guards \\
 
 \begin{table}[H]
 \centering
-\caption{P4 multi-clip 7B/4K alternating-order timing.}
+\caption{P4 multi-clip \capcode{7B/4K} alternating-order timing.}
 \label{tab:supp-gpu-p4}
 \scriptsize
 \setlength{\tabcolsep}{4pt}
@@ -114,6 +113,42 @@ All & both & 18 & $-167.11$ & $+0.022$ & $-222.26$ & $+0.355$ \\
 \end{tabular}
 \par\smallskip
 \begin{minipage}{0.98\textwidth}
-\footnotesize All 36 workers OK, 18/18 pairs exact greedy parity. Difference of within-arm question medians, pooled over pairs: stream $-167.11$ ms, 95\% CI $[-323.11,-98.43]$, 15/18 faster, $p=0.0120$; frames/s $+0.355$, $[+0.191,+0.595]$, 14/18 faster, $p=0.0077$; QA TTFT $p=0.580$. Percentile bootstrap, 10,000 draws, seed 20261222; exact two-sided signed rank. Using historical median of question-paired differences instead gives stream $-169.99$ ms ($p=0.00019$). Descriptive follow-up across three clips.
+\footnotesize All 36 workers OK; 18/18 exact greedy parity. The All row is the median across all 18 individual pairs (not the median of stratum medians). Stream TTFT arm-median $-167.11$ ms ($p=0.0120$); question-paired $-169.99$ ms ($p=0.00019$). 3/3 negative clip medians ($p=0.25$). Two-sided exact signed rank across pairs; exact sign test across three clips. Bonferroni $\alpha/12=0.00417$ and $\alpha/3=0.0167$. Clip-clustered 95\% stream median CI (arm-median): [-269.25, -167.11] ms; question-paired: [-251.02, -146.55] ms (10,000 clip-resampling draws, seed 20261223).
+\end{minipage}
+\end{table}
+
+\begin{table}[H]
+\centering
+\caption{P4 complete individual timing-pair deltas.}
+\label{tab:supp-gpu-p4-pairs}
+\scriptsize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}llrrrrrrc@{}}
+\toprule
+Clip & Order & Pair & Stream $\Delta_a$ & Stream $\Delta_q$ & QA TTFT & Answer & Frames/s & Parity \\
+\midrule
+245 & native first & 0 & $-131.300069$ & $-292.216951$ & $+0.408934$ & $-227.570198$ & $+0.377401$ & yes \\
+245 & native first & 1 & $-231.413955$ & $-175.018007$ & $+0.630327$ & $-369.014636$ & $+0.316212$ & yes \\
+245 & native first & 2 & $+297.991224$ & $+121.377841$ & $+1.255957$ & $+416.271389$ & $-0.785630$ & yes \\
+245 & stack first & 0 & $-288.423864$ & $-288.423864$ & $-0.141507$ & $-357.035207$ & $+0.538032$ & yes \\
+245 & stack first & 1 & $-357.789580$ & $-202.969978$ & $-0.089549$ & $-283.871626$ & $+0.524156$ & yes \\
+245 & stack first & 2 & $-105.453001$ & $-116.831003$ & $+0.024250$ & $-116.091663$ & $+0.430842$ & yes \\
+408 & native first & 0 & $-576.556157$ & $-482.713467$ & $-0.130957$ & $-443.008965$ & $+0.663082$ & yes \\
+408 & native first & 1 & $-66.466751$ & $-66.466751$ & $-0.426156$ & $-67.087702$ & $+0.240742$ & yes \\
+408 & native first & 2 & $-1,152.001549$ & $-631.602146$ & $-1.864048$ & $-1,031.182555$ & $+1.286897$ & yes \\
+408 & stack first & 0 & $+424.041450$ & $-77.486474$ & $+1.160929$ & $+445.466666$ & $-0.357889$ & yes \\
+408 & stack first & 1 & $-150.085771$ & $-99.994019$ & $-0.084164$ & $+24.641147$ & $+0.142146$ & yes \\
+408 & stack first & 2 & $-388.408611$ & $-402.049145$ & $+0.191584$ & $-387.040600$ & $+0.904003$ & yes \\
+227 & native first & 0 & $-164.969360$ & $-164.969360$ & $+0.621509$ & $-252.773626$ & $+0.273099$ & yes \\
+227 & native first & 1 & $+12.029298$ & $+43.660074$ & $+0.303973$ & $+43.518364$ & $-0.126518$ & yes \\
+227 & native first & 2 & $-169.250131$ & $-128.124623$ & $+0.019204$ & $-169.415979$ & $+0.332170$ & yes \\
+227 & stack first & 0 & $-91.410207$ & $-91.410207$ & $+0.768555$ & $-116.883360$ & $-0.018920$ & yes \\
+227 & stack first & 1 & $-280.132247$ & $-175.103765$ & $-0.599571$ & $-225.486241$ & $+0.652728$ & yes \\
+227 & stack first & 2 & $-363.042584$ & $-176.843761$ & $-0.868086$ & $-219.042579$ & $+0.791400$ & yes \\
+\bottomrule
+\end{tabular}
+\par\smallskip
+\begin{minipage}{0.98\textwidth}
+\footnotesize All values are all minus native; times in ms. $\Delta_a$ is the difference of within-arm medians; $\Delta_q$ is the median of within-question differences. Pair indices are zero-based within clip/order. Exact signed-rank probabilities use the individual differences; the six-decimal display preserves the signed ranks.
 \end{minipage}
 \end{table}

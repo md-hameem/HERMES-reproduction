@@ -1,4 +1,4 @@
-"""Generate deterministic study_values_tcsvt.tex macros from the three paper locks."""
+"""Generate deterministic study_values_tcsvt.tex macros from the paper locks."""
 
 from __future__ import annotations
 
@@ -12,6 +12,7 @@ LOCK_PATH = TCSVT_DIR / "path_c_numbers_lock.json"
 PART3_LOCK_PATH = TCSVT_DIR / "part3_numbers_lock.json"
 AUDIT_LOCK_PATH = TCSVT_DIR / "audit_closure_lock.json"
 GPU_CLOSURE_LOCK_PATH = TCSVT_DIR / "gpu_closure_lock.json"
+ROUND_TWO_LOCK_PATH = TCSVT_DIR / "audit_round2_lock.json"
 OUT_TEX = TCSVT_DIR / "study_values_tcsvt.tex"
 
 
@@ -642,6 +643,238 @@ def render_gpu_closure_tex(lock: dict) -> str:
     return "\n".join(lines) + "\n"
 
 
+def build_round_two_macros(lock: dict) -> dict[str, str]:
+    """Expose Round-2 results independently of the historical macro namespace."""
+    macros = {}
+
+    def put(name, value, decimals=None):
+        key = "RoundTwo" + name
+        assert key.isascii() and key.isalpha() and key not in macros, key
+        macros[key] = str(value) if decimals is None else f"{value:,.{decimals}f}"
+
+    def fraction(name, numerator, denominator):
+        put(name, f"{numerator}/{denominator}")
+
+    def interval(name, values, multiplier=1, decimals=2):
+        put(name + "Low", values[0] * multiplier, decimals)
+        put(name + "High", values[1] * multiplier, decimals)
+
+    def peak_errors(name, metrics):
+        put(name + "MedAE", metrics["medae_mib"], 2)
+        put(name + "MaxAE", metrics["maxae_mib"], 2)
+
+    def score(name, metrics):
+        fraction(name + "Hits", metrics["hits"], metrics["n"])
+        peak_errors(name, metrics)
+        if "equal_clip_accuracy" in metrics:
+            put(name + "EqualClipPct", 100 * metrics["equal_clip_accuracy"], 2)
+        if "wilson95" in metrics:
+            interval(name + "WilsonPct", metrics["wilson95"], 100)
+
+    c2, c3, g4 = (lock[k] for k in ("c2", "c3", "g4"))
+    gamma_labels = {"Zero": "gamma_zero", "Legacy": "gamma_enabled"}
+    stages = {"Vision": "vision_tower", "Projector": "projector_pool", "CP": "chunk_prefill",
+              "Comp": "compression", "QP": "qa_prefill", "QD": "qa_decode"}
+    for label, key in gamma_labels.items():
+        mode = c2["gamma_modes"][key]
+        prefix = "Gamma" + label
+        for cohort_label, cohort_key in (("All", "all102"), ("Ctwo", "c2"),
+                                          ("ClipSweep", "clip245"), ("PathB", "path_b")):
+            for measurement in ("raw", "cal"):
+                metrics = mode["metrics"][cohort_key][measurement]["overall"]
+                name = prefix + cohort_label + measurement.title()
+                score(name, metrics)
+                interval(name + "EqualClipCIPct", metrics["equal_clip_ci95"], 100)
+        for scale_label, scale_key in (("Small", "0.5b"), ("Large", "7b")):
+            score(prefix + "Ctwo" + scale_label, mode["metrics"]["c2"]["cal"][scale_key])
+            score(prefix + "Matched" + scale_label, mode["matched_clip_scale"][scale_key])
+            signed = mode["signed_errors"][scale_key]
+            fraction(prefix + "Ctwo" + scale_label + "Underpredict", signed["underpredict"], signed["n"])
+            put(prefix + "Ctwo" + scale_label + "SignedMin", signed["min"], 2)
+            put(prefix + "Ctwo" + scale_label + "SignedMax", signed["max"], 2)
+        signed = mode["signed_errors"]["overall"]
+        fraction(prefix + "CtwoUnderpredict", signed["underpredict"], signed["n"])
+        for threshold, name in (("10", "Ten"), ("25", "TwentyFive"), ("50", "Fifty")):
+            put(prefix + "CtwoWithin" + name, mode["magnitude_qualified"]["cal"]["overall"][threshold])
+        for name, key in (("End", "end_collapse"), ("Uniform", "uniform_cutoff"),
+                          ("Factual", "factual_relocation"), ("Saturated", "saturated_proxy")):
+            comparison = mode["schedule_comparisons"][key]
+            score(prefix + name, comparison["ablation"])
+            for unit in ("clip", "cell"):
+                test = comparison[unit]
+                name_unit = prefix + name + unit.title()
+                put(name_unit + "B", test["b"])
+                put(name_unit + "C", test["c"])
+                put(name_unit + "P", test["p_raw"])
+                put(name_unit + "HolmP", test["p_holm"])
+                if unit == "clip":
+                    put(name_unit + "PermutationP", test["permutation_p_raw"])
+                    put(name_unit + "PermutationHolmP", test["permutation_p_holm"])
+            interval(prefix + name + "ClipDeltaCIPct", comparison["equal_clip_ci95"], 100)
+            interval(prefix + name + "CellDeltaCIPct", comparison["cell_weighted_ci95"], 100)
+
+    design = c2["design"]
+    put("CtwoMatchedClipCount", len(design["matched_clips"]))
+    put("CtwoDoubleCellClips", design["multiplicity_counts"]["2"])
+    put("CtwoFiveCellClips", design["multiplicity_counts"]["5"])
+    for name, key in (("SmallFourAll", "0.5b_f8_kv4k_all"), ("SmallSixteenAll", "0.5b_f16_kv16k_all"),
+                      ("SmallSixteenNative", "0.5b_f16_kv16k_native"), ("LargeEightAll", "7b_f16_kv8k_all"),
+                      ("LargeNineFiveAll", "7b_f16_kv9.5k_all")):
+        put("Ctwo" + name + "N", design["per_subarm"][key])
+    correlations = c2["diagnostics"]["winning_peak_correlations"]
+    for name, key in (("All", "all"), ("Large", "7b")):
+        for feature, field in (("K", "k"), ("Layers", "L"), ("Width", "d"), ("Kappa", "kappa")):
+            value = correlations[key][field]
+            if value is not None:
+                put("Ctwo" + name + "Corr" + feature, value, 3)
+
+    eos = c2["early_eos"]
+    fraction("EarlyEOS", eos["early"], eos["n"])
+    initial = eos["initial_attribution_success"]
+    fraction("InitialEarlyEOS", initial["early"], initial["n"])
+    g1 = c2["g1_prompt_order"]
+    for name, key in (("MeasuredDeltaMiB", "measured_delta_mib"), ("PredictedDeltaMiB", "predicted_delta_mib"),
+                      ("RawStageGapMiB", "raw_stage_gap_mib"), ("OffsetDeltaMiB", "offset_QD_minus_CP_mib"),
+                      ("CPResidualMiB", "CP_residual_mib"), ("QDResidualMiB", "QD_residual_mib"),
+                      ("ExcessMiB", "excess_mib"), ("QDRawMiB", "QD20_minus_QD140_raw_mib"),
+                      ("QDLogitCarryMiB", "QD20_minus_QD140_logit_carry_mib"),
+                      ("QDOtherMiB", "QD20_minus_QD140_other_bytes_mib")):
+        put("GOne" + name, g1[key], 5)
+
+    regressions = lock["regression"]["results"]
+    for feature_label, feature_key in (("Pooled", "pooled"), ("Compact", "per_scale_compact")):
+        for design_label, design_key in (("A", "A_clip245"), ("B", "B_clip245_plus_pathB"), ("C", "C_c2_loco")):
+            for model_label, model_key in (("OLS", "linear"), ("Ridge", "ridge_alpha_1"), ("CVRidge", "ridge_cv")):
+                metrics = regressions[feature_key][design_key][model_key]
+                prefix = "Regression" + feature_label + design_label + model_label
+                score(prefix, metrics)
+                peak_errors(prefix + "Direct", metrics["direct_peak"])
+
+    cpu = lock["cpu_calibration"]
+    for label, key in (("AnalyticalZero", "analytical_gamma_zero"), ("AnalyticalLegacy", "analytical_gamma_enabled"),
+                       ("Fake", "fake")):
+        method = cpu["methods"][key]
+        score(label + "Loco", method["loco"]["within_model_arm_stage_offsets"])
+        for measurement in ("raw", "cal"):
+            reference = method["reference_scores"][measurement]
+            score(label + measurement.title(), reference["all_full_precision"])
+            score(label + "Ctwo" + measurement.title(), reference["c2_full_precision"])
+            put(label + measurement.title() + "HitFlips", len(reference["stage_hit_flips"]))
+    fake_anchors = cpu["fake_anchor_diagnostic"]
+    put("FakeAnchorRows", len(fake_anchors["anchor_rows"]))
+    put("FakeAnchorMeasuredStages", sum(len(row["measured_stages_mib"]) for row in fake_anchors["anchor_rows"]))
+    for name, key in stages.items():
+        residual = fake_anchors["stage_comparison"][key]
+        put("FakeAnchor" + name + "MeasuredResidual", residual["anchor_median_raw_signed_residual_mib"], 2)
+        put("FakeCtwo" + name + "RawResidual", residual["c2_raw_residual_mib"]["median"], 2)
+        put("FakeCtwo" + name + "CalResidual", residual["c2_shifted_residual_mib"]["median"], 2)
+
+    cpu_timing = lock["cpu_timing"]
+    for label, key in (("First", "first_clip245"), ("All", "all102_round_robin")):
+        summary = cpu_timing["local_observation"][key]["summary"]
+        put("Local" + label + "Calls", summary["n"], 0)
+        for name, field in (("Median", "median_s"), ("Mean", "mean_s"), ("PninetyFive", "p95_s"),
+                            ("Min", "min_s"), ("Max", "max_s")):
+            put("Local" + label + name + "Ms", summary[field] * 1000, 4)
+    for name, key in (("Cold", "cold_s"), ("Batch", "batch_s"), ("Warm", "warm_median_s")):
+        for label in ("analytical", "fake"):
+            put("Archived" + label.title() + name + "Seconds", cpu_timing["archived"][label]["printed_9sig"][key])
+        put("Archived" + name + "Ratio", cpu_timing["speedup"][key]["display_1dp"], 1)
+
+    origin = g4["intercept_origin"]
+    put("TraceInterceptMiB", origin["trace_intercept_mib"], 3)
+    put("FrozenInterceptMiB", origin["frozen_intercept_mib"], 2)
+    for label, key in (("Full", "full_4571"), ("FullTrace", "full_trace_intercept"),
+                       ("Pone", "p1"), ("PoneTrace", "p1_trace_intercept")):
+        for mode in ("raw", "cal"):
+            score("GFour" + label + mode.title(), g4["trace_intercept_sensitivity"][key][mode])
+    for label, key in (("WeightsKV", "W+kB"), ("WeightsKVVision", "W+kB+vis")):
+        for mode_label, mode_key in (("Raw", "raw"), ("Loco", "loco_global_offset")):
+            peak_errors("GFour" + label + mode_label, g4["scalar_baselines"][key][mode_key])
+    for cohort, variants in (("GFour", {"Full": "full_4571", "FullMinusVision": "full_minus_vision",
+                                       "CacheOnly": "cache_only", "Pone": "p1"}),
+                              ("Ctwo", {"GammaZero": "gamma_suppressed_j1", "GammaLegacy": "gamma_enabled"})):
+        for label, key in variants.items():
+            residual = g4["residual_covariance_and_gap"]["g4" if cohort == "GFour" else "c2"][key]["cal"]
+            prefix = cohort + label
+            put(prefix + "VTCPResidualCorrelation", residual["vt_cp_residual_pearson"], 3)
+            put(prefix + "TopTwoGapMAE", residual["top_two_gap_mae_mib"], 2)
+            put(prefix + "MatchedGapMAE", residual["matched_measured_pair_gap_mae_mib"], 2)
+    for name, key in (("Legacy", "legacy"), ("VisionOnly", "vision_only")):
+        score("GFourIdentity" + name, g4["vision_only_vs_legacy_identity"]["cal"][key])
+    for label, key in (("StageVectors", "stage_vector_changed_cells"), ("Peaks", "peak_changed_cells"),
+                       ("Winners", "winner_changed_cells")):
+        put("GFourVisionChanged" + label, len(g4["vision_only_vs_legacy_identity"]["cal"][key]))
+    for label, key in (("All", "all"), ("InternVL", "InternVL3"), ("OneVision", "OneVision")):
+        put("GFourFull" + label + "Median", g4["full_median_identity"][key]["medae_mib"], 2)
+    p1_sensitivity = g4["p1_sensitivity"]
+    for cohort, cohort_key in (("GFour", "g4"), ("COneCFour", "c1_c4")):
+        for label, key in (("Frozen", "p1"), ("MaskK", "p1_mask_k"), ("TenQD", "p1_iv3_10qd"),
+                           ("MaskKTenQD", "p1_mask_k_iv3_10qd")):
+            for mode in ("raw", "cal"):
+                score(cohort + "PoneSensitivity" + label + mode.title(),
+                      p1_sensitivity[cohort_key]["metrics"][key][mode])
+    for label, key in (("Small", "0.5b"), ("Large", "7b"), ("InternVLOne", "1b"), ("InternVLEight", "8b")):
+        median = p1_sensitivity["16k_median_configurations"][key]["medians"]
+        put("GFourSixteen" + label + "MaskDeltaBytes", round(median["mu0_difference_mib"] * 2**20), 0)
+        put("GFourSixteen" + label + "ExtraBlockMiB",
+            median["five_hidden_blocks_mib"] - median["four_hidden_blocks_mib"], 2)
+        for name, field in (("SingleMask", "single_mask_residual_mib"), ("Pone", "p1_cp_residual_mib"),
+                            ("MaskK", "p1_mask_k_cp_residual_mib"), ("TenQD", "p1_iv3_10qd_cp_residual_mib"),
+                            ("MaskKTenQD", "p1_mask_k_iv3_10qd_cp_residual_mib")):
+            put("GFourSixteen" + label + name + "Residual", median[field], 2)
+    reference = p1_sensitivity["reference_349_1b_16k"]
+    for name, key in (("Lean", "g5_lean_mib"), ("Traced", "g5_traced_mib"), ("GFour", "g4_measured_mib")):
+        put("PoneReference" + name + "MiB", reference[key], 2)
+
+    flag = c3["always_flag"]["target_pool_cap_mib"]["default"]["pairs"]
+    put("AlwaysFlagPrecision", 100 * flag["precision"], 1)
+    put("AlwaysFlagRecall", 100 * flag["recall"], 0)
+    expandable = c3["expandable_success"]
+    put("ExpandableN", expandable["n"])
+    put("ExpandableConfigs", expandable["distinct_configs"])
+    interval("ExpandableRatio", expandable["reserved_to_alloc_3dp_range"], decimals=3)
+    for label, key in (("CThree", "595.71.05"), ("PathB", "620.73.04")):
+        put("Driver" + label + "GapMiB", c3["driver_framebuffer_gaps"][key]["gap_mib"], 2)
+    put("CUDAContextMiB", c3["cuda_context_init_mib_2dp"], 2)
+    for label, key in (("One", "1b"), ("Eight", "8b")):
+        put("InternVL" + label + "DeltaBytes", c3["byte_proofs"]["internvl"][key]["difference_bytes"], 0)
+    proof = c3["byte_proofs"]["p2"]
+    put("PTwoEventBytes", proof["per_event_alloc_delta_bytes"], 0)
+    put("PTwoAlignmentBytes", proof["alignment_bytes"], 0)
+    put("PTwoNativeLayerSumBytes", proof["native_24_layer_sum_bytes"], 0)
+
+    timing = lock["timing"]
+    for label, key in (("ArmTTFT", "stream_ttft_arm_med_delta"), ("QuestionTTFT", "stream_ttft_qpaired_delta"),
+                       ("QATTFT", "qa_ttft_delta"), ("Answer", "answer_ms_delta"), ("FPS", "fps_delta")):
+        metric = timing["p4"]["metrics"][key]
+        put("PFour" + label + "Delta", metric["pair_median"], 3 if label == "FPS" else 2)
+        put("PFour" + label + "P", metric["pair_wilcoxon_p"], 5 if label == "QuestionTTFT" else 4)
+        interval("PFour" + label + "ClipCI", metric["clip_clustered_ci95"])
+    metric = timing["p4"]["metrics"]["stream_ttft_arm_med_delta"]
+    fraction("PFourNegativeClips", metric["negative_clip_medians"], metric["n_clips"])
+    put("PFourClipSignP", metric["clip_sign_p"], 2)
+    put("PFourPairs", metric["n_pairs"])
+    put("TimingBonferroniTwelve", timing["bonferroni"]["12_tests"], 5)
+    put("TimingBonferroniThree", timing["bonferroni"]["3_tests"], 4)
+    for scale_label, scale_key in (("Small", "0.5b"), ("Large", "7b")):
+        put("ClipFourFiveThree" + scale_label + "Pairs", timing["clip453"]["pooled"][scale_key]["stream_ttft_ms"]["n"])
+        for name, key in (("StreamTTFT", "stream_ttft_ms"), ("QATTFT", "qa_ttft_ms"), ("Answer", "answer_ms"),
+                          ("FPS", "frames_s"), ("AnswersRate", "answers_s"), ("DecodeRate", "decode_tps")):
+            metric = timing["clip453"]["pooled"][scale_key][key]
+            prefix = "ClipFourFiveThree" + scale_label + name
+            put(prefix + "Delta", metric["median"], 2)
+            put(prefix + "P", metric["wilcoxon_p"], 5)
+            interval(prefix + "CI", metric["ci95"])
+    return macros
+
+
+def render_round_two_tex(macros: dict[str, str]) -> str:
+    lines = ["% Round-2 audit macros generated deterministically from audit_round2_lock.json."]
+    lines.extend(rf"\newcommand{{\{key}}}{{{value}}}" for key, value in macros.items())
+    return "\n".join(lines) + "\n"
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--check", action="store_true")
@@ -651,8 +884,10 @@ def main() -> None:
     part3 = json.loads(PART3_LOCK_PATH.read_text(encoding="utf-8"))
     audit = json.loads(AUDIT_LOCK_PATH.read_text(encoding="utf-8"))
     gpu_closure = json.loads(GPU_CLOSURE_LOCK_PATH.read_text(encoding="utf-8"))
+    round_two = json.loads(ROUND_TWO_LOCK_PATH.read_text(encoding="utf-8"))
     rendered = (render_tex(build_macros(lock)) + render_part3_tex(build_part3_macros(part3))
-                + render_audit_tex(build_audit_macros(audit)) + render_gpu_closure_tex(gpu_closure))
+                + render_audit_tex(build_audit_macros(audit)) + render_gpu_closure_tex(gpu_closure)
+                + render_round_two_tex(build_round_two_macros(round_two)))
     if args.check:
         if not OUT_TEX.exists() or OUT_TEX.read_text(encoding="utf-8") != rendered:
             raise SystemExit(f"Drift detected in {OUT_TEX}")

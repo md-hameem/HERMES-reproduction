@@ -1,7 +1,7 @@
 % Section S3 complete 30-cell schedule-aware FakeTensor benchmark
-\begin{table*}[!t]
+\begin{table}[H]
 \centering
-\caption{Earlier Cross-Version Diagnostic: 30-Cell Schedule-Aware CPU FakeTensorMode (Transformers 5.10.2; 16 Clip~245 and 14 Path~B cells). Historical CPU model unverifiable. Local analytical replay: 0.0084421~s median for the same 30 cells (descriptive cross-run ratio 59,522$\times$).}
+\caption{Earlier Cross-Version Diagnostic: 30-Cell Schedule-Aware CPU \capcode{FakeTensorMode} (\capcode{Transformers 5.10.2}; 16 Clip~245 and 14 Path~B cells). Historical CPU model unverifiable; this runtime is not comparable with the pinned \capcode{4.45.0.dev0} benchmark in Section~S5. Local analytical replay: 0.0084421~s median for the same 30 cells.}
 \label{tab:supp_faketensor_30}
 \scriptsize\setlength{\tabcolsep}{2.4pt}
 \begin{tabular}{@{}llrrrrrrl@{}}
@@ -40,4 +40,4 @@ Path~B & \texttt{408-0.5b-f16-kv16000-all} & 2,446.18 & 2,254.49 & 191.69 & 2,52
 Path~B & \texttt{227-0.5b-f16-kv16000-all} & 2,431.16 & 2,285.86 & 145.30 & 2,558.62 & 127.46 & \texttt{chunk\_prefill} & 17.94 \\
 \bottomrule
 \end{tabular}
-\end{table*}
+\end{table}
