@@ -1,6 +1,6 @@
 \begin{table*}[!t]
 \centering
-\caption{Core Notation and Tensor-Lifetime Map (Legacy \texttt{4.45.0.dev0}, \texttt{66bc4def}, and \texttt{InternVL3} Deltas).}
+\caption{Core Notation and Tensor-Lifetime Map (Legacy \textnormal{\texttt{4.45.0.dev0}}, \textnormal{\texttt{66bc4def}}, and \textnormal{\texttt{InternVL3}} Deltas).}
 \label{tab:notation_lifetimes}
 \scriptsize
 \setlength{\tabcolsep}{1.5pt}
@@ -14,7 +14,7 @@ $P, J, \rho(s){=}8Ls$ & All, Eq.~(1) & RoPE len ($P_0{=}32{,}768$), copies ($J{\
 $25a{+}2a{+}2m_v$ & Vision, Eq.~(3) & \texttt{hidden\_states[0..25]} + res.\ + FFN & $\sigma_{\mathrm{cap}}{=}1 \Rightarrow \max(2a{+}2m_v, 2a)$ & Drops $25a$ tuple; freed at \texttt{v\_out} \\
 $28a$ vs.\ $2a$ & Vision, Eq.~(3) & 27-layer tuple + post-norm vs.\ pre-norm & 28 vs.\ $2{\times}(f,729,1152)$ FP16 & Held across ViT until slice \texttt{[-2]} \\
 $28a$ vs.\ $a$ & Proj., Eq.~(4) & Unfreed ViT tuple + sliced vs.\ 1 tensor & $28a$ native, $a$ captured ($\Delta{=}27a$) & Freed after 2$\times$2 spatial pool \\
-$q, n_{\mathrm{vis}}, \mu_0, \mu_1$ & Prefill, Eq.~(2) & Chunk tokens ($196F$ OV, $256F$ IV3), mask & $\mu_0{=}2q(k{+}1)$, $\mu_1{=}16q\lceil\frac{k{+}1}{8}\rceil$ & $\sigma_{\mathrm{log}}{=}1{\Rightarrow}n_{\mathrm{vis}}{=}1$; \texttt{4.57.1} drops $4qV$ \\
+$q, n_{\mathrm{vis}}, \mu_0, \mu_1$ & Prefill, Eq.~(2) & Chunk tokens ($196f$ OV, $256f$ IV3), mask & $\mu_0{=}2q(k{+}1)$, $\mu_1{=}16q\lceil\frac{k{+}1}{8}\rceil$ & $\sigma_{\mathrm{log}}{=}1{\Rightarrow}n_{\mathrm{vis}}{=}1$; \texttt{4.57.1} drops $4qV$ \\
 $31{,}744;\; 2r(\dots)$ & Comp., Eq.~(6) & \texttt{max\_pos\_emb}$-1{,}024$; rerotate buffers & $2r(d{+}12d_h{+}3H_{\mathrm{kv}}d_h)$ FP16 & Triggered $\ell_{\mathrm{pre}}{-}1>31{,}744$; per layer \\
 \bottomrule
 \end{tabular}

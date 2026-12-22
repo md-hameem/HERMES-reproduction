@@ -1223,6 +1223,369 @@ def write_s4_closure(audit: dict, round2: dict) -> pathlib.Path:
     return path
 
 
+# Commit 31 main figures. This renderer reads frozen study records and writes only
+# the five main figure PDFs. Older figure entry points reproduce earlier layouts.
+def build_round_two_main_figures(lock: dict) -> list[pathlib.Path]:
+    import matplotlib
+    matplotlib.use("Agg")
+    import matplotlib.pyplot as plt
+    from matplotlib.lines import Line2D
+    from matplotlib.patches import FancyBboxPatch, Patch
+    from tcsvt_plot_style import (
+        CHARCOAL, GRID_GRAY, PLUM, SAGE_TEAL, SLATE_BLUE, SLATE_GRAY,
+        SOFT_AMBER, SOFT_BLUE, SOFT_PLUM, SOFT_TEAL, SOFT_TERRACOTTA,
+        TERRACOTTA, MUTED_GRAY, hatch_bar, setup_tcsvt_mpl, style_axes,
+    )
+
+    setup_tcsvt_mpl()
+    plt.rcParams["mathtext.fontset"] = "dejavusans"
+    round2 = json.loads((TCSVT_DIR / "audit_round2_lock.json").read_text(encoding="utf-8"))
+    audit = json.loads((TCSVT_DIR / "audit_closure_lock.json").read_text(encoding="utf-8"))
+    part3 = json.loads((TCSVT_DIR / "part3_numbers_lock.json").read_text(encoding="utf-8"))
+    FIG_DIR.mkdir(exist_ok=True)
+    paths = []
+
+    def save(figure, name):
+        path = FIG_DIR / name
+        figure.savefig(path, bbox_inches=None,
+                       metadata={"CreationDate": None, "ModDate": None})
+        plt.close(figure)
+        paths.append(path)
+
+    # Figure 1. The boxes share a single persistent-state strip.
+    fig = plt.figure(figsize=(7.16, 2.70))
+    ax = fig.add_axes((0, 0, 1, 1))
+    ax.set(xlim=(0, 516), ylim=(0, 194))
+    ax.axis("off")
+
+    def box(x, y, width, height, title, detail, fill, edge=SLATE_GRAY, dash="-"):
+        ax.add_patch(FancyBboxPatch((x, y), width, height, boxstyle="round,pad=0.25,rounding_size=3",
+                                    ec=edge, fc=fill, lw=1.0, ls=dash))
+        ax.text(x + width / 2, y + height / 2 + 7, title, ha="center", va="center",
+                fontsize=9.2, weight="bold", color=CHARCOAL)
+        ax.text(x + width / 2, y + height / 2 - 7, detail, ha="center", va="center",
+                fontsize=9.0, color=CHARCOAL, linespacing=0.97)
+
+    def arrow(x0, y0, x1, y1, style="-|>"):
+        ax.annotate("", xy=(x1, y1), xytext=(x0, y0), annotation_clip=False,
+                    arrowprops={"arrowstyle": style, "color": SLATE_GRAY,
+                                "linewidth": 0.9, "mutation_scale": 8,
+                                "shrinkA": 0, "shrinkB": 0})
+
+    ax.text(8, 184, "(a) Streaming execution and persistent state", weight="bold", fontsize=10)
+    stages = [
+        ("Vision", "frame\ntokens", SOFT_BLUE), ("Projector", "pool\nembeds", SOFT_BLUE),
+        ("Chunk\nprefill", "append KV", SOFT_TERRACOTTA),
+        ("FIFO", "evict /\ncompact", SOFT_AMBER),
+        ("QA prefill", "query KV", SOFT_TEAL), ("QA decode", "16-step\ncap", SOFT_TEAL),
+    ]
+    box(8, 123, 62, 48, "Video", "0.5 frames/s", "white", dash=":")
+    for i, (title, detail, fill) in enumerate(stages):
+        x = 79 + 72 * i
+        box(x, 123, 63, 48, title, detail if "\n" not in title else "\n" + detail, fill)
+        arrow(x - 9, 147, x - 0.8, 147)
+        arrow(x + 31.5, 121.5, x + 31.5, 109.5, "<|-|>")
+    ax.add_patch(FancyBboxPatch((79, 87), 423, 19, boxstyle="round,pad=0.2,rounding_size=3",
+                                ec=SLATE_GRAY, fc="white", lw=1, ls="--"))
+    ax.text(290.5, 96.5, "Persistent state: weights  |  stream KV  |  positions  |  rotary tables",
+            ha="center", va="center", weight="bold", fontsize=9)
+    ax.text(8, 72, "(b) Known-schedule replay and exceedance screen", weight="bold", fontsize=10)
+    box(8, 19, 105, 41, "Validate inputs", "schedule, model, cap", "white", dash=":")
+    box(128, 19, 111, 41, "Replay lifetimes", "Eqs. (1)–(8)", SOFT_BLUE)
+    box(254, 19, 111, 41, "Stage maxima", "peak, stage, margin", SOFT_PLUM)
+    box(380, 19, 122, 41, "Compare to cap", "flag exceedance", SOFT_TERRACOTTA)
+    for start in (113, 239, 365):
+        arrow(start + 1, 39.5, start + 13.5, 39.5)
+    ax.text(8, 6, "Invalid inputs stop replay. A non-flagged prediction remains unverified.",
+            fontsize=9, color=CHARCOAL)
+    save(fig, "fig1_lifecycle_overview.pdf")
+
+    # Figure 2. The reference curves use the archived legacy envelope and offsets.
+    import zipfile
+    from types import SimpleNamespace
+    # The archived prediction equations live in the repository's top-level scripts.
+    equation_dir = str(REPO_ROOT / "scripts")
+    if equation_dir not in sys.path:
+        sys.path.insert(0, equation_dir)
+    import streaming_memory_model as smm
+
+    base = lock["baseline_32g"]["merged"]
+    offsets = base["calibration_offsets_mib"]
+    with zipfile.ZipFile(REPO_ROOT / "evidence/archives/streaming-memory-32g-2026-12-11/run.zip") as archive:
+        job245 = json.loads(archive.read("run/cells/245-7b-f16-kv16000-all/attribution/job.json"))
+    with zipfile.ZipFile(REPO_ROOT / "evidence/archives/path-b-32g-2026-12-13/path_b_32g_run.zip") as archive:
+        clips = {}
+        for clip in (408, 227):
+            prefix = f"{clip}-0.5b-f16-kv16000-all-attribution/"
+            clips[clip] = (json.loads(archive.read(prefix + "job.json")),
+                           json.loads(archive.read(prefix + "attempt1.json"))["stages"])
+
+    def stage_mib(job, budget):
+        shape = SimpleNamespace(model="7b" if job is job245 else "0.5b", frames=16, budget=int(budget), arm="all")
+        stages = smm.stage_bytes(shape, [tuple(x) for x in job["schedule"]], int(job["prefix"]))
+        return {stage: size / 2**20 + offsets[stage] for stage, size in stages.items()}
+
+    fig, (left, right) = plt.subplots(1, 2, figsize=(7.16, 2.76))
+    fig.subplots_adjust(left=.087, right=.985, top=.705, bottom=.225, wspace=.32)
+    grid = np.unique(np.r_[np.geomspace(784, 50000, 66).astype(int), 8904, 16000])
+    curves = [stage_mib(job245, b) for b in grid]
+    for key, name, color, linestyle in (
+        ("qa_decode", "QD pred.", SAGE_TEAL, "-"),
+        ("chunk_prefill", "CP pred.", TERRACOTTA, "-."),
+        ("vision_tower", "VT pred.", SLATE_BLUE, "--"),
+    ):
+        left.plot(grid, [r[key] / 1024 for r in curves], label=name, color=color, ls=linestyle)
+    for arm, name, color, marker in [
+        ("native", "Native meas.", SLATE_GRAY, "X"), ("all", "All meas.", CHARCOAL, "*"),
+    ]:
+        measured = sorted((r for r in base["sweep"] if r["model"] == "7b" and r["arm"] == arm),
+                          key=lambda r: r["kv_budget"])
+        left.plot([r["kv_budget"] for r in measured], [r["allocated_mib"] / 1024 for r in measured],
+                  ls=":" if arm == "native" else "None", color=color, marker=marker, ms=6, label=name)
+    left.axvline(8904, color=SLATE_GRAY, ls=":", lw=1)
+    left.text(9250, 24.1, "B* = 8.90K", fontsize=9)
+    left.set(xscale="log", xlim=(650, 62000), ylim=(14, 26.5),
+             xticks=[784, 4000, 16000, 50000], xticklabels=["784", "4K", "16K", "50K"],
+             xlabel="FIFO KV budget (log slots)", ylabel="Peak allocated (GiB)")
+    left.legend(loc="lower left", bbox_to_anchor=(-.035, 1.02), ncol=3, frameon=False,
+                columnspacing=.63, handletextpad=.36, handlelength=1.22)
+    fig.text(.08, .972, "(a) 7B, F=16, Clip 245: crossover", weight="bold", fontsize=10, va="top")
+
+    right.axhspan(-8.27, 8.27, fc=SOFT_BLUE, label="±8.27 MiB", zorder=1)
+    right.axhline(0, color=CHARCOAL, ls="--", lw=.9)
+    right.axvline(16, color=SLATE_GRAY, ls=":", lw=.85)
+    for clip, color, linestyle, marker, target in [
+        (408, SAGE_TEAL, "-", "o", (5.1, 35)), (227, TERRACOTTA, "-.", "^", (12.9, -70)),
+    ]:
+        job, stages = clips[clip]
+
+        def gap(budget):
+            mem = stage_mib(job, budget)
+            return mem["qa_decode"] - mem["chunk_prefill"]
+
+        budgets = np.arange(4000, 22001, 128)
+        margins = [gap(b) for b in budgets]
+        idx = next(i for i, value in enumerate(margins) if value >= 0)
+        # Require a full eight-slot alignment cycle on the nonnegative side.
+        budget_star = next(int(b) for b in range(int(budgets[idx - 1]), int(budgets[idx]) + 1)
+                           if all(gap(b + residue) >= 0 for residue in range(8)))
+        budgets = np.unique(np.r_[budgets, budget_star])
+        right.plot(budgets / 1000, [gap(b) for b in budgets], color=color, ls=linestyle, label=f"{clip} pred.")
+        right.scatter([budget_star / 1000], [0], marker="D", c=color, edgecolors="white", s=35, zorder=5)
+        right.annotate(f"B*({clip}) = {budget_star/1000:.3f}K", xy=(budget_star/1000, 0),
+                       xytext=(4.65, 13) if clip == 408 else (13.0, 43), fontsize=9, color=color,
+                       arrowprops={"arrowstyle": "-", "color": color, "lw": .85})
+        observed = stages["qa_decode"]["peak_allocated_MiB"] - stages["chunk_prefill"]["peak_allocated_MiB"]
+        right.scatter([16], [observed], c=color if clip == 408 else "white", edgecolors=color,
+                      marker=marker, s=43, zorder=5, label=f"{clip} meas.")
+        right.annotate(f"{clip}: {observed:+.2f}", xy=(16, observed), xytext=target, fontsize=9, color=color,
+                       arrowprops={"arrowstyle": "->", "color": color, "lw": .85})
+    right.set(xlim=(4, 22), ylim=(-120, 64), xticks=[4, 8, 12, 16, 20],
+              xlabel="FIFO KV budget (K slots)", ylabel="QA decode − chunk prefill (MiB)")
+    right.legend(loc="lower left", bbox_to_anchor=(-.04, 1.02), ncol=3, frameon=False,
+                 columnspacing=.55, handletextpad=.30, handlelength=1.15)
+    fig.text(.57, .972, "(b) 0.5B, F=16: clip flip at 16K", weight="bold", fontsize=10, va="top")
+    for axis in (left, right):
+        style_axes(axis)
+    fig.align_xlabels([left, right])
+    save(fig, "fig2_stage_crossover_mitigations.pdf")
+
+    # Figure 3. Primary calibration in (a), original common bins in (b).
+    fig, (left, middle, right) = plt.subplots(1, 3, figsize=(7.16, 3.04),
+                                             gridspec_kw={"width_ratios": [1.35, 1.35, .95]})
+    fig.subplots_adjust(left=.079, right=.983, top=.695, bottom=.275, wspace=.48)
+    scores = round2["c2"]["gamma_modes"]["gamma_zero"]["cell_scores"]
+    ledger = round2["c2"]["ledger"]
+    subarms = [
+        ("0.5b-f8-kv4000-all", "0.5B\nF8\n4K"), ("0.5b-f16-kv16000-all", "0.5B\nF16\n16K"),
+        ("0.5b-f16-kv16000-native", "0.5B\nnative\n16K"), ("7b-f16-kv8000-all", "7B\n8K"),
+        ("7b-f16-kv9500-all", "7B\n9.5K"),
+    ]
+    stage_styles = {
+        "vision_tower": (SLATE_BLUE, "o", "VT"), "chunk_prefill": (TERRACOTTA, "s", "CP"),
+        "qa_decode": (SAGE_TEAL, "^", "QD"),
+    }
+    for scale, span, shade in [("0.5b", (-.5, 2.5), SOFT_BLUE), ("7b", (2.5, 4.5), SOFT_AMBER)]:
+        errors = [v["cal"]["signed_error_mib"] for cell, v in scores.items()
+                  if ledger[cell]["cohort"] == "c2" and ledger[cell]["model"] == scale]
+        low, high = np.quantile(errors, [.25, .75])
+        left.fill_between(span, low, high, color=shade, zorder=0)
+    left.axhline(0, color=SLATE_GRAY, ls="--", lw=.85)
+    for i, (suffix, _) in enumerate(subarms):
+        group = sorted((cell for cell in scores if ledger[cell]["cohort"] == "c2"
+                        and cell.split("-", 1)[1] == suffix),
+                       key=lambda cell: scores[cell]["cal"]["signed_error_mib"])
+        offsets_x = np.linspace(-.31, .31, len(group))
+        for j, cell in enumerate(group):
+            point = scores[cell]["cal"]
+            color, marker, _ = stage_styles[ledger[cell]["measured_stage"]]
+            left.scatter(i + offsets_x[(j * 7 + 3) % len(group)], point["signed_error_mib"],
+                         marker=marker, s=23 if point["hit"] else 35,
+                         facecolors=color if point["hit"] else "white", edgecolors=color,
+                         linewidths=.5 if point["hit"] else 1.3, zorder=4 if point["hit"] else 6)
+    left.set(xlim=(-.5, 4.5), ylim=(-58, 17), xticks=range(5),
+             xticklabels=[title for _, title in subarms], ylabel="Cal. pred. − meas. (MiB)")
+    left.legend(handles=[
+        Line2D([], [], marker=mark, color=color, ls="None", ms=5, label=name)
+        for color, mark, name in stage_styles.values()
+    ] + [Line2D([], [], marker="o", mfc="white", mec=CHARCOAL, ls="None", ms=5, label="Hollow: miss"),
+         Patch(fc=SOFT_BLUE, ec=SLATE_GRAY, label="Scale IQR")],
+        loc="lower left", bbox_to_anchor=(-.15, 1.03), frameon=False, ncol=2,
+        columnspacing=.55, handletextpad=.32, handlelength=1.1)
+    left.set_xlabel("Shape = measured stage")
+    fig.text(.065, .972, "(a) C2: signed errors (Γ = 0)", fontsize=10, weight="bold", va="top")
+
+    bins = audit["c2"]["baseline_margin_bins"]
+    keys = ["[0,10)", "[10,25)", "[25,50)", ">=50"]
+    for name, color, marker, dx in [
+        ("Heuristic", TERRACOTTA, "D", -.26), ("Clip-245 lookup", SLATE_GRAY, "x", -.13),
+        ("Schedule-blind", PLUM, "^", 0), ("Ours Raw", MUTED_GRAY, "s", .13),
+        ("Ours Cal", SLATE_BLUE, "o", .26),
+    ]:
+        fractions = [100 * bins[key]["hits"][name] / bins[key]["n"] for key in keys]
+        middle.scatter(np.arange(4) + dx, fractions, marker=marker, color=color, s=29,
+                       label={"Ours Raw": "Raw", "Ours Cal": "Cal."}.get(name, name), zorder=4)
+    middle.set(xlim=(-.5, 3.5), ylim=(0, 108), yticks=[0, 25, 50, 75, 100], xticks=range(4),
+               xticklabels=["0–10\n(30)", "10–25\n(14)", "25–50\n(5)", "≥50\n(23)"],
+               xlabel="Legacy cal. margin (MiB)", ylabel="Stage accuracy (%)")
+    middle.legend(loc="lower left", bbox_to_anchor=(-.13, 1.03), ncol=2, frameon=False,
+                  columnspacing=.46, handletextpad=.2, handlelength=1.0)
+    fig.text(.367, .972, "(b) Margin bins (post-hoc, cal. Δ₁,₂)",
+             fontfamily="DejaVu Sans", fontsize=9.25, weight="bold", va="top")
+
+    flips = lock["c2_unseen_generalization"]["frozen_transfer_analysis"]["controlled_schedule_flip_summary"]["rows"]
+    for clip, color, dx, line in [(245, CHARCOAL, -.08, "-"), (408, SLATE_BLUE, .08, "-.")]:
+        by_stage = {r["cell"].split("-")[-1]: r for r in flips if f"-{clip}-" in r["cell"]}
+        values = [by_stage[s]["measured_peak_mib"] for s in ("cp", "qd")]
+        right.plot([dx, 1 + dx], values, color=color, ls=line, marker="o", label=f"Meas. {clip}")
+        if clip == 245:
+            right.plot([0, 1], [by_stage[s]["cal_pred_mib"] for s in ("cp", "qd")],
+                       color=SLATE_GRAY, ls="--", marker="s", mfc="white", label="Cal. pred.")
+    right.set(xlim=(-.33, 1.35), ylim=(2365, 2505), yticks=[2390, 2440, 2490], xticks=[0, 1],
+              xticklabels=["CP sched.\n(Q=11)", "QD sched.\n(Q=161)"], ylabel="Peak alloc. (MiB)")
+    right.legend(loc="lower left", bbox_to_anchor=(-.08, 1.03), ncol=1, frameon=False,
+                 handlelength=1.5, handletextpad=.4)
+    fig.text(.783, .972, "(c) (t, Q) switches", fontsize=10, weight="bold", va="top")
+    for axis in (left, middle, right):
+        style_axes(axis)
+    save(fig, "fig3_c2_generalization.pdf")
+
+    # Figure 4. A vertical connector pairs measured allocation and reservation.
+    c3 = lock["c3_oom_allocator"]
+    distinct = {}
+    for row in c3["rows"]:
+        distinct.setdefault((row["target_capacity_gib"], row["cell"], row["allocator_conf"]), row)
+    fig, axes = plt.subplots(1, 2, figsize=(7.16, 2.76))
+    fig.subplots_adjust(left=.084, right=.987, top=.68, bottom=.22, wspace=.27)
+    for ax, cap, limits, ticks in zip(axes, (16, 24), ((15.45, 16.56), (20.0, 25.55)),
+                                      ([15.5, 15.75, 16, 16.25, 16.5], [20, 21, 22, 23, 24, 25])):
+        cells = sorted({cell for pool, cell, _ in distinct if pool == cap},
+                       key=lambda c: (c.endswith("native"), distinct[cap, c, "default"]["budget"]))
+        usable = c3["effective_usable_caps_mib"][f"{cap}g"] / 1024
+        ax.axhspan(usable, cap, color=SOFT_AMBER, zorder=0)
+        ax.axhline(cap, color=CHARCOAL, lw=1.05)
+        ax.axhline(usable, color=SLATE_BLUE, ls="--", lw=1.05)
+        ax.text(.03, .89, f"C usable: {usable:.2f} GiB", transform=ax.transAxes,
+                ha="left", va="center", color=SLATE_BLUE, fontsize=9, zorder=7)
+        labels = []
+        for i, cell in enumerate(cells):
+            default = distinct[cap, cell, "default"]
+            budget = default["budget"]
+            labels.append(f"{budget/1000:g}K" if budget >= 1000 else str(budget))
+            labels[-1] += "\nnat." if default["arm"] == "native" else "\nall"
+            predicted = default["cal_peak_mib"] / 1024
+            if predicted > limits[1]:
+                ax.annotate(f"{predicted:.2f}", xy=(i - .28, limits[1] - .025),
+                           xytext=(i - .4, limits[1] - .20), ha="right", fontsize=9, color=SLATE_BLUE,
+                           arrowprops={"arrowstyle": "->", "color": SLATE_BLUE, "lw": 1})
+            else:
+                ax.scatter(i - .28, predicted, marker="D", color=SLATE_BLUE, s=24, zorder=5)
+            for dx, allocator, color, marker in [
+                (0, "default", TERRACOTTA, "s"), (.27, "expandable_segments:True", SAGE_TEAL, "o"),
+            ]:
+                row = distinct[cap, cell, allocator]
+                reserved = row["peak_reserved_mib"] / 1024
+                if row["status"] == "ok":
+                    allocated = row["peak_allocated_mib"] / 1024
+                    ax.vlines(i + dx, allocated, reserved, color=color, lw=1.15, zorder=3)
+                    ax.scatter(i + dx, allocated, marker=marker, s=32, facecolors="white",
+                               edgecolors=color, linewidths=1.15, zorder=5)
+                    ax.scatter(i + dx, reserved, marker=marker, s=23, facecolors=color,
+                               edgecolors=color, linewidths=1, zorder=4)
+                else:
+                    ax.scatter(i + dx, reserved, marker="x" if dx == 0 else "+", s=31, c=color, lw=1.25, zorder=5)
+        ax.set(xlim=(-.55, len(cells)-.44), ylim=limits, yticks=ticks,
+               xticks=range(len(cells)), xticklabels=labels, ylabel="Absolute memory (GiB)",
+               xlabel="KV budget and arm")
+        ax.set_title(f"({'a' if cap == 16 else 'b'}) {cap} GiB pool (7B, F=16)")
+        style_axes(ax)
+    handles = [
+        Line2D([], [], ls="None", marker="D", color=SLATE_BLUE, label="Alloc. prediction"),
+        Line2D([], [], ls="None", marker="s", color=TERRACOTTA, label="Default"),
+        Line2D([], [], ls="None", marker="o", color=SAGE_TEAL, label="Expandable"),
+        Line2D([], [], ls="None", marker="x", color=CHARCOAL, label="OOM reservation (×/+)"),
+        Line2D([], [], ls="None", marker="o", mfc="white", color=CHARCOAL, label="Passing allocation"),
+        Line2D([], [], ls="None", marker="o", color=CHARCOAL, label="Passing reservation"),
+    ]
+    fig.legend(handles=handles, loc="upper center", bbox_to_anchor=(.51, .991), ncol=3,
+               frameon=False, handlelength=1.4, handletextpad=.35, columnspacing=1.15)
+    save(fig, "fig4_c3_oom_allocator.pdf")
+
+    # Figure 5. The retrospective and prospective panels retain separate estimands.
+    c1 = lock["c1_modern_runtime"]["post_hoc_457_lifecycle_diff"]["rows"]
+    c4 = lock["c4_internvl"]["post_hoc_457_lifecycle_diff"]["rows"]
+    fig = plt.figure(figsize=(7.16, 2.72))
+    left = fig.add_axes([.095, .25, .41, .51])
+    right = fig.add_axes([.675, .25, .30, .51])
+    left.axhline(0, color=SLATE_GRAY, ls="--", lw=.8)
+    pos = 0.0
+    ticks, names = [], []
+    for label, model, rows in [
+        ("C1\nOV-0.5B", "0.5b", c1), ("C1\nOV-7B", "7b", c1),
+        ("C4\nIV3-1B", "1b", c4), ("C4\nIV3-8B", "8b", c4),
+    ]:
+        subset = sorted((r for r in rows if f"-{model}-" in r["cell"]),
+                        key=lambda r: r["naive_raw_pred_mib"] - r["measured_peak_mib"])
+        ticks.append(pos + (len(subset) - 1) / 2)
+        names.append(f"{label}\n({len(subset)})")
+        for r in subset:
+            raw = r["naive_raw_pred_mib"] - r["measured_peak_mib"]
+            adjusted = r["adj_pred_mib"] - r["measured_peak_mib"]
+            left.plot([pos, pos], [raw, adjusted], color=GRID_GRAY, lw=.9, zorder=2)
+            left.scatter(pos, raw, marker="s", s=25, fc="white", ec=TERRACOTTA, lw=1.1, zorder=3)
+            left.scatter(pos, adjusted, marker="o", s=17, color=SAGE_TEAL, ec="white", lw=.35, zorder=4)
+            pos += 1
+        pos += .65
+    left.set(xlim=(-.7, pos-.3), ylim=(-1120, 5600), xticks=ticks, xticklabels=names,
+             yticks=[-1000, 0, 1000, 2000, 3000, 4000], ylabel="Pred. − meas. (MiB)")
+    fig.text(.078, .973, "(a) C1/C4: all 26 signed errors", fontsize=10, weight="bold", va="top")
+    fig.legend(handles=[
+        Line2D([], [], marker="s", ls="None", mfc="white", mec=TERRACOTTA, label="4.45 raw"),
+        Line2D([], [], marker="o", ls="None", color=SAGE_TEAL, label="4.57.1 retrosp. diff"),
+    ], loc="upper left", bbox_to_anchor=(.068, .908), ncol=2, frameon=False,
+       handlelength=1.0, handletextpad=.35, columnspacing=.8)
+    metrics = part3["g4_modern_prospective"]["prospective"]["ablation_metrics"]["all"]
+    keys = ["legacy_445", "rotary_only", "vision_only", "cast_only", "cache_only", "full_4571"]
+    labels = ["Legacy", "Rotary", "Vision", "Cast", "Cache", "Full"]
+    med = [metrics[k]["cal"]["medae_mib"] for k in keys]
+    levels = np.arange(6)
+    bars = right.barh(levels, med, height=.64, color=[SOFT_BLUE]*5+[SAGE_TEAL],
+                      edgecolor=SLATE_GRAY, linewidth=.75)
+    for y, value in zip(levels, med):
+        right.text(value+18, y, f"{value:.2f}", va="center", color=CHARCOAL, fontsize=9)
+    right.set(yticks=levels, yticklabels=[f"{name} {100*metrics[k]['cal']['accuracy']:.1f}%"
+                                         for name, k in zip(labels, keys)],
+              xlim=(0, 1150), xticks=[0, 400, 800], xlabel="Cal. MedAE (MiB)")
+    right.invert_yaxis()
+    fig.text(.58, .973, "(b) G4 prospective (Full 120/128)", fontsize=10, weight="bold", va="top")
+    fig.text(.58, .902, "Cal. configs: Full 15/16, Cache 16/16", fontsize=9, va="top")
+    style_axes(left)
+    style_axes(right, grid_axis="none")
+    hatch_bar(right, bars[4], spacing_pt=4.5, color=SLATE_GRAY)
+    save(fig, "fig5_c1_c4_runtime_arch.pdf")
+    return paths
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description="Build IEEE TCSVT figures and booktabs tables.")
     parser.add_argument(
@@ -1230,7 +1593,17 @@ def main() -> None:
         action="store_true",
         help="Preserve pre-exported fig1_lifecycle_overview.pdf instead of re-exporting via Draw.io.",
     )
+    parser.add_argument(
+        "--main-figures-only",
+        action="store_true",
+        help="Render the five Round-2 main figures from the locks.",
+    )
     args = parser.parse_args()
+    if args.main_figures_only:
+        lock = json.loads(LOCK_PATH.read_text(encoding="utf-8"))
+        for path in build_round_two_main_figures(lock):
+            print(path.relative_to(TCSVT_DIR))
+        return
 
     FIG_DIR.mkdir(parents=True, exist_ok=True)
     TAB_DIR.mkdir(parents=True, exist_ok=True)

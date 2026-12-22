@@ -1,7 +1,6 @@
-% Generated from part3_numbers_lock.json; do not edit.
 \begin{table*}[!t]
 \centering
-\caption{Pinned-Runtime CPU and Causal Diagnostics.}
+\caption{Pinned-Runtime CPU, Schedule, Allocator, and Peak Diagnostics.}
 \label{tab:part3-cpu-g1-g3}
 \scriptsize
 \setlength{\tabcolsep}{2pt}
@@ -9,22 +8,22 @@
 \toprule
 Study & Method / contrast & Count & Error / delta (MiB) & Outcome \\
 \midrule
-Pinned CPU & Analytical raw & 82/102 & 50.11 / 106.98 & 102 matched evaluation cells \\
-Pinned CPU & Analytical cal & 95/102 & 9.03 / 63.88 & 102 matched evaluation cells \\
-Pinned CPU & FakeTensor raw & 86/102 & 45.29 / 1,228.69 & 102 matched evaluation cells \\
-Pinned CPU & FakeTensor cal & 73/102 & 132.72 / 1,320.69 & 102 matched evaluation cells \\
-Schedule causality & Prompt length at saturation & 8/8 pairs & $+26.40$ & 8/8 handoffs \\
-Schedule causality & Constant-$Q$ timing & 8/8 pairs & $+0.04$ & 0/8 handoffs \\
-Schedule causality & Saturated null & 7/8 pairs & $+0.34$ & 7/7 observed nulls pass \\
-Schedule causality & Constant-$Q$ null & 8/8 pairs & $0.00$ & 8/8 observed nulls pass \\
-Allocator / RoPE & Trace parity (alloc./res.) & 10/10; 6/6 & 0.00 / 0.00 & Zero perturbation \\
-Allocator / RoPE & 32K default vs. expandable & 2/5 rescues & 57.80 / 1,510 & Alloc./res. spans; 784/50K rescues \\
+Pinned CPU & Analytical ($\Gamma=0$), raw / cal. & \RoundTwoGammaZeroAllRawHits{} / \RoundTwoGammaZeroAllCalHits & \RoundTwoGammaZeroAllRawMedAE{} / \RoundTwoGammaZeroAllCalMedAE & 102 matched evaluation cells \\
+Pinned CPU & Analytical (legacy $\Gamma$), raw / cal. & \RoundTwoGammaLegacyAllRawHits{} / \RoundTwoGammaLegacyAllCalHits & \RoundTwoGammaLegacyAllRawMedAE{} / \RoundTwoGammaLegacyAllCalMedAE & 102 matched evaluation cells \\
+Pinned CPU & FakeTensor, raw / cal. & \RoundTwoFakeRawHits{} / \RoundTwoFakeCalHits & \RoundTwoFakeRawMedAE{} / \RoundTwoFakeCalMedAE & 102 matched evaluation cells \\
+C2 LOCO & Analytical ($\Gamma=0$ / legacy), FakeTensor & \RoundTwoAnalyticalZeroLocoHits{} / \RoundTwoAnalyticalLegacyLocoHits{} / \RoundTwoFakeLocoHits & \RoundTwoAnalyticalZeroLocoMedAE{} / \RoundTwoAnalyticalLegacyLocoMedAE{} / \RoundTwoFakeLocoMedAE & In-cohort refits \\
+Schedule causality & Longer prompt at saturation & 8/8 pairs & $+26.40$ measured, $+36.01$ pred. & 8/8 handoffs; $+9.61$ excess \\
+Schedule causality & Constant-$Q$ timing & 8/8 pairs & $+0.04248$ CP--VT gap delta & 0/8 handoffs \\
+Schedule causality & Saturated null & 7 observed (+1 guard) & $+0.34$ & 7/7 pass; 8/8 after retry \\
+Schedule causality & Constant-$Q$ null & 8/8 pairs & $0.00$ & 8/8 pass \\
+Allocator / RoPE & Trace parity (allocated/reserved) & 10/10; 6/6 & 0.00 / 0.00 & 10 matched pairs \\
+Allocator / RoPE & Default versus expandable & 2/3 default-OOM configs rescued & 57.80 / 1,510 & Alloc./res. 32K spans; 784/50K rescues \\
 Allocator / RoPE & RoPE follow-up & 15/15 & 0 ULP & No mismatch reproduced \\
-Peak probe & Max-shape probe & 15/16 & 9.33 / 512.31 & Stage N/A; 1 guard \\
+Peak probe & Max-shape GPU probe & 15/16 & 9.33 MedAE / 512.31 MaxAE & Stage N/A; 16/16 after retry \\
 \bottomrule
 \end{tabular}
 \par\smallskip
 \begin{minipage}{0.98\textwidth}
-\footnotesize CPU and peak-probe errors are MedAE / MaxAE. Analytical CPU speedups over FakeTensor: 843.3$\times$ cold, 116,820$\times$ batch and 327,149$\times$ median warm. Prompt-length and timestamp contrasts replicate one configuration across eight clips. One saturated pair was guarded. Null tolerance is 1 MiB. Follow-up retries complete 8/8 saturated nulls and 16/16 probes (Supplementary Table~XLV).
+\footnotesize CPU errors are MedAE. Full-precision recheck flips zero hits. Local warm medians (10,000 calls) are \RoundTwoLocalAllMedianMs{}~ms across 102 cells and \RoundTwoLocalFirstMedianMs{}~ms on the first Clip-245 cell. Archived cold speedup is \RoundTwoArchivedColdRatio$\times$; FakeTensor warm timing used one pass. Prompt-length and timestamp contrasts repeat one schedule across eight clips. Null tolerance is 1~MiB. Retry reference details are in Supplementary Table~\suppref{27}{XLVII}.
 \end{minipage}
 \end{table*}

@@ -1,34 +1,35 @@
 \begin{table}[!t]
 \centering
-\caption{Unseen-Clip Generalization on 72 Stratified Cells (24 Held-Out Clips) and Schedule Ablations.}
+\caption{Unseen-Clip Generalization on 72 Cells Across 24 Held-Out Clips.}
 \label{tab:c2_generalization}
-\footnotesize
-\setlength{\tabcolsep}{1.5pt}
+\scriptsize
+\setlength{\tabcolsep}{2pt}
 \begin{tabular}{@{}lrrr@{}}
 \toprule
-Method / Cohort & Hits (95\% CI) & MedAE & MaxAE \\
+Method / Cohort & Hits & MedAE & MaxAE \\
 \midrule
-Majority class & 30/72 (31.0--53.2\%) & -- & -- \\
-Heuristic rule & 39/72 (42.7--65.2\%) & -- & -- \\
-Clip-245 lookup & 38/72 (41.4--63.9\%) & 11.83 & 332.93 \\
-Anchor ridge & 22/72 & 285.60 & 15,032.70 \\
+Majority class & 30/72 & -- & -- \\
+Heuristic rule & 39/72 & -- & -- \\
+Clip-245 lookup & 38/72 & 11.83 & 332.93 \\
+Anchor ridge (negative control) & 22/72 & 285.60 & 15,032.70 \\
+Multi-budget per-stage CV ridge & \RoundTwoRegressionPooledBCVRidgeHits & \RoundTwoRegressionPooledBCVRidgeMedAE & \RoundTwoRegressionPooledBCVRidgeMaxAE \\
 $W{+}\kappa B{+}\text{vis.}{+}\delta$ (peak) & -- & 455.27 & 771.66 \\
 \texttt{FakeTensor} (1-fwd) & -- & 431.63 & 2,473.05 \\
-End collapse (cal.) & 59/72 (71.5--89.1\%) & 9.02 & 51.85 \\
+\texttt{FakeTensorMode} (replay, raw) & \RoundTwoFakeCtwoRawHits & \RoundTwoFakeCtwoRawMedAE & \RoundTwoFakeCtwoRawMaxAE \\
+End collapse (cal., $\Gamma=0$) & \RoundTwoGammaZeroEndHits & \RoundTwoGammaZeroEndMedAE & \RoundTwoGammaZeroEndMaxAE \\
 \midrule
-Ours (raw, $\delta_s{=}0$) & 53/72 (62.4--82.4\%) & 46.40 & 94.87 \\
-\textbf{Ours (frozen cal.)} & \textbf{65/72} (81.3--95.2\%) & \textbf{7.27} & \textbf{51.77} \\
-\quad 0.5B & 49/56 & 5.66 & 31.22 \\
-\quad 7B & 16/16 & 32.52 & 51.77 \\
-Ours ($\Gamma{=}0$ if $J{=}1$) & 67/72 & 6.92 & 51.77 \\
-Ours (equal-clip) & 86.67\% (79.17--93.75\%) & 7.27 & -- \\
-Ours ($\ge 10$~MiB) & 42/42 (91.6--100.0\%) & 19.23 & 51.77 \\
-Ours (LOCO, within) & 64/72 (79.6--94.3\%) & 3.72 & 15.32 \\
-Ours (LOCO, 7B/all) & 16/16 (80.6--100\%) & 1.60 & 3.56 \\
+Ours ($\Gamma=0$, raw) & \RoundTwoGammaZeroCtwoRawHits & \RoundTwoGammaZeroCtwoRawMedAE & \RoundTwoGammaZeroCtwoRawMaxAE \\
+Ours ($\Gamma=0$, cal.) & \RoundTwoGammaZeroCtwoCalHits & \RoundTwoGammaZeroCtwoCalMedAE & \RoundTwoGammaZeroCtwoCalMaxAE \\
+\quad 0.5B & \RoundTwoGammaZeroCtwoSmallHits & \RoundTwoGammaZeroCtwoSmallMedAE & \RoundTwoGammaZeroCtwoSmallMaxAE \\
+\quad 7B & \RoundTwoGammaZeroCtwoLargeHits & \RoundTwoGammaZeroCtwoLargeMedAE & \RoundTwoGammaZeroCtwoLargeMaxAE \\
+Ours (legacy $\Gamma$, cal.) & \RoundTwoGammaLegacyCtwoCalHits & \RoundTwoGammaLegacyCtwoCalMedAE & \RoundTwoGammaLegacyCtwoCalMaxAE \\
+Ours (pred. margin $\ge10$~MiB) & 43/43 & 17.33 & 51.77 \\
+Ours (in-cohort LOCO, $\Gamma=0$) & \RoundTwoAnalyticalZeroLocoHits & \RoundTwoAnalyticalZeroLocoMedAE & \RoundTwoAnalyticalZeroLocoMaxAE \\
+7B in-cohort refit oracle (legacy) & 16/16 & 1.60 & 3.56 \\
 \midrule
-2 switches (4 endpts) & 4/4 (raw \& cal.) & 6.88 & 10.39 \\
-\midrule
-\multicolumn{4}{@{}p{0.96\columnwidth}@{}}{\footnotesize Errors in MiB. Three-class balanced acc. (mean recall): raw 61.1\%, cal. 88.3\%. Equal-clip CI uses duration-stratified bootstrap. The 10~MiB cutoff is exploratory; ridge and $\Gamma$ diagnostics are in Supplementary Tables~XX and XVIII.} \\
+2 switches (4 endpts), raw & 4/4 & 46.65 & 53.48 \\
+2 switches (4 endpts), cal. & 4/4 & 6.88 & 10.39 \\
 \bottomrule
 \end{tabular}
+\par\smallskip\footnotesize Errors in MiB. Equal-clip accuracy with clip-bootstrap 95\% intervals: $\Gamma=0$ \RoundTwoGammaZeroCtwoCalEqualClipPct\% [\RoundTwoGammaZeroCtwoCalEqualClipCIPctLow, \RoundTwoGammaZeroCtwoCalEqualClipCIPctHigh]\%; legacy \RoundTwoGammaLegacyCtwoCalEqualClipPct\% [79.17, 93.75]\% (duration-stratified). Supplementary Tables~\suppref{13}{XVIII} and \suppref{15}{XX} give the ablation tests and regression design.
 \end{table}

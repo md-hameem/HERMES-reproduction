@@ -1,21 +1,31 @@
 \begin{table*}[!t]
 \centering
-\caption{Comparison of Memory Estimators, Planners, Serving Profilers, Tracing, and Streaming Video-Language Systems.}
+\caption{Memory Planning, Runtime Profiling, and Replay-Scheduled Peak Estimation.}
 \label{tab:related_work}
 \scriptsize
-\setlength{\tabcolsep}{1.4pt}
-\begin{tabular}{@{}llllll@{}}
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}ll@{}}
 \toprule
-Work / Baseline & Scope & Peak / Planning & MedAE (MiB) & Warm CPU & Stage \& Parity \\
+Approach & Scope \\
 \midrule
-DNNMem, LLMem, xMem~\cite{gao2020dnnmem,kim2024llmem,shi2025xmem} & Static train/tune & Graph/CPU estimate & -- & -- & -- \\
-Checkmate, Rockmate~\cite{jain2020checkmate,zhao2023rockmate} & Rematerialization & Fixed-graph plan & -- & -- & -- \\
-FlexGen, VLMOpt~\cite{sheng2023flexgen,ukarande2026vlmopt} & Tiering/client & Profiled plan & -- & -- & -- \\
-vLLM~\cite{kwon2023pagedattention} & Serving engine & Cache-pool sizing & -- & -- & -- \\
-\texttt{FakeTensorMode}~\cite{ansel2024pytorch2} & Schedule trace & Operator shapes & 45.29 / 132.72 & 91.85~s & 86/102; 73/102 \\
-Flash-VStream, StreamingTOM, HERMES~\cite{zhang2025flashvstream,chen2026streamingtom,zhang2026hermes} & Streaming VLLMs & Whole-run peak only & -- & -- & Cache compression \\
-\textbf{This work} & FIFO streaming & FIFO, RoPE, dynamic cache & 50.11 / 9.03 & 0.28~ms & Six stages; parity \\
+DNNMem, LLMem, xMem~\cite{gao2020dnnmem,kim2024llmem,shi2025xmem} & Static graph, fine-tuning, or allocator simulation \\
+Checkmate, Rockmate~\cite{jain2020checkmate,zhao2023rockmate} & Fixed-graph rematerialization \\
+FlexGen~\cite{sheng2023flexgen}, VLMOpt~\cite{ukarande2026vlmopt} & Tensor tiering and \texttt{llama.cpp} vision offload/serialization, respectively \\
+vLLM~\cite{kwon2023pagedattention} & Serving cache-pool sizing \\
+Flash-VStream~\cite{zhang2025flashvstream}, HERMES~\cite{zhang2026hermes}, StreamingTOM~\cite{chen2026streamingtom} & Streaming video-language systems with cache compression \\
 \bottomrule
 \end{tabular}
-\par\footnotesize Tracing and lifecycle MedAE, warm CPU median and stage hits (raw/calibrated) use pinned 4.45.0.dev0. Lifecycle exact parity: 100 checks + 10 deterministic comparisons ($\times$12).
+\par\smallskip
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+Estimator & Raw hits & Raw MedAE & Cal. hits & Cal. MedAE \\
+\midrule
+\texttt{FakeTensorMode}~\cite{ansel2024pytorch2} (schedule trace) & \RoundTwoFakeRawHits & \RoundTwoFakeRawMedAE & \RoundTwoFakeCalHits & \RoundTwoFakeCalMedAE \\
+Analytical ($\Gamma=0$) & \RoundTwoGammaZeroAllRawHits & \RoundTwoGammaZeroAllRawMedAE & \RoundTwoGammaZeroAllCalHits & \RoundTwoGammaZeroAllCalMedAE \\
+Analytical (legacy $\Gamma$) & \RoundTwoGammaLegacyAllRawHits & \RoundTwoGammaLegacyAllRawMedAE & \RoundTwoGammaLegacyAllCalHits & \RoundTwoGammaLegacyAllCalMedAE \\
+\midrule
+\multicolumn{5}{@{}l@{}}{G3 max-shape GPU probe: Stage N/A, MedAE 9.33 / 11.93 (15 initial / 16 after retry), MaxAE 512.31.} \\
+\bottomrule
+\end{tabular}
+\par\smallskip\footnotesize Errors in MiB. The replay-based estimators share 102 pinned \texttt{4.45.0.dev0} cells.
 \end{table*}

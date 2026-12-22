@@ -10,9 +10,9 @@ Study & Backbones & Runtime & Clips / Scope & Cells (Runs) & Bottleneck & Outcom
 \midrule
 StreamingBench replay & OV 0.5B & 4.45 & 498 videos + 60 QA (784) & -- (2,495+60) & 4K FIFO / 784 & 4K $p{=}0.439$; 784 $-38.27$~MiB \\
 Anchor and budget sweep & OV 0.5B, 7B & 4.45 & Clips 453 + 245 & 21 (21) & VT/CP/QD & Raw/cal. 16/16 (26.56) \\
-Transition brackets & OV 0.5B, 7B & 4.45 & 6 held-out schedules & 14 (14) & VT/CP/QD & Raw 13/14; cal. 14/14 (8.27) \\
+Transition brackets & OV 0.5B, 7B & 4.45 & 6 held-out schedules & 14 (14) & VT/CP/QD & Raw 12/14; cal. 14/14 (8.73) \\
 Interventions and latency & OV 0.5B, 7B & 4.45 & 50 QA $\times$ 2; 5 QA $\times$ 2 $\times$ 12 & 100 + 120 & all/native & 100 + 10 ($\times$12); 7B $p{=}0.0010$ \\
-Unseen clips (C2) & OV 0.5B, 7B & 4.45 & 24 unseen + 2 switches & 76 (152) & VT/CP/QD & Raw 53/72; cal. 65/72; 4/4 switches \\
+Unseen clips (C2) & OV 0.5B, 7B & 4.45 & 24 unseen + 2 switches & 76 (152) & VT/CP/QD & Raw 51/72; cal. 67/72; 4/4 switches \\
 Capacity boundary (C3) & OV 7B & 4.45 & Clip 245, 16/24~GiB caps & 17 $\times$ 2 (34) & VT/CP/post-QA & 10 OK / 24 OOM (0.00 diff.) \\
 Runtime transfer (C1) & OV 0.5B, 7B & 4.57.1 & Clip 245, $J{=}0$ RoPE & 10 (20) & VT/CP & 7/10; corrected 10/10 (77.42) \\
 Cross-architecture (C4) & IV3 1B, 8B & 4.57.1 & 4 clips & 16 (32) & VT/CP & 14/16; corrected 16/16 (114.98) \\
@@ -24,5 +24,5 @@ Prospective transfer (G4) & OV / IV3 & 4.57.1 & 12 dev + 128 held out & 140 (140
 GPU follow-up (P1--P4) & OV / IV3 & 4.45/4.57.1 & Snapshots, rotary, timing & 79 (79) & Diagnostics & 79 OK; post-hoc 128/128 cal. \\
 \bottomrule
 \end{tabular}
-\par\smallskip\footnotesize OV = LLaVA-OneVision; IV3 = InternVL3. Errors in MiB; CPU analytical 82/102 raw, 95/102 cal.
+\par\smallskip\footnotesize OV = LLaVA-OneVision; IV3 = InternVL3. Errors in MiB; CPU analytical ($\Gamma=0$): 79/102 raw, 97/102 cal.
 \end{table*}

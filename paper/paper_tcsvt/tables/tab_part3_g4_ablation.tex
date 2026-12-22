@@ -1,28 +1,30 @@
-% Generated from part3_numbers_lock.json; do not edit.
+% Evidence: part3_numbers_lock.json and audit_round2_lock.json.
 \begin{table*}[!t]
 \centering
-\caption{Prospective Runtime-Transfer Ablation on 128 Held-Out Cells.}
+\caption{Prospective Runtime-Transfer Ablation on 128 Held-Out Cells. \texorpdfstring{$\delta_s=0$}{Zero offsets} on \textnormal{\texttt{InternVL3}} Cells.}
 \label{tab:part3-g4-ablation}
 \scriptsize
 \setlength{\tabcolsep}{3pt}
-\begin{tabular}{@{}lrrrrrr@{}}
+\begin{tabular}{@{}lrrrrrrr@{}}
 \toprule
-Component & Raw hits & Raw MedAE & Raw MaxAE & Cal. hits & Cal. MedAE & Cal. MaxAE \\
+Component & Raw hits & Raw MedAE & Raw MaxAE & Cal. hits & Cal. MedAE & Cal. MaxAE & Cal. configs \\
 \midrule
-Legacy (4.45) & 79/128 & 775.56 & 4,805.75 & 79/128 & 793.79 & 4,842.20 \\
-+ Rotary only & 79/128 & 731.64 & 4,662.06 & 79/128 & 749.86 & 4,698.51 \\
-+ Vision only & 79/128 & 775.56 & 4,805.75 & 79/128 & 793.79 & 4,842.20 \\
-+ Cast only & 79/128 & 190.89 & 4,797.05 & 87/128 & 216.45 & 4,833.50 \\
-+ Cache only & 128/128 & 200.46 & 2,766.26 & 128/128 & 178.91 & 2,766.26 \\
-Full (4.57.1) & 120/128 & 95.35 & 696.41 & 120/128 & 84.79 & 696.41 \\
-Full $-$ Vision & 128/128 & 123.20 & 696.41 & 128/128 & 117.94 & 696.41 \\
-Full $-$ Rotary & 120/128 & 165.45 & 540.29 & 120/128 & 144.22 & 540.29 \\
+Legacy (4.45) & 79/128 & 775.56 & 4,805.75 & 79/128 & 793.79 & 4,842.20 & 9/16 \\
++ Rotary only & 79/128 & 731.64 & 4,662.06 & 79/128 & 749.86 & 4,698.51 & 9/16 \\
++ Vision only & 79/128 & 775.56 & 4,805.75 & 79/128 & 793.79 & 4,842.20 & 9/16 \\
++ Cast only & 79/128 & 190.89 & 4,797.05 & 87/128 & 216.45 & 4,833.50 & 10/16 \\
++ Cache only & 128/128 & 200.46 & 2,766.26 & 128/128 & 178.91 & 2,766.26 & 16/16 \\
+Full (4.57.1) & 120/128 & 95.35 & 696.41 & 120/128 & 84.79 & 696.41 & 15/16 \\
+Full $-$ Vision & 128/128 & 123.20 & 696.41 & 128/128 & 117.94 & 696.41 & 16/16 \\
+Full $-$ Rotary & 120/128 & 165.45 & 540.29 & 120/128 & 144.22 & 540.29 & 15/16 \\
+Full $-$ Cast & 120/128 & 223.55 & 2,349.37 & 120/128 & 182.29 & 2,349.37 & 15/16 \\
+Full $-$ Cache & 79/128 & 27.89 & 4,653.36 & 79/128 & 27.13 & 4,689.81 & 9/16 \\
 \midrule
-+ P1 3-mask (post-hoc) & 128/128 & 23.86 & 81.68 & 128/128 & 16.66 & 60.56 \\
++ P1 3-mask (post-hoc) & 128/128 & 23.86 & 81.68 & 128/128 & 16.66 & 60.56 & 16/16 \\
 \bottomrule
 \end{tabular}
 \par\smallskip
 \begin{minipage}{0.98\textwidth}
-\footnotesize Errors in MiB; 128/128 replay cells completed. Full calibrated strata: OneVision 64/64, 76.44 MiB; InternVL3 56/64, 84.79 MiB; Native 32/32, 27.61 MiB; All 88/96, 125.41 MiB. All eight misses are InternVL3-1B/16K/all. Distinct configurations: full 15/16, cache-only 16/16. Simple baseline MedAE: $W+\kappa B$, 985.74; $W+\kappa B+\mathrm{vis}$, 567.19 (Supplementary Tables~XXXVII--XXXVIII, XLII--XLIII). P1 is post-hoc with zero fitted parameters.
+\footnotesize Errors in MiB. A configuration counts as a hit if all eight clips agree. The 9.125~MiB trace intercept gives Full 120/128 and 89.67~MiB MedAE, and +P1 128/128 and 16.66~MiB (Supplementary Table~\suppref{24}{XLII}). The frozen 18.90~MiB intercept has no archived empirical derivation. Uncalibrated $W{+}\kappa B$ and $W{+}\kappa B{+}\mathrm{vis}$ give 985.74/567.19~MiB MedAE, or 305.56/287.57 with leave-one-clip-out offsets (Supplementary Table~\suppref{23}{XXXVIII}). P1 is post-hoc and retains frozen offsets and intercept, with zero newly fitted parameters (Supplementary Tables~\suppref{24}{XLII}--\suppref{26}{XLV}).
 \end{minipage}
 \end{table*}
