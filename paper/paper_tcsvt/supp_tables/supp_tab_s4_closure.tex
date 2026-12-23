@@ -2,7 +2,7 @@
 \centering
 \caption{Stage hits by original calibrated two-stage margin (MiB), common membership across baselines. At a margin of at least 10~MiB, common margins under legacy $\Gamma$ give 42/42 hits (19.23~MiB MedAE). Own margins under primary $\Gamma=0$ give 43/43 (17.33~MiB MedAE, Main Table~VII).}
 \label{tab:supp_c2_margin_bins}
-\scriptsize\setlength{\tabcolsep}{3pt}
+\footnotesize\setlength{\tabcolsep}{3pt}
 \begin{tabular}{@{}lrrrrr@{}}
 \toprule
 Margin & Heuristic & Clip-245 lookup & Schedule-blind & Ours Raw & Ours Cal \\
@@ -20,7 +20,7 @@ $\ge50$ & 19/23 & 16/23 & 23/23 & 23/23 & 23/23 \\
 \centering
 \caption{Historical $\Gamma$ misses (9, 181, 226, 130, 132, 194, 282). Primary $\Gamma=0$ (Table~\ref{tab:supp_c2_72}) resolves 226, 194 and 282, leaving 9, 181, 429, 130 and 132. For 429 at 0.5B, $F=8$, 4K, all, predicted VT versus measured CP gives 2.74~MiB absolute error.}
 \label{tab:supp_c2_margin_misses}
-\scriptsize\setlength{\tabcolsep}{3pt}
+\footnotesize\setlength{\tabcolsep}{3pt}
 \begin{tabular}{@{}llllrr@{}}
 \toprule
 Cell & Pred. stage & Meas. winner & Meas. next & Pred. $\Delta_{1,2}$ & Meas. gap \\
@@ -40,7 +40,7 @@ Cell & Pred. stage & Meas. winner & Meas. next & Pred. $\Delta_{1,2}$ & Meas. ga
 \centering
 \caption{Schedule ablation with Primary $\Gamma=0$ and Historical $\Gamma$ (MiB); Exact Paired Aware-minus-Ablation Inference (Lower).}
 \label{tab:supp_c2_gamma}
-\scriptsize\setlength{\tabcolsep}{3pt}
+\footnotesize\renewcommand{\arraystretch}{0.91}\setlength{\tabcolsep}{3pt}
 \begin{tabular}{@{}lrrrrrr@{}}
 \toprule
 Variant & $\Gamma=0$ hits & MedAE & MaxAE & Legacy hits & MedAE & MaxAE \\
@@ -74,7 +74,7 @@ Legacy & Saturated proxy & 9,3 & 0.145996/0.437988 & 0.0737305/0.25 & 11,3 & 0.0
 \centering
 \caption{Algorithm~1 C3 Screening Contingencies and Always-Flag and Scalar Baselines.}
 \label{tab:supp_c3_screening}
-\scriptsize\setlength{\tabcolsep}{3pt}
+\footnotesize\renewcommand{\arraystretch}{0.91}\setlength{\tabcolsep}{3pt}
 \begin{tabular}{@{}llllrrrrrrrr@{}}
 \toprule
 Predictor & Threshold & Allocator & Unit & $n$ & E/OOM & E/OK & A/OOM & A/OK & Precision & Recall & Abstain \\
@@ -128,7 +128,7 @@ Always-Flag & $C_{\mathrm{usable}}$ & Expand. & Distinct & 11 & 5 & 6 & 0 & 0 & 
 \centering
 \caption{Training-Only Per-Stage Empirical Estimators: Anchor Negative Control, Multi-Budget, Multi-Scale, and Leave-One-Clip-Out Regression.}
 \label{tab:supp_anchor_regression}
-\scriptsize\setlength{\tabcolsep}{3pt}
+\footnotesize\renewcommand{\arraystretch}{0.91}\setlength{\tabcolsep}{3pt}
 \begin{tabular}{@{}llllrrrrr@{}}
 \toprule
 Features & Set & Estimator & $\alpha$ & Stage hits & Peak MedAE & Peak MaxAE & Direct MedAE & Direct MaxAE \\

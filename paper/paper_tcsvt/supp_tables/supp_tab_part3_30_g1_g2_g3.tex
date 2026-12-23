@@ -3,7 +3,7 @@
 \centering
 \caption{Pinned CPU stratified results and C2 leave-one-clip-out calibration.}
 \label{tab:supp-part3-cpu-1}
-\scriptsize
+\footnotesize\renewcommand{\arraystretch}{0.91}
 \setlength{\tabcolsep}{3pt}
 \begin{tabular}{@{}lllrrrrr@{}}
 \toprule
@@ -48,7 +48,7 @@ FakeTensor & c2 & LOCO & 53/72 & 3.65 & 24.72 & 6.36 & \mbox{[62.42, 82.41]} \\
 \centering
 \caption{G1 primary paired interventions by clip.}
 \label{tab:supp-part3-g1-1}
-\scriptsize
+\footnotesize\renewcommand{\arraystretch}{0.91}
 \setlength{\tabcolsep}{3pt}
 \begin{tabular}{@{}lllrrrl@{}}
 \toprule
@@ -82,7 +82,7 @@ prompt\_order & 492 & ok/ok & $+26.39941$ & $+36.01184$ & $-0.3185$ & qa\_decode
 \centering
 \caption{G1 paired null controls by clip.}
 \label{tab:supp-part3-g1-2}
-\scriptsize
+\footnotesize\renewcommand{\arraystretch}{0.91}
 \setlength{\tabcolsep}{3pt}
 \begin{tabular}{@{}lllrrrl@{}}
 \toprule
@@ -116,7 +116,7 @@ saturated & 492 & guard/ok & -- & -- & -- & -- \\
 \centering
 \caption{G1 factorial descriptive contrasts.}
 \label{tab:supp-part3-g1-factorial}
-\scriptsize
+\footnotesize
 \setlength{\tabcolsep}{3pt}
 \begin{tabular}{@{}llrrl@{}}
 \toprule
@@ -138,7 +138,7 @@ late-161\_vs\_late-11 & 408 & $+40.95020$ & $-0.3603$ & qa\_decode/chunk\_prefil
 \centering
 \caption{G1 fixed arm schedules with measured and calibrated predicted winners. For time322-344, all eight measurements and the $\Gamma=0$ replay select vision tower. The preregistered legacy $\Gamma$ prediction was chunk prefill.}
 \label{tab:supp-part3-g1-schedules}
-\scriptsize
+\footnotesize\renewcommand{\arraystretch}{0.91}
 \setlength{\tabcolsep}{4pt}
 \begin{tabular}{@{}llllll@{}}
 \toprule
@@ -172,7 +172,7 @@ G1 eight & order20 & $(32,20), (256,140)$ & qa\_decode & qa\_decode & qa\_decode
 \centering
 \caption{G1 complete-pair wall-clock delta summaries.}
 \label{tab:supp-part3-g1-wall}
-\scriptsize
+\footnotesize
 \setlength{\tabcolsep}{7pt}
 \begin{tabular}{@{}lrrrrrr@{}}
 \toprule
@@ -198,7 +198,7 @@ late-161\_vs\_late-11 & 2 & $-1.2900$ & $-0.8251$ & $-0.8251$ & 0.6574 & $-0.360
 \centering
 \caption{G1 saturated placement guard receipt.}
 \label{tab:supp-part3-g1-guard}
-\scriptsize
+\footnotesize
 \setlength{\tabcolsep}{3pt}
 \begin{tabular}{@{}lp{4.8in}@{}}
 \toprule
@@ -217,7 +217,7 @@ Retry/handling status & No paired retry in the locked G1 receipts; excluded from
 \centering
 \caption{G2 instrumentation parity (10 matched pairs).}
 \label{tab:supp-part3-g2-pairs}
-\scriptsize
+\footnotesize
 \setlength{\tabcolsep}{3pt}
 \begin{tabular}{@{}rrllrrrr@{}}
 \toprule
@@ -245,7 +245,7 @@ Budget & Cap & Allocator & Status & Lean alloc. & Trace alloc. & Res. delta & Wa
 \centering
 \caption{G2 targeted shared-RoPE follow-up (15 launches).}
 \label{tab:supp-part3-g2-guard}
-\scriptsize
+\footnotesize\renewcommand{\arraystretch}{0.91}
 \setlength{\tabcolsep}{6pt}
 \begin{tabular}{@{}lllcrr@{}}
 \toprule
@@ -274,7 +274,7 @@ Run & Status & Candidate & Parity & Cos max ULP & Sin max ULP \\
 \centering
 \caption{G3 max-shape peak-only probe results.}
 \label{tab:supp-part3-g3}
-\scriptsize
+\footnotesize\renewcommand{\arraystretch}{0.91}
 \setlength{\tabcolsep}{5pt}
 \begin{tabular}{@{}llrrrrr@{}}
 \toprule
@@ -308,7 +308,7 @@ Cell & Status & Lean peak & Probe peak & Probe AE & Legacy $\Gamma$ AE & GPU (s)
 \centering
 \caption{G3 probe guard receipt.}
 \label{tab:supp-part3-g3-guard}
-\scriptsize
+\footnotesize
 \setlength{\tabcolsep}{3pt}
 \begin{tabular}{@{}lp{4.8in}@{}}
 \toprule

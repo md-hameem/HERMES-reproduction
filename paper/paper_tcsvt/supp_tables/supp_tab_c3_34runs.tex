@@ -3,8 +3,8 @@
 \centering
 \caption{Complete 34-Run Stage~C3 OOM and Allocator Trial Matrix (17 Matched Allocator Pairs; 6 Repeated Configs; \capcode{expandable} = \capcode{expandable\_segments:True}). \capcode{ALLOC-RESCUE} marks default out of memory and expandable success. Its starred form \capcode{ALLOC-RESCUE*} marks the four pairs satisfying the historical reservation-above-cap abstention rule. \capcode{BOTH-OK} marks success with both allocators. Nine expandable passes across six configurations ($r/a\in[1.006,1.011]$).}
 \label{tab:supp_c3_34}
-\scriptsize
-\setlength{\tabcolsep}{2.0pt}
+\footnotesize\renewcommand{\arraystretch}{0.91}
+\setlength{\tabcolsep}{1.5pt}
 \begin{tabular}{@{}lcllllrrr@{}}
 \toprule
 Run ID & Cap & Cohort & Allocator & Status & Stage at OOM & Alloc. (MiB) & Res. (MiB) & $r/a$ \\

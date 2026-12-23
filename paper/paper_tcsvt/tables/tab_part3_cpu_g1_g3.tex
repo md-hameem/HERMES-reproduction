@@ -3,6 +3,7 @@
 \caption{Pinned-Runtime CPU, Schedule, Allocator, and Peak Diagnostics.}
 \label{tab:part3-cpu-g1-g3}
 \scriptsize
+\renewcommand{\arraystretch}{0.87}
 \setlength{\tabcolsep}{2pt}
 \begin{tabular}{@{}llrrl@{}}
 \toprule
@@ -24,6 +25,6 @@ Peak probe & Max-shape GPU probe & 15/16 & 9.33 MedAE / 512.31 MaxAE & Stage N/A
 \end{tabular}
 \par\smallskip
 \begin{minipage}{0.98\textwidth}
-\footnotesize CPU errors are MedAE. Full-precision recheck flips zero hits. Local warm medians (10,000 calls) are \RoundTwoLocalAllMedianMs{}~ms across 102 cells and \RoundTwoLocalFirstMedianMs{}~ms on the first Clip-245 cell. Archived cold speedup is \RoundTwoArchivedColdRatio$\times$; FakeTensor warm timing used one pass. One synthetic prompt-order schedule ($n=1$) yields identical effects across eight clips ($\mathrm{SD}=0$); the timestamp contrast likewise repeats one schedule. Null tolerance is 1~MiB. Retry reference details are in Supplementary Table~\suppref{26}{XLVII}.
+\footnotesize CPU errors are MedAE. Full-precision recheck flips zero hits. Local warm medians (10,000 calls) are \RoundTwoLocalAllMedianMs{}~ms across 102 cells and \RoundTwoLocalFirstMedianMs{}~ms on the first Clip-245 cell. Archived cold speedup is \RoundTwoArchivedColdRatio$\times$; FakeTensor warm timing used one pass. One synthetic prompt-order schedule ($n=1$) yields identical effects across eight clips ($\mathrm{SD}=0$); the timestamp contrast likewise repeats one schedule. Null tolerance is 1~MiB. Retry reference details are in Supplementary Table~\suppref{28}{XLVII}.
 \end{minipage}
 \end{table*}

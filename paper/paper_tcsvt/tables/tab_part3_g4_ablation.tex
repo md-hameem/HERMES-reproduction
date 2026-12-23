@@ -1,9 +1,10 @@
-% Evidence: part3_numbers_lock.json and audit_round2_lock.json.
+% Evidence: part3_numbers_lock.json, audit_round2_lock.json, and final_gpu_lock.json.
 \begin{table*}[!t]
 \centering
 \caption{Runtime Transfer on 128 G4 Cells, Prospective Peak Validation on 32 M2 Cells, and the 12-Cell M3 Sweep. \texorpdfstring{$\delta_s=0$}{Zero offsets} on \textnormal{\texttt{InternVL3}} Cells.}
 \label{tab:part3-g4-ablation}
-\scriptsize
+\footnotesize
+\renewcommand{\arraystretch}{0.87}
 \setlength{\tabcolsep}{3pt}
 \begin{tabular}{@{}lrrrrrrr@{}}
 \toprule
@@ -19,20 +20,21 @@ Full $-$ Vision & 128/128 & 123.20 & 696.41 & 128/128 & 117.94 & 696.41 & 16/16 
 Full $-$ Rotary & 120/128 & 165.45 & 540.29 & 120/128 & 144.22 & 540.29 & 15/16 \\
 Full $-$ Cast & 120/128 & 223.55 & 2,349.37 & 120/128 & 182.29 & 2,349.37 & 15/16 \\
 Full $-$ Cache & 79/128 & 27.89 & 4,653.36 & 79/128 & 27.13 & 4,689.81 & 9/16 \\
-\midrule
-+ P1 three-mask (post-hoc on G4) & 128/128 & 23.86 & 81.68 & 128/128 & 16.66 & 60.56 & 16/16 \\
++ P1 attention-coexistence (post-hoc on G4) & 128/128 & 23.86 & 81.68 & 128/128 & 16.66 & 60.56 & 16/16 \\
 Constant CP & 112/128 & -- & -- & 112/128 & -- & -- & 14/16 \\
 \midrule
 \multicolumn{8}{@{}l@{}}{\textbf{Prospective M2 (32 cells, all measured CP)}} \\
 Full & \FinalGpuTwoFullRawHits & \FinalGpuTwoFullRawMedAE & \FinalGpuTwoFullRawMaxAE & \FinalGpuTwoFullCalHits & \FinalGpuTwoFullCalMedAE & \FinalGpuTwoFullCalMaxAE & \FinalGpuTwoFullCalConfigs \\
-+ P1 three-mask & \FinalGpuTwoPoneRawHits & \FinalGpuTwoPoneRawMedAE & \FinalGpuTwoPoneRawMaxAE & \FinalGpuTwoPoneCalHits & \FinalGpuTwoPoneCalMedAE & \FinalGpuTwoPoneCalMaxAE & \FinalGpuTwoPoneCalConfigs \\
++ P1 attention-coexistence & \FinalGpuTwoPoneRawHits & \FinalGpuTwoPoneRawMedAE & \FinalGpuTwoPoneRawMaxAE & \FinalGpuTwoPoneCalHits & \FinalGpuTwoPoneCalMedAE & \FinalGpuTwoPoneCalMaxAE & \FinalGpuTwoPoneCalConfigs \\
 Constant CP & 32/32 & -- & -- & 32/32 & -- & -- & 8/8 \\
 \midrule
+M3 (12 cells, Clip 84): Full & \FinalGpuThreeFullRawHits & \FinalGpuThreeFullRawMedAE & \FinalGpuThreeFullRawMaxAE & \FinalGpuThreeFullCalHits & \FinalGpuThreeFullCalMedAE & \FinalGpuThreeFullCalMaxAE & -- \\
+M3 (12 cells, Clip 84): + P1 & \FinalGpuThreePoneRawHits & \FinalGpuThreePoneRawMedAE & \FinalGpuThreePoneRawMaxAE & \FinalGpuThreePoneCalHits & \FinalGpuThreePoneCalMedAE & \FinalGpuThreePoneCalMaxAE & -- \\
 M3 budget rule (4K$\to$VT, 16K$\to$CP) & 12/12 & -- & -- & 12/12 & -- & -- & -- \\
 \bottomrule
 \end{tabular}
 \par\smallskip
 \begin{minipage}{0.98\textwidth}
-\footnotesize Errors in MiB. Stage-only baselines are invariant to calibration. A configuration counts as a hit if all eight G4 or four M2 clips agree. M2 errors use attributed peaks; M3 sweeps Clip~84 (Supplementary Section~\suppref{27}{S7}). The 9.125~MiB trace intercept gives Full 120/128 and 89.67~MiB MedAE, and +P1 128/128 and 16.66~MiB (Supplementary Table~\suppref{23}{XLII}). The G4 P1 rescore retains frozen offsets and the 18.90~MiB intercept, with zero newly fitted parameters (Supplementary Tables~\suppref{23}{XLII}--\suppref{26}{XLV}).
+\footnotesize Errors in MiB. Stage-only baselines are invariant to calibration. A configuration counts as a hit if all eight G4 or four M2 clips agree. M2 errors use attributed peaks; M3 sweeps Clip~84 (Supplementary Section~\suppref{28}{S7}). The 9.125~MiB trace intercept gives Full 120/128 and 89.67~MiB MedAE, and +P1 128/128 and 16.66~MiB (Supplementary Table~\suppref{24}{XLII}). The G4 P1 rescore retains frozen offsets and the 18.90~MiB intercept, with zero newly fitted parameters (Supplementary Tables~\suppref{24}{XLII}--\suppref{27}{XLV}).
 \end{minipage}
 \end{table*}

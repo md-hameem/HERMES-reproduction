@@ -129,7 +129,7 @@ For G1 constant-$Q$ timing $P'=33137$ gives $42{,}320{,}896$~B scratch and the s
 \centering
 \caption{Exact Model-Geometry and Vision-Tower Constants (Bytes Exclude Resident RoPE/Visual-Position Buffers).}
 \label{tab:supp_params}
-\scriptsize\setlength{\tabcolsep}{4.0pt}
+\footnotesize\setlength{\tabcolsep}{4.0pt}
 \begin{tabular}{@{}lrrrr@{}}
 \toprule
 Parameter & OV 0.5B & OV 7B & IV3 1B & IV3 8B \\
@@ -259,7 +259,14 @@ The final archive \texttt{path\_d\_g6\_final\_gpu.zip} has 59 receipts, 61 resul
 
 \textbf{M2.} Four clips unseen in transformers 4.57.1 development and G4 (84, 370, 177 and 306, previously used only in legacy 4.45 G1/P2) were replayed at four model scales and 16K/50K budgets across eight G4 configurations. The three-turn schedule was \texttt{[[32, 11], [192, 161], [last\_cutoff, 30]]}. All 32 measured winners were chunk prefill, so constant-CP also scores 32/32. M2 validates peak magnitude on these prospective replays. Table~\ref{tab:g6-summary} summarizes attributed-peak error, and Table~\ref{tab:g6-ledger} gives every cell. Calibrated Full hits 16/16 OneVision and 12/16 InternVL3 (171.29/244.67~MiB MedAE). P1 reaches 16/16 for each family (16.14/5.11~MiB); raw medians are 26.95/5.11~MiB. The legacy 4.45 offsets flip the sign of the OneVision P1 residuals on 4.57.1: raw errors range from $-28.94$ to $-12.33$~MiB and calibrated errors from $+14.15$ to $+30.76$~MiB (Table~\ref{tab:g6-ledger}). The raw pooled MedAE is 10.72~MiB versus 11.63~MiB calibrated. Lean-peak scores are retained in the lock. Both synthetic \texttt{TorchDispatchMode} traces identify the allocator peak operator at layer 23, while Python-visible allocations fall short of that peak. The traces do not establish coexistence of all proposed blocks at peak (Table~\ref{tab:g6-trace}).
 
-\textbf{M3.} Clip 84 spans chunk sizes 4/8/16, OneVision 384 pixels/196 tokens per frame and InternVL3 448/256, at 4K and 16K. The 4K$\to$VT, 16K$\to$CP budget rule agrees with all 12 measured stages. The sweep measures peak magnitude and the stage transition on this clip. P1 is within 0.01~MiB for the three InternVL3 4K cells and reaches \FinalGpuThreePoneCalHits{} overall (Table~\ref{tab:g6-sweep}).
+\textbf{M3.} Clip 84 spans chunk sizes 4/8/16, OneVision 384 pixels/196 tokens per frame and InternVL3 448/256, at 4K and 16K. The 4K$\to$VT, 16K$\to$CP budget rule agrees with all 12 measured stages. The sweep measures peak magnitude and the stage transition on this clip. P1 is within 0.01~MiB for the three InternVL3 4K cells and reaches \FinalGpuThreePoneCalHits{} overall (Table~\ref{tab:g6-sweep}). Figure~\ref{fig:supp-video-crossover} extends the same analytical replay to six chunk sizes.
+
+\begin{figure*}[tbp]
+\centering
+\includegraphics[width=\textwidth]{supp_fig2_video_crossover.pdf}
+\caption{Calibrated Eq.~(S10) vision-to-chunk-prefill crossover on Clip~84. Contours show predicted whole-model peak allocation, with interpolation between sampled chunk sizes for display. Circles and triangles mark measured VT and CP winners, respectively. The model matches 12/12 M3 stages and gives 13.39~MiB median absolute error against attributed peaks. The boundary locations are analytical predictions.}
+\label{fig:supp-video-crossover}
+\end{figure*}
 
 \textbf{M4.} Expandable segments rescue both 16~GiB trials ($r/a=1.0077$ and $1.0112$). All four 24~GiB runs pass, with reserved savings of 4,104~MiB (OneVision) and 3,592~MiB (InternVL3). P1 errors include $+15.12$ and $-6.45$~MiB on the default 50K runs and $+0.28$~MiB on the InternVL3 rescue. Across all passing runs, absolute errors range from 0.28 to 68.80~MiB (Table~\ref{tab:g6-allocator}).
 

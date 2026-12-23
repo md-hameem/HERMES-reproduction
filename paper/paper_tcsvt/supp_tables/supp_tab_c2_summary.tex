@@ -3,8 +3,8 @@
 \centering
 \caption{Stage~C2 Subgroups, LOCO and Paired Schedule-Flip Summary (Historical $\Gamma$; Upper), Primary $\Gamma=0$ and Magnitude-Qualified Hits (Lower).}
 \label{tab:supp_c2_summary}
-\scriptsize\setlength{\tabcolsep}{2.0pt}
-\begin{tabular}{@{}llrrL{1.70in}L{1.90in}@{}}
+\footnotesize\renewcommand{\arraystretch}{0.91}\setlength{\tabcolsep}{2.0pt}
+\begin{tabular}{@{}llrrL{1.65in}L{1.76in}@{}}
 \toprule
 Breakdown Cohort & Scope ($n$) & Raw Acc. & Raw MedAE & Stage Acc.\ (95\% CI) & MedAE (MiB) \\
 \midrule
@@ -41,9 +41,9 @@ Clip-Clustered (24 clips) & 72 cells & 67.92\% & 44.57 & 86.67\% ([79.17, 93.75]
 Paired Switch ($t,Q$; 0.5B/16K/all) & Clip & Cutoffs (s) & $Q$ & $f_{\text{last}}$ & Peak KV & Meas. & Stage & Raw (Hit) & Cal. (Hit) \\
 \midrule
 \texttt{ctrl1-245-0.5b-f16-kv16000-all-cp} & 245 & \texttt{10,20,30,40,556} & 11 & 2 & 16,013 & 2,431.34 & \texttt{chunk\_prefill} & 2,379.65 (OK) & 2,422.74 (OK) \\
-\texttt{ctrl1-245-0.5b-f16-kv16000-all-qd} & 245 & \texttt{180,260,340,420,556} & 161 & 4 & 16,013 & 2,470.86 & \texttt{qa\_decode} & 2,431.41 (OK) & 2,467.86 (OK) \\
+\texttt{ctrl1-245-0.5b-f16-kv16000-all-qd} & 245 & \shortstack[l]{\texttt{180,260,340,}\\\texttt{420,556}} & 161 & 4 & 16,013 & 2,470.86 & \texttt{qa\_decode} & 2,431.41 (OK) & 2,467.86 (OK) \\
 \texttt{ctrl2-408-0.5b-f16-kv16000-all-cp} & 408 & \texttt{10,20,30,40,702} & 11 & 11 & 16,013 & 2,433.13 & \texttt{chunk\_prefill} & 2,379.65 (OK) & 2,422.74 (OK) \\
-\texttt{ctrl2-408-0.5b-f16-kv16000-all-qd} & 408 & \texttt{180,260,340,420,702} & 161 & 13 & 16,013 & 2,473.02 & \texttt{qa\_decode} & 2,431.41 (OK) & 2,467.86 (OK) \\
+\texttt{ctrl2-408-0.5b-f16-kv16000-all-qd} & 408 & \shortstack[l]{\texttt{180,260,340,}\\\texttt{420,702}} & 161 & 13 & 16,013 & 2,473.02 & \texttt{qa\_decode} & 2,431.41 (OK) & 2,467.86 (OK) \\
 \bottomrule
 \end{tabular}
 \par\footnotesize Historical $\Gamma$: duration-stratified 24-clip bootstrap 95\% CI (unstratified 77.5--95.0\%); clip sign/perm $p=0.0625$, secondary cell McNemar $p=0.03125$. Cell-level schedule contrast $+8.33$ pp (stratified clip-bootstrap 95\% CI $[2.56,15.94]$ pp). LOCO MedAE overall 3.72~MiB, unsaturated (6 cells) 2.10~MiB. Primary statistics below use the complete 24-clip bootstrap.

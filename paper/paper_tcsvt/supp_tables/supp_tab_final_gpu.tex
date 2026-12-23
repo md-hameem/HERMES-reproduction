@@ -2,7 +2,7 @@
 \centering
 \caption{Prospective peak-magnitude validation on 32 M2 replays.}
 \label{tab:g6-summary}
-\scriptsize\setlength{\tabcolsep}{5pt}
+\footnotesize\setlength{\tabcolsep}{5pt}
 \begin{tabular}{@{}llrrrr@{}}
 \toprule
 Variant & Mode & Stage hits & Configurations & MedAE & MaxAE \\
@@ -19,7 +19,7 @@ Full + P1 & RAW & 32/32 & 8/8 & 10.72 & 28.94 \\
 \centering
 \caption{Prospective replay ledger (M2).}
 \label{tab:g6-ledger}
-\scriptsize\setlength{\tabcolsep}{5pt}
+\footnotesize\renewcommand{\arraystretch}{0.91}\setlength{\tabcolsep}{5pt}
 \begin{tabular}{@{}llrlrrrrrr@{}}
 \toprule
 Clip & Model & Budget & Stage & Attr. peak & Lean peak & Full raw & Full cal. & P1 raw & P1 cal. \\
@@ -64,7 +64,7 @@ Clip & Model & Budget & Stage & Attr. peak & Lean peak & Full raw & Full cal. & 
 \centering
 \caption{Video-parameter sweep on Clip 84 (M3).}
 \label{tab:g6-sweep}
-\scriptsize\setlength{\tabcolsep}{5pt}
+\footnotesize\setlength{\tabcolsep}{5pt}
 \begin{tabular}{@{}llrrrlrrrrrr@{}}
 \toprule
 Clip & Model & $F$ & Pixels / tokens & Budget & Stage & Attr. peak & Lean peak & Full raw & Full cal. & P1 raw & P1 cal. \\
@@ -89,7 +89,7 @@ Clip & Model & $F$ & Pixels / tokens & Budget & Stage & Attr. peak & Lean peak &
 \centering
 \caption{Python-visible tensor snapshots and allocator peaks (M2).}
 \label{tab:g6-trace}
-\scriptsize\setlength{\tabcolsep}{5pt}
+\footnotesize\setlength{\tabcolsep}{5pt}
 \begin{tabular}{@{}lrrrrrr@{}}
 \toprule
 Model & $q$ & $k$ & Step & Allocator peak (B) & Boundary peak (B) & Exact / coexistence \\
@@ -104,7 +104,7 @@ Model & $q$ & $k$ & Step & Allocator peak (B) & Boundary peak (B) & Exact / coex
 \centering
 \caption{Modern allocator cap trials on Clip 245 (M4).}
 \label{tab:g6-allocator}
-\scriptsize\setlength{\tabcolsep}{5pt}
+\footnotesize\setlength{\tabcolsep}{5pt}
 \begin{tabular}{@{}lrrllrrrrl@{}}
 \toprule
 Model & Budget & Cap & Allocator & Status & Allocated & Reserved & P1 pred. & $r/a$ & Pool / usable \\

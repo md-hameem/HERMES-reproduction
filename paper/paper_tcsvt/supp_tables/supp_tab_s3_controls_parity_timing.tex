@@ -3,7 +3,7 @@
 \centering
 \caption{Supporting 16~GiB Guarded Logits/Capture Controls (Upper) and Alternating-Order Capture Timing on Clip~453 (Lower).}
 \label{tab:supp_controls_capture}
-\scriptsize\setlength{\tabcolsep}{3pt}
+\footnotesize\setlength{\tabcolsep}{3pt}
 \begin{tabular}{@{}lrrrr@{}}
 \toprule
 Comparison & Clips & $\Delta$ Alloc.\ (MiB) & $\Delta$ Res.\ (MiB) & Parity \\
@@ -27,7 +27,7 @@ Lean TTFT & Capture first & 6 & $+52.29$ & CI $[-154.26, +120.78]$ \\
 \centering
 \caption{32~GiB Reference Boundary Crossings (4 Cells) and Exact 4K Greedy Parity (100/100 Across 10 Clips, 50 Questions per Backbone).}
 \label{tab:supp_cap_parity}
-\scriptsize\setlength{\tabcolsep}{3pt}
+\footnotesize\setlength{\tabcolsep}{3pt}
 \begin{tabular}{@{}lrrcc@{}}
 \toprule
 Cell & Alloc. (MiB) & Res. (MiB) & Below 16~GiB (Alloc./Res.) & Below 24~GiB (Alloc./Res.) \\
@@ -46,7 +46,7 @@ Cell & Alloc. (MiB) & Res. (MiB) & Below 16~GiB (Alloc./Res.) & Below 24~GiB (Al
 \centering
 \caption{Alternating-Order Full-Stack Timing on Clip~453 (4K, $F{=}16$): 12 Summary Rows (Upper), All 24 Individual Paired Differences (Lower). Six Pairs per Order and Scale; Pooled Exact Wilcoxon $p$, Bonferroni $\alpha/12=0.00417$.}
 \label{tab:supp_t7_stack}
-\scriptsize\setlength{\tabcolsep}{3.5pt}
+\footnotesize\renewcommand{\arraystretch}{0.91}\setlength{\tabcolsep}{3.5pt}
 \begin{tabular}{@{}llrrrrrrr@{}}
 \toprule
 & & \multicolumn{3}{c}{Native First ($n{=}6$)} & \multicolumn{3}{c}{Stack First ($n{=}6$)} & \\

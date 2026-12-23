@@ -3,7 +3,7 @@
 \centering
 \caption{Complete 16-Cell Held-Out Sweep Ledger on Clip~245 (LLaVA-OneVision, \capcode{4.45.0.dev0}; $\Delta{=}\text{Pred.}-\text{Alloc.}$). All 16/scored 15 MedAE: raw 66.86/67.05~MiB; calibrated 26.56/23.98~MiB. \textsuperscript{*}The 7B/F16/50K/native capacity-control cell is excluded only from the 15-cell scored subset.}
 \label{tab:supp_clip245}
-\scriptsize\setlength{\tabcolsep}{1.1pt}
+\footnotesize\renewcommand{\arraystretch}{0.91}\setlength{\tabcolsep}{1.1pt}
 \begin{tabular}{@{}lrrlrrrrrrrrrllr@{}}
 \toprule
 Scale & $F$ & KV & Arm & Raw ($\delta{=}0$) & $\delta_s$ & Cal. Pred. & Alloc. & Res. & $\Delta$ & $|\Delta|\,\%$ & Naive & $r/a$ & Win & Next & Margin \\

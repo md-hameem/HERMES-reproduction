@@ -2,7 +2,8 @@
 \centering
 \caption{Original and Retrospective Lifecycle Equations for Runtime (C1) and Cross-Architecture (C4) Transfer to \textnormal{\texttt{Transformers 4.57.1}}.}
 \label{tab:c1_c4}
-\scriptsize
+\footnotesize
+\renewcommand{\arraystretch}{0.87}
 \setlength{\tabcolsep}{2.0pt}
 \begin{tabular*}{0.96\textwidth}{@{\extracolsep{\fill}}llrrr@{}}
 \toprule
@@ -15,7 +16,7 @@ C1: OV (10) & Original 4.45 cal. & 7/10 & 642.88 & 4,389.67 \\
 C4: IV3 (16) & Original zero-offset & 14/16 & 114.99 & 4,025.63 \\
 \textbf{C4: IV3 (16)} & \textbf{Retrospective oracle reconstruction} & \textbf{16/16} & \textbf{114.98} & 696.57 \\
 \midrule
-\multicolumn{5}{@{}p{0.96\textwidth}@{}}{\footnotesize Errors in MiB. Retrospective \texttt{4.57.1} rescoring includes dynamic RoPE ($18qd_h/4qd_h$), $-4Vn$ (FP32 logit cast in CP), and $-\kappa c$/$-2\kappa c$ (tuple duplication superseded by \texttt{DynamicCache}). For C1+C4, applying prospective Full gives 23/26 hits (13/16 on C4), and post-hoc three-mask + P1 gives 26/26 (Supplementary Table~\suppref{26}{XLV}).} \\
+\multicolumn{5}{@{}p{0.96\textwidth}@{}}{\footnotesize Errors in MiB. Retrospective \texttt{4.57.1} rescoring includes dynamic RoPE ($18qd_h/4qd_h$), $-4Vn$ (FP32 logit cast in CP), and $-\kappa c$/$-2\kappa c$ (tuple duplication superseded by \texttt{DynamicCache}). For C1+C4, applying prospective Full gives 23/26 hits (13/16 on C4), and post-hoc + P1 attention-coexistence gives 26/26 (Supplementary Table~\suppref{27}{XLV}).} \\
 \bottomrule
 \end{tabular*}
 \end{table*}

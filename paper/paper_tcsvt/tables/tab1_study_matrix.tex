@@ -3,6 +3,7 @@
 \caption{Execution Matrix for the Baseline, Generalization, Capacity, Diagnostic, and Runtime-Transfer Studies.}
 \label{tab:study_matrix}
 \footnotesize
+\renewcommand{\arraystretch}{0.87}
 \setlength{\tabcolsep}{1.2pt}
 \begin{tabular}{@{}llllrll@{}}
 \toprule
@@ -25,5 +26,5 @@ GPU follow-up (P1--P4) & OV / IV3 & 4.45/4.57.1 & Snapshots, rotary, timing & 79
 Prospective closure (M1--M5) & OV / IV3 & Both & 59 jobs, 61 result payloads & 59 (59) & VT/CP & \shortstack[l]{2,495 lengths; M2 32/32; M3 12/12\\2/2 rescues; 16K parity 10/10} \\
 \bottomrule
 \end{tabular}
-\par\smallskip\footnotesize OV = LLaVA-OneVision; IV3 = InternVL3. The P1 snapshot study motivates the three-mask attention term ($+$P1), tested prospectively in M2. Errors in MiB; CPU analytical ($\Gamma=0$): 79/102 raw, 97/102 cal.
+\par\smallskip\footnotesize OV = LLaVA-OneVision; IV3 = InternVL3. The snapshot study motivates the + P1 attention-coexistence term, applied to the prospective M2 measurements. Errors in MiB; CPU analytical ($\Gamma=0$): 79/102 raw, 97/102 cal.
 \end{table*}

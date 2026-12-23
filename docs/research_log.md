@@ -4963,3 +4963,10 @@ The CPU test replayed all 25 sample 423 FIFO 784 chunks with the archived frame 
 - Objective and files. Corrected the escaped multiplication sign in `main.tex` and synced S6/S7 and Tables XLV and LI in `supplementary.tex`, `supp_tab_gpu_closure.tex`, and `supp_tab_final_gpu.tex`. Rebuilt the repository PDFs. Contribution 4 already ended with a period, which renders cleanly in its first-page column.
 - [VERIFIED] Full LaTeX/BibTeX passes produced 11 and 30 pages with no warnings, overfull boxes or Type 3 fonts. Fig. 4 renders `×` and `+`, with zero stray `imes` tokens. All 67 table captions, six figure captions, 71 cross-PDF links and eight lock checks passed. `FROZEN_DIFF_COUNT = 0`.
 - [HYPOTHESIS] Exact intra-operator coexistence and target-device fit remain unverified. Next gate is coauthor review and release approval.
+
+## 238. Commit 33c — Table production and video crossover audit (2026-12-23)
+
+- Objective and files. Updated the main manuscript and table fragments, supplementary table typography and terminology, and added `build_video_crossover.py` with its vector Supplementary Fig. 2. Rebuilt both repository PDFs and updated project status and the [audit report](reports/2026-12-23_commit33c_production_audit.md).
+- [VERIFIED] Table XI page 9 renders both locked M3 predictor rows. The integer crossover sweep matches 12/12 measured winners with 13.39 MiB calibrated MedAE and identifies a single modeled transition for each front-end and chunk-size combination. The font audit retains 8 pt on seven main and 53 supplementary tables.
+- [VERIFIED] Full LaTeX/BibTeX builds give 11 and 32 pages, 344.21 pt portrait clearance, zero warnings, overfulls, unresolved references or Type 3 fonts, seven figure and 67 table captions, and 71 verified cross-PDF links. All eight lock checks pass. `FROZEN_DIFF_COUNT = 0`.
+- [HYPOTHESIS] Modeled crossover locations between measured budgets and beyond the measured chunk sizes await direct testing. Next gate is coauthor review and release approval.
