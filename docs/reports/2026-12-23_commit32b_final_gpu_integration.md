@@ -12,6 +12,8 @@
 
 [VERIFIED] M2 and M3 manuscript errors use attributed peaks. The lock also retains the lean-peak scores and checks them against every receipt. M2 both synthetic allocator peaks occur in scaled dot-product attention at layer 23. Both traces report false for exact peak observation and full tensor coexistence. The archive identifies the RTX 4080 host and third driver stack, 580.105.08.
 
+[VERIFIED] A scoped Git attribute preserves LF byte identity for the final lock and extracted inventory on Windows checkouts.
+
 [VERIFIED] Both PDFs passed the full LaTeX and BibTeX build. Main has 11 pages, an 181-word abstract and 344.21 pt clearance with three portrait placeholders. The supplement has 31 pages and references [1]–[7] alone on its final page. All 67 table-caption placements, including two supplement continuations, and all six figure-caption placements passed. All 70 cross-PDF links and 18 printed P4 timing rows passed. Both PDFs have three clickable ORCID links each and zero compiler warnings, overfull boxes, unresolved references or Type 3 fonts. All pages were visually inspected. All eight lock checks passed and `FROZEN_DIFF_COUNT = 0`.
 
 [HYPOTHESIS] Intra-operator tensor coexistence at the exact allocator peak and target-device fit remain unverified. The next gate is coauthor review and approval of the three-author release.
