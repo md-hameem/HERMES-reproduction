@@ -1,5 +1,7 @@
 # HERMES project status
 
+[VERIFIED] 23 December 2026 — Commit 33b corrects the Fig. 4 marker caption and aligns S6/S7 with the prospective peak-magnitude wording. Both repository PDFs rebuild at 11 and 30 pages. All eight lock checks pass and `FROZEN_DIFF_COUNT = 0`. [HYPOTHESIS] Exact intra-operator coexistence and target allocator fit remain open. Next gate is coauthor review and release approval.
+
 [VERIFIED] 23 December 2026 — [Commit 33 zero-GPU audit](reports/2026-12-23_commit33_round3_closure.md). Main 11 pages, supplement 30 pages with final references alone, 192-word abstract and 344.21 pt portrait clearance. All 67 table and six figure captions, 71 cross-PDF links, and eight lock checks pass. `FROZEN_DIFF_COUNT = 0`. [HYPOTHESIS] Exact intra-operator coexistence and target allocator fit remain open. Next gate is coauthor review and release approval.
 
 [VERIFIED] 23 December 2026 — Commit 32d completes the pre-handoff wording audit. The isolated builds produce 11 main pages and 31 supplementary pages, with a 198-word abstract and 344.21 pt three-portrait clearance. All eight lock checks passed and `FROZEN_DIFF_COUNT = 0`. [HYPOTHESIS] Exact allocator-peak coexistence and target-device fit remain unverified. Next gate is coauthor review and release approval.

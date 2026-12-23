@@ -4957,3 +4957,9 @@ The CPU test replayed all 25 sample 423 FIFO 784 chunks with the archived frame 
 - [VERIFIED] Read-only evidence checks reproduced transition and probe errors, G1 stage winners, G4/M2/M3 baselines, and the M2 offset sign reversal. Preserved the factual-relocation result and citations [10] and [14]. No GPU runs or lock and archive edits.
 - [VERIFIED] Full `pdflatex`, `bibtex`, and two final `pdflatex` passes produced 11 and 30 pages, a 192-word abstract, 344.21 pt portrait clearance, and zero warnings, overfull boxes, unresolved references or Type 3 fonts. All 67 table caption checks, six figure captions, 71 cross-PDF links, and eight locks passed. Visually inspected the rebuilt material in color and grayscale. `FROZEN_DIFF_COUNT = 0`.
 - [HYPOTHESIS] Exact intra-operator coexistence and target-device fit remain unverified. Next gate is coauthor review and release approval.
+
+## 237. Commit 33b — Figure caption and prospective wording (2026-12-23)
+
+- Objective and files. Corrected the escaped multiplication sign in `main.tex` and synced S6/S7 and Tables XLV and LI in `supplementary.tex`, `supp_tab_gpu_closure.tex`, and `supp_tab_final_gpu.tex`. Rebuilt the repository PDFs. Contribution 4 already ended with a period, which renders cleanly in its first-page column.
+- [VERIFIED] Full LaTeX/BibTeX passes produced 11 and 30 pages with no warnings, overfull boxes or Type 3 fonts. Fig. 4 renders `×` and `+`, with zero stray `imes` tokens. All 67 table captions, six figure captions, 71 cross-PDF links and eight lock checks passed. `FROZEN_DIFF_COUNT = 0`.
+- [HYPOTHESIS] Exact intra-operator coexistence and target-device fit remain unverified. Next gate is coauthor review and release approval.
