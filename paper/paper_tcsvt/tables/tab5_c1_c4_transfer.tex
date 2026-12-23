@@ -10,10 +10,10 @@ Suite & Protocol & Stage Acc. & MedAE & MaxAE \\
 \midrule
 C1: OV (10) & Original 4.45 raw & 7/10 & 603.11 & 4,353.22 \\
 C1: OV (10) & Original 4.45 cal. & 7/10 & 642.88 & 4,389.67 \\
-\textbf{C1: OV (10)} & \textbf{Retrosp.\ 4.57.1 Diff} & \textbf{10/10} & \textbf{77.42} & 548.32 \\
+\textbf{C1: OV (10)} & \textbf{Retrospective oracle reconstruction} & \textbf{10/10} & \textbf{77.42} & 548.32 \\
 \midrule
 C4: IV3 (16) & Original zero-offset & 14/16 & 114.99 & 4,025.63 \\
-\textbf{C4: IV3 (16)} & \textbf{Retrosp.\ 4.57.1 Diff} & \textbf{16/16} & \textbf{114.98} & 696.57 \\
+\textbf{C4: IV3 (16)} & \textbf{Retrospective oracle reconstruction} & \textbf{16/16} & \textbf{114.98} & 696.57 \\
 \midrule
 \multicolumn{5}{@{}p{0.96\textwidth}@{}}{\footnotesize Errors in MiB. Retrospective \texttt{4.57.1} rescoring includes dynamic RoPE ($18qd_h/4qd_h$), $-4Vn$ (FP32 logit cast in CP), and $-\kappa c$/$-2\kappa c$ (tuple duplication superseded by \texttt{DynamicCache}). For C1+C4, applying prospective Full gives 23/26 hits (13/16 on C4), and post-hoc three-mask + P1 gives 26/26 (Supplementary Table~\suppref{26}{XLV}).} \\
 \bottomrule

@@ -1,5 +1,5 @@
 % Generated from Part 3 and audit closure locks; do not edit.
-\begin{table}[H]
+\begin{table}[tbp]
 \centering
 \caption{Pinned CPU stratified results and C2 leave-one-clip-out calibration.}
 \label{tab:supp-part3-cpu-1}
@@ -9,16 +9,16 @@
 \toprule
 Method & Cohort & Mode & Hits & MedAE & MaxAE & MeanAE & Wilson 95\% \\
 \midrule
-analytical & all & cal & 95/102 & 9.03 & 63.88 & 17.05 & \mbox{[86.51, 96.64]} \\
-analytical & all & raw & 82/102 & 50.11 & 106.98 & 56.74 & \mbox{[71.65, 86.93]} \\
-analytical & c2 & cal & 65/72 & 7.27 & 51.77 & 15.00 & \mbox{[81.26, 95.21]} \\
-analytical & c2 & raw & 53/72 & 46.40 & 94.87 & 53.39 & \mbox{[62.42, 82.41]} \\
-analytical & extra & cal & 14/14 & 8.27 & 61.17 & 17.22 & \mbox{[78.47, 100.00]} \\
-analytical & extra & raw & 13/14 & 49.47 & 104.27 & 58.43 & \mbox{[68.53, 98.73]} \\
-analytical & sweep & cal & 16/16 & 26.56 & 63.88 & 26.12 & \mbox{[80.64, 100.00]} \\
-analytical & sweep & raw & 16/16 & 66.86 & 106.98 & 70.35 & \mbox{[80.64, 100.00]} \\
-analytical & sweep\_extra & cal & 30/30 & 10.16 & 63.88 & 21.97 & \mbox{[88.65, 100.00]} \\
-analytical & sweep\_extra & raw & 29/30 & 61.25 & 106.98 & 64.79 & \mbox{[83.33, 99.41]} \\
+Analytical (legacy $\Gamma$) & all & cal & 95/102 & 9.03 & 63.88 & 17.05 & \mbox{[86.51, 96.64]} \\
+Analytical (legacy $\Gamma$) & all & raw & 82/102 & 50.11 & 106.98 & 56.74 & \mbox{[71.65, 86.93]} \\
+Analytical (legacy $\Gamma$) & c2 & cal & 65/72 & 7.27 & 51.77 & 15.00 & \mbox{[81.26, 95.21]} \\
+Analytical (legacy $\Gamma$) & c2 & raw & 53/72 & 46.40 & 94.87 & 53.39 & \mbox{[62.42, 82.41]} \\
+Analytical (legacy $\Gamma$) & extra & cal & 14/14 & 8.27 & 61.17 & 17.22 & \mbox{[78.47, 100.00]} \\
+Analytical (legacy $\Gamma$) & extra & raw & 13/14 & 49.47 & 104.27 & 58.43 & \mbox{[68.53, 98.73]} \\
+Analytical (legacy $\Gamma$) & sweep & cal & 16/16 & 26.56 & 63.88 & 26.12 & \mbox{[80.64, 100.00]} \\
+Analytical (legacy $\Gamma$) & sweep & raw & 16/16 & 66.86 & 106.98 & 70.35 & \mbox{[80.64, 100.00]} \\
+Analytical (legacy $\Gamma$) & sweep\_extra & cal & 30/30 & 10.16 & 63.88 & 21.97 & \mbox{[88.65, 100.00]} \\
+Analytical (legacy $\Gamma$) & sweep\_extra & raw & 29/30 & 61.25 & 106.98 & 64.79 & \mbox{[83.33, 99.41]} \\
 fake & all & cal & 73/102 & 132.72 & 1,320.69 & 109.26 & \mbox{[62.16, 79.42]} \\
 fake & all & raw & 86/102 & 45.29 & 1,228.69 & 64.35 & \mbox{[76.03, 90.11]} \\
 fake & c2 & cal & 47/72 & 133.78 & 162.72 & 97.27 & \mbox{[53.76, 75.25]} \\
@@ -44,7 +44,7 @@ FakeTensor & c2 & LOCO & 53/72 & 3.65 & 24.72 & 6.36 & \mbox{[62.42, 82.41]} \\
 \end{minipage}
 \end{table}
 
-\begin{table}[H]
+\begin{table}[tbp]
 \centering
 \caption{G1 primary paired interventions by clip.}
 \label{tab:supp-part3-g1-1}
@@ -78,7 +78,7 @@ prompt\_order & 492 & ok/ok & $+26.39941$ & $+36.01184$ & $-0.3185$ & qa\_decode
 \end{minipage}
 \end{table}
 
-\begin{table}[H]
+\begin{table}[tbp]
 \centering
 \caption{G1 paired null controls by clip.}
 \label{tab:supp-part3-g1-2}
@@ -112,7 +112,7 @@ saturated & 492 & guard/ok & -- & -- & -- & -- \\
 \end{minipage}
 \end{table}
 
-\begin{table}[H]
+\begin{table}[tbp]
 \centering
 \caption{G1 factorial descriptive contrasts.}
 \label{tab:supp-part3-g1-factorial}
@@ -134,41 +134,41 @@ late-161\_vs\_late-11 & 408 & $+40.95020$ & $-0.3603$ & qa\_decode/chunk\_prefil
 \end{tabular}
 \end{table}
 
-\begin{table}[H]
+\begin{table}[tbp]
 \centering
-\caption{G1 fixed arm schedules and calibrated predicted winners. The chunk prefill winner for time322-344 is the preregistered historical $\Gamma$ prediction falsified by G1.}
+\caption{G1 fixed arm schedules with measured and calibrated predicted winners. For time322-344, all eight measurements and the $\Gamma=0$ replay select vision tower. The preregistered legacy $\Gamma$ prediction was chunk prefill.}
 \label{tab:supp-part3-g1-schedules}
 \scriptsize
 \setlength{\tabcolsep}{4pt}
-\begin{tabular}{@{}lllr@{}}
+\begin{tabular}{@{}llllll@{}}
 \toprule
-Clip & Arm & $(t_k,Q_k)$ pairs & Predicted winner \\
+Clip & Arm & $(t_k,Q_k)$ pairs & Legacy $\Gamma$ pred. & Meas. winner & $\Gamma=0$ pred. \\
 \midrule
-G1 eight & time326-346 & $(326,30), (346,30)$ & vision\_tower \\
-G1 eight & saturated140 & $(192,140), (256,20)$ & qa\_decode \\
-G1 eight & time324-346 & $(324,30), (346,30)$ & vision\_tower \\
-G1 eight & saturated20 & $(192,20), (256,140)$ & qa\_decode \\
-G1 eight & time322-344 & $(322,30), (344,30)$ & chunk\_prefill \\
-G1 eight & time326-344 & $(326,30), (344,30)$ & vision\_tower \\
-G1 eight & order140 & $(32,140), (256,20)$ & chunk\_prefill \\
-G1 eight & order20 & $(32,20), (256,140)$ & qa\_decode \\
-245 & early-11 & $(10,11), (20,11), (30,11), (40,11), (556,11)$ & chunk\_prefill \\
-245 & late-161 & $(180,161), (260,161), (340,161), (420,161), (556,161)$ & qa\_decode \\
-245 & late-11 & $(180,11), (260,11), (340,11), (420,11), (556,11)$ & chunk\_prefill \\
-245 & early-161 & $(10,161), (20,161), (30,161), (40,161), (556,161)$ & qa\_decode \\
-408 & early-11 & $(10,11), (20,11), (30,11), (40,11), (702,11)$ & chunk\_prefill \\
-408 & late-11 & $(180,11), (260,11), (340,11), (420,11), (702,11)$ & chunk\_prefill \\
-408 & late-161 & $(180,161), (260,161), (340,161), (420,161), (702,161)$ & qa\_decode \\
-408 & early-161 & $(10,161), (20,161), (30,161), (40,161), (702,161)$ & qa\_decode \\
+G1 eight & time326-346 & $(326,30), (346,30)$ & vision\_tower & vision\_tower & vision\_tower \\
+G1 eight & saturated140 & $(192,140), (256,20)$ & qa\_decode & qa\_decode & qa\_decode \\
+G1 eight & time324-346 & $(324,30), (346,30)$ & vision\_tower & vision\_tower & vision\_tower \\
+G1 eight & saturated20 & $(192,20), (256,140)$ & qa\_decode & qa\_decode\textsuperscript{a} & qa\_decode \\
+G1 eight & time322-344 & $(322,30), (344,30)$ & chunk\_prefill & vision\_tower & vision\_tower \\
+G1 eight & time326-344 & $(326,30), (344,30)$ & vision\_tower & vision\_tower & vision\_tower \\
+G1 eight & order140 & $(32,140), (256,20)$ & chunk\_prefill & chunk\_prefill & chunk\_prefill \\
+G1 eight & order20 & $(32,20), (256,140)$ & qa\_decode & qa\_decode & qa\_decode \\
+245 & early-11 & $(10,11), (20,11), (30,11), (40,11), (556,11)$ & chunk\_prefill & chunk\_prefill & chunk\_prefill \\
+245 & late-161 & $(180,161), (260,161), (340,161), (420,161), (556,161)$ & qa\_decode & qa\_decode & qa\_decode \\
+245 & late-11 & $(180,11), (260,11), (340,11), (420,11), (556,11)$ & chunk\_prefill & chunk\_prefill & chunk\_prefill \\
+245 & early-161 & $(10,161), (20,161), (30,161), (40,161), (556,161)$ & qa\_decode & qa\_decode & qa\_decode \\
+408 & early-11 & $(10,11), (20,11), (30,11), (40,11), (702,11)$ & chunk\_prefill & chunk\_prefill & chunk\_prefill \\
+408 & late-11 & $(180,11), (260,11), (340,11), (420,11), (702,11)$ & chunk\_prefill & chunk\_prefill & chunk\_prefill \\
+408 & late-161 & $(180,161), (260,161), (340,161), (420,161), (702,161)$ & qa\_decode & qa\_decode & qa\_decode \\
+408 & early-161 & $(10,161), (20,161), (30,161), (40,161), (702,161)$ & qa\_decode & qa\_decode & qa\_decode \\
 \bottomrule
 \end{tabular}
 \par\smallskip
 \begin{minipage}{0.98\textwidth}
-\footnotesize Fixed G1 replay schedules; time in seconds; $Q_k$ is prompt length. G1 eight: 84, 370, 177, 306, 34, 283, 107, 492. G4 eight: 349, 5, 330, 490, 328, 12, 109, 493. Exclude parent, parity, Path B, C2 and prior 50. Last annotated cutoff $\geq350$ s; sort eligible IDs, seed 20261219 and shuffle, retain first clip per $\lceil t/2\rceil$, order by duration, draw one clip per 16 equal-size rank bins, alternating draws into G1 and G4.
+\footnotesize $^{\mathrm{a}}$ Seven observed winners; one historical guard, with QA decode confirmed on retry (Section~S6). Fixed G1 replay schedules; time in seconds; $Q_k$ is prompt length. G1 eight: 84, 370, 177, 306, 34, 283, 107, 492. G4 eight: 349, 5, 330, 490, 328, 12, 109, 493. Exclude parent, parity, Path B, C2 and prior 50. Last annotated cutoff $\geq350$ s; sort eligible IDs, seed 20261219 and shuffle, retain first clip per $\lceil t/2\rceil$, order by duration, draw one clip per 16 equal-size rank bins, alternating draws into G1 and G4.
 \end{minipage}
 \end{table}
 
-\begin{table}[H]
+\begin{table}[tbp]
 \centering
 \caption{G1 complete-pair wall-clock delta summaries.}
 \label{tab:supp-part3-g1-wall}
@@ -194,7 +194,7 @@ late-161\_vs\_late-11 & 2 & $-1.2900$ & $-0.8251$ & $-0.8251$ & 0.6574 & $-0.360
 \end{minipage}
 \end{table}
 
-\begin{table}[H]
+\begin{table}[tbp]
 \centering
 \caption{G1 saturated placement guard receipt.}
 \label{tab:supp-part3-g1-guard}
@@ -213,7 +213,7 @@ Retry/handling status & No paired retry in the locked G1 receipts; excluded from
 \end{tabular}
 \end{table}
 
-\begin{table}[H]
+\begin{table}[tbp]
 \centering
 \caption{G2 instrumentation parity (10 matched pairs).}
 \label{tab:supp-part3-g2-pairs}
@@ -241,7 +241,7 @@ Budget & Cap & Allocator & Status & Lean alloc. & Trace alloc. & Res. delta & Wa
 \end{minipage}
 \end{table}
 
-\begin{table}[H]
+\begin{table}[tbp]
 \centering
 \caption{G2 targeted shared-RoPE follow-up (15 launches).}
 \label{tab:supp-part3-g2-guard}
@@ -270,7 +270,7 @@ Run & Status & Candidate & Parity & Cos max ULP & Sin max ULP \\
 \end{tabular}
 \end{table}
 
-\begin{table}[H]
+\begin{table}[tbp]
 \centering
 \caption{G3 max-shape peak-only probe results.}
 \label{tab:supp-part3-g3}
@@ -278,7 +278,7 @@ Run & Status & Candidate & Parity & Cos max ULP & Sin max ULP \\
 \setlength{\tabcolsep}{5pt}
 \begin{tabular}{@{}llrrrrr@{}}
 \toprule
-Cell & Status & Lean peak & Probe peak & Probe AE & Analytical AE & GPU (s) \\
+Cell & Status & Lean peak & Probe peak & Probe AE & Legacy $\Gamma$ AE & GPU (s) \\
 \midrule
 \mbox{245-0.5b-f8-kv784-native} & ok & 3,348.09 & 3,345.71 & 2.37 & 2.98 & 0.494 \\
 \mbox{245-0.5b-f16-kv784-all} & ok & 2,066.98 & 2,066.79 & 0.20 & 23.97 & 0.277 \\
@@ -300,11 +300,11 @@ Cell & Status & Lean peak & Probe peak & Probe AE & Analytical AE & GPU (s) \\
 \end{tabular}
 \par\smallskip
 \begin{minipage}{0.98\textwidth}
-\footnotesize Memory in MiB; original full-precision lean peaks and differences are used for display. Historical rounded-reference errors remain in the Part 3 lock. Stage N/A for all probes.
+\footnotesize Memory in MiB; original full-precision lean peaks and differences are used for display. Across the 15 successful probes, the calibrated analytical mean AE is 17.32~MiB with legacy $\Gamma$ and 16.85~MiB with $\Gamma=0$ (full-precision lean references). Stage N/A for all probes.
 \end{minipage}
 \end{table}
 
-\begin{table}[H]
+\begin{table}[tbp]
 \centering
 \caption{G3 probe guard receipt.}
 \label{tab:supp-part3-g3-guard}

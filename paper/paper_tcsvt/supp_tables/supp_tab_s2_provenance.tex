@@ -1,5 +1,5 @@
 % Section S2 complete hardware, smoke/pilot, offsets, revisions & 14 SHA-256 ledger
-\begin{table*}[!t]
+\begin{table*}[tbp]
 \centering
 \caption{Complete Hardware, Three-Driver Provenance, Smoke/Pilot Gates, Checkpoints, Frozen Offsets, and Verified Archive and Notebook SHA-256 Digests.}
 \label{tab:supp_s2_prov}
@@ -10,7 +10,7 @@ Item / Archive & Scope / Hardware & Verified Value / SHA-256 Digest \\
 \midrule
 Host GPU (32 GiB cloud SKU) & NVIDIA GeForce RTX 4080 SUPER (Ada Lovelace); modified-VRAM, non-retail (retail 16 GiB) & VBIOS \texttt{95.03.44.00.02}, PCI \texttt{0x270210DE/0x898610DE}, FB \texttt{32,760 MiB} \\
 Drivers \& Visible PyTorch & Parent/Path~C (595.71.05); Path~B (620.73.04) & \texttt{32,230.81} MiB (595.71.05, CUDA 13.2/12.8); \texttt{32,280.31} MiB (620.73.04) \\
-Driver FB minus visible & 595.71.05 / 620.73.04 & 529.19 / 479.69~MiB (second uses common 32,760~MiB SKU reference); CUDA context init 257.12~MiB, so $C_{\mathrm{usable}}$ is an optimistic upper bound. \\
+Driver FB $-$ visible & 595.71.05 / 620.73.04 & 529.19 / 479.69~MiB (second uses common 32,760~MiB SKU reference); CUDA context init 257.12~MiB, so $C_{\mathrm{usable}}$ is an optimistic upper bound. \\
 Final GPU stack & RTX 4080 (modified-VRAM 32 GiB), driver 580.105.08 & CUDA 13.0; FB $-$ visible 531.19~MiB; initially unavailable 246.0~MiB. Section~S7. \\
 Supporting 16G Control & Operator-reported RTX~4080~SUPER & \texttt{split8}, \texttt{logits16}, capture, tower/lean TTFT (not nvidia-smi verified) \\
 Runtimes & Pinned (\texttt{gate0}) vs.\ Modern & \texttt{torch 2.10.0+cu128}, \texttt{4.45.0.dev0} (\texttt{66bc4def9505fa7c7fe4\allowbreak aa7a248c34a026bb552b}; pinned CPU receipt) vs.\ \texttt{4.57.1}, \texttt{torchvision 0.25.0} \\
@@ -44,8 +44,8 @@ Path~C 7B Pilot & Cell \texttt{245-7b-f16-kv16000-all} & Decode 61.6~s, replay 4
 \texttt{path\_\allowbreak c3\_\allowbreak oom.zip} & Path C3: 16/24 GiB OOM \& expandable\_segments (34 runs) & \texttt{\scriptsize c89553f374e999aa154ad8ceae4b1e72\allowbreak a4f9173d5f45284e00c9f747f62e9993} \\
 \texttt{path\_\allowbreak c4\_\allowbreak internvl.zip} & Path C4: InternVL3-1B/8B-hf on 4.57.1 (32 workers) & \texttt{\scriptsize 9bf9f986e4583ca72b51beb664ad0211\allowbreak a7f8c8d4712a19619bef428be77be0ab} \\
 \texttt{hermes-\allowbreak path-\allowbreak c-\allowbreak v3-\allowbreak run.ipynb} & Executed AutoDL Path C notebook matching C1--C4 & \texttt{\scriptsize 05755d2e341f1aa3281ec07d5aa22b6d\allowbreak 7540c4803b09a757facd557093c146a5} \\
-\texttt{path\_d\_g6\_final\_gpu.zip} & Final GPU closure, M1--M5 & \texttt{4692898a097a72622f1982da8178ee8d\allowbreak d30b904bf54bb545e871cb6fca5f444d} \\
+\texttt{path\_d\_g5\_gpu\_closure.zip} & GPU follow-up, P1--P4 (Section~S6) & \texttt{5fd13a7b61cb609e0bbf88c955a5cfe7\allowbreak 56596e7095b7c9afb8a53d5d01d30f82} \\
+\texttt{path\_d\_g6\_final\_gpu.zip} & Final GPU closure, M1--M5 (Section~S7) & \texttt{4692898a097a72622f1982da8178ee8d\allowbreak d30b904bf54bb545e871cb6fca5f444d} \\
 \bottomrule
 \end{tabular}
-\par\smallskip\begin{minipage}{0.98\textwidth}\footnotesize Worker JSONs and metadata are in 13 prior archives, one notebook, five Part~3 archives, \texttt{path\_d\_g5\_gpu\_closure.zip} (Section~S6), and \texttt{path\_d\_g6\_final\_gpu.zip} (Section~S7). See Sections~S3--S7 for the ledgers.\end{minipage}
 \end{table*}

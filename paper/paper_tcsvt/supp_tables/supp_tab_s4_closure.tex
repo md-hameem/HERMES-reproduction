@@ -1,6 +1,6 @@
-\begin{table}[H]
+\begin{table}[tbp]
 \centering
-\caption{Stage hits by original calibrated two-stage margin (MiB), common membership across baselines.}
+\caption{Stage hits by original calibrated two-stage margin (MiB), common membership across baselines. At a margin of at least 10~MiB, common margins under legacy $\Gamma$ give 42/42 hits (19.23~MiB MedAE). Own margins under primary $\Gamma=0$ give 43/43 (17.33~MiB MedAE, Main Table~VII).}
 \label{tab:supp_c2_margin_bins}
 \scriptsize\setlength{\tabcolsep}{3pt}
 \begin{tabular}{@{}lrrrrr@{}}
@@ -13,10 +13,10 @@ $[25,50)$ & 3/5 & 4/5 & 5/5 & 5/5 & 5/5 \\
 $\ge50$ & 19/23 & 16/23 & 23/23 & 23/23 & 23/23 \\
 \bottomrule
 \end{tabular}
-\par\smallskip\footnotesize Of 72 cells, all 42 with $\Delta_{1,2}\ge10$~MiB are correct after calibration (MedAE 19.23~MiB). The low-margin bin contains all seven misses.
+\par\smallskip\footnotesize The low-margin bin contains all seven historical misses.
 \end{table}
 
-\begin{table}[H]
+\begin{table}[tbp]
 \centering
 \caption{Historical $\Gamma$ misses (9, 181, 226, 130, 132, 194, 282). Primary $\Gamma=0$ (Table~\ref{tab:supp_c2_72}) resolves 226, 194 and 282, leaving 9, 181, 429, 130 and 132. For 429 at 0.5B, $F=8$, 4K, all, predicted VT versus measured CP gives 2.74~MiB absolute error.}
 \label{tab:supp_c2_margin_misses}
@@ -36,7 +36,7 @@ Cell & Pred. stage & Meas. winner & Meas. next & Pred. $\Delta_{1,2}$ & Meas. ga
 \end{tabular}
 \end{table}
 
-\begin{table}[H]
+\begin{table}[tbp]
 \centering
 \caption{Schedule ablation with Primary $\Gamma=0$ and Historical $\Gamma$ (MiB); Exact Paired Aware-minus-Ablation Inference (Lower).}
 \label{tab:supp_c2_gamma}
@@ -70,7 +70,7 @@ Legacy & Saturated proxy & 9,3 & 0.145996/0.437988 & 0.0737305/0.25 & 11,3 & 0.0
 \par\smallskip\footnotesize $b,c$ count positive/negative paired accuracy effects at clip level and discordant stage hits at cell level. $p_H$ uses Holm across four ablations within each mode and test; two-sided exact sign, clip sign-flip permutation, and cell McNemar. Clip-clustered (10,000 draws) intervals use equal-clip and pooled-cell weighting. The primary Gamma-zero End-collapse clip sign/permutation $p=0.25$, Holm $p=0.75$; historical $p=0.0625$, Holm $p=0.25$. Uniform cutoff outlier: exact MaxAE 982.23~MiB (982.24 against the rounded reference) at \texttt{158-0.5b-f16-kv16000-native}; earlier chunk length reduces the $6Vq$ projection by 1,072,512,000~B and increases other terms by 55,805,952~B (net 969.61~MiB peak decrease).
 \end{table}
 
-\begin{table}[H]
+\begin{table}[tbp]
 \centering
 \caption{Algorithm~1 C3 Screening Contingencies and Always-Flag and Scalar Baselines.}
 \label{tab:supp_c3_screening}
@@ -124,7 +124,7 @@ Always-Flag & $C_{\mathrm{usable}}$ & Expand. & Distinct & 11 & 5 & 6 & 0 & 0 & 
 \par\smallskip\footnotesize E (\texttt{FLAG\_EXCEEDS}) when predicted peak strictly exceeds cap, otherwise A (\texttt{NO\_FLAG\_UNVERIFIED}). Always-Flag selects E for every row. Precision = flagged OOM / flags; recall = flagged OOM / all OOM; abstain = abstentions / $n$. Always-Flag default precision 94.1\% (16/17) or 90.9\% (10/11 distinct); recall 100\%. G3 covers four overlapping successful-probe runs per allocator (three distinct configurations). Scalar offset 968.87~MiB; schedule-free envelope covers 61/72 C2 measured peaks (factual maximum prompt length is an oracle bound).
 \end{table}
 
-\begin{table}[H]
+\begin{table}[tbp]
 \centering
 \caption{Training-Only Per-Stage Empirical Estimators: Anchor Negative Control, Multi-Budget, Multi-Scale, and Leave-One-Clip-Out Regression.}
 \label{tab:supp_anchor_regression}

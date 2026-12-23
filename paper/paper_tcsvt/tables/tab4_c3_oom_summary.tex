@@ -6,7 +6,7 @@
 \setlength{\tabcolsep}{2.2pt}
 \begin{tabular}{@{}lllrlrl@{}}
 \toprule
-Target Cap & $B$ / Arm & Cohort & Frozen cal.\ (MiB) & Default Allocator (Stage, Res.) & \texttt{expandable\_segments} (Res., $r/a$) & Pool vs.\ Usable \\
+Target Cap & $B$ / Arm & Cohort & Frozen cal.\ (MiB) & Default Allocator (Stage, Res.) & \texttt{expandable\_segments} (Res., $r/a$) & Obs.\ res.\ vs.\ cap \\
 \midrule
 16~GiB & 784 / all & Rescue* & 16,077.6 & OOM (\texttt{vision\_tower}, 16,344$^\dagger$) & OK (16,250) (1.011$\times$) & $\le$Pool / $>$Usable \\
 16~GiB & 2,000 / all & Rescue & 16,218.2 & OOM (\texttt{vision\_tower}, 16,344$^\dagger$) & OK (16,308) (1.006$\times$) & $\le$Pool / $>$Usable \\
@@ -21,7 +21,7 @@ Target Cap & $B$ / Arm & Cohort & Frozen cal.\ (MiB) & Default Allocator (Stage,
 24~GiB & 50,000 / all & Rescue* & 24,322.7 & OOM (\texttt{post\_qa}, 24,568$^\dagger$) & OK (24,556) (1.011$\times$) & $\le$Pool / $>$Usable \\
 24~GiB & 50,000 / native & Flagged & 25,023.4 & OOM (\texttt{chunk\_prefill}, 24,460$^\dagger$) & OOM (\texttt{chunk\_prefill}, 24,576$^\dagger$) (1.015$\times$) & OOM / -- \\
 \midrule
-\multicolumn{7}{@{}p{0.96\textwidth}@{}}{\footnotesize 17 pairs across 11 configurations and six configurations with exact repeat parity. Expandable segments pass in \RoundTwoExpandableN{} runs across \RoundTwoExpandableConfigs{} configurations ($r/a$ = reservation/allocation, \RoundTwoExpandableRatioLow--\RoundTwoExpandableRatioHigh$\times$). The two starred configurations account for four pairs whose predicted allocation did not flag the pool cap while observed reservation exceeded the standalone allowance. $^\dagger$OOM reserves are censored. The standalone allowance deducts 257.12~MiB for CUDA context.} \\
+\multicolumn{7}{@{}p{0.96\textwidth}@{}}{\footnotesize Six configurations have exact repeat parity. Expandable segments pass in \RoundTwoExpandableN{} runs across \RoundTwoExpandableConfigs{} configurations ($r/a$ = reservation/allocation, \RoundTwoExpandableRatioLow--\RoundTwoExpandableRatioHigh$\times$). The historical \texttt{abstain\_reserved\_above\_cap} rule requires an \texttt{ABSTAIN} decision and 32~GiB reference reservation above the target pool cap (784/all and 50,000/all; two starred configurations, four pairs). Observed expandable reservation exceeds $C_{\mathrm{usable}}$ in six pairs across these two configurations and 2,000/all. At 3,000/all both allocators OOM despite a 16,333.8~MiB prediction below the 16,384~MiB pool cap. $^\dagger$OOM reserves are censored; $C_{\mathrm{usable}}$ deducts 257.12~MiB for context.} \\
 \bottomrule
 \end{tabular}
 \end{table*}

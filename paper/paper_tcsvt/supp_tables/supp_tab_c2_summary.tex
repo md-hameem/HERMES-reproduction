@@ -1,13 +1,14 @@
 % Section S4 Stage C2 Subarms, Saturation, Cluster Bootstrap, LOCO & 4 Causal Flips
-\begin{table}[H]
+\begin{table}[tbp]
 \centering
 \caption{Stage~C2 Subgroups, LOCO and Paired Schedule-Flip Summary (Historical $\Gamma$; Upper), Primary $\Gamma=0$ and Magnitude-Qualified Hits (Lower).}
 \label{tab:supp_c2_summary}
 \scriptsize\setlength{\tabcolsep}{2.0pt}
 \begin{tabular}{@{}llrrL{1.70in}L{1.90in}@{}}
 \toprule
-Breakdown Cohort & Scope ($n$) & Raw Acc. & Raw MedAE & Cal./LOCO Acc.\ (95\% CI) & MedAE (MiB) \\
+Breakdown Cohort & Scope ($n$) & Raw Acc. & Raw MedAE & Stage Acc.\ (95\% CI) & MedAE (MiB) \\
 \midrule
+\multicolumn{6}{@{}l}{\textit{Frozen Clip-453 calibration}} \\
 Subarm: \texttt{0.5b\_f16\_kv16k\_all} & 24 & 19/24 & 42.29 & 21/24 ([69.0, 95.7]\%) & 5.41; distinct raw/cal 19/18 \\
 Subarm: \texttt{0.5b\_f16\_kv16k\_native} & 8 & 8/8 & 64.24 & 8/8 ([67.6, 100.0]\%) & 21.15; distinct raw/cal 6/6 \\
 Subarm: \texttt{0.5b\_f8\_kv4k\_all} & 24 & 10/24 & 41.51 & 20/24 ([64.1, 93.3]\%) & 3.69; distinct raw/cal 20/11 \\
@@ -15,9 +16,13 @@ Subarm: \texttt{7b\_f16\_kv8k\_all} & 8 & 8/8 & 93.35 & 8/8 ([67.6, 100.0]\%) & 
 Subarm: \texttt{7b\_f16\_kv9.5k\_all} & 8 & 8/8 & 67.38 & 8/8 ([67.6, 100.0]\%) & 30.93; distinct raw/cal 8/8 \\
 Saturation: saturated & 66 & 47/66 & 48.75 & 59/66 ([79.7, 94.8]\%) & 9.24 \\
 Saturation: unsaturated & 6 & 6/6 & 40.17 & 6/6 ([61.0, 100.0]\%) & 3.72 \\
-LOCO cohort: \texttt{0.5b/all} & 48 (24 clips) & -- & -- & 40/48 ([70.4, 91.3]\%) & 6.78 (max 14.05) \\
-LOCO cohort: \texttt{0.5b/native} & 8 (8 clips) & -- & -- & 8/8 ([67.6, 100.0]\%) & 8.55 (max 15.32) \\
-LOCO cohort: \texttt{7b/all} & 16 (8 clips) & -- & -- & 16/16 ([80.6, 100.0]\%) & 1.60 (max 3.56) \\
+\midrule
+\multicolumn{6}{@{}l}{\textit{Leave-one-clip-out (LOCO) calibration}} \\
+\texttt{0.5b/all} & 48 (24 clips) & -- & -- & 40/48 ([70.4, 91.3]\%) & 6.78 (max 14.05) \\
+\texttt{0.5b/native} & 8 (8 clips) & -- & -- & 8/8 ([67.6, 100.0]\%) & 8.55 (max 15.32) \\
+\texttt{7b/all} & 16 (8 clips) & -- & -- & 16/16 ([80.6, 100.0]\%) & 1.60 (max 3.56) \\
+\midrule
+\multicolumn{6}{@{}l}{\textit{Frozen Clip-453 calibration, continued}} \\
 Scale: 0.5B & 56 & -- & -- & 49/56 & 5.66 (max 31.22) \\
 Scale: 7B & 16 & -- & -- & 16/16 & 32.52 (max 51.77) \\
 \midrule
@@ -41,7 +46,7 @@ Paired Switch ($t,Q$; 0.5B/16K/all) & Clip & Cutoffs (s) & $Q$ & $f_{\text{last}
 \texttt{ctrl2-408-0.5b-f16-kv16000-all-qd} & 408 & \texttt{180,260,340,420,702} & 161 & 13 & 16,013 & 2,473.02 & \texttt{qa\_decode} & 2,431.41 (OK) & 2,467.86 (OK) \\
 \bottomrule
 \end{tabular}
-\par\footnotesize Historical $\Gamma$: duration-stratified 24-clip bootstrap 95\% CI (unstratified 77.5--95.0\%); clip sign/perm $p=0.0625$, secondary cell McNemar $p=0.03125$. Cell-level schedule contrast $+8.33$ pp (stratified clip-bootstrap 95\% CI $[2.56,15.94]$ pp). LOCO MedAE overall 3.72~MiB, unsaturated (6 cells) 2.10~MiB. Primary statistics below use the complete Round-2 clip bootstrap.
+\par\footnotesize Historical $\Gamma$: duration-stratified 24-clip bootstrap 95\% CI (unstratified 77.5--95.0\%); clip sign/perm $p=0.0625$, secondary cell McNemar $p=0.03125$. Cell-level schedule contrast $+8.33$ pp (stratified clip-bootstrap 95\% CI $[2.56,15.94]$ pp). LOCO MedAE overall 3.72~MiB, unsaturated (6 cells) 2.10~MiB. Primary statistics below use the complete 24-clip bootstrap.
 \par\smallskip\setlength{\tabcolsep}{4pt}
 \begin{tabular}{@{}lrrrrr@{}}
 \toprule

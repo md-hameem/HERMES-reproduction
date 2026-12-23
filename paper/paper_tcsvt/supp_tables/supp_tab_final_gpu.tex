@@ -1,6 +1,6 @@
-\begin{table*}[!t]
+\begin{table*}[tbp]
 \centering
-\caption{Final prospective replay scores on 32 fresh cells.}
+\caption{Prospective peak-magnitude validation on 32 M2 replays.}
 \label{tab:g6-summary}
 \scriptsize\setlength{\tabcolsep}{5pt}
 \begin{tabular}{@{}llrrrr@{}}
@@ -13,9 +13,9 @@ Full + P1 & CAL & 32/32 & 8/8 & 11.63 & 30.76 \\
 Full + P1 & RAW & 32/32 & 8/8 & 10.72 & 28.94 \\
 \bottomrule
 \end{tabular}
-\par\smallskip\footnotesize Errors are in MiB against attributed peaks. A configuration passes when all four clips agree.
+\par\smallskip\footnotesize Errors are in MiB against attributed peaks. A configuration passes when its four clips match the observed stage. Every measured stage is chunk prefill, so constant-CP scores 32/32 (8/8 configurations).
 \end{table*}
-\begin{table*}[!t]
+\begin{table*}[tbp]
 \centering
 \caption{Independent prospective replay ledger (M2).}
 \label{tab:g6-ledger}
@@ -60,7 +60,7 @@ Clip & Model & Budget & Stage & Attr. peak & Lean peak & Full raw & Full cal. & 
 \end{tabular}
 \par\smallskip\footnotesize Peaks in MiB. Cells at right show predicted stage and signed error against the attributed peak.
 \end{table*}
-\begin{table*}[!t]
+\begin{table*}[tbp]
 \centering
 \caption{Video-parameter sweep on Clip 84 (M3).}
 \label{tab:g6-sweep}
@@ -85,7 +85,7 @@ Clip & Model & $F$ & Pixels / tokens & Budget & Stage & Attr. peak & Lean peak &
 \end{tabular}
 \par\smallskip\footnotesize Peaks in MiB. Cells at right show predicted stage and signed error against the attributed peak. Totals across 12 cells: Full cal \FinalGpuThreeFullCalHits{} (\FinalGpuThreeFullCalMedAE{}/\FinalGpuThreeFullCalMaxAE{} MiB MedAE/MaxAE); P1 cal \FinalGpuThreePoneCalHits{} (\FinalGpuThreePoneCalMedAE{}/\FinalGpuThreePoneCalMaxAE{} MiB).
 \end{table*}
-\begin{table*}[!t]
+\begin{table*}[tbp]
 \centering
 \caption{Python-visible tensor snapshots and allocator peaks (M2).}
 \label{tab:g6-trace}
@@ -100,7 +100,7 @@ Model & $q$ & $k$ & Step & Allocator peak (B) & Boundary peak (B) & Exact / coex
 \end{tabular}
 \par\smallskip\footnotesize Both allocator peaks occur in \texttt{aten.scaled\_dot\_product\_attention.default} at \texttt{text.layers.23.self\_attn}. Intra-operator temporaries are outside the Python boundary inventory.
 \end{table*}
-\begin{table*}[!t]
+\begin{table*}[tbp]
 \centering
 \caption{Modern allocator cap trials on Clip 245 (M4).}
 \label{tab:g6-allocator}
@@ -119,5 +119,5 @@ Model & Budget & Cap & Allocator & Status & Allocated & Reserved & P1 pred. & $r
 8b & 50,000 & 24 & Expandable & OK & 20,042.38 & 20,682.00 & 20,079.54 & 1.0319 & Unverified / Unverified \\
 \bottomrule
 \end{tabular}
-\par\smallskip\footnotesize Caps in GiB. Allocation, reservation and prediction in MiB. All screens return NO FLAG UNVERIFIED. OOM observations are censored.
+\par\smallskip\footnotesize Caps in GiB. Allocation, reservation and prediction in MiB. All eight screens return \texttt{NO\_FLAG\_UNVERIFIED}. Under driver 580.105.08, the 16/24~GiB usable ceilings are 16,138 / 24,330~MiB after subtracting the 246.0~MiB initially unavailable, or 16,126.88 / 24,318.88~MiB under the 257.12~MiB context reference. OOM observations are censored.
 \end{table*}

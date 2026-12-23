@@ -1,6 +1,6 @@
 \begin{table}[!t]
 \centering
-\caption{Unseen-Clip Generalization on 72 Cells Across 24 Held-Out Clips.}
+\caption{Unseen-Clip Generalization Across Five Configurations and 24 Held-Out Clips (72 Cells).}
 \label{tab:c2_generalization}
 \scriptsize
 \setlength{\tabcolsep}{2pt}
@@ -13,17 +13,19 @@ Heuristic rule & 39/72 & -- & -- \\
 Clip-245 lookup & 38/72 & 11.83 & 332.93 \\
 Anchor ridge (negative control) & 22/72 & 285.60 & 15,032.70 \\
 Multi-budget per-stage CV ridge & \RoundTwoRegressionPooledBCVRidgeHits & \RoundTwoRegressionPooledBCVRidgeMedAE & \RoundTwoRegressionPooledBCVRidgeMaxAE \\
+Pooled-C nested LOCO (OLS) & \RoundTwoRegressionPooledCOLSHits & \RoundTwoRegressionPooledCOLSMedAE & \RoundTwoRegressionPooledCOLSMaxAE \\
+Pooled-C nested LOCO (CV ridge, direct)$^*$ & \RoundTwoRegressionPooledCCVRidgeHits & \RoundTwoRegressionPooledCCVRidgeDirectMedAE & \RoundTwoRegressionPooledCCVRidgeDirectMaxAE \\
 $W{+}\kappa B{+}\text{vis.}{+}\delta$ (peak) & -- & 455.27 & 771.66 \\
 \texttt{FakeTensor} (1-fwd) & -- & 431.63 & 2,473.05 \\
 \texttt{FakeTensorMode} (replay, raw) & \RoundTwoFakeCtwoRawHits & \RoundTwoFakeCtwoRawMedAE & \RoundTwoFakeCtwoRawMaxAE \\
 End collapse (cal., $\Gamma=0$) & \RoundTwoGammaZeroEndHits & \RoundTwoGammaZeroEndMedAE & \RoundTwoGammaZeroEndMaxAE \\
 \midrule
 Ours ($\Gamma=0$, raw) & \RoundTwoGammaZeroCtwoRawHits & \RoundTwoGammaZeroCtwoRawMedAE & \RoundTwoGammaZeroCtwoRawMaxAE \\
-Ours ($\Gamma=0$, cal.) & \RoundTwoGammaZeroCtwoCalHits & \RoundTwoGammaZeroCtwoCalMedAE & \RoundTwoGammaZeroCtwoCalMaxAE \\
+Ours (preregistered legacy $\Gamma$, cal.) & \RoundTwoGammaLegacyCtwoCalHits & \RoundTwoGammaLegacyCtwoCalMedAE & \RoundTwoGammaLegacyCtwoCalMaxAE \\
+Ours (post-hoc $\Gamma=0$, cal.) & \RoundTwoGammaZeroCtwoCalHits & \RoundTwoGammaZeroCtwoCalMedAE & \RoundTwoGammaZeroCtwoCalMaxAE \\
 \quad 0.5B & \RoundTwoGammaZeroCtwoSmallHits & \RoundTwoGammaZeroCtwoSmallMedAE & \RoundTwoGammaZeroCtwoSmallMaxAE \\
 \quad 7B & \RoundTwoGammaZeroCtwoLargeHits & \RoundTwoGammaZeroCtwoLargeMedAE & \RoundTwoGammaZeroCtwoLargeMaxAE \\
-Ours (legacy $\Gamma$, cal.) & \RoundTwoGammaLegacyCtwoCalHits & \RoundTwoGammaLegacyCtwoCalMedAE & \RoundTwoGammaLegacyCtwoCalMaxAE \\
-Ours (pred. margin $\ge10$~MiB) & 43/43 & 17.33 & 51.77 \\
+Ours ($\Gamma=0$ pred. margin $\ge10$~MiB) & 43/43 & 17.33 & 51.77 \\
 Ours (in-cohort LOCO, $\Gamma=0$) & \RoundTwoAnalyticalZeroLocoHits & \RoundTwoAnalyticalZeroLocoMedAE & \RoundTwoAnalyticalZeroLocoMaxAE \\
 7B in-cohort refit oracle (legacy) & 16/16 & 1.60 & 3.56 \\
 \midrule
@@ -31,5 +33,5 @@ Ours (in-cohort LOCO, $\Gamma=0$) & \RoundTwoAnalyticalZeroLocoHits & \RoundTwoA
 2 switches (4 endpts), cal. & 4/4 & 6.88 & 10.39 \\
 \bottomrule
 \end{tabular}
-\par\smallskip\footnotesize Errors in MiB. Equal-clip accuracy with clip-bootstrap 95\% intervals: $\Gamma=0$ \RoundTwoGammaZeroCtwoCalEqualClipPct\% [\RoundTwoGammaZeroCtwoCalEqualClipCIPctLow, \RoundTwoGammaZeroCtwoCalEqualClipCIPctHigh]\%; legacy \RoundTwoGammaLegacyCtwoCalEqualClipPct\% [79.17, 93.75]\% (duration-stratified). Supplementary Tables~\suppref{13}{XVIII} and \suppref{15}{XX} give the ablation tests and regression design.
+\par\smallskip\footnotesize Errors in MiB. $^*$CV ridge predicts peak directly for the error columns; stage hits use per-stage fits, as do all three OLS columns (Supplementary Table~\suppref{15}{XX}). Equal-clip accuracy with clip-bootstrap 95\% intervals: $\Gamma=0$ \RoundTwoGammaZeroCtwoCalEqualClipPct\% [\RoundTwoGammaZeroCtwoCalEqualClipCIPctLow, \RoundTwoGammaZeroCtwoCalEqualClipCIPctHigh]\%; legacy \RoundTwoGammaLegacyCtwoCalEqualClipPct\% [79.17, 93.75]\% (duration-stratified; Supplementary Table~\suppref{14}{XVIII}).
 \end{table}

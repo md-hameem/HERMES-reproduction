@@ -1,5 +1,5 @@
-% Generated from GPU closure and Round-2 audit locks.
-\begin{table}[H]
+% Generated from GPU closure and clip-bootstrap audit locks.
+\begin{table}[tbp]
 \centering
 \caption{P1 allocator peak size signatures, five all-arm cells.}
 \label{tab:supp-gpu-p1}
@@ -22,7 +22,7 @@ Clip/model/$B$ & $q$ & $k$ & Lean & Trace & $\mu_0$ (B) & $\mu_1$ (B) & Bool (B)
 \end{minipage}
 \end{table}
 
-\begin{table}[H]
+\begin{table}[tbp]
 \centering
 \caption{Post-hoc three-mask attention rescore, all 128 G4 and 26 retrospective cells.}
 \label{tab:supp-gpu-rescore}
@@ -48,7 +48,7 @@ C4 & + P1 (post-hoc) & 16/16 & 4.93 & 60.55 & 16/16 & 4.93 & 60.55 \\
 \end{minipage}
 \end{table}
 
-\begin{table}[H]
+\begin{table}[tbp]
 \centering
 \caption{P2 rotary growth: fixed-length timing contrast, 322 versus 326 s.}
 \label{tab:supp-gpu-p2}
@@ -70,7 +70,7 @@ Clip & $J$ & VT (MiB) & CP 322 & CP 326 & Gap delta & Events & Growth delta (B) 
 \end{minipage}
 \end{table}
 
-\begin{table}[H]
+\begin{table}[tbp]
 \centering
 \caption{P3 cold-load rotary audit and clean retry ledger.}
 \label{tab:supp-gpu-p3}
@@ -92,7 +92,7 @@ Cold loads (132) & 10/10 & 1 / 1 / 1 & 1 / 1 & 0 guards \\
 \end{minipage}
 \end{table}
 
-\begin{table}[H]
+\begin{table}[tbp]
 \centering
 \caption{P4 multi-clip \capcode{7B/4K} alternating-order timing.}
 \label{tab:supp-gpu-p4}
@@ -117,7 +117,7 @@ All & both & 18 & $-167.11$ & $+0.022$ & $-222.26$ & $+0.355$ \\
 \end{minipage}
 \end{table}
 
-\begin{table}[H]
+\begin{table}[tbp]
 \centering
 \caption{P4 complete individual timing-pair deltas.}
 \label{tab:supp-gpu-p4-pairs}

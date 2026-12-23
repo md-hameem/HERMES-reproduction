@@ -1225,7 +1225,7 @@ def write_s4_closure(audit: dict, round2: dict) -> pathlib.Path:
 
 # Commit 31 main figures. This renderer reads frozen study records and writes only
 # the five main figure PDFs. Older figure entry points reproduce earlier layouts.
-def build_round_two_main_figures(lock: dict) -> list[pathlib.Path]:
+def build_round_two_main_figures(lock: dict, *, preserve_fig1: bool = False) -> list[pathlib.Path]:
     import matplotlib
     matplotlib.use("Agg")
     import matplotlib.pyplot as plt
@@ -1298,7 +1298,10 @@ def build_round_two_main_figures(lock: dict) -> list[pathlib.Path]:
         arrow(start + 1, 39.5, start + 13.5, 39.5)
     ax.text(8, 6, "Invalid inputs stop replay. A non-flagged prediction remains unverified.",
             fontsize=9, color=CHARCOAL)
-    save(fig, "fig1_lifecycle_overview.pdf")
+    if preserve_fig1:
+        plt.close(fig)
+    else:
+        save(fig, "fig1_lifecycle_overview.pdf")
 
     # Figure 2. The reference curves use the archived legacy envelope and offsets.
     import zipfile
@@ -1351,11 +1354,13 @@ def build_round_two_main_figures(lock: dict) -> list[pathlib.Path]:
                 columnspacing=.63, handletextpad=.36, handlelength=1.22)
     fig.text(.08, .972, "(a) 7B, F=16, Clip 245: crossover", weight="bold", fontsize=10, va="top")
 
-    right.axhspan(-8.27, 8.27, fc=SOFT_BLUE, label="±8.27 MiB", zorder=1)
+    transition = round2["c2"]["gamma_modes"]["gamma_zero"]["metrics"]["path_b"]["cal"]["overall"]
+    band = transition["medae_mib"]
+    right.axhspan(-band, band, fc=SOFT_BLUE, label=f"±{band:.2f} MiB (Γ = 0)", zorder=1)
     right.axhline(0, color=CHARCOAL, ls="--", lw=.9)
     right.axvline(16, color=SLATE_GRAY, ls=":", lw=.85)
     for clip, color, linestyle, marker, target in [
-        (408, SAGE_TEAL, "-", "o", (5.1, 35)), (227, TERRACOTTA, "-.", "^", (12.9, -70)),
+        (408, SAGE_TEAL, "-", "o", (5.1, 35)), (227, TERRACOTTA, "-.", "^", (10.4, -72)),
     ]:
         job, stages = clips[clip]
 
@@ -1373,12 +1378,14 @@ def build_round_two_main_figures(lock: dict) -> list[pathlib.Path]:
         right.plot(budgets / 1000, [gap(b) for b in budgets], color=color, ls=linestyle, label=f"{clip} pred.")
         right.scatter([budget_star / 1000], [0], marker="D", c=color, edgecolors="white", s=35, zorder=5)
         right.annotate(f"B*({clip}) = {budget_star/1000:.3f}K", xy=(budget_star/1000, 0),
-                       xytext=(4.65, 13) if clip == 408 else (13.0, 43), fontsize=9, color=color,
+                       xytext=(4.65, 13) if clip == 408 else (15.2, 54),
+                       ha="left" if clip == 408 else "right", fontsize=9, color=color,
                        arrowprops={"arrowstyle": "-", "color": color, "lw": .85})
         observed = stages["qa_decode"]["peak_allocated_MiB"] - stages["chunk_prefill"]["peak_allocated_MiB"]
         right.scatter([16], [observed], c=color if clip == 408 else "white", edgecolors=color,
                       marker=marker, s=43, zorder=5, label=f"{clip} meas.")
-        right.annotate(f"{clip}: {observed:+.2f}", xy=(16, observed), xytext=target, fontsize=9, color=color,
+        margin_label = f"{observed:+.2f}".replace("-", "−")
+        right.annotate(f"{clip}: {margin_label}", xy=(16, observed), xytext=target, fontsize=9, color=color,
                        arrowprops={"arrowstyle": "->", "color": color, "lw": .85})
     right.set(xlim=(4, 22), ylim=(-120, 64), xticks=[4, 8, 12, 16, 20],
               xlabel="FIFO KV budget (K slots)", ylabel="QA decode − chunk prefill (MiB)")
@@ -1409,7 +1416,8 @@ def build_round_two_main_figures(lock: dict) -> list[pathlib.Path]:
         errors = [v["cal"]["signed_error_mib"] for cell, v in scores.items()
                   if ledger[cell]["cohort"] == "c2" and ledger[cell]["model"] == scale]
         low, high = np.quantile(errors, [.25, .75])
-        left.fill_between(span, low, high, color=shade, zorder=0)
+        style = {"edgecolor": MUTED_GRAY, "linewidth": .65, "hatch": "///"} if scale == "7b" else {}
+        left.fill_between(span, low, high, facecolor=shade, zorder=0, **style)
     left.axhline(0, color=SLATE_GRAY, ls="--", lw=.85)
     for i, (suffix, _) in enumerate(subarms):
         group = sorted((cell for cell in scores if ledger[cell]["cohort"] == "c2"
@@ -1450,14 +1458,16 @@ def build_round_two_main_figures(lock: dict) -> list[pathlib.Path]:
                xlabel="Legacy cal. margin (MiB)", ylabel="Stage accuracy (%)")
     middle.legend(loc="lower left", bbox_to_anchor=(-.13, 1.03), ncol=2, frameon=False,
                   columnspacing=.46, handletextpad=.2, handlelength=1.0)
-    fig.text(.367, .972, "(b) Margin bins (post-hoc, cal. Δ₁,₂)",
-             fontfamily="DejaVu Sans", fontsize=9.25, weight="bold", va="top")
+    fig.text(.367, .972, r"(b) Margin bins (post-hoc, cal. $\Delta_{1,2}$)",
+             fontsize=10, weight="bold", va="top")
 
     flips = lock["c2_unseen_generalization"]["frozen_transfer_analysis"]["controlled_schedule_flip_summary"]["rows"]
-    for clip, color, dx, line in [(245, CHARCOAL, -.08, "-"), (408, SLATE_BLUE, .08, "-.")]:
+    for clip, color, dx, line, marker in [
+        (245, CHARCOAL, -.08, "-", "o"), (408, SLATE_BLUE, .08, "-.", "^"),
+    ]:
         by_stage = {r["cell"].split("-")[-1]: r for r in flips if f"-{clip}-" in r["cell"]}
         values = [by_stage[s]["measured_peak_mib"] for s in ("cp", "qd")]
-        right.plot([dx, 1 + dx], values, color=color, ls=line, marker="o", label=f"Meas. {clip}")
+        right.plot([dx, 1 + dx], values, color=color, ls=line, marker=marker, label=f"Meas. {clip}")
         if clip == 245:
             right.plot([0, 1], [by_stage[s]["cal_pred_mib"] for s in ("cp", "qd")],
                        color=SLATE_GRAY, ls="--", marker="s", mfc="white", label="Cal. pred.")
@@ -1495,8 +1505,8 @@ def build_round_two_main_figures(lock: dict) -> list[pathlib.Path]:
             labels[-1] += "\nnat." if default["arm"] == "native" else "\nall"
             predicted = default["cal_peak_mib"] / 1024
             if predicted > limits[1]:
-                ax.annotate(f"{predicted:.2f}", xy=(i - .28, limits[1] - .025),
-                           xytext=(i - .4, limits[1] - .20), ha="right", fontsize=9, color=SLATE_BLUE,
+                ax.annotate(f"{predicted:.2f}", xy=(i, limits[1] - .025),
+                           xytext=(i, limits[1] - .24), ha="center", fontsize=9, color=SLATE_BLUE,
                            arrowprops={"arrowstyle": "->", "color": SLATE_BLUE, "lw": 1})
             else:
                 ax.scatter(i - .28, predicted, marker="D", color=SLATE_BLUE, s=24, zorder=5)
@@ -1523,12 +1533,13 @@ def build_round_two_main_figures(lock: dict) -> list[pathlib.Path]:
         Line2D([], [], ls="None", marker="D", color=SLATE_BLUE, label="Alloc. prediction"),
         Line2D([], [], ls="None", marker="s", color=TERRACOTTA, label="Default"),
         Line2D([], [], ls="None", marker="o", color=SAGE_TEAL, label="Expandable"),
-        Line2D([], [], ls="None", marker="x", color=CHARCOAL, label="OOM reservation (×/+)"),
+        Line2D([], [], ls="None", marker="x", color=TERRACOTTA, label="Default OOM res."),
+        Line2D([], [], ls="None", marker="+", color=SAGE_TEAL, label="Expandable OOM res."),
         Line2D([], [], ls="None", marker="o", mfc="white", color=CHARCOAL, label="Passing allocation"),
         Line2D([], [], ls="None", marker="o", color=CHARCOAL, label="Passing reservation"),
     ]
-    fig.legend(handles=handles, loc="upper center", bbox_to_anchor=(.51, .991), ncol=3,
-               frameon=False, handlelength=1.4, handletextpad=.35, columnspacing=1.15)
+    fig.legend(handles=handles, loc="upper center", bbox_to_anchor=(.51, .991), ncol=4,
+               frameon=False, handlelength=1.3, handletextpad=.3, columnspacing=.9)
     save(fig, "fig4_c3_oom_allocator.pdf")
 
     # Figure 5. The retrospective and prospective panels retain separate estimands.
@@ -1567,17 +1578,28 @@ def build_round_two_main_figures(lock: dict) -> list[pathlib.Path]:
     metrics = part3["g4_modern_prospective"]["prospective"]["ablation_metrics"]["all"]
     keys = ["legacy_445", "rotary_only", "vision_only", "cast_only", "cache_only", "full_4571"]
     labels = ["Legacy", "Rotary", "Vision", "Cast", "Cache", "Full"]
-    med = [metrics[k]["cal"]["medae_mib"] for k in keys]
-    levels = np.arange(6)
-    bars = right.barh(levels, med, height=.64, color=[SOFT_BLUE]*5+[SAGE_TEAL],
+    tick_labels = [f"{name} {100*metrics[key]['cal']['accuracy']:.1f}%" for name, key in zip(labels, keys)]
+    med = [metrics[key]["cal"]["medae_mib"] for key in keys]
+    full_minus_vision = audit["g4"]["factorial_metrics"]["all"]["full_minus_vision"]["cal"]
+    p1 = round2["g4"]["trace_intercept_sensitivity"]["p1"]["cal"]
+    tick_labels += ["Full − Vision", "+ P1 (post-hoc)"]
+    med += [full_minus_vision["median_ae_mib"], p1["medae_mib"]]
+    levels = np.arange(len(med))
+    bars = right.barh(levels, med, height=.64,
+                      color=[SOFT_BLUE]*5+[SAGE_TEAL, SOFT_AMBER, SOFT_PLUM],
                       edgecolor=SLATE_GRAY, linewidth=.75)
+    bars[6].set_hatch("\\\\")
+    bars[7].set_hatch("xx")
     for y, value in zip(levels, med):
-        right.text(value+18, y, f"{value:.2f}", va="center", color=CHARCOAL, fontsize=9)
-    right.set(yticks=levels, yticklabels=[f"{name} {100*metrics[k]['cal']['accuracy']:.1f}%"
-                                         for name, k in zip(labels, keys)],
+        value_label = f"{value:.2f}"
+        if y >= len(keys):
+            score = (full_minus_vision, p1)[y - len(keys)]
+            value_label += f" ({score['hits']}/{score['n']})"
+        right.text(value+18, y, value_label, va="center", color=CHARCOAL, fontsize=9)
+    right.set(yticks=levels, yticklabels=tick_labels,
               xlim=(0, 1150), xticks=[0, 400, 800], xlabel="Cal. MedAE (MiB)")
     right.invert_yaxis()
-    fig.text(.58, .973, "(b) G4 prospective (Full 120/128)", fontsize=10, weight="bold", va="top")
+    fig.text(.58, .973, "(b) G4 prospective and post-hoc", fontsize=10, weight="bold", va="top")
     fig.text(.58, .902, "Cal. configs: Full 15/16, Cache 16/16", fontsize=9, va="top")
     style_axes(left)
     style_axes(right, grid_axis="none")
@@ -1596,12 +1618,14 @@ def main() -> None:
     parser.add_argument(
         "--main-figures-only",
         action="store_true",
-        help="Render the five Round-2 main figures from the locks.",
+        help="Render the main figures from the locks.",
     )
+    parser.add_argument("--preserve-fig1", action="store_true",
+                        help="Leave Figure 1 untouched when rendering with --main-figures-only.")
     args = parser.parse_args()
     if args.main_figures_only:
         lock = json.loads(LOCK_PATH.read_text(encoding="utf-8"))
-        for path in build_round_two_main_figures(lock):
+        for path in build_round_two_main_figures(lock, preserve_fig1=args.preserve_fig1):
             print(path.relative_to(TCSVT_DIR))
         return
 
