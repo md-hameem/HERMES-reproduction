@@ -1,5 +1,7 @@
 # HERMES project status
 
+[VERIFIED] 23 December 2026 — Commit 32c synchronizes the prospective P1 wording, tokenizer provenance, and screening labels across the 11-page main PDF and 31-page supplement. Eight lock checks passed and `FROZEN_DIFF_COUNT = 0`. [HYPOTHESIS] Exact allocator-peak tensor coexistence and target-device fit remain unverified. Next gate is coauthor review and release approval.
+
 [VERIFIED] 23 December 2026 — Commit 32B follow-up pins LF checkout for the two final GPU JSON files so the archived inventory hash remains exact on Windows.
 
 [VERIFIED] 23 December 2026 — [Commit 32B final GPU integration](reports/2026-12-23_commit32b_final_gpu_integration.md). The final archive verifies all 59 receipts. M1 has 2,495 lengths and 175/175 exact checks, M2 reaches 32/32 prospective P1 hits, M3 reaches 12/12 sweep hits, M4 rescues both 16 GiB cases, and M5 achieves 10/10 parity at 16K. Main and supplement are 11 and 31 pages. Eight lock checks passed and `FROZEN_DIFF_COUNT = 0`. [HYPOTHESIS] Exact-peak coexistence and target-device fit remain unverified. Next gate is coauthor review and release approval.

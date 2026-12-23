@@ -121,7 +121,7 @@ Always-Flag & $C_{\mathrm{usable}}$ & Expand. & Pairs & 17 & 8 & 9 & 0 & 0 & 0.4
 Always-Flag & $C_{\mathrm{usable}}$ & Expand. & Distinct & 11 & 5 & 6 & 0 & 0 & 0.455 & 1.000 & 0.000 \\
 \bottomrule
 \end{tabular}
-\par\smallskip\footnotesize E (EXCEEDS) when predicted peak strictly exceeds cap, otherwise A (BOUNDARY ABSTAIN). Always-Flag selects E for every row. Precision = flagged OOM / flags; recall = flagged OOM / all OOM; abstain = abstentions / $n$. Always-Flag default precision 94.1\% (16/17) or 90.9\% (10/11 distinct); recall 100\%. G3 covers four overlapping successful-probe runs per allocator (three distinct configurations). Scalar offset 968.87~MiB; schedule-free envelope covers 61/72 C2 measured peaks (factual maximum prompt length is an oracle bound).
+\par\smallskip\footnotesize E (\texttt{FLAG\_EXCEEDS}) when predicted peak strictly exceeds cap, otherwise A (\texttt{NO\_FLAG\_UNVERIFIED}). Always-Flag selects E for every row. Precision = flagged OOM / flags; recall = flagged OOM / all OOM; abstain = abstentions / $n$. Always-Flag default precision 94.1\% (16/17) or 90.9\% (10/11 distinct); recall 100\%. G3 covers four overlapping successful-probe runs per allocator (three distinct configurations). Scalar offset 968.87~MiB; schedule-free envelope covers 61/72 C2 measured peaks (factual maximum prompt length is an oracle bound).
 \end{table}
 
 \begin{table}[H]

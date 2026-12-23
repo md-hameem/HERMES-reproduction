@@ -86,7 +86,7 @@ Rather than treating memory prediction as black-box regression or a cross-versio
 \item \textbf{Lifecycle accounting and screening.} We account for chunk shape and prompt length under known replay schedules, then screen for projected allocation exceedances (Section~\ref{sec:model}).
 \item \textbf{Generalization and controlled handoffs.} The primary $\Gamma=0$ model reaches \RoundTwoGammaZeroCtwoCalHits{} stages, \RoundTwoGammaZeroCtwoCalEqualClipPct{}\% equal-clip accuracy and \RoundTwoGammaZeroCtwoCalMedAE{}~MiB MedAE. The clip-level schedule-blind comparison is not significant. Uniform cutoffs tie under legacy $\Gamma$ and score 64/72 under $\Gamma=0$. Moving the longer prompt to saturation in one synthetic schedule raises the peak by 26.40~MiB versus 36.01~MiB predicted (9.61~MiB excess). Fixed-prompt timing falsifies the additive handoff.
 \item \textbf{Exact-parity diagnostic probes.} Existing Qwen2, SigLIP and PyTorch controls probe logit, vision and allocator lifetimes in the verified regimes.
-\item \textbf{Runtime transfer.} Prospective transfer reaches 120/128 stage hits (15/16 configurations). The ablations show interacting and partially cancelling cast, cache, rotary, and vision lifetime effects. Section~VI-E tests a post-hoc three-mask diagnostic.
+\item \textbf{Runtime transfer.} Prospective transfer reaches 120/128 stage hits (15/16 configurations). The ablations show interacting and partially cancelling cast, cache, rotary, and vision lifetime effects. Section~VI-E tests a three-mask correction, prospectively validated at \FinalGpuTwoPoneCalHits{} stages (\FinalGpuTwoPoneCalMedAE{}~MiB MedAE) alongside a \FinalGpuThreePoneCalHits{} video-parameter sweep.
 \end{enumerate}
 
 \section{Related Work}

@@ -4938,3 +4938,9 @@ The CPU test replayed all 25 sample 423 FIFO 784 chunks with the archived frame 
 - [HYPOTHESIS] The two Python traces identify the peak operator without observing the exact allocator-peak coexistence. Target-device fit remains an operational check. The next gate is coauthor review and release approval.
 
 - [VERIFIED] Commit 32B checkout follow-up adds `paper/paper_tcsvt/.gitattributes`. A Windows checkout export preserved both final GPU JSON digests byte for byte, and `build_final_gpu_lock.py --check` passed. The next gate remains coauthor review.
+
+## 234. Commit 32c — Final cross-PDF wording sync (2026-12-23)
+
+- Objective and files. Updated the contribution in `main.tex`, the main Table IX and XI fragments, and the supplementary Table III, IV, and XIX fragments. Rebuilt both PDFs and updated project status.
+- [VERIFIED] Full `pdflatex`, `bibtex`, and two final `pdflatex` passes produced 11 and 31 pages with zero warnings, overfull boxes or Type 3 fonts. Checked 67 table captions and 71 cross-PDF links. Visually confirmed the `177 / 8b / 16,000` row in supplementary Table LI. All eight lock `--check` commands passed. `FROZEN_DIFF_COUNT = 0`.
+- [HYPOTHESIS] Exact allocator-peak coexistence and target-device fit still need direct evidence. The next gate is coauthor review and release approval.

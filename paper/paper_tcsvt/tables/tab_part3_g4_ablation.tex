@@ -1,7 +1,7 @@
 % Evidence: part3_numbers_lock.json and audit_round2_lock.json.
 \begin{table*}[!t]
 \centering
-\caption{Prospective Runtime-Transfer Ablation on 128 Held-Out Cells. \texorpdfstring{$\delta_s=0$}{Zero offsets} on \textnormal{\texttt{InternVL3}} Cells.}
+\caption{Prospective Runtime-Transfer Ablation on 128 G4 and 32 Independent M2 Cells. \texorpdfstring{$\delta_s=0$}{Zero offsets} on \textnormal{\texttt{InternVL3}} Cells.}
 \label{tab:part3-g4-ablation}
 \scriptsize
 \setlength{\tabcolsep}{3pt}
@@ -28,6 +28,6 @@ Prospective M2: + P1 (32 cells) & \FinalGpuTwoPoneRawHits & \FinalGpuTwoPoneRawM
 \end{tabular}
 \par\smallskip
 \begin{minipage}{0.98\textwidth}
-\footnotesize Errors in MiB. A configuration counts as a hit if all eight G4 or four M2 clips agree. M2 errors use attributed peaks. The 9.125~MiB trace intercept gives Full 120/128 and 89.67~MiB MedAE, and +P1 128/128 and 16.66~MiB (Supplementary Table~\suppref{24}{XLII}). The frozen 18.90~MiB intercept has no archived empirical derivation. Uncalibrated $W{+}\kappa B$ and $W{+}\kappa B{+}\mathrm{vis}$ give 985.74/567.19~MiB MedAE, or 305.56/287.57 with leave-one-clip-out offsets (Supplementary Table~\suppref{23}{XXXVIII}). P1 is post-hoc and retains frozen offsets and intercept, with zero newly fitted parameters (Supplementary Tables~\suppref{24}{XLII}--\suppref{26}{XLV}).
+\footnotesize Errors in MiB. A configuration counts as a hit if all eight G4 or four M2 clips agree. M2 errors use attributed peaks. The 9.125~MiB trace intercept gives Full 120/128 and 89.67~MiB MedAE, and +P1 128/128 and 16.66~MiB (Supplementary Table~\suppref{24}{XLII}). The frozen 18.90~MiB intercept has no archived empirical derivation. Uncalibrated $W{+}\kappa B$ and $W{+}\kappa B{+}\mathrm{vis}$ give 985.74/567.19~MiB MedAE, or 305.56/287.57 with leave-one-clip-out offsets (Supplementary Table~\suppref{23}{XXXVIII}). The G4 P1 rescore retains frozen offsets and intercept, with zero newly fitted parameters (Supplementary Tables~\suppref{24}{XLII}--\suppref{26}{XLV}); M2 validates P1 prospectively (Section~\suppref{28}{S7}).
 \end{minipage}
 \end{table*}
