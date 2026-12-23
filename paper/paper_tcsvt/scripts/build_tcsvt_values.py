@@ -13,6 +13,7 @@ PART3_LOCK_PATH = TCSVT_DIR / "part3_numbers_lock.json"
 AUDIT_LOCK_PATH = TCSVT_DIR / "audit_closure_lock.json"
 GPU_CLOSURE_LOCK_PATH = TCSVT_DIR / "gpu_closure_lock.json"
 ROUND_TWO_LOCK_PATH = TCSVT_DIR / "audit_round2_lock.json"
+FINAL_GPU_LOCK_PATH = TCSVT_DIR / "final_gpu_lock.json"
 OUT_TEX = TCSVT_DIR / "study_values_tcsvt.tex"
 
 
@@ -875,6 +876,26 @@ def render_round_two_tex(macros: dict[str, str]) -> str:
     return "\n".join(lines) + "\n"
 
 
+def render_final_gpu_tex(lock: dict) -> str:
+    fields = {}
+    for module, stem in (("m2", "Two"), ("m3", "Three")):
+        for variant, name in (("full_4571", "Full"), ("p1_s10", "Pone")):
+            for mode, label in (("raw", "Raw"), ("cal", "Cal")):
+                row = lock[module]["metrics"][variant][mode]
+                prefix = stem + name + label
+                fields[prefix + "Hits"] = f"{row['hits']}/{row['n']}"
+                fields[prefix + "MedAE"] = f"{row['medae_mib']:.2f}"
+                fields[prefix + "MaxAE"] = f"{row['maxae_mib']:.2f}"
+                fields[prefix + "Configs"] = f"{row['configuration_hits']}/{row['configurations']}"
+    for key, label in (("n", "Count"), ("verified_matches", "Matches"), ("min", "Min"),
+                       ("median", "Median"), ("p95", "Pfive"), ("max", "Max")):
+        fields["Prompt" + label] = f"{lock['m1'][key]:,.0f}" if key == "n" else f"{lock['m1'][key]:.0f}"
+    fields["Parity"] = f"{lock['m5']['matches']}/{lock['m5']['questions']}"
+    lines = ["% Final GPU values generated deterministically from final_gpu_lock.json."]
+    lines.extend(rf"\newcommand{{\FinalGpu{key}}}{{{value}}}" for key, value in fields.items())
+    return "\n".join(lines) + "\n"
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--check", action="store_true")
@@ -885,9 +906,10 @@ def main() -> None:
     audit = json.loads(AUDIT_LOCK_PATH.read_text(encoding="utf-8"))
     gpu_closure = json.loads(GPU_CLOSURE_LOCK_PATH.read_text(encoding="utf-8"))
     round_two = json.loads(ROUND_TWO_LOCK_PATH.read_text(encoding="utf-8"))
+    final_gpu = json.loads(FINAL_GPU_LOCK_PATH.read_text(encoding="utf-8"))
     rendered = (render_tex(build_macros(lock)) + render_part3_tex(build_part3_macros(part3))
                 + render_audit_tex(build_audit_macros(audit)) + render_gpu_closure_tex(gpu_closure)
-                + render_round_two_tex(build_round_two_macros(round_two)))
+                + render_round_two_tex(build_round_two_macros(round_two)) + render_final_gpu_tex(final_gpu))
     if args.check:
         if not OUT_TEX.exists() or OUT_TEX.read_text(encoding="utf-8") != rendered:
             raise SystemExit(f"Drift detected in {OUT_TEX}")

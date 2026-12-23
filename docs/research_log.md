@@ -4928,3 +4928,11 @@ The CPU test replayed all 25 sample 423 FIFO 784 chunks with the archived frame 
 - Added `scripts/part3_g6_final_gpu.py` and the [preregistration report](reports/2026-12-23_commit32a_final_gpu_protocol.md). Synchronized project status.
 - [VERIFIED] `python -B scripts/part3_g6_final_gpu.py --dry-run` exited zero and returned the same SHA-256 on both invocations. The plan has 1/34/12/8/4 module jobs and 54 paired frozen predictions. CPU fixtures verified isolated interpreter and allocator routing, verified resume, fixture parity, all 63 archive payload hashes and tamper rejection. Existing lock checks passed 7/7. `FROZEN_DIFF_COUNT = 0`.
 - [HYPOTHESIS] M1–M5 execution and evidence validation remain pending on AutoDL. The next gate is to execute and bundle the preregistered jobs under the pinned environments.
+
+## 233. Commit 32B — Final GPU archive lock and cross-PDF integration (2026-12-23)
+
+- Trigger and objective. Verify the final M1–M5 archive, integrate the locked evidence, and close the final manuscript and supplementary audit items.
+- Added the final archive and digest, `build_final_gpu_lock.py`, `final_gpu_lock.json`, the extracted tokenizer inventory, Section S7 and its five table fragments. Updated the macro builder, main and supplementary sources and PDFs, project status and the [audit report](reports/2026-12-23_commit32b_final_gpu_integration.md).
+- [VERIFIED] ZIP CRC and all 63 member digests passed. All 59 job receipts match the frozen protocol. M2 P1 reaches 32/32 at 11.63 MiB calibrated MedAE, M3 reaches 12/12 at 13.39 MiB, M4 rescues both 16 GiB runs, and M5 matches 10/10 at 16K. M1 covers 2,495 prompts with 175/175 exact matches.
+- [VERIFIED] Full LaTeX/BibTeX builds produced 11 and 31 pages, 181 abstract words, 344.21 pt three-portrait clearance, 67 table and six figure caption checks, and 70 verified cross-PDF links. Checked all 18 P4 timing rows. Zero warnings, overfulls, unresolved references or Type 3 fonts. Eight lock checks passed. `FROZEN_DIFF_COUNT = 0`.
+- [HYPOTHESIS] The two Python traces identify the peak operator without observing the exact allocator-peak coexistence. Target-device fit remains an operational check. The next gate is coauthor review and release approval.

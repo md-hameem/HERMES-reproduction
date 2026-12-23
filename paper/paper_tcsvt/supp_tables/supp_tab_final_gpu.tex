@@ -1,0 +1,123 @@
+\begin{table*}[!t]
+\centering
+\caption{Final prospective replay scores on 32 fresh cells.}
+\label{tab:g6-summary}
+\scriptsize\setlength{\tabcolsep}{5pt}
+\begin{tabular}{@{}llrrrr@{}}
+\toprule
+Variant & Mode & Stage hits & Configurations & MedAE & MaxAE \\
+\midrule
+Full (4.57.1) & CAL & 28/32 & 7/8 & 172.51 & 696.41 \\
+Full (4.57.1) & RAW & 28/32 & 7/8 & 214.39 & 696.41 \\
+Full + P1 & CAL & 32/32 & 8/8 & 11.63 & 30.76 \\
+Full + P1 & RAW & 32/32 & 8/8 & 10.72 & 28.94 \\
+\bottomrule
+\end{tabular}
+\par\smallskip\footnotesize Errors are in MiB against attributed peaks. A configuration passes when all four clips agree.
+\end{table*}
+\begin{table*}[!t]
+\centering
+\caption{Independent prospective replay ledger (M2).}
+\label{tab:g6-ledger}
+\scriptsize\setlength{\tabcolsep}{5pt}
+\begin{tabular}{@{}llrlrrrrrr@{}}
+\toprule
+Clip & Model & Budget & Stage & Attr. peak & Lean peak & Full raw & Full cal. & P1 raw & P1 cal. \\
+\midrule
+84 & 0.5b & 16,000 & CP & 2,350.63 & 2,351.96 & CP / $-170.01$ & CP / $-126.91$ & CP / $-25.84$ & CP / $+17.25$ \\
+84 & 0.5b & 50,000 & CP & 2,803.57 & 2,804.33 & CP / $-256.39$ & CP / $-213.30$ & CP / $-13.79$ & CP / $+29.31$ \\
+84 & 7b & 16,000 & CP & 17,066.40 & 17,066.85 & CP / $-164.37$ & CP / $-121.28$ & CP / $-27.81$ & CP / $+15.29$ \\
+84 & 7b & 50,000 & CP & 18,348.23 & 18,348.86 & CP / $-379.18$ & CP / $-336.08$ & CP / $-26.67$ & CP / $+16.43$ \\
+84 & 1b & 16,000 & CP & 2,543.50 & 2,542.75 & VT / $-109.76$ & VT / $-109.76$ & CP / $+0.47$ & CP / $+0.47$ \\
+84 & 1b & 50,000 & CP & 3,413.36 & 3,414.31 & CP / $-357.61$ & CP / $-357.61$ & CP / $+0.50$ & CP / $+0.50$ \\
+84 & 8b & 16,000 & CP & 17,093.10 & 17,093.29 & CP / $-131.72$ & CP / $-131.72$ & CP / $-9.10$ & CP / $-9.10$ \\
+84 & 8b & 50,000 & CP & 19,288.75 & 19,288.75 & CP / $-589.85$ & CP / $-589.85$ & CP / $-5.67$ & CP / $-5.67$ \\
+370 & 0.5b & 16,000 & CP & 2,349.79 & 2,351.96 & CP / $-169.17$ & CP / $-126.08$ & CP / $-25.01$ & CP / $+18.09$ \\
+370 & 0.5b & 50,000 & CP & 2,993.70 & 2,991.98 & CP / $-296.84$ & CP / $-253.75$ & CP / $-14.04$ & CP / $+29.05$ \\
+370 & 7b & 16,000 & CP & 17,067.14 & 17,066.85 & CP / $-165.12$ & CP / $-122.02$ & CP / $-28.55$ & CP / $+14.54$ \\
+370 & 7b & 50,000 & CP & 18,872.17 & 18,871.89 & CP / $-435.52$ & CP / $-392.42$ & CP / $-26.73$ & CP / $+16.36$ \\
+370 & 1b & 16,000 & CP & 2,543.64 & 2,543.92 & VT / $-109.90$ & VT / $-109.90$ & CP / $+0.34$ & CP / $+0.34$ \\
+370 & 1b & 50,000 & CP & 3,696.86 & 3,696.91 & CP / $-415.62$ & CP / $-415.62$ & CP / $+2.49$ & CP / $+2.49$ \\
+370 & 8b & 16,000 & CP & 17,093.10 & 17,093.29 & CP / $-131.72$ & CP / $-131.72$ & CP / $-9.10$ & CP / $-9.10$ \\
+370 & 8b & 50,000 & CP & 20,010.50 & 20,010.50 & CP / $-685.85$ & CP / $-685.85$ & CP / $-5.67$ & CP / $-5.67$ \\
+177 & 0.5b & 16,000 & CP & 2,351.96 & 2,351.96 & CP / $-171.34$ & CP / $-128.25$ & CP / $-27.17$ & CP / $+15.92$ \\
+177 & 0.5b & 50,000 & CP & 3,129.87 & 3,129.87 & CP / $-324.21$ & CP / $-281.12$ & CP / $-12.56$ & CP / $+30.53$ \\
+177 & 7b & 16,000 & CP & 17,067.52 & 17,066.85 & CP / $-165.49$ & CP / $-122.40$ & CP / $-28.93$ & CP / $+14.17$ \\
+177 & 7b & 50,000 & CP & 19,330.23 & 19,330.23 & CP / $-462.99$ & CP / $-419.90$ & CP / $-28.64$ & CP / $+14.46$ \\
+177 & 1b & 16,000 & CP & 2,543.64 & 2,543.92 & VT / $-109.90$ & VT / $-109.90$ & CP / $+0.34$ & CP / $+0.34$ \\
+177 & 1b & 50,000 & CP & 3,724.35 & 3,724.59 & CP / $-419.76$ & CP / $-419.76$ & CP / $+4.56$ & CP / $+4.56$ \\
+177 & 8b & 16,000 & CP & 17,093.10 & 17,093.15 & CP / $-131.72$ & CP / $-131.72$ & CP / $-9.10$ & CP / $-9.10$ \\
+177 & 8b & 50,000 & CP & 20,085.21 & 20,085.52 & CP / $-695.78$ & CP / $-695.78$ & CP / $-5.66$ & CP / $-5.66$ \\
+306 & 0.5b & 16,000 & CP & 2,353.00 & 2,355.06 & CP / $-172.38$ & CP / $-129.29$ & CP / $-28.21$ & CP / $+14.88$ \\
+306 & 0.5b & 50,000 & CP & 3,276.81 & 3,276.50 & CP / $-355.43$ & CP / $-312.33$ & CP / $-12.33$ & CP / $+30.76$ \\
+306 & 7b & 16,000 & CP & 17,066.82 & 17,065.99 & CP / $-164.79$ & CP / $-121.70$ & CP / $-28.23$ & CP / $+14.87$ \\
+306 & 7b & 50,000 & CP & 19,660.20 & 19,660.20 & CP / $-496.61$ & CP / $-453.51$ & CP / $-28.94$ & CP / $+14.15$ \\
+306 & 1b & 16,000 & CP & 2,543.64 & 2,544.37 & VT / $-109.90$ & VT / $-109.90$ & CP / $+0.34$ & CP / $+0.34$ \\
+306 & 1b & 50,000 & CP & 3,727.40 & 3,727.99 & CP / $-422.81$ & CP / $-422.81$ & CP / $+1.51$ & CP / $+1.51$ \\
+306 & 8b & 16,000 & CP & 17,093.10 & 17,093.29 & CP / $-131.72$ & CP / $-131.72$ & CP / $-9.10$ & CP / $-9.10$ \\
+306 & 8b & 50,000 & CP & 20,085.84 & 20,085.52 & CP / $-696.41$ & CP / $-696.41$ & CP / $-6.30$ & CP / $-6.30$ \\
+\bottomrule
+\end{tabular}
+\par\smallskip\footnotesize Peaks in MiB. Cells at right show predicted stage and signed error against the attributed peak.
+\end{table*}
+\begin{table*}[!t]
+\centering
+\caption{Video-parameter sweep on Clip 84 (M3).}
+\label{tab:g6-sweep}
+\scriptsize\setlength{\tabcolsep}{5pt}
+\begin{tabular}{@{}llrrrlrrrrrr@{}}
+\toprule
+Clip & Model & $F$ & Pixels / tokens & Budget & Stage & Attr. peak & Lean peak & Full raw & Full cal. & P1 raw & P1 cal. \\
+\midrule
+84 & 0.5b & 4 & 384/196 & 4,000 & VT & 1,857.14 & 1,857.14 & QD / $-40.06$ & VT / $+23.53$ & QD / $-40.05$ & VT / $+23.53$ \\
+84 & 0.5b & 4 & 384/196 & 16,000 & CP & 2,060.40 & 2,060.40 & QD / $-59.48$ & CP / $-22.86$ & CP / $-25.59$ & CP / $+17.50$ \\
+84 & 0.5b & 8 & 384/196 & 4,000 & VT & 1,935.01 & 1,935.01 & VT / $-54.56$ & VT / $+9.72$ & VT / $-54.56$ & VT / $+9.72$ \\
+84 & 0.5b & 8 & 384/196 & 16,000 & CP & 2,149.63 & 2,149.63 & CP / $-108.26$ & VT / $-62.07$ & CP / $-24.02$ & CP / $+19.07$ \\
+84 & 0.5b & 16 & 384/196 & 4,000 & VT & 2,090.26 & 2,090.26 & VT / $-81.68$ & VT / $-17.40$ & VT / $-81.68$ & VT / $-17.40$ \\
+84 & 0.5b & 16 & 384/196 & 16,000 & CP & 2,351.96 & 2,351.96 & CP / $-171.34$ & CP / $-128.25$ & CP / $-27.17$ & CP / $+15.92$ \\
+84 & 1b & 4 & 448/256 & 4,000 & VT & 1,964.84 & 1,964.84 & VT / $-0.01$ & VT / $-0.01$ & VT / $-0.01$ & VT / $-0.01$ \\
+84 & 1b & 4 & 448/256 & 16,000 & CP & 2,164.72 & 2,164.72 & VT / $-57.07$ & VT / $-57.07$ & CP / $-17.63$ & CP / $-17.63$ \\
+84 & 1b & 8 & 448/256 & 4,000 & VT & 2,073.53 & 2,073.53 & VT / $-0.01$ & VT / $-0.01$ & VT / $-0.01$ & VT / $-0.01$ \\
+84 & 1b & 8 & 448/256 & 16,000 & CP & 2,280.23 & 2,279.21 & VT / $-63.89$ & VT / $-63.89$ & CP / $-10.85$ & CP / $-10.85$ \\
+84 & 1b & 16 & 448/256 & 4,000 & VT & 2,290.92 & 2,290.92 & VT / $-0.01$ & VT / $-0.01$ & VT / $-0.01$ & VT / $-0.01$ \\
+84 & 1b & 16 & 448/256 & 16,000 & CP & 2,543.50 & 2,542.75 & VT / $-109.76$ & VT / $-109.76$ & CP / $+0.47$ & CP / $+0.47$ \\
+\bottomrule
+\end{tabular}
+\par\smallskip\footnotesize Peaks in MiB. Cells at right show predicted stage and signed error against the attributed peak.
+\end{table*}
+\begin{table*}[!t]
+\centering
+\caption{Python-visible tensor snapshots and allocator peaks (M2).}
+\label{tab:g6-trace}
+\scriptsize\setlength{\tabcolsep}{5pt}
+\begin{tabular}{@{}lrrrrrr@{}}
+\toprule
+Model & $q$ & $k$ & Step & Allocator peak (B) & Boundary peak (B) & Exact / coexistence \\
+\midrule
+0.5b & 3136 & 19149 & 1476 & 2,467,028,480 & 2,249,694,720 & No / No \\
+1b & 4096 & 20110 & 1482 & 2,664,734,720 & 2,380,848,128 & No / No \\
+\bottomrule
+\end{tabular}
+\par\smallskip\footnotesize Both allocator peaks occur in \texttt{aten.scaled\_dot\_product\_attention.default} at \texttt{text.layers.23.self\_attn}. Intra-operator temporaries are outside the Python boundary inventory.
+\end{table*}
+\begin{table*}[!t]
+\centering
+\caption{Modern allocator cap trials on Clip 245 (M4).}
+\label{tab:g6-allocator}
+\scriptsize\setlength{\tabcolsep}{5pt}
+\begin{tabular}{@{}lrrllrrrrl@{}}
+\toprule
+Model & Budget & Cap & Allocator & Status & Allocated & Reserved & P1 pred. & $r/a$ & Pool / usable \\
+\midrule
+7b & 784 & 16 & Default & OOM & 16,040.59 & 16,384.00 & 16,018.73 & 1.0214 & Unverified / Unverified \\
+7b & 784 & 16 & Expandable & OK & 15,981.07 & 16,104.00 & 16,018.73 & 1.0077 & Unverified / Unverified \\
+7b & 50,000 & 24 & Default & OK & 19,906.47 & 24,404.00 & 19,921.59 & 1.2259 & Unverified / Unverified \\
+7b & 50,000 & 24 & Expandable & OK & 19,852.79 & 20,300.00 & 19,921.59 & 1.0225 & Unverified / Unverified \\
+8b & 784 & 16 & Default & OOM & 16,017.90 & 16,330.00 & 16,007.13 & 1.0195 & Unverified / Unverified \\
+8b & 784 & 16 & Expandable & OK & 16,006.85 & 16,186.00 & 16,007.13 & 1.0112 & Unverified / Unverified \\
+8b & 50,000 & 24 & Default & OK & 20,086.00 & 24,274.00 & 20,079.54 & 1.2085 & Unverified / Unverified \\
+8b & 50,000 & 24 & Expandable & OK & 20,042.38 & 20,682.00 & 20,079.54 & 1.0319 & Unverified / Unverified \\
+\bottomrule
+\end{tabular}
+\par\smallskip\footnotesize Caps in GiB. Allocation, reservation and prediction in MiB. All screens return NO FLAG UNVERIFIED. OOM observations are censored.
+\end{table*}

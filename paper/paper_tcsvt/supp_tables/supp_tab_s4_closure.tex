@@ -18,7 +18,7 @@ $\ge50$ & 19/23 & 16/23 & 23/23 & 23/23 & 23/23 \\
 
 \begin{table}[H]
 \centering
-\caption{All seven calibrated Stage~C2 misses, predicted margins and measured top-two stage gaps (MiB).}
+\caption{Historical $\Gamma$ misses (9, 181, 226, 130, 132, 194, 282). Primary $\Gamma=0$ (Table~\ref{tab:supp_c2_72}) resolves 226, 194 and 282, leaving 9, 181, 429, 130 and 132. For 429 at 0.5B, $F=8$, 4K, all, predicted VT versus measured CP gives 2.74~MiB absolute error.}
 \label{tab:supp_c2_margin_misses}
 \scriptsize\setlength{\tabcolsep}{3pt}
 \begin{tabular}{@{}llllrr@{}}
@@ -154,7 +154,7 @@ Per-scale & B & Ridge & 1 & 30/72 & 490.80 & 2688.74 & 532.23 & 2674.57 \\
 Per-scale & B & CV-Ridge & 0.0001/10 & 30/72 & 474.13 & 2658.50 & 506.30 & 2631.42 \\
 Per-scale & C & OLS & 0 & 51/72 & 59.73 & 2666.14 & 41.88 & 2597.24 \\
 Per-scale & C & Ridge & 1 & 49/72 & 61.80 & 2409.88 & 48.85 & 2355.75 \\
-Per-scale & C & CV-Ridge & 0.1/1/10 & 50/72 & 80.35 & 2409.88 & 57.20 & 2355.75 \\
+Per-scale & C & CV-Ridge & 0.1, 1, 10 & 50/72 & 80.35 & 2409.88 & 57.20 & 2355.75 \\
 \bottomrule
 \end{tabular}
 \par\smallskip\footnotesize All errors (MiB). Anchor five Clip-453 arms use eight features, five constant, hence no identifiable scale/budget extrapolation. Pooled seven features include $W,c_{\max},q_{\max},Q_{\max},\sigma_{\log},\sigma_{\rm cap},J$; compact fits use three variable features per scale. A: 16 Clip-245 cells; B: 30 Clip-245 + Path B cells; C: nested C2 LOCO, 24 clip holdouts. All 18 empirical fits predict every C2 cell; six stage models yield stage and max peak, independent direct model predicts peak only. OLS minimum norm on deficient rank; ridge with training-only standardized features/intercepts. CV uses cell holdout for A (one clip), clip holdout for B/C, selecting from $[10^{-4},10^{-3},10^{-2},0.1,1,10,100]$; multiple printed $\alpha$ are distinct choices over scales/folds.
