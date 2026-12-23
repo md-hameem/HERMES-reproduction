@@ -1,5 +1,7 @@
 # HERMES project status
 
+[VERIFIED] 23 December 2026 — Commit 32d completes the pre-handoff wording audit. The isolated builds produce 11 main pages and 31 supplementary pages, with a 198-word abstract and 344.21 pt three-portrait clearance. All eight lock checks passed and `FROZEN_DIFF_COUNT = 0`. [HYPOTHESIS] Exact allocator-peak coexistence and target-device fit remain unverified. Next gate is coauthor review and release approval.
+
 [VERIFIED] 23 December 2026 — Commit 32c synchronizes the prospective P1 wording, tokenizer provenance, and screening labels across the 11-page main PDF and 31-page supplement. Eight lock checks passed and `FROZEN_DIFF_COUNT = 0`. [HYPOTHESIS] Exact allocator-peak tensor coexistence and target-device fit remain unverified. Next gate is coauthor review and release approval.
 
 [VERIFIED] 23 December 2026 — Commit 32B follow-up pins LF checkout for the two final GPU JSON files so the archived inventory hash remains exact on Windows.
